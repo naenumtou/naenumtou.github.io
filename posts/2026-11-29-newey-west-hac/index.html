@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-be19a1d2eef01d811f85a55a06423677.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-d07b8d22f46a7613ef7c3cd206a966c8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-be19a1d2eef01d811f85a55a06423677.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -397,7 +397,7 @@ window.Quarto = {
    
   <ul class="collapse">
   <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
-  <li><a href="#the-model-in-one-picture" id="toc-the-model-in-one-picture" class="nav-link" data-scroll-target="#the-model-in-one-picture">The model in one picture</a></li>
+  <li><a href="#neweywest-estimator" id="toc-neweywest-estimator" class="nav-link" data-scroll-target="#neweywest-estimator">Newey–West Estimator</a></li>
   <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
   <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
@@ -438,28 +438,28 @@ HOW TO USE
 -->
 <section id="the-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน ผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ</p>
+<p>Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน</p>
+<p>ผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ</p>
 </section>
-<section id="the-model-in-one-picture" class="level2">
-<h2 class="anchored" data-anchor-id="the-model-in-one-picture">The model in one picture</h2>
+<section id="neweywest-estimator" class="level2">
+<h2 class="anchored" data-anchor-id="neweywest-estimator">Newey–West Estimator</h2>
 <p>เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ไขปัญหานี้ด้วย Standard error แบบ Heteroskedasticity and Autocorrelation Consistent หรืออาจย่อสั้น ๆ ว่า HAC โดยใช้วิธีที่นิยมที่สุดคือ Newey–West Estimator</p>
 <p>Newey–West Estimator (Newey &amp; West, 1987) เป็นวิธีประมาณ Covariance matrix ของ Coefficient ที่ยังคง Consistent แม้ Error term จะมีปัญหา Heteroskedasticity และ Autocorrelation ใน Lags ของตัวเอง วิธีนี้ไม่ได้เปลี่ยนค่า Coefficient ของโมเดล สิ่งที่เปลี่ยนคือ Standard error, T-Statistic และ P-Value เท่านั้น</p>
-<p>ใน OLS ปกติ Covariance matrix คำนวณจาก Independent variables (X) กับ Variance ของ Residual เพียงค่าเดียว โดยสมมติว่า Error ทุกตัวมี Variance เท่ากันและไม่สัมพันธ์กัน</p>
 </section>
 <section id="key-logic" class="level2">
 <h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<section id="first-idea-worth-understanding" class="level3">
-<h3 class="anchored" data-anchor-id="first-idea-worth-understanding">1. First idea worth understanding</h3>
-<p>Explain the reasoning. Use an equation only if it carries the idea:</p>
+<p>ใน OLS ปกติ Covariance matrix คำนวณจาก Independent variables (X) กับ Variance ของ Residual เพียงค่าเดียว โดยสมมติว่า Error ทุกตัวมี Variance เท่ากันและไม่สัมพันธ์กัน</p>
 <p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
+\widehat{\mathrm{Var}}_{OLS}(\hat{\beta}) = \hat{\sigma}^2 (X'X)^{-1}
 \]</span></p>
-</section>
-<section id="second-idea" class="level3">
-<h3 class="anchored" data-anchor-id="second-idea">2. Second idea</h3>
-</section>
-<section id="third-idea" class="level3">
-<h3 class="anchored" data-anchor-id="third-idea">3. Third idea</h3>
+<p>หลักการของ Newey–West Estimator คือเปลี่ยน Covariance matrix ให้อยู่ในรูปแบบ Sandwich โดยสร้าง Matrix ตรงกลาง (S) ขึ้นใหม่จาก Residual ของโมเดลคูณกับ Independent variables</p>
+<p><span class="math display">\[
+\widehat{\mathrm{Var}}_{NW}(\hat{\beta}) = (X'X)^{-1} \, \hat{S} \, (X'X)^{-1}
+\]</span></p>
+<p><span class="math display">\[
+\hat{S} = \sum_{t=1}^{T} \hat{e}_t^2 \, x_t x_t' + \sum_{l=1}^{L} w_l \sum_{t=l+1}^{T} \hat{e}_t \hat{e}_{t-l} \left( x_t x_{t-l}' + x_{t-l} x_t' \right), \qquad w_l = 1 - \frac{l}{L+1}
+\]</span></p>
+<p>ส่วนแรกของ S คือส่วนที่แก้ปัญหา Heteroskedasticity (เหมือน White standard error) ส่วนที่สองเพิ่ม Covariance ระหว่าง Error ที่ห่างกัน l ช่วงเวลา ตั้งแต่ 1 ไปจนถึง L lags ซึ่งคือส่วนที่แก้ปัญหา Autocorrelation Weight <span class="math inline">\(w_l\)</span> เรียกว่า Bartlett kernel จะลดลงเมื่อ Lag ห่างออกไป และทำให้ Covariance matrix ที่ได้เป็น Positive semi-definite เสมอ ส่วนจำนวน Lags (L) เป็นค่าที่ผู้ใช้ต้องกำหนดเอง ซึ่งจะอธิบายในหัวข้อถัดไป</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -473,7 +473,6 @@ HOW TO USE
 <p>The one or two sentences a reader should keep.</p>
 </div>
 </div>
-</section>
 </section>
 <section id="pitfalls-a-validator-will-raise" class="level2">
 <h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>

@@ -11,28 +11,28 @@
     "href": "posts/2026-11-29-newey-west-hac/index.html",
     "title": "Newey–West Estimator: HAC Correction in Python and Excel",
     "section": "",
-    "text": "Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน ผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ"
+    "text": "Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน\nผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ"
   },
   {
     "objectID": "posts/2026-11-29-newey-west-hac/index.html#the-problem",
     "href": "posts/2026-11-29-newey-west-hac/index.html#the-problem",
     "title": "Newey–West Estimator: HAC Correction in Python and Excel",
     "section": "",
-    "text": "Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน ผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ"
+    "text": "Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน\nผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ"
   },
   {
-    "objectID": "posts/2026-11-29-newey-west-hac/index.html#the-model-in-one-picture",
-    "href": "posts/2026-11-29-newey-west-hac/index.html#the-model-in-one-picture",
+    "objectID": "posts/2026-11-29-newey-west-hac/index.html#neweywest-estimator",
+    "href": "posts/2026-11-29-newey-west-hac/index.html#neweywest-estimator",
     "title": "Newey–West Estimator: HAC Correction in Python and Excel",
-    "section": "The model in one picture",
-    "text": "The model in one picture\nเนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ไขปัญหานี้ด้วย Standard error แบบ Heteroskedasticity and Autocorrelation Consistent หรืออาจย่อสั้น ๆ ว่า HAC โดยใช้วิธีที่นิยมที่สุดคือ Newey–West Estimator\nNewey–West Estimator (Newey & West, 1987) เป็นวิธีประมาณ Covariance matrix ของ Coefficient ที่ยังคง Consistent แม้ Error term จะมีปัญหา Heteroskedasticity และ Autocorrelation ใน Lags ของตัวเอง วิธีนี้ไม่ได้เปลี่ยนค่า Coefficient ของโมเดล สิ่งที่เปลี่ยนคือ Standard error, T-Statistic และ P-Value เท่านั้น\nใน OLS ปกติ Covariance matrix คำนวณจาก Independent variables (X) กับ Variance ของ Residual เพียงค่าเดียว โดยสมมติว่า Error ทุกตัวมี Variance เท่ากันและไม่สัมพันธ์กัน"
+    "section": "Newey–West Estimator",
+    "text": "Newey–West Estimator\nเนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ไขปัญหานี้ด้วย Standard error แบบ Heteroskedasticity and Autocorrelation Consistent หรืออาจย่อสั้น ๆ ว่า HAC โดยใช้วิธีที่นิยมที่สุดคือ Newey–West Estimator\nNewey–West Estimator (Newey & West, 1987) เป็นวิธีประมาณ Covariance matrix ของ Coefficient ที่ยังคง Consistent แม้ Error term จะมีปัญหา Heteroskedasticity และ Autocorrelation ใน Lags ของตัวเอง วิธีนี้ไม่ได้เปลี่ยนค่า Coefficient ของโมเดล สิ่งที่เปลี่ยนคือ Standard error, T-Statistic และ P-Value เท่านั้น"
   },
   {
     "objectID": "posts/2026-11-29-newey-west-hac/index.html#key-logic",
     "href": "posts/2026-11-29-newey-west-hac/index.html#key-logic",
     "title": "Newey–West Estimator: HAC Correction in Python and Excel",
     "section": "Key logic",
-    "text": "Key logic\n\n1. First idea worth understanding\nExplain the reasoning. Use an equation only if it carries the idea:\n\\[\n\\text{PD}_i = \\sigma(s_i)\n\\]\n\n\n2. Second idea\n\n\n3. Third idea\n\n\n\n\n\n\nNoteKey idea\n\n\n\nThe one or two sentences a reader should keep."
+    "text": "Key logic\nใน OLS ปกติ Covariance matrix คำนวณจาก Independent variables (X) กับ Variance ของ Residual เพียงค่าเดียว โดยสมมติว่า Error ทุกตัวมี Variance เท่ากันและไม่สัมพันธ์กัน\n\\[\n\\widehat{\\mathrm{Var}}_{OLS}(\\hat{\\beta}) = \\hat{\\sigma}^2 (X'X)^{-1}\n\\]\nหลักการของ Newey–West Estimator คือเปลี่ยน Covariance matrix ให้อยู่ในรูปแบบ Sandwich โดยสร้าง Matrix ตรงกลาง (S) ขึ้นใหม่จาก Residual ของโมเดลคูณกับ Independent variables\n\\[\n\\widehat{\\mathrm{Var}}_{NW}(\\hat{\\beta}) = (X'X)^{-1} \\, \\hat{S} \\, (X'X)^{-1}\n\\]\n\\[\n\\hat{S} = \\sum_{t=1}^{T} \\hat{e}_t^2 \\, x_t x_t' + \\sum_{l=1}^{L} w_l \\sum_{t=l+1}^{T} \\hat{e}_t \\hat{e}_{t-l} \\left( x_t x_{t-l}' + x_{t-l} x_t' \\right), \\qquad w_l = 1 - \\frac{l}{L+1}\n\\]\nส่วนแรกของ S คือส่วนที่แก้ปัญหา Heteroskedasticity (เหมือน White standard error) ส่วนที่สองเพิ่ม Covariance ระหว่าง Error ที่ห่างกัน l ช่วงเวลา ตั้งแต่ 1 ไปจนถึง L lags ซึ่งคือส่วนที่แก้ปัญหา Autocorrelation Weight \\(w_l\\) เรียกว่า Bartlett kernel จะลดลงเมื่อ Lag ห่างออกไป และทำให้ Covariance matrix ที่ได้เป็น Positive semi-definite เสมอ ส่วนจำนวน Lags (L) เป็นค่าที่ผู้ใช้ต้องกำหนดเอง ซึ่งจะอธิบายในหัวข้อถัดไป\n\n\n\n\n\n\nNoteKey idea\n\n\n\nThe one or two sentences a reader should keep."
   },
   {
     "objectID": "posts/2026-11-29-newey-west-hac/index.html#pitfalls-a-validator-will-raise",
