@@ -415,3 +415,14 @@ body.quarto-dark .quarto-color-scheme-toggle .bi::before { --icon: url("data:ima
   #quarto-header .quarto-color-scheme-toggle,
   #quarto-header #quarto-search .aa-DetachedSearchButton { width: 34px; height: 34px; margin-left: 4px; }
 }
+
+/* Projects: align title, description and link across each row of cards.
+   Each card spans three rows of the parent grid (subgrid); the title row
+   always reserves three lines. */
+.project-grid { row-gap: 32px; }
+@supports (grid-template-rows: subgrid) {
+  .project-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 12px; }
+}
+.project-card h3 { min-height: calc(3 * 28px); align-self: start; }
+.project-card > p:last-child { align-self: end; margin-top: 4px !important; }
+@media (max-width: 640px) { .project-card h3 { min-height: 0; } }
