@@ -2,65 +2,65 @@
   {
     "objectID": "projects.html",
     "href": "projects.html",
-    "title": "โปรเจกต์",
+    "title": "Projects",
     "section": "",
-    "text": "ทุกโปรเจกต์มี code ครบและรันซ้ำได้บน GitHub แก้หน้านี้เพื่อเลือก repo ที่ต้องการแสดง\n\n\nNon-Maturity Deposit model\nชุดโมเดลพฤติกรรมเงินฝากไม่มีกำหนดระยะเวลา สำหรับ IRRBB / ILAAP: deposit decay, การแยก core/non-core และสมมติฐาน repricing\nดูบน GitHub →\n\n\nชื่อโปรเจกต์\nคำอธิบายสั้น ๆ หนึ่งบรรทัดว่าโมเดลนี้แก้ปัญหาอะไร\nดูบน GitHub →\n\n\nชื่อโปรเจกต์\nคำอธิบายสั้น ๆ หนึ่งบรรทัดว่าโมเดลนี้แก้ปัญหาอะไร\nดูบน GitHub →"
+    "text": "Each project is a full, reproducible implementation on GitHub. Edit this page to choose which repositories to feature.\n\n\nNon-Maturity Deposit model\nBehavioural NMD suite for IRRBB / ILAAP: deposit decay, core/non-core split and repricing assumptions.\nView on GitHub →\n\n\nProject title\nOne-line description of the model and the problem it solves.\nView on GitHub →\n\n\nProject title\nOne-line description of the model and the problem it solves.\nView on GitHub →"
   },
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "เข้าใจโมเดล credit risk จาก logic ที่สำคัญจริง",
+    "title": "Credit risk models, explained from the logic up",
     "section": "",
-    "text": "บันทึกเรื่อง credit risk modelling\n\n\nIFRS 9 / TFRS 9, PD, LGD, EAD และการ validate โมเดล — อธิบายเหตุผลเบื้องหลังแต่ละโมเดล จุดที่ validator มักถาม พร้อม code ครบ end-to-end ทุกบทความ\n\nติดตามผ่าน RSS GitHub"
+    "text": "Notes on credit risk modelling\n\n\nIFRS 9 / TFRS 9, PD, LGD, EAD and validation — the reasoning behind each model and the pitfalls a validator would raise, with full end-to-end code.\n\nSubscribe via RSS GitHub"
   },
   {
-    "objectID": "index.html#บทความลาสด",
-    "href": "index.html#บทความลาสด",
-    "title": "เข้าใจโมเดล credit risk จาก logic ที่สำคัญจริง",
-    "section": "บทความล่าสุด",
-    "text": "บทความล่าสุด"
+    "objectID": "index.html#recent-blog-posts",
+    "href": "index.html#recent-blog-posts",
+    "title": "Credit risk models, explained from the logic up",
+    "section": "Recent blog posts",
+    "text": "Recent blog posts"
   },
   {
-    "objectID": "index.html#บทความทงหมด",
-    "href": "index.html#บทความทงหมด",
-    "title": "เข้าใจโมเดล credit risk จาก logic ที่สำคัญจริง",
-    "section": "บทความทั้งหมด",
-    "text": "บทความทั้งหมด\nดูทั้งหมด"
+    "objectID": "index.html#all-blog-posts",
+    "href": "index.html#all-blog-posts",
+    "title": "Credit risk models, explained from the logic up",
+    "section": "All blog posts",
+    "text": "All blog posts\nView all"
   },
   {
-    "objectID": "index.html#ตดตามบทความใหม",
-    "href": "index.html#ตดตามบทความใหม",
-    "title": "เข้าใจโมเดล credit risk จาก logic ที่สำคัญจริง",
-    "section": "ติดตามบทความใหม่",
-    "text": "ติดตามบทความใหม่\nบทความใหม่เรื่อง logic ของโมเดลและการ validate ส่งตรงผ่าน RSS"
+    "objectID": "index.html#follow-new-posts",
+    "href": "index.html#follow-new-posts",
+    "title": "Credit risk models, explained from the logic up",
+    "section": "Follow new posts",
+    "text": "Follow new posts\nNew articles on model logic and validation, roughly twice a month."
   },
   {
     "objectID": "about.html",
     "href": "about.html",
-    "title": "เกี่ยวกับ",
+    "title": "About",
     "section": "",
-    "text": "สวัสดีครับ ผม LengYi — quantitative credit risk modeller ในประเทศไทย ทำงานด้านการพัฒนาและ validate โมเดล IFRS 9 / TFRS 9 ทั้งพอร์ตสินเชื่อรายย่อย สินเชื่อไม่มีหลักประกัน และเงินฝาก"
+    "text": "Quantitative credit risk modeller based in Thailand, specialising in IFRS 9 / TFRS 9 model development and independent validation across retail, unsecured and deposit portfolios."
   },
   {
-    "objectID": "about.html#ความเชยวชาญ",
-    "href": "about.html#ความเชยวชาญ",
-    "title": "เกี่ยวกับ",
-    "section": "ความเชี่ยวชาญ",
-    "text": "ความเชี่ยวชาญ\n\nโมเดล Probability of Default (PD), Loss Given Default (LGD) และ Exposure at Default (EAD)\nกรอบการคำนวณ Expected Credit Loss (ECL), staging และ SICR\nIndependent model validation\nBehavioural model สำหรับ IRRBB / ILAAP"
+    "objectID": "about.html#expertise",
+    "href": "about.html#expertise",
+    "title": "About",
+    "section": "Expertise",
+    "text": "Expertise\n\nProbability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) frameworks, staging and SICR\nIndependent model validation\nBehavioural models for IRRBB / ILAAP"
   },
   {
-    "objectID": "about.html#เกยวกบเวบน",
-    "href": "about.html#เกยวกบเวบน",
-    "title": "เกี่ยวกับ",
-    "section": "เกี่ยวกับเว็บนี้",
-    "text": "เกี่ยวกับเว็บนี้\nบทความในเว็บนี้เน้นอธิบายเหตุผลเบื้องหลังแต่ละโมเดล — สมมติฐาน logic สำคัญ และจุดที่ validator มักถาม — พร้อม code ที่รันซ้ำได้ครบทุกตัวอย่าง ข้อมูลทั้งหมดเป็นข้อมูลสาธารณะหรือข้อมูลสังเคราะห์\nแก้ลิงก์ LinkedIn และ email ด้านบนเป็นของจริง และใส่รูปโปรไฟล์ได้โดยเพิ่ม image: ในส่วนหัวของหน้านี้\n\nEnglish: Quantitative credit risk modeller based in Thailand, specialising in IFRS 9 / TFRS 9 model development and independent validation."
+    "objectID": "about.html#about-this-site",
+    "href": "about.html#about-this-site",
+    "title": "About",
+    "section": "About this site",
+    "text": "About this site\nArticles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise — with complete, reproducible code for every example. All data used is public or synthetic.\nReplace the placeholder LinkedIn and email links above, and add a profile photo by setting image: in this page’s header."
   },
   {
     "objectID": "blog.html",
     "href": "blog.html",
-    "title": "บันทึกเรื่อง credit risk modelling",
+    "title": "Notes on credit risk modelling",
     "section": "",
-    "text": "บทความ\n\nบันทึกเรื่อง credit risk modelling\nเน้น logic สำคัญและภาพรวมของโมเดล พร้อม code end-to-end ทุกบทความ เลือกดูตามหัวข้อได้ด้านล่าง\n\n\n\n\n\n  ทั้งหมด\n  PDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  \n    LengYi  • 28 พ.ย. 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
+    "text": "The blog\n\nNotes on credit risk modelling\nKey logic first, end-to-end code always included. Filter by topic below.\n\n\n\n\n\n  View all\n  PDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  \n    LengYi  • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
   },
   {
     "objectID": "posts/2026-11-pd-calibration/index.html",

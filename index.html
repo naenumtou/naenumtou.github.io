@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="th" xml:lang="th"><head>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.11.9">
@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>naenumtou — บันทึกเรื่อง credit risk modelling – naenumtou</title>
+<title>naenumtou — notes on credit risk modelling – naenumtou</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -159,7 +159,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/site.css">
-<meta property="og:title" content="naenumtou — บันทึกเรื่อง credit risk modelling">
+<meta property="og:title" content="naenumtou — notes on credit risk modelling">
 <meta property="og:site_name" content="naenumtou">
 </head>
 
@@ -365,15 +365,15 @@ window.Quarto = {
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
     <a class="nav-link" href="./blog.html"> 
-<span class="menu-text">บทความ</span></a>
+<span class="menu-text">Blog</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./projects.html"> 
-<span class="menu-text">โปรเจกต์</span></a>
+<span class="menu-text">Projects</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./about.html"> 
-<span class="menu-text">เกี่ยวกับ</span></a>
+<span class="menu-text">About</span></a>
   </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
@@ -409,25 +409,25 @@ window.Quarto = {
 
 
 <div class="hero">
-<p><span class="eyebrow">บันทึกเรื่อง credit risk modelling</span></p>
-<section id="เขาใจโมเดล-credit-risk-จาก-logic-ทสำคญจรง" class="level1">
-<h1>เข้าใจโมเดล credit risk จาก logic ที่สำคัญจริง</h1>
-<p><span class="lead">IFRS 9 / TFRS 9, PD, LGD, EAD และการ validate โมเดล — อธิบายเหตุผลเบื้องหลังแต่ละโมเดล จุดที่ validator มักถาม พร้อม code ครบ end-to-end ทุกบทความ</span></p>
+<p><span class="eyebrow">Notes on credit risk modelling</span></p>
+<section id="credit-risk-models-explained-from-the-logic-up" class="level1">
+<h1>Credit risk models, explained from the logic up</h1>
+<p><span class="lead">IFRS 9 / TFRS 9, PD, LGD, EAD and validation — the reasoning behind each model and the pitfalls a validator would raise, with full end-to-end code.</span></p>
 <div class="btn-row">
-<p><a href="blog.xml" class="btn btn-primary">ติดตามผ่าน RSS</a> <a href="https://github.com/naenumtou" class="btn btn-secondary">GitHub</a></p>
+<p><a href="blog.xml" class="btn btn-primary">Subscribe via RSS</a> <a href="https://github.com/naenumtou" class="btn btn-secondary">GitHub</a></p>
 </div>
 </section>
 </div>
 <div class="ds-section">
-<section id="บทความลาสด" class="level2 section-title unnumbered unlisted section-head">
-<h2 class="section-title unnumbered unlisted anchored" data-anchor-id="บทความลาสด">บทความล่าสุด</h2>
+<section id="recent-blog-posts" class="level2 section-title unnumbered unlisted section-head">
+<h2 class="section-title unnumbered unlisted anchored" data-anchor-id="recent-blog-posts">Recent blog posts</h2>
 </section>
 <div id="listing-recent" class="quarto-listing quarto-listing-container-custom">
 
 <div class="recent single"><article class="post-card featured">
   <a href="./posts/2026-11-pd-calibration/index.html" class="cover" tabindex="-1" aria-hidden="true" data-cover="histogram" data-tone="blue"></a>
   <div class="post-body">
-    <p class="meta-eyebrow">LengYi  • 28 พ.ย. 2026</p>
+    <p class="meta-eyebrow">LengYi  • 28 Nov 2026</p>
     <h3 class="post-title anchored"><a href="./posts/2026-11-pd-calibration/index.html"><span>Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough</span></a><svg class="arrow" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></h3>
     <p class="excerpt">A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.</p>
     <div class="badges"><span class="badge badge-lang">EN</span><span class="badge badge-brand">PD</span><span class="badge badge-blue">Calibration</span><span class="badge badge-orange">IFRS 9</span></div>
@@ -438,24 +438,24 @@ window.Quarto = {
 </div>
 </div>
 <div class="ds-section">
-<section id="บทความทงหมด" class="level2 section-title unnumbered unlisted section-head">
-<h2 class="section-title unnumbered unlisted anchored" data-anchor-id="บทความทงหมด">บทความทั้งหมด</h2>
-<p><a href="./blog.html" class="btn btn-secondary btn-sm">ดูทั้งหมด</a></p>
+<section id="all-blog-posts" class="level2 section-title unnumbered unlisted section-head">
+<h2 class="section-title unnumbered unlisted anchored" data-anchor-id="all-blog-posts">All blog posts</h2>
+<p><a href="./blog.html" class="btn btn-secondary btn-sm">View all</a></p>
 </section>
 <div id="listing-all-posts" class="quarto-listing quarto-listing-container-custom">
 
-<div class="tabs" role="tablist" data-filter-tabs="grid-w1pybi">
-  <button class="tab" role="tab" aria-selected="true" data-tag="all">ทั้งหมด</button>
+<div class="tabs" role="tablist" data-filter-tabs="grid-h6d3av">
+  <button class="tab" role="tab" aria-selected="true" data-tag="all">View all</button>
   <button class="tab" role="tab" aria-selected="false" data-tag="PD">PD</button><button class="tab" role="tab" aria-selected="false" data-tag="Calibration">Calibration</button><button class="tab" role="tab" aria-selected="false" data-tag="IFRS 9">IFRS 9</button>
   <button class="tab" role="tab" aria-selected="false" data-tag="lang:en">English</button>
 </div>
 
-<div class="grid-3" id="grid-w1pybi">
+<div class="grid-3" id="grid-h6d3av">
 
-<article class="post-card" data-tags="PD|Calibration|IFRS 9|lang:en" data-index="0" data-categories="UEQlMkNDYWxpYnJhdGlvbiUyQ0lGUlMlMjA5" data-listing-date-sort="1795824000000" data-listing-file-modified-sort="1795875712555" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="812">
+<article class="post-card" data-tags="PD|Calibration|IFRS 9|lang:en" data-index="0" data-categories="UEQlMkNDYWxpYnJhdGlvbiUyQ0lGUlMlMjA5" data-listing-date-sort="1795824000000" data-listing-file-modified-sort="1795875818206" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="812">
   <a href="./posts/2026-11-pd-calibration/index.html" class="cover" tabindex="-1" aria-hidden="true" data-cover="histogram" data-tone="blue"></a>
   <div class="post-body">
-    <p class="meta-eyebrow">LengYi  • 28 พ.ย. 2026</p>
+    <p class="meta-eyebrow">LengYi  • 28 Nov 2026</p>
     <h3 class="post-title anchored"><a href="./posts/2026-11-pd-calibration/index.html"><span>Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough</span></a><svg class="arrow" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></h3>
     <p class="excerpt">A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.</p>
     <div class="badges"><span class="badge badge-lang">EN</span><span class="badge badge-brand">PD</span><span class="badge badge-blue">Calibration</span><span class="badge badge-orange">IFRS 9</span></div>
@@ -467,12 +467,12 @@ window.Quarto = {
 </div>
 </div>
 <div class="newsletter">
-<section id="ตดตามบทความใหม" class="level2 unnumbered unlisted">
-<h2 class="unnumbered unlisted anchored" data-anchor-id="ตดตามบทความใหม">ติดตามบทความใหม่</h2>
-<p>บทความใหม่เรื่อง logic ของโมเดลและการ validate ส่งตรงผ่าน RSS</p>
+<section id="follow-new-posts" class="level2 unnumbered unlisted">
+<h2 class="unnumbered unlisted anchored" data-anchor-id="follow-new-posts">Follow new posts</h2>
+<p>New articles on model logic and validation, roughly twice a month.</p>
 </section>
 <div class="btn-row">
-<p><a href="blog.xml" class="btn btn-primary">RSS feed</a> <a href="https://github.com/naenumtou" class="btn btn-secondary">ติดตามบน GitHub</a></p>
+<p><a href="blog.xml" class="btn btn-primary">RSS feed</a> <a href="https://github.com/naenumtou" class="btn btn-secondary">Follow on GitHub</a></p>
 </div>
 </div>
 
@@ -1032,7 +1032,7 @@ window.Quarto = {
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 naenumtou · บันทึกเรื่อง credit risk modelling</p>
+<p>© 2026 naenumtou · Notes on credit risk modelling</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

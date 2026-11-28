@@ -8,7 +8,7 @@
 <title>naenumtou</title>
 <link>https://naenumtou.github.io/blog.html</link>
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
-<description>บันทึกเรื่อง credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD และการ validate โมเดล เน้น logic สำคัญ พร้อม code end-to-end</description>
+<description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.9</generator>
 <lastBuildDate>Sat, 28 Nov 2026 00:00:00 GMT</lastBuildDate>
 <item>
