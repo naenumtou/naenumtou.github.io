@@ -51,7 +51,7 @@
   {
     "objectID": "blog.html",
     "href": "blog.html",
-    "title": "naenumtou",
+    "title": "Credit Risk Diary",
     "section": "",
     "text": "Blog\nNotes on credit risk modelling — key logic first, end-to-end code always included. Filter by topic below.\n\n\n\n\n  View all\n  PDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  \n    LengYi  • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
   },

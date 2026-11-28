@@ -394,3 +394,24 @@ body.quarto-dark .quarto-color-scheme-toggle .bi::before { --icon: url("data:ima
   .std-page .about-title { margin-bottom: 24px; }
   .page-lead { font-size: 18px; line-height: 28px; }
 }
+
+/* Header on small phones: keep logo, title and tools on one line */
+@media (max-width: 860px) {
+  #quarto-header .navbar-container { flex-wrap: nowrap; gap: 8px; }
+  #quarto-header .navbar-brand-container { min-width: 0; flex: 1 1 auto; margin-right: 0; }
+  .navbar-brand { gap: 8px; min-width: 0; margin-right: 0; }
+  .navbar-brand .navbar-title { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .navbar-logo { width: 28px; max-height: 28px !important; }
+  #quarto-header .quarto-navbar-tools { flex: none; display: flex; align-items: center; }
+  #quarto-header .quarto-color-scheme-toggle,
+  #quarto-header #quarto-search .aa-DetachedSearchButton { width: 36px; height: 36px; margin-left: 6px; }
+  #quarto-header .navbar-toggler { padding: 4px 6px 4px 0; }
+}
+@media (max-width: 380px) {
+  #quarto-header .navbar-container { padding: 0 10px; gap: 4px; }
+  .navbar-brand .navbar-title { font-size: 15px; letter-spacing: -0.02em; }
+  .navbar-brand { gap: 6px; }
+  #quarto-header .navbar-toggler { padding-right: 0; margin-right: 2px; }
+  #quarto-header .quarto-color-scheme-toggle,
+  #quarto-header #quarto-search .aa-DetachedSearchButton { width: 34px; height: 34px; margin-left: 4px; }
+}
