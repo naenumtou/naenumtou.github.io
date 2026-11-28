@@ -32,14 +32,14 @@
     "href": "about.html",
     "title": "About",
     "section": "",
-    "text": "I am a Former Consulting Manager in Financial Services Risk Management (FSRM) at EY Corporate Services Thailand (Ex-EY), specialising in credit risk modelling under IFRS 9 / TFRS 9. I advise leading commercial banks and financial institutions across Thailand on the end-to-end development and independent validation of impairment models, including Probability of Default (PD), Loss Given Default (LGD), Exposure at Default (EAD) and Significant Increase in Credit Risk (SICR), and on how these feed into robust, auditable Expected Credit Loss (ECL) frameworks.\nCredit scoring is also my core strength. I go beyond traditional logistic regression scorecards and use advanced machine learning techniques to capture complex, non-linear risk patterns and improve predictive power. I keep these models transparent, explainable and aligned with regulatory expectations, and I see them through the full lifecycle, from data preparation and feature engineering to calibration, deployment and performance monitoring.\nBeyond impairment models and scoring models, I build tailored quantitative solutions such as optimisation and forecasting models that support client’s strategic and business-planning decisions.\nI combine rigorous statistical methodology with strong programming skills. This lets me turn complex regulatory and accounting requirements into practical, data-driven models that hold up to audit, regulatory scrutiny and business use."
+    "text": "I am a credit risk modeller and Former Consulting Manager in Financial Services Risk Management (FSRM) at EY Thailand (Ex-EY). I specialise in IFRS 9 / TFRS 9 Impairment modelling. For commercial/government banks and financial institutions across Thailand, I have developed and independently validated PD, LGD, EAD and SICR models, along with the ECL Frameworks they feed into.\nCredit scoring is also my core strength. I build scorecards with advanced machine learning to capture complex, non-linear risk patterns, and I keep them explainable and aligned with regulatory expectations.\nI combine rigorous statistics with strong programming to turn complex regulatory and business requirements into practical, audit-ready models."
   },
   {
     "objectID": "about.html#expertise",
     "href": "about.html#expertise",
     "title": "About",
     "section": "Expertise",
-    "text": "Expertise\n\nProbability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) frameworks, staging and SICR\nIndependent model validation\nBehavioural models for IRRBB / ILAAP"
+    "text": "Expertise\n\nProbability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP"
   },
   {
     "objectID": "about.html#about-this-site",
