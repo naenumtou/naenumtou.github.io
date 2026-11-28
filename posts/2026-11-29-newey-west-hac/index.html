@@ -10,7 +10,7 @@
 <meta name="dcterms.date" content="2026-11-29">
 <meta name="description" content="แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient">
 
-<title>Newey–West Estimator: HAC Correction in Python – Credit Risk Diary</title>
+<title>Newey–West Estimator: HAC Correction in Python and Excel – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -117,10 +117,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<meta name="mermaid-theme" content="neutral">
-<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=650c72e3">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
@@ -155,7 +151,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=2e548a1c">
 <link rel="stylesheet" href="../../assets/site.css?v=4d828938">
-<meta property="og:title" content="Newey–West Estimator: HAC Correction in Python – Credit Risk Diary">
+<meta property="og:title" content="Newey–West Estimator: HAC Correction in Python and Excel – Credit Risk Diary">
 <meta property="og:description" content="แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient">
 <meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
 <meta property="og:site_name" content="Credit Risk Diary">
@@ -420,7 +416,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
     <span class="crumbs"><b>Statistic</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Newey–West Estimator: HAC Correction in Python</h1>
+    <h1 class="title">Newey–West Estimator: HAC Correction in Python and Excel</h1>
     <p class="lead">แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.jpg?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
@@ -442,26 +438,13 @@ HOW TO USE
 -->
 <section id="the-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?</p>
+<p>Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน ผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ</p>
 </section>
 <section id="the-model-in-one-picture" class="level2">
 <h2 class="anchored" data-anchor-id="the-model-in-one-picture">The model in one picture</h2>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart LR
-  A[Input data] --&gt; B[Step 1]
-  B --&gt; C[Step 2]
-  C --&gt; D[Output]
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
+<p>เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ไขปัญหานี้ด้วย Standard error แบบ Heteroskedasticity and Autocorrelation Consistent หรืออาจย่อสั้น ๆ ว่า HAC โดยใช้วิธีที่นิยมที่สุดคือ Newey–West Estimator</p>
+<p>Newey–West Estimator (Newey &amp; West, 1987) เป็นวิธีประมาณ Covariance matrix ของ Coefficient ที่ยังคง Consistent แม้ Error term จะมีปัญหา Heteroskedasticity และ Autocorrelation ใน Lags ของตัวเอง วิธีนี้ไม่ได้เปลี่ยนค่า Coefficient ของโมเดล สิ่งที่เปลี่ยนคือ Standard error, T-Statistic และ P-Value เท่านั้น</p>
+<p>ใน OLS ปกติ Covariance matrix คำนวณจาก Independent variables (X) กับ Variance ของ Residual เพียงค่าเดียว โดยสมมติว่า Error ทุกตัวมี Variance เท่ากันและไม่สัมพันธ์กัน</p>
 </section>
 <section id="key-logic" class="level2">
 <h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>

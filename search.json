@@ -9,49 +9,49 @@
   {
     "objectID": "posts/2026-11-29-newey-west-hac/index.html",
     "href": "posts/2026-11-29-newey-west-hac/index.html",
-    "title": "Newey–West Estimator: HAC Correction in Python",
+    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
     "section": "",
-    "text": "What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?"
+    "text": "Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน ผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ"
   },
   {
     "objectID": "posts/2026-11-29-newey-west-hac/index.html#the-problem",
     "href": "posts/2026-11-29-newey-west-hac/index.html#the-problem",
-    "title": "Newey–West Estimator: HAC Correction in Python",
+    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
     "section": "",
-    "text": "What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?"
+    "text": "Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน ผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ"
   },
   {
     "objectID": "posts/2026-11-29-newey-west-hac/index.html#the-model-in-one-picture",
     "href": "posts/2026-11-29-newey-west-hac/index.html#the-model-in-one-picture",
-    "title": "Newey–West Estimator: HAC Correction in Python",
+    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
     "section": "The model in one picture",
-    "text": "The model in one picture\n\n\n\n\n\n\nflowchart LR\n  A[Input data] --&gt; B[Step 1]\n  B --&gt; C[Step 2]\n  C --&gt; D[Output]"
+    "text": "The model in one picture\nเนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ไขปัญหานี้ด้วย Standard error แบบ Heteroskedasticity and Autocorrelation Consistent หรืออาจย่อสั้น ๆ ว่า HAC โดยใช้วิธีที่นิยมที่สุดคือ Newey–West Estimator\nNewey–West Estimator (Newey & West, 1987) เป็นวิธีประมาณ Covariance matrix ของ Coefficient ที่ยังคง Consistent แม้ Error term จะมีปัญหา Heteroskedasticity และ Autocorrelation ใน Lags ของตัวเอง วิธีนี้ไม่ได้เปลี่ยนค่า Coefficient ของโมเดล สิ่งที่เปลี่ยนคือ Standard error, T-Statistic และ P-Value เท่านั้น\nใน OLS ปกติ Covariance matrix คำนวณจาก Independent variables (X) กับ Variance ของ Residual เพียงค่าเดียว โดยสมมติว่า Error ทุกตัวมี Variance เท่ากันและไม่สัมพันธ์กัน"
   },
   {
     "objectID": "posts/2026-11-29-newey-west-hac/index.html#key-logic",
     "href": "posts/2026-11-29-newey-west-hac/index.html#key-logic",
-    "title": "Newey–West Estimator: HAC Correction in Python",
+    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
     "section": "Key logic",
     "text": "Key logic\n\n1. First idea worth understanding\nExplain the reasoning. Use an equation only if it carries the idea:\n\\[\n\\text{PD}_i = \\sigma(s_i)\n\\]\n\n\n2. Second idea\n\n\n3. Third idea\n\n\n\n\n\n\nNoteKey idea\n\n\n\nThe one or two sentences a reader should keep."
   },
   {
     "objectID": "posts/2026-11-29-newey-west-hac/index.html#pitfalls-a-validator-will-raise",
     "href": "posts/2026-11-29-newey-west-hac/index.html#pitfalls-a-validator-will-raise",
-    "title": "Newey–West Estimator: HAC Correction in Python",
+    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
     "section": "Pitfalls a validator will raise",
     "text": "Pitfalls a validator will raise\n\nPitfall 1\nPitfall 2"
   },
   {
     "objectID": "posts/2026-11-29-newey-west-hac/index.html#results",
     "href": "posts/2026-11-29-newey-west-hac/index.html#results",
-    "title": "Newey–West Estimator: HAC Correction in Python",
+    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
     "section": "Results",
     "text": "Results\nCode shown for reference (not executed). Add charts as images: ![Caption](chart.png).\nimport numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(42)\ndef example_function(x: np.ndarray) -&gt; float:\n    \"\"\"One-line description of what this function returns.\"\"\"\n    return float(np.mean(x))"
   },
   {
     "objectID": "posts/2026-11-29-newey-west-hac/index.html#takeaways",
     "href": "posts/2026-11-29-newey-west-hac/index.html#takeaways",
-    "title": "Newey–West Estimator: HAC Correction in Python",
+    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
     "section": "Takeaways",
     "text": "Takeaways\n\nPoint 1\nPoint 2\n\nAll data in this article is synthetic."
   },
@@ -60,7 +60,7 @@
     "href": "blog.html",
     "title": "Credit Risk Diary",
     "section": "",
-    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  StatisticPDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  \n  \n  \n    Sasiwut Chaiyadecha • 29 Nov 2026\n    Newey–West Estimator: HAC Correction in Python\n    แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient\n    Statistic\n  \n\n\n\n  \n  \n  \n  \n    Sasiwut Chaiyadecha • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
+    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  StatisticPDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  \n  \n  \n    Sasiwut Chaiyadecha • 29 Nov 2026\n    Newey–West Estimator: HAC Correction in Python and Excel\n    แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient\n    Statistic\n  \n\n\n\n  \n  \n  \n  \n    Sasiwut Chaiyadecha • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
   },
   {
     "objectID": "about.html",
