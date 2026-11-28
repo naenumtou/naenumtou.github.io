@@ -1,0 +1,100 @@
+[
+  {
+    "objectID": "projects.html",
+    "href": "projects.html",
+    "title": "Projects",
+    "section": "",
+    "text": "Each project is a full, reproducible implementation on GitHub. Edit this page to choose which repositories to feature.\n\n\nNon-Maturity Deposit model\nBehavioural NMD suite for IRRBB / ILAAP: deposit decay, core/non-core split and repricing assumptions.\nView on GitHub →\n\n\nProject title\nOne-line description of the model and the problem it solves.\nView on GitHub →\n\n\nProject title\nOne-line description of the model and the problem it solves.\nView on GitHub →\n\n\n\n\n\n Back to top"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Credit risk models, explained from the logic up",
+    "section": "",
+    "text": "Quantitative credit risk modeller working on IFRS 9 / TFRS 9 — PD, LGD, EAD and ECL frameworks, model development and independent validation. Articles focus on the reasoning behind each model; full end-to-end code is always included.\nRead the blog Projects"
+  },
+  {
+    "objectID": "index.html#latest-articles",
+    "href": "index.html#latest-articles",
+    "title": "Credit risk models, explained from the logic up",
+    "section": "Latest articles",
+    "text": "Latest articles\n\n\n\n\n\n\n\nCalibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n\n4 min\n\n\nPD\n\nCalibration\n\nIFRS 9\n\n\n\nA scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n\n\n\nNov 28, 2026\n\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "Quantitative credit risk modeller based in Thailand, specialising in IFRS 9 / TFRS 9 model development and independent validation across retail, unsecured and deposit portfolios."
+  },
+  {
+    "objectID": "about.html#expertise",
+    "href": "about.html#expertise",
+    "title": "About",
+    "section": "Expertise",
+    "text": "Expertise\n\nProbability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) frameworks, staging and SICR\nIndependent model validation\nBehavioural models for IRRBB / ILAAP"
+  },
+  {
+    "objectID": "about.html#about-this-site",
+    "href": "about.html#about-this-site",
+    "title": "About",
+    "section": "About this site",
+    "text": "About this site\nArticles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise — with complete, reproducible code for every example. All data used is public or synthetic.\nReplace the placeholder LinkedIn and email links above, and add a profile photo by setting image: in this page’s header."
+  },
+  {
+    "objectID": "blog.html",
+    "href": "blog.html",
+    "title": "Blog",
+    "section": "",
+    "text": "Order By\n      Default\n      \n        Title\n      \n      \n        Date - Oldest\n      \n      \n        Date - Newest\n      \n    \n  \n    \n      \n      \n    \n\n\n\n\n\nCalibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n\n\n\nPD\n\nCalibration\n\nIFRS 9\n\n\n\nA scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n\n\n\n\n\nNov 28, 2026\n\n4 min\n\n\n\n\nNo matching items\n Back to top"
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html",
+    "href": "posts/2026-11-pd-calibration/index.html",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "",
+    "text": "A PD scorecard is usually developed on a sample whose default rate differs from the long-run level the bank wants to report — the central tendency (CT). The model ranks borrowers well, but its average PD sits at the sample’s default rate, not at the CT.\nCalibration fixes the level of PD while leaving the ranking untouched. Under IFRS 9 / TFRS 9 this is the step that links a statistical score to a number that drives ECL, so it is also where validators look first."
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html#the-problem",
+    "href": "posts/2026-11-pd-calibration/index.html#the-problem",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "",
+    "text": "A PD scorecard is usually developed on a sample whose default rate differs from the long-run level the bank wants to report — the central tendency (CT). The model ranks borrowers well, but its average PD sits at the sample’s default rate, not at the CT.\nCalibration fixes the level of PD while leaving the ranking untouched. Under IFRS 9 / TFRS 9 this is the step that links a statistical score to a number that drives ECL, so it is also where validators look first."
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html#the-model-in-one-picture",
+    "href": "posts/2026-11-pd-calibration/index.html#the-model-in-one-picture",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "The model in one picture",
+    "text": "The model in one picture\n\n\n\n\n\nflowchart LR\n  A[Development sample] --&gt; B[Logistic score&lt;br/&gt;log-odds per borrower]\n  B --&gt; C{Calibration}\n  D[Central tendency&lt;br/&gt;long-run default rate] --&gt; C\n  C --&gt; E[Calibrated PD]\n  E --&gt; F[Rating grades / ECL]"
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html#key-logic",
+    "href": "posts/2026-11-pd-calibration/index.html#key-logic",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "Key logic",
+    "text": "Key logic\n\n1. Ranking and level are separable\nA logistic model produces a log-odds score \\(s_i\\) for each borrower, and \\(\\text{PD}_i = \\sigma(s_i)\\). Adding a constant \\(\\delta\\) to every score,\n\\[\n\\text{PD}_i^{\\text{cal}} = \\sigma(s_i + \\delta),\n\\]\nmoves every PD in the same direction while preserving rank order — so discriminatory power (AUC, Gini) is unchanged. That is the whole argument for an intercept shift.\n\n\n2. The quick approximation\nIf the sample default rate is \\(\\bar{p}\\) and the target is CT, the classical prior-correction shift is\n\\[\n\\delta \\approx \\text{logit}(\\text{CT}) - \\text{logit}(\\bar{p}).\n\\]\nIt is exact only when every borrower has the same PD. With a spread of PDs, the mean of \\(\\sigma(s_i + \\delta)\\) does not land exactly on CT, because \\(\\sigma\\) is non-linear.\n\n\n3. The exact solution is a one-dimensional root find\nSolve for \\(\\delta\\) such that\n\\[\n\\frac{1}{n}\\sum_{i=1}^{n} \\sigma(s_i + \\delta) = \\text{CT}.\n\\]\nThe left side is strictly increasing in \\(\\delta\\), so a bracketing root finder converges reliably.\n\n\n\n\n\n\nTipWhat to remember\n\n\n\nCalibration changes the level, not the ranking. Use the approximation to understand the shift; use the root find to report the number."
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html#pitfalls-a-validator-will-raise",
+    "href": "posts/2026-11-pd-calibration/index.html#pitfalls-a-validator-will-raise",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "Pitfalls a validator will raise",
+    "text": "Pitfalls a validator will raise\n\nCalibrating to the wrong population. The mean PD should match CT on the portfolio you apply the model to, not on the development sample.\nCT window too short. A CT taken from a benign period understates through-the-cycle risk; document why the window covers a full cycle.\nCalibrating per grade after the fact. Adjusting grades individually can break monotonicity — check that calibrated PD still rises with risk grade.\nForgetting the ECL overlay. The calibrated PD is through-the-cycle; forward-looking adjustment for IFRS 9 is a separate step."
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html#results",
+    "href": "posts/2026-11-pd-calibration/index.html#results",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "Results",
+    "text": "Results\n\n\nShow code\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom scipy.optimize import brentq\nfrom scipy.special import expit, logit\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import roc_auc_score\n\nrng = np.random.default_rng(42)\n\n\ndef simulate_portfolio(n: int, base_rate: float, rng: np.random.Generator) -&gt; pd.DataFrame:\n    \"\"\"Simulate a synthetic retail portfolio with three risk drivers and a default flag.\"\"\"\n    x = rng.normal(size=(n, 3))\n    true_score = logit(base_rate) + x @ np.array([0.9, -0.6, 0.4])\n    default = rng.binomial(1, expit(true_score))\n    return pd.DataFrame(x, columns=[\"dti\", \"tenure\", \"utilisation\"]).assign(default=default)\n\n\ndef fit_score(df: pd.DataFrame) -&gt; np.ndarray:\n    \"\"\"Fit a logistic scorecard and return log-odds scores.\"\"\"\n    features = [\"dti\", \"tenure\", \"utilisation\"]\n    model = LogisticRegression().fit(df[features], df[\"default\"])\n    return model.decision_function(df[features])\n\n\ndef shift_approx(scores: np.ndarray, target: float) -&gt; float:\n    \"\"\"Prior-correction intercept shift: logit(target) - logit(mean PD).\"\"\"\n    return logit(target) - logit(expit(scores).mean())\n\n\ndef shift_exact(scores: np.ndarray, target: float) -&gt; float:\n    \"\"\"Exact intercept shift so that mean calibrated PD equals the target.\"\"\"\n    return brentq(lambda d: expit(scores + d).mean() - target, -20, 20)\n\n\n\n\nShow code\nCT = 0.035  # long-run central tendency\n\ndev = simulate_portfolio(20_000, base_rate=0.08, rng=rng)\nscores = fit_score(dev)\n\nd_approx = shift_approx(scores, CT)\nd_exact = shift_exact(scores, CT)\n\nsummary = pd.DataFrame({\n    \"Method\": [\"Uncalibrated\", \"Approximate shift\", \"Exact shift\"],\n    \"Shift (δ)\": [0.0, d_approx, d_exact],\n    \"Mean PD\": [expit(scores).mean(), expit(scores + d_approx).mean(), expit(scores + d_exact).mean()],\n    \"AUC\": [roc_auc_score(dev[\"default\"], scores + d) for d in (0.0, d_approx, d_exact)],\n})\nsummary.style.format({\"Shift (δ)\": \"{:.4f}\", \"Mean PD\": \"{:.2%}\", \"AUC\": \"{:.4f}\"}).hide(axis=\"index\")\n\n\n\n\n\n\n\nMethod\nShift (δ)\nMean PD\nAUC\n\n\n\n\nUncalibrated\n0.0000\n12.07%\n0.7749\n\n\nApproximate shift\n-1.3309\n3.98%\n0.7749\n\n\nExact shift\n-1.4723\n3.50%\n0.7749\n\n\n\n\n\nThe AUC is identical in every row — calibration did not change the ranking. The approximate shift misses the target slightly; the exact shift lands on it.\n\n\nShow code\nfig, ax = plt.subplots(figsize=(7, 3.8))\nbins = np.linspace(0, 0.4, 60)\nax.hist(expit(scores), bins=bins, alpha=0.55, label=\"Uncalibrated\")\nax.hist(expit(scores + d_exact), bins=bins, alpha=0.55, label=\"Calibrated (exact)\")\nax.axvline(CT, linestyle=\"--\", linewidth=1, color=\"black\", label=\"Central tendency\")\nax.set_xlabel(\"PD\")\nax.set_ylabel(\"Borrowers\")\nax.legend(frameon=False)\nax.spines[[\"top\", \"right\"]].set_visible(False)\nfig.tight_layout()\nfig.savefig(\"thumbnail.png\", dpi=150)\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: PD distribution before and after calibration to a 3.5% central tendency."
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html#takeaways",
+    "href": "posts/2026-11-pd-calibration/index.html#takeaways",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nAn intercept shift moves PD to the central tendency without changing discriminatory power.\nThe logit-difference formula is a good approximation; a root find gives the exact shift for reporting.\nMost validation findings in this step are about which CT and which population — not the arithmetic.\n\nAll data in this article is synthetic."
+  }
+]

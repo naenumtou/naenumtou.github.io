@@ -1,0 +1,25 @@
+/* Readable article width */
+main.content { max-width: 760px; }
+
+/* Home hero */
+.hero { padding: 2.5rem 0 1.5rem; }
+.hero h1 { font-size: 2.2rem; margin-bottom: 0.5rem; }
+.hero p.lead { font-size: 1.15rem; opacity: 0.85; }
+
+/* Listing cards */
+.quarto-listing-category .category,
+.listing-categories .listing-category {
+  border-radius: 999px;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.6rem;
+}
+
+/* Project cards */
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.project-card { border: 1px solid rgba(127,127,127,0.25); border-radius: 0.5rem; padding: 1rem 1.1rem; }
+.project-card h3 { font-size: 1.05rem; margin: 0 0 0.4rem; }
+.project-card p { font-size: 0.92rem; margin: 0 0 0.6rem; opacity: 0.85; }
+.project-card a { font-size: 0.88rem; }
+
+/* Equations scroll on small screens instead of overflowing */
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
