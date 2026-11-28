@@ -46,7 +46,7 @@
     "href": "blog.html",
     "title": "Blog",
     "section": "",
-    "text": "Order By\n      Default\n      \n        Title\n      \n      \n        Date - Oldest\n      \n      \n        Date - Newest\n      \n    \n  \n    \n      \n      \n    \n\n\n\n\n\nCalibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n\n\n\nPD\n\nCalibration\n\nIFRS 9\n\n\n\nA scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n\n\n\n\n\nNov 28, 2026\n\n4 min\n\n\n\n\nNo matching items\n Back to top"
+    "text": "Order By\n      Default\n      \n        Title\n      \n      \n        Date - Oldest\n      \n      \n        Date - Newest\n      \n    \n  \n    \n      \n      \n    \n\n\n\n\n\nCalibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n\n\n\nPD\n\nCalibration\n\nIFRS 9\n\n\n\n\nA scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n\n\n\n\n\n\nNov 28, 2026\n\n4 min\n\n\n\n\nNo matching items\n Back to top"
   },
   {
     "objectID": "posts/2026-11-pd-calibration/index.html",
@@ -67,7 +67,7 @@
     "href": "posts/2026-11-pd-calibration/index.html#the-model-in-one-picture",
     "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
     "section": "The model in one picture",
-    "text": "The model in one picture\n\n\n\n\n\nflowchart LR\n  A[Development sample] --&gt; B[Logistic score&lt;br/&gt;log-odds per borrower]\n  B --&gt; C{Calibration}\n  D[Central tendency&lt;br/&gt;long-run default rate] --&gt; C\n  C --&gt; E[Calibrated PD]\n  E --&gt; F[Rating grades / ECL]"
+    "text": "The model in one picture\n\n\n\n\n\n\nflowchart LR\n  A[Development sample] --&gt; B[Logistic score&lt;br/&gt;log-odds per borrower]\n  B --&gt; C{Calibration}\n  D[Central tendency&lt;br/&gt;long-run default rate] --&gt; C\n  C --&gt; E[Calibrated PD]\n  E --&gt; F[Rating grades / ECL]"
   },
   {
     "objectID": "posts/2026-11-pd-calibration/index.html#key-logic",

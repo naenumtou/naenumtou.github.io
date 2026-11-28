@@ -9,8 +9,8 @@
 <link>https://naenumtou.github.io/blog.html</link>
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Articles on IFRS 9 / TFRS 9 credit risk modelling — model logic first, full code included.</description>
-<generator>quarto-1.8.26</generator>
-<lastBuildDate>Fri, 27 Nov 2026 17:00:00 GMT</lastBuildDate>
+<generator>quarto-1.11.9</generator>
+<lastBuildDate>Sat, 28 Nov 2026 00:00:00 GMT</lastBuildDate>
 <item>
   <title>Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough</title>
   <dc:creator>naenumtou </dc:creator>
@@ -34,6 +34,7 @@
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
+
 <pre class="mermaid mermaid-js">flowchart LR
   A[Development sample] --&gt; B[Logistic score&lt;br/&gt;log-odds per borrower]
   B --&gt; C{Calibration}
@@ -541,7 +542,7 @@ Figure&nbsp;1: PD distribution before and after calibration to a 3.5% central te
   <category>Calibration</category>
   <category>IFRS 9</category>
   <guid>https://naenumtou.github.io/posts/2026-11-pd-calibration/</guid>
-  <pubDate>Fri, 27 Nov 2026 17:00:00 GMT</pubDate>
+  <pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/2026-11-pd-calibration/thumbnail.png" medium="image" type="image/png" height="78" width="144"/>
 </item>
 </channel>
