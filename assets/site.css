@@ -426,3 +426,7 @@ body.quarto-dark .quarto-color-scheme-toggle .bi::before { --icon: url("data:ima
 .project-card h3 { min-height: calc(3 * 28px); align-self: start; }
 .project-card > p:last-child { align-self: end; margin-top: 4px !important; }
 @media (max-width: 640px) { .project-card h3 { min-height: 0; } }
+
+/* Static cover images (front matter: cover-image) — same picture in both themes */
+.cover-static img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover-static { background: var(--bg-subtle); }

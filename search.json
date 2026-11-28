@@ -53,7 +53,7 @@
     "href": "blog.html",
     "title": "Credit Risk Diary",
     "section": "",
-    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  PDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  \n    LengYi  • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
+    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  PDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  \n  \n  \n    LengYi  • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
   },
   {
     "objectID": "posts/2026-11-pd-calibration/index.html",
