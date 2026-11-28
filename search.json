@@ -4,7 +4,7 @@
     "href": "projects.html",
     "title": "Projects",
     "section": "",
-    "text": "Projects\nSelected open-source credit and market risk model implementations.\n\nEach project is a full, reproducible implementation on GitHub. Edit this page to choose which repositories to feature.\n\n\nNon-Maturity Deposit model\nBehavioural NMD suite for IRRBB / ILAAP: deposit decay, core/non-core split and repricing assumptions.\nView on GitHub →\n\n\nProject title\nOne-line description of the model and the problem it solves.\nView on GitHub →\n\n\nProject title\nOne-line description of the model and the problem it solves.\nView on GitHub →"
+    "text": "Projects\nA curated collection of open-source risk models, from methodology to code, bridging quantitative theory and implementation.\n\nEvery project is a complete, end-to-end implementation, with code, documentation and notebooks openly available on GitHub.\n\n\nNon-Maturity Deposit model\nBehavioural NMD suite for IRRBB / ILAAP: deposit decay, core/non-core split and repricing assumptions.\nView on GitHub →\n\n\nProject title\nOne-line description of the model and the problem it solves.\nView on GitHub →\n\n\nProject title\nOne-line description of the model and the problem it solves.\nView on GitHub →"
   },
   {
     "objectID": "index.html",
