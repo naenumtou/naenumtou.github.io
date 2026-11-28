@@ -131,7 +131,6 @@
   }
 
   function initArticle() {
-    const th = (document.documentElement.lang || "").startsWith("th");
     if (!document.body.classList.contains("post-page")) return;
     const content = document.querySelector("main.content");
     if (!content) return;
@@ -144,7 +143,7 @@
     const words = text.replace(/[\u0E00-\u0E7F]/g, " ").trim().split(/\s+/).length;
     // ~230 English words/min; Thai ~ 1000 characters/min
     const minutes = Math.max(1, Math.round(words / 230 + thaiChars / 1000));
-    document.querySelectorAll("[data-read-time]").forEach((el) => { el.textContent = th ? `อ่าน ${minutes} นาที` : `${minutes} min read`; });
+    document.querySelectorAll("[data-read-time]").forEach((el) => { el.textContent = `${minutes} min read`; });
 
     // progress bar
     const bar = document.createElement("div");
