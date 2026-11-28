@@ -372,3 +372,25 @@ body.quarto-dark .quarto-color-scheme-toggle .bi::before { --icon: url("data:ima
 .about-photo { margin-left: auto !important; margin-right: auto !important; }
 .about-left .quarto-figure, .about-left figure, .about-left p:has(> .about-photo), .about-left p:has(> img) { text-align: center; }
 .about-links p { justify-content: center; }
+
+/* ---------- Standard page header (Blog, Projects, About) ----------
+   Same container, same top offset and same title style on every page,
+   so the first line starts at exactly the same place. */
+.std-page #title-block-header, .std-page .quarto-title-banner { display: none; }
+.std-page #quarto-content { max-width: var(--container-max) !important; margin-left: auto; margin-right: auto; padding: 0 32px !important; }
+.std-page main.content { padding-top: 0 !important; margin-top: 0 !important; }
+.std-page main.content > :first-child { margin-top: 0 !important; }
+.page-head { padding-block: 64px 48px; }
+.page-head p { margin: 0; }
+.page-title, .about-title { display: block; font-size: 48px; line-height: 60px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); margin: 0; }
+.page-lead { display: block; margin-top: 16px !important; font-size: 20px; line-height: 30px; color: var(--ink-secondary); max-width: 760px; }
+.std-page .about-grid { padding-top: 64px; }
+.std-page .about-title { margin-bottom: 32px; }
+@media (max-width: 860px) {
+  .std-page #quarto-content { padding: 0 16px !important; }
+  .page-head { padding-block: 40px 32px; }
+  .std-page .about-grid { padding-top: 40px; }
+  .page-title, .about-title { font-size: 36px; line-height: 44px; }
+  .std-page .about-title { margin-bottom: 24px; }
+  .page-lead { font-size: 18px; line-height: 28px; }
+}

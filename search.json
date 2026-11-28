@@ -4,7 +4,7 @@
     "href": "projects.html",
     "title": "Projects",
     "section": "",
-    "text": "Each project is a full, reproducible implementation on GitHub. Edit this page to choose which repositories to feature.\n\n\nNon-Maturity Deposit model\nBehavioural NMD suite for IRRBB / ILAAP: deposit decay, core/non-core split and repricing assumptions.\nView on GitHub →\n\n\nProject title\nOne-line description of the model and the problem it solves.\nView on GitHub →\n\n\nProject title\nOne-line description of the model and the problem it solves.\nView on GitHub →"
+    "text": "Projects\nSelected open-source credit and market risk model implementations.\n\nEach project is a full, reproducible implementation on GitHub. Edit this page to choose which repositories to feature.\n\n\nNon-Maturity Deposit model\nBehavioural NMD suite for IRRBB / ILAAP: deposit decay, core/non-core split and repricing assumptions.\nView on GitHub →\n\n\nProject title\nOne-line description of the model and the problem it solves.\nView on GitHub →\n\n\nProject title\nOne-line description of the model and the problem it solves.\nView on GitHub →"
   },
   {
     "objectID": "index.html",
@@ -51,9 +51,9 @@
   {
     "objectID": "blog.html",
     "href": "blog.html",
-    "title": "Notes on credit risk modelling",
+    "title": "naenumtou",
     "section": "",
-    "text": "The blog\n\nNotes on credit risk modelling\nKey logic first, end-to-end code always included. Filter by topic below.\n\n\n\n\n\n  View all\n  PDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  \n    LengYi  • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
+    "text": "Blog\nNotes on credit risk modelling — key logic first, end-to-end code always included. Filter by topic below.\n\n\n\n\n  View all\n  PDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  \n    LengYi  • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
   },
   {
     "objectID": "posts/2026-11-pd-calibration/index.html",
