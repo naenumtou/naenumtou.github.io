@@ -1,0 +1,167 @@
+/* naenumtou Blog — small site behaviours (no dependencies).
+   1. Chart-motif covers: any element with data-cover="<motif>" data-tone="<tone>"
+      gets an inline SVG drawn with token classes, so it re-colours with the theme.
+   2. Topic filter tabs on post grids.
+   3. Article page: reading time, reading-progress bar, author card. */
+(function () {
+  "use strict";
+
+  const TONE = { brand: "", blue: "b", pink: "p", green: "g", orange: "o" };
+
+  function grid() {
+    let s = "";
+    for (let x = 50; x < 800; x += 50) s += `<path class="cv-grid" d="M${x} 0V500"/>`;
+    for (let y = 50; y < 500; y += 50) s += `<path class="cv-grid" d="M0 ${y}H800"/>`;
+    return s;
+  }
+
+  function normalPath(mu, sd, height, base) {
+    let d = `M0 ${base}`;
+    for (let x = 0; x <= 800; x += 20) {
+      const z = (x - mu) / sd;
+      d += `L${x} ${(base - height * Math.exp(-0.5 * z * z)).toFixed(1)}`;
+    }
+    return d;
+  }
+
+  const MOTIFS = {
+    // Two PD distributions and a dashed target line (calibration, scoring).
+    histogram(t) {
+      let bars = "";
+      for (let i = 0; i < 16; i++) {
+        const x = 90 + i * 40;
+        const h1 = 300 * Math.exp(-0.5 * ((i - 4) / 2.2) ** 2);
+        const h2 = 220 * Math.exp(-0.5 * ((i - 8) / 3.2) ** 2);
+        bars += `<rect class="cv-fill ${t}" x="${x}" y="${440 - h2}" width="32" height="${h2}" rx="6" opacity=".35"/>`;
+        bars += `<rect class="cv-fill" x="${x + 4}" y="${440 - h1}" width="24" height="${h1}" rx="6" opacity=".85"/>`;
+      }
+      return bars + `<path class="cv-line k" d="M300 80V440" stroke-dasharray="8 10"/>`;
+    },
+    // Survival / hazard step curve (lifetime PD, workout LGD).
+    survival(t) {
+      let d = "M80 90", y = 90, x = 80;
+      const drops = [18, 34, 46, 40, 30, 24, 20, 16, 12, 10, 8, 6];
+      drops.forEach((dy) => { x += 52; d += `H${x}`; y += dy; d += `V${y}`; });
+      d += "H760";
+      return `<path class="cv-soft" d="${d}V440H80Z"/><path class="cv-line ${t}" d="${d}"/>` +
+        `<path class="cv-line" d="M80 90 C 300 160, 420 300, 760 330" opacity=".55" stroke-dasharray="10 12"/>`;
+    },
+    // ROC curves against the diagonal (validation).
+    roc(t) {
+      return `<path class="cv-line p" d="M120 420 L680 80" stroke-dasharray="10 12" opacity=".6"/>` +
+        `<path class="cv-line" d="M120 420 C 150 200, 260 110, 680 80"/>` +
+        `<path class="cv-line ${t || "b"}" d="M120 420 C 190 260, 330 150, 680 80"/>` +
+        `<rect class="cv-card" x="500" y="300" width="200" height="90" rx="16"/>` +
+        `<rect class="cv-fill" x="524" y="326" width="110" height="14" rx="7"/>` +
+        `<rect class="cv-soft" x="524" y="354" width="150" height="12" rx="6"/>`;
+    },
+    // Stacked balance decay (NMD, prepayment, EAD amortisation).
+    decay(t) {
+      return [[160, 140, 0.25], [260, 110, 0.45], [340, 80, 0.85]].map(([base, amp, op], i) => {
+        let d = `M0 ${base}`;
+        for (let x = 0; x <= 800; x += 20) d += `L${x} ${(base + (x / 800) * (220 - i * 40) + amp * 0.3 * Math.sin(x / 90 + i)).toFixed(1)}`;
+        return `<path class="cv-fill ${t}" d="${d}L800 500L0 500Z" opacity="${op}"/>`;
+      }).join("");
+    },
+    // Transition / correlation heatmap (staging, migration matrices).
+    heatmap(t) {
+      let s = "";
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+        const v = Math.max(0.08, 1 - Math.abs(r - c) * 0.32);
+        s += `<rect class="cv-fill ${r === c ? "" : t}" x="${190 + c * 72}" y="${40 + r * 72}" width="64" height="64" rx="10" opacity="${v.toFixed(2)}"/>`;
+      }
+      return s;
+    },
+    // Predicted vs observed points along the 45-degree line (calibration tests).
+    calibration(t) {
+      let s = `<path class="cv-line k" d="M120 420L680 80" stroke-dasharray="8 10"/>`;
+      for (let i = 0; i < 9; i++) {
+        const x = 150 + i * 62, y = 400 - i * 38 + (i % 2 ? 22 : -18);
+        s += `<circle class="cv-fill ${t}" cx="${x}" cy="${y}" r="14"/>`;
+      }
+      return s;
+    },
+    // Code editor card (Python, tooling, workflow).
+    code() {
+      return `<rect class="cv-card" x="140" y="90" width="520" height="320" rx="24"/>` +
+        `<rect class="cv-fill" x="180" y="140" width="200" height="16" rx="8"/>` +
+        `<rect class="cv-fill g" x="180" y="180" width="300" height="16" rx="8"/>` +
+        `<rect class="cv-fill b" x="220" y="220" width="140" height="16" rx="8"/>` +
+        `<rect class="cv-soft" x="220" y="260" width="240" height="16" rx="8"/>` +
+        `<rect class="cv-fill g" x="180" y="300" width="180" height="16" rx="8"/>` +
+        `<rect class="cv-soft" x="180" y="340" width="280" height="16" rx="8"/>`;
+    },
+    // Generic trend lines (fallback).
+    lines(t) {
+      return `<path class="cv-soft" d="${normalPath(400, 140, 260, 440)}L800 440L0 440Z"/>` +
+        `<path class="cv-line ${t}" d="${normalPath(330, 110, 300, 440)}"/>` +
+        `<path class="cv-line" d="${normalPath(470, 150, 220, 440)}"/>`;
+    },
+  };
+
+  function drawCovers(root) {
+    root.querySelectorAll("[data-cover]").forEach((el) => {
+      if (el.dataset.drawn) return;
+      const motif = MOTIFS[el.dataset.cover] ? el.dataset.cover : "lines";
+      const toneName = el.dataset.tone in TONE ? el.dataset.tone : "brand";
+      const t = TONE[toneName];
+      const bg = toneName === "brand" ? "cv-bg" : `cv-bg ${toneName}`;
+      const align = el.classList.contains("article-cover") ? "xMidYMax" : "xMidYMid";
+      el.innerHTML = `<svg viewBox="0 0 800 500" preserveAspectRatio="${align} slice" aria-hidden="true">` +
+        `<rect class="${bg}" width="800" height="500"/>${grid()}${MOTIFS[motif](t)}</svg>`;
+      el.dataset.drawn = "1";
+    });
+  }
+
+  function initTabs() {
+    document.querySelectorAll("[data-filter-tabs]").forEach((tabs) => {
+      const target = document.getElementById(tabs.dataset.filterTabs);
+      if (!target) return;
+      tabs.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab");
+        if (!btn) return;
+        tabs.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+        const key = btn.dataset.tag;
+        target.querySelectorAll(".post-card").forEach((card) => {
+          const tags = (card.dataset.tags || "").split("|");
+          card.hidden = key !== "all" && !tags.includes(key);
+        });
+      });
+    });
+  }
+
+  function initArticle() {
+    if (!document.body.classList.contains("post-page")) return;
+    const content = document.querySelector("main.content");
+    if (!content) return;
+
+    // reading time (prose only, excluding code)
+    const clone = content.cloneNode(true);
+    clone.querySelectorAll("pre, .sourceCode, #title-block-header, script").forEach((n) => n.remove());
+    const words = clone.textContent.trim().split(/\s+/).length;
+    const minutes = Math.max(1, Math.round(words / 230));
+    document.querySelectorAll("[data-read-time]").forEach((el) => { el.textContent = `${minutes} min read`; });
+
+    // progress bar
+    const bar = document.createElement("div");
+    bar.className = "progress-bar-read";
+    document.body.appendChild(bar);
+    const onScroll = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      bar.style.width = `${max > 0 ? (h.scrollTop / max) * 100 : 0}%`;
+    };
+    document.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    // author card at the end of the article
+    const tpl = document.getElementById("author-card-template");
+    if (tpl) content.appendChild(tpl.content.cloneNode(true));
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    drawCovers(document);
+    initTabs();
+    initArticle();
+  });
+})();

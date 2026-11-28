@@ -1,0 +1,106 @@
+/* naenumtou Blog design tokens (from the design system tokens.css).
+   Light on :root, dark on body.quarto-dark (Quarto's dark-mode class). */
+:root, [data-theme="light"] {
+  --bg: #ffffff; /* Page background. */
+  --bg-subtle: #f9fafb; /* Alternate sections (newsletter band, footer), code-block chrome. */
+  --surface: #ffffff; /* Raised surfaces: dropdowns, the floating TOC, toasts. */
+  --surface-muted: #f2f4f7; /* Inline code background, input fills, image placeholders. */
+  --border: #eaecf0; /* Hairline dividers, card outlines, table rules. */
+  --border-strong: #d0d5dd; /* Input and secondary-button outlines. Decorative strength (≈1.5:1): every control it outlines also carries a text label or icon. */
+  --ink: #101828; /* Headings and primary text on bg / bg-subtle / surface. */
+  --ink-secondary: #475467; /* Body copy, excerpts, nav links on bg. */
+  --ink-tertiary: #667085; /* Meta text: dates, read time, captions. Min 14px. */
+  --brand: #7f56d9; /* Brand fill: primary button, active dots, cover blocks. */
+  --brand-strong: #6941c6; /* Brand as TEXT on bg: category eyebrow, links, active TOC item. */
+  --brand-hover: #6941c6; /* Primary button hover. */
+  --brand-subtle: #f9f5ff; /* Tinted fills: brand badge, selected nav pill, blockquote ground. */
+  --brand-border: #e9d7fe; /* Border of brand-subtle elements. */
+  --on-brand: #ffffff; /* Text on brand / brand-hover fills. */
+  --focus: #9e77ed; /* Focus ring (4px, 3:1 against bg in both themes). */
+  --blue-bg: #eff8ff; /* Badge ground — topic: Modeling / PD. */
+  --blue-ink: #175cd3; /* Badge text on blue-bg. */
+  --pink-bg: #fdf2fa; /* Badge ground — topic: Validation. */
+  --pink-ink: #c11574; /* Badge text on pink-bg. */
+  --green-bg: #ecfdf3; /* Badge ground — topic: Python / Tools. Also success callout. */
+  --green-ink: #067647; /* Badge text on green-bg. */
+  --orange-bg: #fef6ee; /* Badge ground — topic: Regulation / TFRS 9. Also warning callout. */
+  --orange-ink: #b93815; /* Badge text on orange-bg. */
+  --code-bg: #0c111d; /* Fenced code-block ground (dark in both themes). */
+  --code-ink: #e4e7ec; /* Default code text on code-bg. */
+  --code-keyword: #d6bbfb; /* Syntax: keywords. */
+  --code-string: #75e0a7; /* Syntax: strings. */
+  --code-number: #fdb022; /* Syntax: numbers. */
+  --code-comment: #8a94a6; /* Syntax: comments. */
+  --code-func: #84caff; /* Syntax: function names. */
+  --shadow-xs: 0 1px 2px rgba(16,24,40,0.05); /* Buttons, inputs. */
+  --shadow-lg: 0 12px 16px -4px rgba(16,24,40,0.08), 0 4px 6px -2px rgba(16,24,40,0.03); /* Hovered post card cover, dropdowns. */
+}
+body.quarto-dark {
+  --bg: #0c111d;
+  --bg-subtle: #111622;
+  --surface: #161b26;
+  --surface-muted: #1f242f;
+  --border: #1f242f;
+  --border-strong: #333741;
+  --ink: #f5f5f6;
+  --ink-secondary: #a3a6ad;
+  --ink-tertiary: #85888e;
+  --brand: #7f56d9;
+  --brand-strong: #b692f6;
+  --brand-hover: #6941c6;
+  --brand-subtle: #2c1c5f;
+  --brand-border: #53389e;
+  --on-brand: #ffffff;
+  --focus: #9e77ed;
+  --blue-bg: #102a56;
+  --blue-ink: #84caff;
+  --pink-bg: #4e0d30;
+  --pink-ink: #faa7e0;
+  --green-bg: #053321;
+  --green-ink: #75e0a7;
+  --orange-bg: #511c10;
+  --orange-ink: #f7b27a;
+  --code-bg: #0a0d14;
+  --code-ink: #e4e7ec;
+  --code-keyword: #d6bbfb;
+  --code-string: #75e0a7;
+  --code-number: #fdb022;
+  --code-comment: #8a94a6;
+  --code-func: #84caff;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 16px -4px rgba(0,0,0,0.5), 0 4px 6px -2px rgba(0,0,0,0.3);
+}
+:root {
+  --space-1: 4px; /* Icon-to-text gap. */
+  --space-2: 8px; /* Badge row gap, meta separators. */
+  --space-3: 12px; /* Card internal stack (eyebrow→title→excerpt). */
+  --space-4: 16px; /* Button padding-x, small gaps. */
+  --space-6: 24px; /* Card-to-meta, paragraph spacing in article. */
+  --space-8: 32px; /* Grid gutter between post cards. */
+  --space-12: 48px; /* Space between article sections; card row gap. */
+  --space-16: 64px; /* Section padding on mobile. */
+  --space-24: 96px; /* Section padding on desktop (hero, recent posts). */
+  --radius-sm: 6px; /* Inline code, small tags. */
+  --radius-md: 8px; /* Buttons, inputs, nav pills. */
+  --radius-lg: 12px; /* Code blocks, callouts, TOC panel. */
+  --radius-xl: 16px; /* Post-card cover images. */
+  --radius-2xl: 24px; /* Featured cover, newsletter band. */
+  --radius-full: 9999px; /* Badges, avatars, theme toggle. */
+  --container-max: 1280px; /* Outer page width. */
+  --prose-max: 720px; /* Article measure. */
+  --font-sans: Inter, "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-display-xl: 600 60px/72px var(--font-sans); /* Blog home hero only. */
+  --text-display-lg: 600 48px/60px var(--font-sans); /* Article title (desktop). */
+  --text-display-md: 600 36px/44px var(--font-sans); /* Section headings on home; article title on mobile. */
+  --text-display-sm: 600 30px/38px var(--font-sans); /* Article H2. */
+  --text-display-xs: 600 24px/32px var(--font-sans); /* Featured-post title, article H3. */
+  --text-text-xl: 400 20px/30px var(--font-sans); /* Hero subtitle, article lead. */
+  --text-text-lg-semibold: 600 18px/28px var(--font-sans); /* Post-card title. */
+  --text-article-body: 400 18px/30px var(--font-sans); /* Article prose, max 720px measure. */
+  --text-text-md: 400 16px/24px var(--font-sans); /* Card excerpt, UI body. */
+  --text-text-sm-semibold: 600 14px/20px var(--font-sans); /* Category eyebrow (brand-strong), author name, buttons. */
+  --text-text-sm: 400 14px/20px var(--font-sans); /* Meta, TOC links. */
+  --text-text-xs-medium: 500 12px/18px var(--font-sans); /* Badges only. */
+  --text-code: 400 14px/22px var(--font-mono); /* Code blocks and inline code. */
+}

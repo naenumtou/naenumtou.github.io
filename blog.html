@@ -6,9 +6,8 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Articles on IFRS 9 / TFRS 9 credit risk modelling — model logic first, full code included.">
 
-<title>Blog – naenumtou</title>
+<title>Blog — naenumtou – naenumtou</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -47,14 +46,14 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-e5b9e190f78b3c909c21e61c66f8c11c.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-50b9378fd883a6b35acad759f4fd28e1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-e5b9e190f78b3c909c21e61c66f8c11c.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-8737b223582a453859b70eee8c58344c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-6b6dd29962066214694b66721eb5b84c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-8737b223582a453859b70eee8c58344c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -84,20 +83,20 @@ ul.task-list li input[type="checkbox"] {
 <script>
 
   window.document.addEventListener("DOMContentLoaded", function (_event) {
-    const listingTargetEl = window.document.querySelector('#listing-listing .list');
+    const listingTargetEl = window.document.querySelector('#listing-blog-posts .list');
     if (!listingTargetEl) {
       // No listing discovered, do not attach.
       return; 
     }
 
     const options = {
-      valueNames: ['listing-date','listing-title','listing-description','listing-categories','listing-reading-time',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      valueNames: ['listing-title','listing-description','listing-date','listing-author','listing-categories','listing-path','listing-cover','listing-tone',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-date-modified-sort'] },{ data: ['listing-file-modified-sort'] },{ data: ['listing-reading-time-sort'] },{ data: ['listing-word-count-sort'] }],
       
-      searchColumns: ["listing-date","listing-title","listing-author","listing-image","listing-description","listing-categories"],
+      searchColumns: ["listing-project","listing-execute","listing-website","listing-format","listing-resources","listing-engines","listing-language","listing-freeze","listing-author","listing-date-format","listing-body-classes","listing-toc-location","listing-toc-title","listing-title-block-banner","listing-template-partials","listing-code-fold","listing-code-summary","listing-code-tools","listing-citation","listing-include-after-body","listing-title","listing-description","listing-date","listing-categories","listing-cover","listing-tone","listing-image","listing-path","listing-outputHref","listing-date-modified","listing-filename","listing-file-modified","listing-reading-time","listing-word-count"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
-    window['quarto-listings']['listing-listing'] = new List('listing-listing', options);
+    window['quarto-listings']['listing-blog-posts'] = new List('listing-blog-posts', options);
 
     if (window['quarto-listing-loaded']) {
       window['quarto-listing-loaded']();
@@ -136,13 +135,13 @@ window.Quarto = {
 };
 </script>
 
-<link rel="stylesheet" href="assets/styles.css">
-<link rel="alternate" type="application/rss+xml" title="naenumtou" href="blog.xml" data-external="1"><meta property="og:title" content="Blog – naenumtou">
-<meta property="og:description" content="Articles on IFRS 9 / TFRS 9 credit risk modelling — model logic first, full code included.">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" type="application/rss+xml" title="naenumtou" href="blog.xml" data-external="1"><meta property="og:title" content="Blog — naenumtou">
 <meta property="og:site_name" content="naenumtou">
 </head>
 
-<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed listing-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -325,10 +324,14 @@ window.Quarto = {
   </script>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+  <header id="quarto-header" class="headroom fixed-top">
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./assets/logo.svg" alt="naenumtou logo" class="navbar-logo light-content">
+    <img src="./assets/logo.svg" alt="naenumtou logo" class="navbar-logo dark-content">
+    </a>
     <a class="navbar-brand" href="./index.html">
     <span class="navbar-title">naenumtou</span>
     </a>
@@ -358,7 +361,7 @@ window.Quarto = {
 <span class="menu-text"></span></a>
   </li>  
   <li class="nav-item compact">
-    <a class="nav-link" href="./blog.xml"> <i class="bi bi-rss" role="img" aria-label="RSS">
+    <a class="nav-link" href="./blog.xml"> <i class="bi bi-rss" role="img" aria-label="RSS feed">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -372,101 +375,51 @@ window.Quarto = {
     </nav>
 </header>
 <!-- content -->
-<header id="title-block-header" class="quarto-title-block default page-columns page-full">
-  <div class="quarto-title-banner page-columns page-full">
-    <div class="quarto-title column-page-left">
-      <h1 class="title">Blog</h1>
-                  <div>
-        <div class="description">
-          Articles on IFRS 9 / TFRS 9 credit risk modelling — model logic first, full code included.
-        </div>
-      </div>
-                </div>
-  </div>
-    
-  
-  <div class="quarto-title-meta column-page-left">
-
-      
-    
-      
-    </div>
-    
-  
-  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Q2FsaWJyYXRpb24=">Calibration <span class="quarto-category-count">(1)</span></div><div class="category" data-category="SUZSUyUyMDk=">IFRS 9 <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UEQ=">PD <span class="quarto-category-count">(1)</span></div></div></div>
+    
 <!-- main -->
-<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content" tabindex="-1">
+<main class="content column-page" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"></header>
 
 
 
 
 
+<div class="hero">
+<p><span class="eyebrow">The blog</span></p>
+<section id="notes-on-credit-risk-modelling" class="level1">
+<h1>Notes on credit risk modelling</h1>
+<p><span class="lead">Key logic first, end-to-end code always included. Filter by topic below.</span></p>
+</section>
+</div>
+<div id="listing-blog-posts" class="quarto-listing quarto-listing-container-custom">
 
+<div class="tabs" role="tablist" data-filter-tabs="grid-r0udwv">
+  <button class="tab" role="tab" aria-selected="true" data-tag="all">View all</button>
+  <button class="tab" role="tab" aria-selected="false" data-tag="PD">PD</button><button class="tab" role="tab" aria-selected="false" data-tag="Calibration">Calibration</button><button class="tab" role="tab" aria-selected="false" data-tag="IFRS 9">IFRS 9</button>
+</div>
 
+<div class="grid-3" id="grid-r0udwv">
 
-
-
-<div class="quarto-listing quarto-listing-container-default" id="listing-listing">
-<div class="listing-actions-group">
-   <div class="input-group input-group-sm quarto-listing-sort">
-    <span class="input-group-text"><i class="bi bi-sort-down"></i></span>
-    <select id="listing-listing-sort" class="form-select" aria-label="Order By" onchange="window['quarto-listings']['listing-listing'].sort(this.options[this.selectedIndex].value, { order: this.options[this.selectedIndex].getAttribute('data-direction')})">
-      <option value="" disabled="" selected="" hidden="">Order By</option>
-      <option value="index" data-direction="asc">Default</option>
-      <option value="listing-title" data-direction="asc">
-        Title
-      </option>
-      <option value="listing-date-sort" data-direction="asc">
-        Date - Oldest
-      </option>
-      <option value="listing-date-sort" data-direction="desc">
-        Date - Newest
-      </option>
-    </select>
+<article class="post-card" data-tags="PD|Calibration|IFRS 9" data-index="0" data-categories="UEQlMkNDYWxpYnJhdGlvbiUyQ0lGUlMlMjA5" data-listing-date-sort="1795824000000" data-listing-file-modified-sort="1795875347000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="812">
+  <a href="./posts/2026-11-pd-calibration/index.html" class="cover" tabindex="-1" aria-hidden="true" data-cover="histogram" data-tone="blue"></a>
+  <div class="post-body">
+    <p class="meta-eyebrow">LengYi  • 28 Nov 2026</p>
+    <h3 class="post-title anchored"><a href="./posts/2026-11-pd-calibration/index.html"><span>Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough</span></a><svg class="arrow" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></h3>
+    <p class="excerpt">A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.</p>
+    <div class="badges"><span class="badge badge-brand">PD</span><span class="badge badge-blue">Calibration</span><span class="badge badge-orange">IFRS 9</span></div>
   </div>
-    <div class="input-group input-group-sm quarto-listing-filter">
-      <span class="input-group-text"><i class="bi bi-search"></i></span>
-      <input type="text" class="search form-control" placeholder="Filter">
-    </div>
-</div>
-<div class="list quarto-listing-default">
-<div class="quarto-post image-right" data-index="0" data-categories="UEQlMkNDYWxpYnJhdGlvbiUyQ0lGUlMlMjA5" data-listing-date-sort="1795824000000" data-listing-file-modified-sort="1795873494473" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="751">
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="./posts/2026-11-pd-calibration/index.html" class="no-external-icon">Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough</a>
-</h3>
-<div class="listing-categories">
+</article>
 
-<div class="listing-category" onclick="window.quartoListingCategory('UEQ='); return false;">PD</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('Q2FsaWJyYXRpb24='); return false;">Calibration</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('SUZSUyUyMDk='); return false;">IFRS 9</div>
-
-</div>
-<div class="listing-description">
-<a href="./posts/2026-11-pd-calibration/index.html" class="no-external-icon">
-<p>A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.</p>
-</a>
-</div>
-</div>
-<div class="metadata">
-<a href="./posts/2026-11-pd-calibration/index.html" class="no-external-icon">
-<div class="listing-date">
-Nov 28, 2026
-</div>
-<div class="listing-reading-time">4 min</div>
-</a>
-</div>
-</div>
 </div>
 <div class="listing-no-matching d-none">No matching items</div>
-</div><a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+</div>
+
+
+
+
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
@@ -1019,16 +972,30 @@ Nov 28, 2026
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 naenumtou</p>
+<p>© 2026 naenumtou · Notes on credit risk modelling</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
     </div>
     <div class="nav-footer-right">
-<p>Built with <a href="https://quarto.org">Quarto</a> · Hosted on GitHub Pages</p>
-</div>
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/naenumtou">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="./blog.xml">
+      <i class="bi bi-rss" role="img" aria-label="RSS feed">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
   </div>
 </footer>
+<script src="./assets/site.js"></script>
 
 
 
