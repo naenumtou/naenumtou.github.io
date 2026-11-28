@@ -216,7 +216,7 @@ mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; margin: 0 
 .post-page main.content figcaption, .post-page .figure-caption { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--ink-tertiary); text-align: left; }
 .cell-output-display .mermaid-js, .cell-output-display pre.mermaid { background: transparent; }
 
-/* ---------- Code blocks (dark in both themes) ---------- */
+/* ---------- Code blocks (light in light theme, dark in dark theme) ---------- */
 div.sourceCode { background: var(--code-bg) !important; border: 1px solid var(--border) !important; border-radius: var(--radius-lg) !important; margin: 0 0 32px; overflow: hidden; }
 pre.sourceCode, div.sourceCode pre { background: transparent !important; color: var(--code-ink); margin: 0; padding: 16px 20px !important; font-family: var(--font-mono); font-size: 14px !important; line-height: 22px !important; border: 0 !important; }
 div.sourceCode code, pre.sourceCode code { color: var(--code-ink) !important; background: transparent !important; }
@@ -227,10 +227,10 @@ code span.co, code span.cv, code span.do, code span.an, code span.in { color: va
 code span.fu, code span.bu, code span.at { color: var(--code-func) !important; }
 code span.op, code span.ot, code span.va, code span.dt, code span.ex, code span.pp { color: var(--code-ink) !important; }
 code span.wa, code span.al, code span.er { color: var(--code-number) !important; }
-.code-copy-button { color: var(--code-ink) !important; background: transparent !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: var(--radius-sm) !important; top: 8px !important; right: 8px !important; }
-.code-copy-button:hover { background: rgba(255,255,255,.06) !important; }
-.code-copy-button > .bi::before { filter: invert(1); }
-.code-with-filename .code-with-filename-file { background: var(--code-bg) !important; border: 1px solid var(--border); border-bottom: 1px solid rgba(255,255,255,.08); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 8px 16px; font-family: var(--font-mono); font-size: 12px; }
+.code-copy-button { color: var(--code-ink) !important; background: var(--code-bg) !important; border: 1px solid var(--code-chrome) !important; border-radius: var(--radius-sm) !important; top: 8px !important; right: 8px !important; }
+.code-copy-button:hover { background: var(--code-hover) !important; }
+body.quarto-dark .code-copy-button > .bi::before { filter: invert(1); }
+.code-with-filename .code-with-filename-file { background: var(--code-bg) !important; border: 1px solid var(--border); border-bottom: 1px solid var(--code-chrome); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 8px 16px; font-family: var(--font-mono); font-size: 12px; }
 .code-with-filename .code-with-filename-file pre { color: var(--code-comment) !important; }
 .code-with-filename div.sourceCode { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; border-top: 0 !important; }
 details.code-fold { margin: 0 0 16px; }
@@ -433,3 +433,4 @@ body.quarto-dark .quarto-color-scheme-toggle .bi::before { --icon: url("data:ima
 
 /* Author photo in byline and author card */
 img.avatar-photo { object-fit: cover; padding: 0; background: var(--surface); border: 1px solid var(--border); }
+div.sourceCode code > span, div.sourceCode code > span > a { color: var(--code-ink) !important; }

@@ -25,13 +25,15 @@
   --green-ink: #067647; /* Badge text on green-bg. */
   --orange-bg: #fef6ee; /* Badge ground — topic: Regulation / TFRS 9. Also warning callout. */
   --orange-ink: #b93815; /* Badge text on orange-bg. */
-  --code-bg: #0c111d; /* Fenced code-block ground (dark in both themes). */
-  --code-ink: #e4e7ec; /* Default code text on code-bg. */
-  --code-keyword: #d6bbfb; /* Syntax: keywords. */
-  --code-string: #75e0a7; /* Syntax: strings. */
-  --code-number: #fdb022; /* Syntax: numbers. */
-  --code-comment: #8a94a6; /* Syntax: comments. */
-  --code-func: #84caff; /* Syntax: function names. */
+  --code-bg: #f9fafb; /* Fenced code-block ground (light theme: light code; dark theme overrides below). */
+  --code-ink: #101828; /* Default code text on code-bg. */
+  --code-keyword: #6941c6; /* Syntax: keywords (brand-strong). */
+  --code-string: #067647; /* Syntax: strings (green-ink). */
+  --code-number: #b93815; /* Syntax: numbers (orange-ink). */
+  --code-comment: #667085; /* Syntax: comments (ink-tertiary). */
+  --code-func: #175cd3; /* Syntax: function names (blue-ink). */
+  --code-chrome: #eaecf0; /* Code header rule and copy-button outline. */
+  --code-hover: #f2f4f7; /* Copy-button hover. */
   --shadow-xs: 0 1px 2px rgba(16,24,40,0.05); /* Buttons, inputs. */
   --shadow-lg: 0 12px 16px -4px rgba(16,24,40,0.08), 0 4px 6px -2px rgba(16,24,40,0.03); /* Hovered post card cover, dropdowns. */
 }
@@ -67,6 +69,8 @@ body.quarto-dark {
   --code-number: #fdb022;
   --code-comment: #8a94a6;
   --code-func: #84caff;
+  --code-chrome: rgba(255,255,255,0.12);
+  --code-hover: rgba(255,255,255,0.06);
   --shadow-xs: 0 1px 2px rgba(0,0,0,0.4);
   --shadow-lg: 0 12px 16px -4px rgba(0,0,0,0.5), 0 4px 6px -2px rgba(0,0,0,0.3);
 }
