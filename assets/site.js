@@ -159,7 +159,7 @@
     onScroll();
 
     // author card at the end of the article
-    const tpl = document.getElementById(th ? "author-card-th" : "author-card-en");
+    const tpl = document.getElementById("author-card");
     if (tpl) content.appendChild(tpl.content.cloneNode(true));
   }
 
