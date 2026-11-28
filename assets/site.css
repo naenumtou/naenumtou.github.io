@@ -367,15 +367,8 @@ body.quarto-dark .quarto-color-scheme-toggle .bi::before { --icon: url("data:ima
 .about-right section + section h2, .about-right h2:not(:first-child) { margin-top: 56px !important; }
 .about-right section.level2 + section.level2 { margin-top: 48px; }
 
-/* About: photo and buttons centred over the intro text; justified paragraphs */
+/* About: photo and buttons centred over the intro text */
 .about-left { display: flex; flex-direction: column; }
 .about-photo { margin-left: auto !important; margin-right: auto !important; }
 .about-left .quarto-figure, .about-left figure, .about-left p:has(> .about-photo), .about-left p:has(> img) { text-align: center; }
 .about-links p { justify-content: center; }
-.about-page .about-intro p, .about-page .about-right p {
-  text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto;
-}
-/* Narrow screens: justified text opens wide gaps between long words, so align left there */
-@media (max-width: 860px) {
-  .about-page .about-intro p, .about-page .about-right p { text-align: left; }
-}
