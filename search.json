@@ -7,25 +7,60 @@
     "text": "Projects\nA curated collection of open-source risk models, from methodology to code, bridging quantitative theory and implementation.\n\nEvery project is a complete, end-to-end implementation, with code, documentation and notebooks openly available on GitHub.\n\n\nIFRS 9 PD Modelling Framework via Cohort Approach\nA cohort-based IFRS 9 PD models that estimates lifetime marginal PD(s) from default behaviour across origination cohorts.\nView on GitHub →\n\n\nIFRS 9 PD Modelling Framework via Empirical Migration Matrix and Credit Cycle Index Approach\nAn IFRS 9 PD models that conditions an empirical TTC migration matrix into forward-looking PiT matrices using a Credit Cycle Index.\nView on GitHub →\n\n\nIFRS 9 LGD Modelling Framework via Advanced Workout Approach\nA workout-based IFRS 9 LGD models that estimates unbiased, forward-looking and residual LGD from post-default recovery cash flows and resolution pathways.\nView on GitHub →\n\n\nNon-Maturity Deposit Models (NMD Models)\nAn end-to-end Non-Maturity Deposit (NMD) models suite for IRRBB measurement and ALM, built in Python across 10 sequential notebooks.\nView on GitHub →\n\n\nML Scoring Model\nA machine learning scoring model for credit risk and propensity, built for real-world use with explainability and stability in mind.\nView on GitHub →"
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Credit risk models, explained from the logic up",
+    "objectID": "posts/2026-11-29-newey-west-hac/index.html",
+    "href": "posts/2026-11-29-newey-west-hac/index.html",
+    "title": "Newey–West Estimator: HAC Correction in Python",
     "section": "",
-    "text": "Notes on credit risk modelling\n\n\nIFRS 9 / TFRS 9, PD, LGD, EAD and validation — the reasoning behind each model and the pitfalls a validator would raise, with full end-to-end code.\n\nRead the blog GitHub"
+    "text": "What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?"
   },
   {
-    "objectID": "index.html#recent-blog-posts",
-    "href": "index.html#recent-blog-posts",
-    "title": "Credit risk models, explained from the logic up",
-    "section": "Recent blog posts",
-    "text": "Recent blog posts"
+    "objectID": "posts/2026-11-29-newey-west-hac/index.html#the-problem",
+    "href": "posts/2026-11-29-newey-west-hac/index.html#the-problem",
+    "title": "Newey–West Estimator: HAC Correction in Python",
+    "section": "",
+    "text": "What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?"
   },
   {
-    "objectID": "index.html#all-blog-posts",
-    "href": "index.html#all-blog-posts",
-    "title": "Credit risk models, explained from the logic up",
-    "section": "All blog posts",
-    "text": "All blog posts\nView all"
+    "objectID": "posts/2026-11-29-newey-west-hac/index.html#the-model-in-one-picture",
+    "href": "posts/2026-11-29-newey-west-hac/index.html#the-model-in-one-picture",
+    "title": "Newey–West Estimator: HAC Correction in Python",
+    "section": "The model in one picture",
+    "text": "The model in one picture\n\n\n\n\n\n\nflowchart LR\n  A[Input data] --&gt; B[Step 1]\n  B --&gt; C[Step 2]\n  C --&gt; D[Output]"
+  },
+  {
+    "objectID": "posts/2026-11-29-newey-west-hac/index.html#key-logic",
+    "href": "posts/2026-11-29-newey-west-hac/index.html#key-logic",
+    "title": "Newey–West Estimator: HAC Correction in Python",
+    "section": "Key logic",
+    "text": "Key logic\n\n1. First idea worth understanding\nExplain the reasoning. Use an equation only if it carries the idea:\n\\[\n\\text{PD}_i = \\sigma(s_i)\n\\]\n\n\n2. Second idea\n\n\n3. Third idea\n\n\n\n\n\n\nNoteKey idea\n\n\n\nThe one or two sentences a reader should keep."
+  },
+  {
+    "objectID": "posts/2026-11-29-newey-west-hac/index.html#pitfalls-a-validator-will-raise",
+    "href": "posts/2026-11-29-newey-west-hac/index.html#pitfalls-a-validator-will-raise",
+    "title": "Newey–West Estimator: HAC Correction in Python",
+    "section": "Pitfalls a validator will raise",
+    "text": "Pitfalls a validator will raise\n\nPitfall 1\nPitfall 2"
+  },
+  {
+    "objectID": "posts/2026-11-29-newey-west-hac/index.html#results",
+    "href": "posts/2026-11-29-newey-west-hac/index.html#results",
+    "title": "Newey–West Estimator: HAC Correction in Python",
+    "section": "Results",
+    "text": "Results\n\n\nดู code\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(42)\n\n\n\n\nดู code\nfig, ax = plt.subplots(figsize=(7, 3.8))\nax.plot(np.arange(10), rng.normal(size=10).cumsum())\nax.spines[[\"top\", \"right\"]].set_visible(False)\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: Describe the chart."
+  },
+  {
+    "objectID": "posts/2026-11-29-newey-west-hac/index.html#takeaways",
+    "href": "posts/2026-11-29-newey-west-hac/index.html#takeaways",
+    "title": "Newey–West Estimator: HAC Correction in Python",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nPoint 1\nPoint 2\n\nAll data in this article is synthetic."
+  },
+  {
+    "objectID": "blog.html",
+    "href": "blog.html",
+    "title": "Credit Risk Diary",
+    "section": "",
+    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  StatisticPDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  \n  \n  \n    Sasiwut Chaiyadecha • 29 Nov 2026\n    Newey–West Estimator: HAC Correction in Python\n    แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient\n    Statistic\n  \n\n\n\n  \n  \n  \n  \n    Sasiwut Chaiyadecha • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
   },
   {
     "objectID": "about.html",
@@ -49,11 +84,25 @@
     "text": "Articles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise — with complete, reproducible code for every example. All data used is public or synthetic."
   },
   {
-    "objectID": "blog.html",
-    "href": "blog.html",
-    "title": "Credit Risk Diary",
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Credit risk models, explained from the logic up",
     "section": "",
-    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  PDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  \n  \n  \n    Sasiwut Chaiyadecha • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
+    "text": "Notes on credit risk modelling\n\n\nIFRS 9 / TFRS 9, PD, LGD, EAD and validation — the reasoning behind each model and the pitfalls a validator would raise, with full end-to-end code.\n\nRead the blog GitHub"
+  },
+  {
+    "objectID": "index.html#recent-blog-posts",
+    "href": "index.html#recent-blog-posts",
+    "title": "Credit risk models, explained from the logic up",
+    "section": "Recent blog posts",
+    "text": "Recent blog posts"
+  },
+  {
+    "objectID": "index.html#all-blog-posts",
+    "href": "index.html#all-blog-posts",
+    "title": "Credit risk models, explained from the logic up",
+    "section": "All blog posts",
+    "text": "All blog posts\nView all"
   },
   {
     "objectID": "posts/2026-11-pd-calibration/index.html",
