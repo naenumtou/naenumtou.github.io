@@ -30,12 +30,12 @@
       let bars = "";
       for (let i = 0; i < 16; i++) {
         const x = 90 + i * 40;
-        const h1 = 300 * Math.exp(-0.5 * ((i - 4) / 2.2) ** 2);
-        const h2 = 220 * Math.exp(-0.5 * ((i - 8) / 3.2) ** 2);
+        const h1 = 230 * Math.exp(-0.5 * ((i - 4) / 2.2) ** 2);
+        const h2 = 180 * Math.exp(-0.5 * ((i - 8) / 3.2) ** 2);
         bars += `<rect class="cv-fill ${t}" x="${x}" y="${440 - h2}" width="32" height="${h2}" rx="6" opacity=".35"/>`;
         bars += `<rect class="cv-fill" x="${x + 4}" y="${440 - h1}" width="24" height="${h1}" rx="6" opacity=".85"/>`;
       }
-      return bars + `<path class="cv-line k" d="M300 80V440" stroke-dasharray="8 10"/>`;
+      return bars + `<path class="cv-line k" d="M300 170V440" stroke-dasharray="8 10"/>`;
     },
     // Survival / hazard step curve (lifetime PD, workout LGD).
     survival(t) {
@@ -131,6 +131,7 @@
   }
 
   function initArticle() {
+    const th = (document.documentElement.lang || "").startsWith("th");
     if (!document.body.classList.contains("post-page")) return;
     const content = document.querySelector("main.content");
     if (!content) return;
@@ -138,9 +139,12 @@
     // reading time (prose only, excluding code)
     const clone = content.cloneNode(true);
     clone.querySelectorAll("pre, .sourceCode, #title-block-header, script").forEach((n) => n.remove());
-    const words = clone.textContent.trim().split(/\s+/).length;
-    const minutes = Math.max(1, Math.round(words / 230));
-    document.querySelectorAll("[data-read-time]").forEach((el) => { el.textContent = `${minutes} min read`; });
+    const text = clone.textContent;
+    const thaiChars = (text.match(/[\u0E00-\u0E7F]/g) || []).length;
+    const words = text.replace(/[\u0E00-\u0E7F]/g, " ").trim().split(/\s+/).length;
+    // ~230 English words/min; Thai ~ 1000 characters/min
+    const minutes = Math.max(1, Math.round(words / 230 + thaiChars / 1000));
+    document.querySelectorAll("[data-read-time]").forEach((el) => { el.textContent = th ? `อ่าน ${minutes} นาที` : `${minutes} min read`; });
 
     // progress bar
     const bar = document.createElement("div");
@@ -155,7 +159,7 @@
     onScroll();
 
     // author card at the end of the article
-    const tpl = document.getElementById("author-card-template");
+    const tpl = document.getElementById(th ? "author-card-th" : "author-card-en");
     if (tpl) content.appendChild(tpl.content.cloneNode(true));
   }
 

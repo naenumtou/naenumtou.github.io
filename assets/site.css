@@ -102,6 +102,10 @@ a { text-decoration: none; }
 .badge-pink { background: var(--pink-bg); color: var(--pink-ink); }
 .badge-green { background: var(--green-bg); color: var(--green-ink); }
 .badge-orange { background: var(--orange-bg); color: var(--orange-ink); }
+.badge-lang { background: var(--surface); color: var(--ink-secondary); border-color: var(--border-strong); font-weight: 600; font-size: 12px; }
+/* Thai needs a little more line height than Latin */
+html[lang="th"] body { line-height: 1.65; }
+html[lang="th"] .hero h1, html[lang="th"] .article-hero h1.title { line-height: 1.3; }
 
 /* recent layout: featured (left) + horizontal cards (right) */
 .recent { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
