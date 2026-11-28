@@ -46,7 +46,7 @@
     "href": "posts/2026-11-29-newey-west-hac/index.html#results",
     "title": "Newey–West Estimator: HAC Correction in Python",
     "section": "Results",
-    "text": "Results\n\n\nดู code\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(42)\n\n\n\n\nดู code\nfig, ax = plt.subplots(figsize=(7, 3.8))\nax.plot(np.arange(10), rng.normal(size=10).cumsum())\nax.spines[[\"top\", \"right\"]].set_visible(False)\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: Describe the chart."
+    "text": "Results\nCode shown for reference (not executed). Add charts as images: ![Caption](chart.png).\nimport numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(42)\ndef example_function(x: np.ndarray) -&gt; float:\n    \"\"\"One-line description of what this function returns.\"\"\"\n    return float(np.mean(x))"
   },
   {
     "objectID": "posts/2026-11-29-newey-west-hac/index.html#takeaways",
