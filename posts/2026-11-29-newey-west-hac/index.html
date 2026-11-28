@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-be19a1d2eef01d811f85a55a06423677.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-d07b8d22f46a7613ef7c3cd206a966c8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-be19a1d2eef01d811f85a55a06423677.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -399,7 +399,9 @@ window.Quarto = {
   <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
   <li><a href="#neweywest-estimator" id="toc-neweywest-estimator" class="nav-link" data-scroll-target="#neweywest-estimator">Newey–West Estimator</a></li>
   <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
-  <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
+  <li><a href="#hac-estimator-by-python" id="toc-hac-estimator-by-python" class="nav-link" data-scroll-target="#hac-estimator-by-python">HAC Estimator by Python</a></li>
+  <li><a href="#define-number-of-lags" id="toc-define-number-of-lags" class="nav-link" data-scroll-target="#define-number-of-lags">Define number of lags</a></li>
+  <li><a href="#hac-estimator-by-excel" id="toc-hac-estimator-by-excel" class="nav-link" data-scroll-target="#hac-estimator-by-excel">HAC Estimator by Excel</a></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
@@ -460,6 +462,9 @@ HOW TO USE
 \hat{S} = \sum_{t=1}^{T} \hat{e}_t^2 \, x_t x_t' + \sum_{l=1}^{L} w_l \sum_{t=l+1}^{T} \hat{e}_t \hat{e}_{t-l} \left( x_t x_{t-l}' + x_{t-l} x_t' \right), \qquad w_l = 1 - \frac{l}{L+1}
 \]</span></p>
 <p>ส่วนแรกของ S คือส่วนที่แก้ปัญหา Heteroskedasticity (เหมือน White standard error) ส่วนที่สองเพิ่ม Covariance ระหว่าง Error ที่ห่างกัน l ช่วงเวลา ตั้งแต่ 1 ไปจนถึง L lags ซึ่งคือส่วนที่แก้ปัญหา Autocorrelation Weight <span class="math inline">\(w_l\)</span> เรียกว่า Bartlett kernel จะลดลงเมื่อ Lag ห่างออกไป และทำให้ Covariance matrix ที่ได้เป็น Positive semi-definite เสมอ ส่วนจำนวน Lags (L) เป็นค่าที่ผู้ใช้ต้องกำหนดเอง ซึ่งจะอธิบายในหัวข้อถัดไป</p>
+</section>
+<section id="hac-estimator-by-python" class="level2">
+<h2 class="anchored" data-anchor-id="hac-estimator-by-python">HAC Estimator by Python</h2>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -470,12 +475,38 @@ HOW TO USE
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The one or two sentences a reader should keep.</p>
+<p>ในการแก้ไข Standard error จากปัญหา Autocorrelation สามารถใช้ Library Statsmodels</p>
 </div>
 </div>
+<p>สมมติให้โมเดลมี Dependent variable คือ <code>logitODR</code> และ Independent variables 2 ตัวคือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code> เมื่อรัน OLS ด้วย Formula API ของ Statsmodels แล้ว ได้ค่า Durbin-Watson statistic เท่ากับ 0.324 ซึ่งต่ำกว่า 2 มาก แสดงว่า Residual ของโมเดลมีปัญหา Positive autocorrelation</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Durbin-Watson
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>โดยค่า DW จะอยู่ระหว่าง 0–4 ถ้าใกล้ 2 หมายถึงไม่มี Autocorrelation ถ้าใกล้ 0 หมายถึง Positive autocorrelation และถ้าใกล้ 4 หมายถึง Negative autocorrelation หากใช้เกณฑ์อย่างง่าย ระหว่าง 1–3 ค่า 0.324 อยู่นอกช่วงนี้และใกล้ 0 มาก จึงสรุปได้ว่าโมเดลนี้เกิด Positive autocorrelation</p>
+</div>
+</div>
+<p>ส่วน HAC Adjustment สามารถทำได้ 2 ทาง คือ Call <code>.get_robustcov_results()</code> จาก Model object ที่ Fit แล้ว หรือระบุ <code>cov_type = "HAC"</code> ตั้งแต่ตอน <code>.fit()</code> ทั้งสองวิธีให้ผลลัพธ์เหมือนกัน และใช้ได้ทั้งกับ Formula API และ Array API</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Option 1: from fitted model object</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>modelHAC <span class="op">=</span> model.get_robustcov_results(cov_type <span class="op">=</span> <span class="st">'HAC'</span>, maxlags <span class="op">=</span> <span class="dv">3</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Option 2: define covariance type when fitting</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>modelHAC <span class="op">=</span> smf.ols(<span class="st">'logitODR ~ 1 + GDP_C_lg12 + MPI_C_lg12'</span>, data <span class="op">=</span> df).fit(</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    cov_type <span class="op">=</span> <span class="st">'HAC'</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    cov_kwds <span class="op">=</span> {<span class="st">'maxlags'</span>: <span class="dv">3</span>}</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="pitfalls-a-validator-will-raise" class="level2">
-<h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
+<section id="define-number-of-lags" class="level2">
+<h2 class="anchored" data-anchor-id="define-number-of-lags">Define number of lags</h2>
+</section>
+<section id="hac-estimator-by-excel" class="level2">
+<h2 class="anchored" data-anchor-id="hac-estimator-by-excel">HAC Estimator by Excel</h2>
 <ul>
 <li>Pitfall 1</li>
 <li>Pitfall 2</li>
@@ -484,13 +515,13 @@ HOW TO USE
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
 <p>Code shown for reference (not executed). Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
