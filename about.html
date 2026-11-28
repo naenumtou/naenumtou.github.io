@@ -42,6 +42,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
@@ -83,14 +84,13 @@ ul.task-list li input[type="checkbox"] {
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/site.css">
 <meta property="og:title" content="About – naenumtou">
-<meta property="og:description" content="Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.">
 <meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg">
 <meta property="og:site_name" content="naenumtou">
 <meta property="og:image:height" content="545">
 <meta property="og:image:width" content="545">
 </head>
 
-<body class="nav-fixed page-plain fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed page-plain about-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -319,44 +319,49 @@ ul.task-list li input[type="checkbox"] {
     </nav>
 </header>
 <!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
     
 <!-- main -->
-<div class="quarto-about-trestles">
-  <div class="about-entity">
-    <img src="assets/profile.jpg" class="about-image
-  rounded " style="width: 14em;">
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">About</h1>
 </div>
-<div class="quarto-title-meta">
-  </div>
-</header>
-    <div class="about-links">
-  <a href="https://github.com/naenumtou" class="about-link" rel="" target="">
-    <i class="bi bi-github"></i>
-     <span class="about-link-text">GitHub</span>
-  </a>
-  <a href="https://www.linkedin.com/in/sasiwut-chaiyadecha/" class="about-link" rel="" target="">
-    <i class="bi bi-linkedin"></i>
-     <span class="about-link-text">LinkedIn</span>
-  </a>
-  <a href="/naenumtou@gmail.com" class="about-link" rel="" target="">
-    <i class="bi bi-envelope"></i>
-     <span class="about-link-text">Email</span>
-  </a>
-</div>
-  </div>
-  <div class="about-contents"><main class="content" id="quarto-document-content" tabindex="-1">
 
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="about-grid">
+<div class="about-left">
+<p><span class="about-title">About</span></p>
+<p><img src="assets/profile.jpg" class="about-photo img-fluid" alt="Portrait of LengYi"></p>
+<div class="about-links">
+<p><a href="https://github.com/naenumtou" class="btn btn-secondary btn-sm"><i class="bi bi-github"></i> GitHub</a> <a href="https://www.linkedin.com/in/sasiwut-chaiyadecha/" class="btn btn-secondary btn-sm"><i class="bi bi-linkedin"></i> LinkedIn</a> <a href="mailto:naenumtou@gmail.com" class="btn btn-secondary btn-sm"><i class="bi bi-envelope"></i> Email</a></p>
+</div>
+<div class="about-intro">
 <p>I am a credit risk modeller and Former Consulting Manager in Financial Services Risk Management (FSRM) at EY Thailand (Ex-EY). I specialise in IFRS 9 / TFRS 9 Impairment modelling. For commercial/government banks and financial institutions across Thailand, I have developed and independently validated PD, LGD, EAD and SICR models, along with the ECL Frameworks they feed into.</p>
 <p>Credit scoring is also my core strength. I build scorecards with advanced machine learning to capture complex, non-linear risk patterns, and I keep them explainable and aligned with regulatory expectations.</p>
 <p>I combine rigorous statistics with strong programming to turn complex regulatory and business requirements into practical, audit-ready models.</p>
+</div>
+</div>
+<div class="about-right">
 <section id="expertise" class="level2">
-<h2 data-anchor-id="expertise">Expertise</h2>
+<h2 class="anchored" data-anchor-id="expertise">Expertise</h2>
 <ul>
 <li>Probability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling</li>
 <li>Expected Credit Loss (ECL) Frameworks, staging (SICR)</li>
@@ -366,15 +371,15 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 </section>
 <section id="about-this-site" class="level2">
-<h2 data-anchor-id="about-this-site">About this site</h2>
+<h2 class="anchored" data-anchor-id="about-this-site">About this site</h2>
 <p>Articles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise — with complete, reproducible code for every example. All data used is public or synthetic.</p>
-<p><em>Replace the placeholder LinkedIn and email links above, and add a profile photo by setting <code>image:</code> in this page’s header.</em></p>
-
-
 </section>
-</main></div>
 </div>
- <!-- /main -->
+</div>
+
+
+
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
@@ -425,6 +430,13 @@ ul.task-list li input[type="checkbox"] {
       window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
         if (clz.startsWith('code-annotation-')) {                     

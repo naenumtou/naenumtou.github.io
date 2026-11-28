@@ -336,3 +336,33 @@ body.quarto-dark .quarto-color-scheme-toggle .bi::before { --icon: url("data:ima
 .nav-footer .nav-link { padding: 0 6px; }
 #quarto-header .navbar-nav.ms-auto .menu-text { display: none; }
 #quarto-header .navbar-nav.ms-auto .nav-link > .bi { margin: 0; }
+
+/* ---------- About page: two-column layout ----------
+   Left: title, photo, links, intro. Right: Expertise + About this site,
+   starting one title-height below the "About" heading. */
+.about-page #title-block-header { display: none; }
+.about-page #quarto-content { max-width: var(--container-max); padding: 0 32px; }
+.about-grid { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 80px; padding-block: 64px 32px; align-items: start; }
+.about-title { display: block; font-size: 48px; line-height: 60px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); margin: 0 0 32px; }
+.about-left > p:first-child { margin: 0; }
+.about-photo { width: 240px; height: 240px; object-fit: cover; border-radius: var(--radius-full); display: block; margin: 0 0 24px; }
+.about-left .quarto-figure, .about-left figure { margin: 0; }
+.about-links p { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 32px; }
+.about-links .btn .bi::before { width: 18px; height: 18px; }
+.about-intro p { font-size: 18px; line-height: 30px; color: var(--ink-secondary); margin: 0 0 20px; }
+.about-right { padding-top: 92px; }
+.about-right > section:first-child h2, .about-right h2:first-child { margin-top: 0 !important; }
+.page-plain.about-page main.content h2 { font-size: 30px; line-height: 38px; margin: 48px 0 16px; }
+.about-right ul { padding-left: 24px; margin: 0 0 24px; }
+.about-right li { margin: 8px 0; color: var(--ink-secondary); font-size: 18px; line-height: 28px; }
+.about-right li::marker { color: var(--brand-strong); }
+.about-right p { color: var(--ink-secondary); font-size: 18px; line-height: 30px; }
+@media (max-width: 860px) {
+  .about-page #quarto-content { padding: 0 16px; }
+  .about-grid { grid-template-columns: 1fr; gap: 16px; padding-top: 40px; }
+  .about-title { font-size: 36px; line-height: 44px; margin-bottom: 24px; }
+  .about-right { padding-top: 0; }
+  .about-photo { width: 160px; height: 160px; }
+}
+.about-right section + section h2, .about-right h2:not(:first-child) { margin-top: 56px !important; }
+.about-right section.level2 + section.level2 { margin-top: 48px; }

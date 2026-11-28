@@ -32,21 +32,21 @@
     "href": "about.html",
     "title": "About",
     "section": "",
-    "text": "I am a credit risk modeller and Former Consulting Manager in Financial Services Risk Management (FSRM) at EY Thailand (Ex-EY). I specialise in IFRS 9 / TFRS 9 Impairment modelling. For commercial/government banks and financial institutions across Thailand, I have developed and independently validated PD, LGD, EAD and SICR models, along with the ECL Frameworks they feed into.\nCredit scoring is also my core strength. I build scorecards with advanced machine learning to capture complex, non-linear risk patterns, and I keep them explainable and aligned with regulatory expectations.\nI combine rigorous statistics with strong programming to turn complex regulatory and business requirements into practical, audit-ready models."
+    "text": "About\n\n\n GitHub  LinkedIn  Email\n\n\nI am a credit risk modeller and Former Consulting Manager in Financial Services Risk Management (FSRM) at EY Thailand (Ex-EY). I specialise in IFRS 9 / TFRS 9 Impairment modelling. For commercial/government banks and financial institutions across Thailand, I have developed and independently validated PD, LGD, EAD and SICR models, along with the ECL Frameworks they feed into.\nCredit scoring is also my core strength. I build scorecards with advanced machine learning to capture complex, non-linear risk patterns, and I keep them explainable and aligned with regulatory expectations.\nI combine rigorous statistics with strong programming to turn complex regulatory and business requirements into practical, audit-ready models.\n\n\n\n\n\n\nProbability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP\n\n\n\n\nArticles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise — with complete, reproducible code for every example. All data used is public or synthetic."
   },
   {
     "objectID": "about.html#expertise",
     "href": "about.html#expertise",
     "title": "About",
-    "section": "Expertise",
-    "text": "Expertise\n\nProbability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP"
+    "section": "",
+    "text": "Probability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP"
   },
   {
     "objectID": "about.html#about-this-site",
     "href": "about.html#about-this-site",
     "title": "About",
-    "section": "About this site",
-    "text": "About this site\nArticles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise — with complete, reproducible code for every example. All data used is public or synthetic.\nReplace the placeholder LinkedIn and email links above, and add a profile photo by setting image: in this page’s header."
+    "section": "",
+    "text": "Articles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise — with complete, reproducible code for every example. All data used is public or synthetic."
   },
   {
     "objectID": "blog.html",
