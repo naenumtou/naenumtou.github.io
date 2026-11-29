@@ -534,7 +534,7 @@ L = \left\lfloor T^{1/4} \right\rfloor
 \]</span></p>
 <p>วิธีที่ 3 ไม่ระบุจำนวน Lags โดยใส่ maxlags = None แล้วให้ Library กำหนดให้อัตโนมัติ (TL;DR)</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>modelHAC <span class="op">=</span> model.get_robustcov_results(cov_type <span class="op">=</span> <span class="st">'HAC'</span>, maxlags <span class="op">=</span> <span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>ผลลัพธ์จากทั้ง 3 วิธีจะเห็นได้ว่าวิธีที่ 1 และวิธีที่ 3 ให้คำตอบเหมือนกัน เพราะใน Source code ของ Statsmodels (ฟังก์ชัน <code>S_hac_simple</code> ใน <code>statsmodels.stats.sandwich_covariance</code>) กำหนดไว้ว่าเมื่อ <code>nlags</code> เป็น <code>None</code> จะใช้สูตรที่ 1 คำนวณจำนวน Lags</p>
+<p>ผลลัพธ์จากทั้ง 3 วิธีจะเห็นได้ว่าวิธีที่ 1 และวิธีที่ 3 ให้คำตอบเหมือนกัน เพราะใน Source code ใน <code>statsmodels.stats.sandwich_covariance</code> (ฟังก์ชัน <code>S_hac_simple</code>) กำหนดไว้ว่าเมื่อ <code>nlags</code> เป็น <code>None</code> จะใช้สูตรที่ 1 คำนวณจำนวน Lags</p>
 </section>
 <section id="hac-estimator-by-excel" class="level2">
 <h2 class="anchored" data-anchor-id="hac-estimator-by-excel">HAC Estimator by Excel</h2>
