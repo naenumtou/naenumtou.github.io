@@ -107,8 +107,8 @@
       const t = TONE[toneName];
       const bg = toneName === "brand" ? "cv-bg" : `cv-bg ${toneName}`;
       const align = el.classList.contains("article-cover") ? "xMidYMax" : "xMidYMid";
-      el.innerHTML = `<svg viewBox="0 0 800 500" preserveAspectRatio="${align} slice" aria-hidden="true">` +
-        `<rect class="${bg}" width="800" height="500"/>${grid()}${MOTIFS[motif](t)}</svg>`;
+      el.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 800 500" preserveAspectRatio="${align} slice" aria-hidden="true">` +
+        `<rect class="${bg}" width="800" height="500"/>${grid()}${MOTIFS[motif](t)}</svg>`);
       el.dataset.drawn = "1";
     });
   }

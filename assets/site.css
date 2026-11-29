@@ -469,3 +469,14 @@ div.sourceCode code > span, div.sourceCode code > span > a { color: var(--code-i
 div.sourceCode pre.sourceCode, div.sourceCode > pre { overflow-x: auto !important; white-space: pre !important; -webkit-overflow-scrolling: touch; }
 div.sourceCode pre code { white-space: pre !important; display: block; min-width: max-content; }
 div.sourceCode pre code > span { white-space: pre !important; }
+
+/* Reading-time label on post-card covers (bottom-right) */
+.post-card .cover { position: relative; }
+.read-badge {
+  position: absolute; right: 12px; bottom: 12px; z-index: 1;
+  display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+  border-radius: var(--radius-full); font-size: 13px; font-weight: 600; line-height: 1;
+  color: var(--ink); background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--border); box-shadow: var(--shadow-xs);
+  backdrop-filter: blur(6px); pointer-events: none;
+}
