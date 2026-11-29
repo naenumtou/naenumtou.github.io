@@ -551,7 +551,33 @@ L = \left\lfloor T^{1/4} \right\rfloor
 <p>Adjustment ทำใน Excel ได้ด้วย Matrix function พื้นฐานอย่าง MMULT, TRANSPOSE และ MINVERSE โดยได้ผลลัพธ์ตรงกับ Statsmodels ทุกตำแหน่ง</p>
 </div>
 </div>
-<p>สร้าง Linear regression model ด้วย Excel ได้ที่ Tab Data → Data Analysis → Regression (ถ้าไม่เจอเมนู Data Analysis ให้เปิด Analysis ToolPak ก่อนที่ File → Options → Add-ins) - Input Y Range: logitODR - Input X Range: GDP_C_lg12 และ MPI_C_lg12 - Residuals: เลือกให้ Excel return ค่า Residual เพราะต้องใช้ในการคำนวณต่อ</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Intercept term
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>สิ่งที่ต้องเพิ่มคือ Column ชื่อ Intercept ที่ใส่ค่า 1 ตลอดทั้ง Column เพราะต้องใช้เป็นส่วนหนึ่งของ Matrix X ในการคำนวณ HAC</p>
+</div>
+</div>
+<p>สร้าง Linear regression model ด้วย Excel ได้ที่ Tab Data → Data Analysis → Regression (ถ้าไม่เจอเมนู Data Analysis ให้เปิด Analysis ToolPak ก่อนที่ File → Options → Add-ins) - Input Y Range: logitODR - Input X Range: Intercept, GDP_C_lg12 และ MPI_C_lg12 - Residuals: เลือกให้ Excel return ค่า Residual เพราะต้องใช้ในการคำนวณต่อ</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Excel Data Analysis
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Data Analysis ใส่ Intercept ให้อัตโนมัติ ถ้าใส่ Column Intercept ลงใน Input X Range ด้วย ต้องเลือก Constant is Zero เพื่อไม่ให้มี Intercept ซ้ำกัน</p>
+</div>
+</div>
 <p>สร้าง Parameters ที่เกี่ยวข้องกับ HAC Adjustment</p>
 <table class="caption-top table">
 <colgroup>
@@ -591,7 +617,7 @@ L = \left\lfloor T^{1/4} \right\rfloor
 <td>s</td>
 <td>Standard error ใช้คำนวณ Covariance matrix ของ OLS</td>
 <td>=SQRT(SUMSQ(residual)/df)</td>
-<td>ประมาณ 4.50%</td>
+<td>~4.50%</td>
 </tr>
 <tr class="odd">
 <td>lags</td>
@@ -604,6 +630,7 @@ L = \left\lfloor T^{1/4} \right\rfloor
 <section id="residual-cross-product-matrix" class="level3">
 <h3 class="anchored" data-anchor-id="residual-cross-product-matrix">1. Residual cross-product matrix</h3>
 <p>ขั้นตอนแรกคือการสร้าง Matrix <span class="math inline">\(e_ie_j\)</span> จาก Model residual ได้เป็น Symmetric matrix ขนาด T × T (59 × 59) สร้างได้จาก Column residual × Row residual เขียนเป็นสูตร Excel ได้ตามด้านล่าง ใน Excel 365 สูตรจะ Spill ออกมาเป็น Matrix ให้อัตโนมัติ ส่วน Excel รุ่นเก่าต้องเลือก Range ขนาด 59 × 59 แล้วกด Ctrl+Shift+Enter</p>
+<pre class="excel"><code>=MMULT(residual, TRANSPOSE(residual))</code></pre>
 </section>
 <section id="weighted-matrix-w" class="level3">
 <h3 class="anchored" data-anchor-id="weighted-matrix-w">2. Weighted matrix (W)</h3>
@@ -615,12 +642,59 @@ L = \left\lfloor T^{1/4} \right\rfloor
 <p><span class="math display">\[
 \widehat{\mathrm{Var}}_{HAC}(\hat{\beta}) = (X'X)^{-1} X'WX (X'X)^{-1}
 \]</span></p>
+<p>ตัวที่ยังขาดอยู่คือ Matrix W ซึ่งสร้างจาก Residual cross-product matrix คูณกับ Bartlett weight โดย i และ j คือลำดับ Observation ของ Row และ Column</p>
+<p><span class="math display">\[
+W_{ij} = \begin{cases} e_i e_j \left( 1 - \dfrac{|i-j|}{L+1} \right) &amp; \text{if } |i-j| \le L \\ 0 &amp; \text{if } |i-j| &gt; L \end{cases}
+\]</span></p>
+<p>เขียนเป็นสูตร Excel ได้ตามด้านล่าง โดยใส่เลขลำดับ 1 ถึง 59 ไว้ที่ Header ของ Row (i) และ Column (j) ของ Matrix</p>
+<pre class="excel"><code>=IF(ABS(i-j)&gt;lags, 0, eiej*(1-ABS(i-j)/(lags+1)))</code></pre>
+<p>ผลลัพธ์ที่ได้คือ Matrix ที่มีค่าเฉพาะแถบรอบ Diagonal กว้าง L ช่องทั้งด้านบนและด้านล่าง ส่วน Cell ที่ห่างจาก Diagonal มากกว่า L จะเป็น 0 ทั้งหมด ที่ lags = 3 Weight จะลดลงตามระยะห่างจาก Diagonal ดังนี้</p>
 </section>
 <section id="hac-covariance-matrix" class="level3">
 <h3 class="anchored" data-anchor-id="hac-covariance-matrix">3. HAC covariance matrix</h3>
+<p>เมื่อได้ Matrix W แล้ว สามารถผูกสูตรหา HAC covariance matrix ขนาด k × k (3 × 3) ได้ตามสูตร Excel ด้านล่าง โดย X คือ Range ของ Columns Intercept, GDP_C_lg12 และ MPI_C_lg12</p>
+<pre class="excel"><code>=MMULT(MMULT(MINVERSE(MMULT(TRANSPOSE(X),X)),MMULT(MMULT(TRANSPOSE(X),W),X)),MINVERSE(MMULT(TRANSPOSE(X),X)))</code></pre>
+<p>ใน Excel 365 ใช้ LET เพื่อให้สูตรอ่านง่ายขึ้นได้</p>
+<pre class="excel"><code>=LET(XtXi, MINVERSE(MMULT(TRANSPOSE(X), X)),
+     XWX,  MMULT(MMULT(TRANSPOSE(X), W), X),
+     MMULT(MMULT(XtXi, XWX), XtXi))</code></pre>
 </section>
 <section id="hac-regression-result" class="level3">
 <h3 class="anchored" data-anchor-id="hac-regression-result">4. HAC regression result</h3>
+<p>จากนั้นสร้างตาราง HAC regression result จากการคำนวณทั้งหมด โดย Coefficient มีค่าเท่าเดิมกับผลลัพธ์ของ OLS ส่วนที่เปลี่ยนคือ Standard error, t-stat และ P-Value</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 53%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">ค่า</th>
+<th style="text-align: center;">วิธีคำนวณ</th>
+<th style="text-align: center;">Excel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">Standard error</td>
+<td style="text-align: center;">Square root ของ Diagonal ใน HAC covariance matrix</td>
+<td style="text-align: center;">=SQRT(INDEX(HAC, n, n))</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">t-stat</td>
+<td style="text-align: center;">Coefficient ÷ Standard error</td>
+<td style="text-align: center;">=coefficient/standard_error</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">P-Value</td>
+<td style="text-align: center;">Two-tailed t-test ที่ Degrees of freedom = T − k</td>
+<td style="text-align: center;">=T.DIST.2T(ABS(t_stat), df)</td>
+</tr>
+</tbody>
+</table>
+<p>โดย n คือลำดับของตัวแปรใน X (1 = Intercept, 2 = GDP_C_lg12, 3 = MPI_C_lg12)</p>
+<p>ตัวเลขที่ได้จะตรงกับผลลัพธ์จาก Statsmodels ทุกตำแหน่ง เพราะใช้ Bartlett weight แบบเดียวกัน</p>
 </section>
 </section>
 <section id="conclusion" class="level2">
