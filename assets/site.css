@@ -247,7 +247,14 @@ details.code-fold[open] > summary { margin-bottom: 8px; }
 .post-page div.callout .callout-body-container p { margin: 0; }
 .post-page div.callout .callout-icon::before { filter: none; }
 .post-page div.callout .callout-icon-container { color: var(--brand-strong); }
-.post-page div.callout.callout-warning, .post-page div.callout.callout-important, .post-page div.callout.callout-caution { background: var(--orange-bg) !important; border-color: transparent !important; }
+/* Callout colours: note = purple (default above), tip = blue, important = red,
+   warning / caution = orange. Icons take the matching ink colour. */
+.post-page div.callout.callout-tip { background: var(--blue-bg) !important; border-color: transparent !important; }
+.post-page div.callout.callout-important { background: var(--red-bg) !important; border-color: transparent !important; }
+.post-page div.callout.callout-warning, .post-page div.callout.callout-caution { background: var(--orange-bg) !important; border-color: transparent !important; }
+.post-page div.callout.callout-tip .callout-icon-container { color: var(--blue-ink); }
+.post-page div.callout.callout-important .callout-icon-container { color: var(--red-ink); }
+.post-page div.callout.callout-warning .callout-icon-container, .post-page div.callout.callout-caution .callout-icon-container { color: var(--orange-ink); }
 
 /* ---------- Article footer ---------- */
 .article-foot { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }

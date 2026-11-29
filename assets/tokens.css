@@ -25,6 +25,8 @@
   --green-ink: #067647; /* Badge text on green-bg. */
   --orange-bg: #fef6ee; /* Badge ground — topic: Regulation / TFRS 9. Also warning callout. */
   --orange-ink: #b93815; /* Badge text on orange-bg. */
+  --red-bg: #fef3f2; /* Important callout ground. */
+  --red-ink: #b42318; /* Important callout icon. */
   --code-bg: #f9fafb; /* Fenced code-block ground (light theme: light code; dark theme overrides below). */
   --code-ink: #101828; /* Default code text on code-bg. */
   --code-keyword: #6941c6; /* Syntax: keywords (brand-strong). */
@@ -62,6 +64,8 @@ body.quarto-dark {
   --green-ink: #75e0a7;
   --orange-bg: #511c10;
   --orange-ink: #f7b27a;
+  --red-bg: #5a1027;
+  --red-ink: #fda29b;
   --code-bg: #0a0d14;
   --code-ink: #e4e7ec;
   --code-keyword: #d6bbfb;
