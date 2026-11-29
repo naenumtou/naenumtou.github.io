@@ -405,8 +405,8 @@ window.Quarto = {
   <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
   <li><a href="#neweywest-estimator" id="toc-neweywest-estimator" class="nav-link" data-scroll-target="#neweywest-estimator">Newey–West Estimator</a></li>
   <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
-  <li><a href="#hac-estimator-by-python" id="toc-hac-estimator-by-python" class="nav-link" data-scroll-target="#hac-estimator-by-python">HAC Estimator by Python</a></li>
   <li><a href="#define-number-of-lags" id="toc-define-number-of-lags" class="nav-link" data-scroll-target="#define-number-of-lags">Define number of lags</a></li>
+  <li><a href="#hac-estimator-by-python" id="toc-hac-estimator-by-python" class="nav-link" data-scroll-target="#hac-estimator-by-python">HAC Estimator by Python</a></li>
   <li><a href="#hac-estimator-by-excel" id="toc-hac-estimator-by-excel" class="nav-link" data-scroll-target="#hac-estimator-by-excel">HAC Estimator by Excel</a></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
@@ -469,6 +469,33 @@ HOW TO USE
 \]</span></p>
 <p>ส่วนแรกของ S คือส่วนที่แก้ปัญหา Heteroskedasticity (เหมือน White standard error) ส่วนที่สองเพิ่ม Covariance ระหว่าง Error ที่ห่างกัน l ช่วงเวลา ตั้งแต่ 1 ไปจนถึง L lags ซึ่งคือส่วนที่แก้ปัญหา Autocorrelation Weight <span class="math inline">\(w_l\)</span> เรียกว่า Bartlett kernel จะลดลงเมื่อ Lag ห่างออกไป และทำให้ Covariance matrix ที่ได้เป็น Positive semi-definite เสมอ ส่วนจำนวน Lags (L) เป็นค่าที่ผู้ใช้ต้องกำหนดเอง ซึ่งจะอธิบายในหัวข้อถัดไป</p>
 </section>
+<section id="define-number-of-lags" class="level2">
+<h2 class="anchored" data-anchor-id="define-number-of-lags">Define number of lags</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>สามารถใส่ maxlags = None แล้ว Statsmodels จะกำหนดจำนวน Lags ตามสูตร Rule of thumb ของ Newey &amp; West (1994) ให้อัตโนมัติ</p>
+</div>
+</div>
+<p>ปัญหาต่อมาที่เจอคือการกำหนดจำนวน Lags (L) ซึ่งคือ Lag สูงสุดของ Autocovariance ที่นำมารวมใน Matrix S เมื่อลองค้นดูจะเจอหลายวิธีในการกำหนดที่แตกต่างกัน ใน Blog ตอนนี้ขอเลือกมาให้ดูทั้งหมด 3 วิธี โดย T คือจำนวน Observation</p>
+<p>วิธีที่ 1 สูตรของ Newey &amp; West (1994) คือจำนวน Observation หารด้วย 100 ยกกำลัง 2/9 แล้วคูณด้วย 4 จากนั้นปัดลงเป็น Integer (จากข้อมูลตัวอย่างนี้ ให้ Lags = 3)</p>
+<p><span class="math display">\[
+L = \left\lfloor 4 \left( \frac{T}{100} \right)^{2/9} \right\rfloor
+\]</span></p>
+<p>วิธีที่ 2 สูตรที่แนะนำใน Greene (Econometric Analysis) คือจำนวน Observation ยกกำลัง 1/4 จากนั้นปัดลงเป็น Integer (จากข้อมูลตัวอย่างนี้ ให้ Lags = 2)</p>
+<p><span class="math display">\[
+L = \left\lfloor T^{1/4} \right\rfloor
+\]</span></p>
+<p>วิธีที่ 3 ไม่ระบุจำนวน Lags โดยใส่ maxlags = None แล้วให้ Library กำหนดให้อัตโนมัติ (TL;DR)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>modelHAC <span class="op">=</span> model.get_robustcov_results(cov_type <span class="op">=</span> <span class="st">'HAC'</span>, maxlags <span class="op">=</span> <span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
 <section id="hac-estimator-by-python" class="level2">
 <h2 class="anchored" data-anchor-id="hac-estimator-by-python">HAC Estimator by Python</h2>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -499,17 +526,18 @@ HOW TO USE
 </div>
 </div>
 <p>ส่วน HAC Adjustment สามารถทำได้ 2 ทาง คือ Call <code>.get_robustcov_results()</code> จาก Model object ที่ Fit แล้ว หรือระบุ <code>cov_type = "HAC"</code> ตั้งแต่ตอน <code>.fit()</code> ทั้งสองวิธีให้ผลลัพธ์เหมือนกัน และใช้ได้ทั้งกับ Formula API และ Array API</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Option 1: from fitted model object</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>modelHAC <span class="op">=</span> model.get_robustcov_results(cov_type <span class="op">=</span> <span class="st">'HAC'</span>, maxlags <span class="op">=</span> <span class="dv">3</span>)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Option 2: define covariance type when fitting</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>modelHAC <span class="op">=</span> smf.ols(<span class="st">'logitODR ~ 1 + GDP_C_lg12 + MPI_C_lg12'</span>, data <span class="op">=</span> df).fit(</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    cov_type <span class="op">=</span> <span class="st">'HAC'</span>,</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    cov_kwds <span class="op">=</span> {<span class="st">'maxlags'</span>: <span class="dv">3</span>}</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Option 1: from fitted model object</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>modelHAC <span class="op">=</span> model.get_robustcov_results(cov_type <span class="op">=</span> <span class="st">'HAC'</span>, maxlags <span class="op">=</span> <span class="dv">3</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Option 2: define covariance type when fitting</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>modelHAC <span class="op">=</span> smf.ols(<span class="st">'logitODR ~ 1 + GDP_C_lg12 + MPI_C_lg12'</span>, data <span class="op">=</span> df).fit(</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    cov_type <span class="op">=</span> <span class="st">'HAC'</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    cov_kwds <span class="op">=</span> {<span class="st">'maxlags'</span>: <span class="dv">3</span>}</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลลัพธ์จากทั้ง 3 วิธีจะเห็นได้ว่าวิธีที่ 1 และวิธีที่ 3 ให้คำตอบเหมือนกัน เพราะใน Source code ใน <code>statsmodels.stats.sandwich_covariance</code> (ฟังก์ชัน <code>S_hac_simple</code>) กำหนดไว้ว่าเมื่อ <code>nlags</code> เป็น <code>None</code> จะใช้สูตรที่ 1 คำนวณจำนวน Lags</p>
 </section>
-<section id="define-number-of-lags" class="level2">
-<h2 class="anchored" data-anchor-id="define-number-of-lags">Define number of lags</h2>
+<section id="hac-estimator-by-excel" class="level2">
+<h2 class="anchored" data-anchor-id="hac-estimator-by-excel">HAC Estimator by Excel</h2>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -520,24 +548,80 @@ HOW TO USE
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>สามารถใส่ maxlags = None แล้ว Statsmodels จะกำหนดจำนวน Lags ตามสูตร Rule of thumb ของ Newey &amp; West (1994) ให้อัตโนมัติ</p>
+<p>Adjustment ทำใน Excel ได้ด้วย Matrix function พื้นฐานอย่าง MMULT, TRANSPOSE และ MINVERSE โดยได้ผลลัพธ์ตรงกับ Statsmodels ทุกตำแหน่ง</p>
 </div>
 </div>
-<p>ปัญหาต่อมาที่เจอคือการกำหนดจำนวน Lags (L) ซึ่งคือ Lag สูงสุดของ Autocovariance ที่นำมารวมใน Matrix S เมื่อลองค้นดูจะเจอหลายวิธีในการกำหนดที่แตกต่างกัน ใน Blog ตอนนี้ขอเลือกมาให้ดูทั้งหมด 3 วิธี โดย T คือจำนวน Observation</p>
-<p>วิธีที่ 1 สูตรของ Newey &amp; West (1994) คือจำนวน Observation หารด้วย 100 ยกกำลัง 2/9 แล้วคูณด้วย 4 จากนั้นปัดลงเป็น Integer (จากข้อมูลตัวอย่างนี้ ให้ Lags = 3)</p>
-<p><span class="math display">\[
-L = \left\lfloor 4 \left( \frac{T}{100} \right)^{2/9} \right\rfloor
-\]</span></p>
-<p>วิธีที่ 2 สูตรที่แนะนำใน Greene (Econometric Analysis) คือจำนวน Observation ยกกำลัง 1/4 จากนั้นปัดลงเป็น Integer (จากข้อมูลตัวอย่างนี้ ให้ Lags = 2)</p>
-<p><span class="math display">\[
-L = \left\lfloor T^{1/4} \right\rfloor
-\]</span></p>
-<p>วิธีที่ 3 ไม่ระบุจำนวน Lags โดยใส่ maxlags = None แล้วให้ Library กำหนดให้อัตโนมัติ (TL;DR)</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>modelHAC <span class="op">=</span> model.get_robustcov_results(cov_type <span class="op">=</span> <span class="st">'HAC'</span>, maxlags <span class="op">=</span> <span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>ผลลัพธ์จากทั้ง 3 วิธีจะเห็นได้ว่าวิธีที่ 1 และวิธีที่ 3 ให้คำตอบเหมือนกัน เพราะใน Source code ใน <code>statsmodels.stats.sandwich_covariance</code> (ฟังก์ชัน <code>S_hac_simple</code>) กำหนดไว้ว่าเมื่อ <code>nlags</code> เป็น <code>None</code> จะใช้สูตรที่ 1 คำนวณจำนวน Lags</p>
+<p>สร้าง Linear regression model ด้วย Excel ได้ที่ Tab Data → Data Analysis → Regression (ถ้าไม่เจอเมนู Data Analysis ให้เปิด Analysis ToolPak ก่อนที่ File → Options → Add-ins) - Input Y Range: logitODR - Input X Range: GDP_C_lg12 และ MPI_C_lg12 - Residuals: เลือกให้ Excel return ค่า Residual เพราะต้องใช้ในการคำนวณต่อ</p>
+<p>สร้าง Parameters ที่เกี่ยวข้องกับ HAC Adjustment</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 48%">
+<col style="width: 26%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>ความหมาย</th>
+<th>Excel</th>
+<th>ค่า</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T</td>
+<td>จำนวน Observation ทั้งหมด (จำนวนเดือน)</td>
+<td>=COUNT(residual)</td>
+<td>59</td>
+</tr>
+<tr class="even">
+<td>k</td>
+<td>จำนวน Explanatory variables รวม Intercept</td>
+<td>นับจำนวน Column ใน X</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>df</td>
+<td>Degrees of freedom เท่ากับ T − k</td>
+<td>=T-k</td>
+<td>56</td>
+</tr>
+<tr class="even">
+<td>s</td>
+<td>Standard error ใช้คำนวณ Covariance matrix ของ OLS</td>
+<td>=SQRT(SUMSQ(residual)/df)</td>
+<td>ประมาณ 4.50%</td>
+</tr>
+<tr class="odd">
+<td>lags</td>
+<td>จำนวน Lags (Rule of thumb)</td>
+<td>=INT(4*(T/100)^(2/9))</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<section id="residual-cross-product-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="residual-cross-product-matrix">1. Residual cross-product matrix</h3>
+<p>ขั้นตอนแรกคือการสร้าง Matrix <span class="math inline">\(e_ie_j\)</span> จาก Model residual ได้เป็น Symmetric matrix ขนาด T × T (59 × 59) สร้างได้จาก Column residual × Row residual เขียนเป็นสูตร Excel ได้ตามด้านล่าง ใน Excel 365 สูตรจะ Spill ออกมาเป็น Matrix ให้อัตโนมัติ ส่วน Excel รุ่นเก่าต้องเลือก Range ขนาด 59 × 59 แล้วกด Ctrl+Shift+Enter</p>
 </section>
-<section id="hac-estimator-by-excel" class="level2">
-<h2 class="anchored" data-anchor-id="hac-estimator-by-excel">HAC Estimator by Excel</h2>
+<section id="weighted-matrix-w" class="level3">
+<h3 class="anchored" data-anchor-id="weighted-matrix-w">2. Weighted matrix (W)</h3>
+<p>สิ่งที่แตกต่างระหว่าง OLS และ HAC คือสูตร Covariance matrix ของ Coefficient โดย OLS ใช้สูตร</p>
+<p><span class="math display">\[
+\widehat{\mathrm{Var}}_{OLS}(\hat{\beta}) = s^2 (X'X)^{-1}
+\]</span></p>
+<p>ส่วน HAC (Newey–West Estimator) ใช้สูตร</p>
+<p><span class="math display">\[
+\widehat{\mathrm{Var}}_{HAC}(\hat{\beta}) = (X'X)^{-1} X'WX (X'X)^{-1}
+\]</span></p>
+</section>
+<section id="hac-covariance-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="hac-covariance-matrix">3. HAC covariance matrix</h3>
+</section>
+<section id="hac-regression-result" class="level3">
+<h3 class="anchored" data-anchor-id="hac-regression-result">4. HAC regression result</h3>
+</section>
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
