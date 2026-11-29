@@ -7,74 +7,11 @@
     "text": "Projects\nA curated collection of open-source risk models, from methodology to code, bridging quantitative theory and implementation.\n\nEvery project is a complete, end-to-end implementation, with code, documentation and notebooks openly available on GitHub.\n\n\nIFRS 9 PD Modelling Framework via Cohort Approach\nA cohort-based IFRS 9 PD models that estimates lifetime marginal PD(s) from default behaviour across origination cohorts.\nView on GitHub →\n\n\nIFRS 9 PD Modelling Framework via Empirical Migration Matrix and Credit Cycle Index Approach\nAn IFRS 9 PD models that conditions an empirical TTC migration matrix into forward-looking PiT matrices using a Credit Cycle Index.\nView on GitHub →\n\n\nIFRS 9 LGD Modelling Framework via Advanced Workout Approach\nA workout-based IFRS 9 LGD models that estimates unbiased, forward-looking and residual LGD from post-default recovery cash flows and resolution pathways.\nView on GitHub →\n\n\nNon-Maturity Deposit Models (NMD Models)\nAn end-to-end Non-Maturity Deposit (NMD) models suite for IRRBB measurement and ALM, built in Python across 10 sequential notebooks.\nView on GitHub →\n\n\nML Scoring Model\nA machine learning scoring model for credit risk and propensity, built for real-world use with explainability and stability in mind.\nView on GitHub →"
   },
   {
-    "objectID": "posts/2026-11-29-newey-west-hac/index.html",
-    "href": "posts/2026-11-29-newey-west-hac/index.html",
-    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
-    "section": "",
-    "text": "Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน\nผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ"
-  },
-  {
-    "objectID": "posts/2026-11-29-newey-west-hac/index.html#the-problem",
-    "href": "posts/2026-11-29-newey-west-hac/index.html#the-problem",
-    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
-    "section": "",
-    "text": "Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน\nผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ"
-  },
-  {
-    "objectID": "posts/2026-11-29-newey-west-hac/index.html#neweywest-estimator",
-    "href": "posts/2026-11-29-newey-west-hac/index.html#neweywest-estimator",
-    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
-    "section": "Newey–West Estimator",
-    "text": "Newey–West Estimator\nเนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ไขปัญหานี้ด้วย Standard error แบบ Heteroskedasticity and Autocorrelation Consistent หรืออาจย่อสั้น ๆ ว่า HAC โดยใช้วิธีที่นิยมที่สุดคือ Newey–West Estimator\nNewey–West Estimator (Newey & West, 1987) เป็นวิธีประมาณ Covariance matrix ของ Coefficient ที่ยังคง Consistent แม้ Error term จะมีปัญหา Heteroskedasticity และ Autocorrelation ใน Lags ของตัวเอง วิธีนี้ไม่ได้เปลี่ยนค่า Coefficient ของโมเดล สิ่งที่เปลี่ยนคือ Standard error, T-Statistic และ P-Value เท่านั้น"
-  },
-  {
-    "objectID": "posts/2026-11-29-newey-west-hac/index.html#key-logic",
-    "href": "posts/2026-11-29-newey-west-hac/index.html#key-logic",
-    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
-    "section": "Key logic",
-    "text": "Key logic\nใน OLS ปกติ Covariance matrix คำนวณจาก Independent variables (X) กับ Variance ของ Residual เพียงค่าเดียว โดยสมมติว่า Error ทุกตัวมี Variance เท่ากันและไม่สัมพันธ์กัน\n\\[\n\\widehat{\\mathrm{Var}}_{OLS}(\\hat{\\beta}) = \\hat{\\sigma}^2 (X'X)^{-1}\n\\]\nหลักการของ Newey–West Estimator คือเปลี่ยน Covariance matrix ให้อยู่ในรูปแบบ Sandwich โดยสร้าง Matrix ตรงกลาง (S) ขึ้นใหม่จาก Residual ของโมเดลคูณกับ Independent variables\n\\[\n\\widehat{\\mathrm{Var}}_{NW}(\\hat{\\beta}) = (X'X)^{-1} \\, \\hat{S} \\, (X'X)^{-1}\n\\]\n\\[\n\\hat{S} = \\sum_{t=1}^{T} \\hat{e}_t^2 \\, x_t x_t' + \\sum_{l=1}^{L} w_l \\sum_{t=l+1}^{T} \\hat{e}_t \\hat{e}_{t-l} \\left( x_t x_{t-l}' + x_{t-l} x_t' \\right), \\qquad w_l = 1 - \\frac{l}{L+1}\n\\]\nส่วนแรกของ S คือส่วนที่แก้ปัญหา Heteroskedasticity (เหมือน White standard error) ส่วนที่สองเพิ่ม Covariance ระหว่าง Error ที่ห่างกัน l ช่วงเวลา ตั้งแต่ 1 ไปจนถึง L lags ซึ่งคือส่วนที่แก้ปัญหา Autocorrelation Weight \\(w_l\\) เรียกว่า Bartlett kernel จะลดลงเมื่อ Lag ห่างออกไป และทำให้ Covariance matrix ที่ได้เป็น Positive semi-definite เสมอ ส่วนจำนวน Lags (L) เป็นค่าที่ผู้ใช้ต้องกำหนดเอง ซึ่งจะอธิบายในหัวข้อถัดไป"
-  },
-  {
-    "objectID": "posts/2026-11-29-newey-west-hac/index.html#hac-estimator-by-python",
-    "href": "posts/2026-11-29-newey-west-hac/index.html#hac-estimator-by-python",
-    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
-    "section": "HAC Estimator by Python",
-    "text": "HAC Estimator by Python\n\n\n\n\n\n\nNoteKey idea\n\n\n\nในการแก้ไข Standard error จากปัญหา Autocorrelation สามารถใช้ Library Statsmodels\n\n\nสมมติให้โมเดลมี Dependent variable คือ logitODR และ Independent variables 2 ตัวคือ GDP_C_lg12 และ MPI_C_lg12 เมื่อรัน OLS ด้วย Formula API ของ Statsmodels แล้ว ได้ค่า Durbin-Watson statistic เท่ากับ 0.324 ซึ่งต่ำกว่า 2 มาก แสดงว่า Residual ของโมเดลมีปัญหา Positive autocorrelation\n\n\n\n\n\n\nWarningDurbin-Watson\n\n\n\nโดยค่า DW จะอยู่ระหว่าง 0–4 ถ้าใกล้ 2 หมายถึงไม่มี Autocorrelation ถ้าใกล้ 0 หมายถึง Positive autocorrelation และถ้าใกล้ 4 หมายถึง Negative autocorrelation หากใช้เกณฑ์อย่างง่าย ระหว่าง 1–3 ค่า 0.324 อยู่นอกช่วงนี้และใกล้ 0 มาก จึงสรุปได้ว่าโมเดลนี้เกิด Positive autocorrelation\n\n\nส่วน HAC Adjustment สามารถทำได้ 2 ทาง คือ Call .get_robustcov_results() จาก Model object ที่ Fit แล้ว หรือระบุ cov_type = \"HAC\" ตั้งแต่ตอน .fit() ทั้งสองวิธีให้ผลลัพธ์เหมือนกัน และใช้ได้ทั้งกับ Formula API และ Array API\n# Option 1: from fitted model object\nmodelHAC = model.get_robustcov_results(cov_type = 'HAC', maxlags = 3)\n\n# Option 2: define covariance type when fitting\nmodelHAC = smf.ols('logitODR ~ 1 + GDP_C_lg12 + MPI_C_lg12', data = df).fit(\n    cov_type = 'HAC',\n    cov_kwds = {'maxlags': 3}\n)"
-  },
-  {
-    "objectID": "posts/2026-11-29-newey-west-hac/index.html#define-number-of-lags",
-    "href": "posts/2026-11-29-newey-west-hac/index.html#define-number-of-lags",
-    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
-    "section": "Define number of lags",
-    "text": "Define number of lags"
-  },
-  {
-    "objectID": "posts/2026-11-29-newey-west-hac/index.html#hac-estimator-by-excel",
-    "href": "posts/2026-11-29-newey-west-hac/index.html#hac-estimator-by-excel",
-    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
-    "section": "HAC Estimator by Excel",
-    "text": "HAC Estimator by Excel\n\nPitfall 1\nPitfall 2"
-  },
-  {
-    "objectID": "posts/2026-11-29-newey-west-hac/index.html#results",
-    "href": "posts/2026-11-29-newey-west-hac/index.html#results",
-    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
-    "section": "Results",
-    "text": "Results\nCode shown for reference (not executed). Add charts as images: ![Caption](chart.png).\nimport numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(42)\ndef example_function(x: np.ndarray) -&gt; float:\n    \"\"\"One-line description of what this function returns.\"\"\"\n    return float(np.mean(x))"
-  },
-  {
-    "objectID": "posts/2026-11-29-newey-west-hac/index.html#takeaways",
-    "href": "posts/2026-11-29-newey-west-hac/index.html#takeaways",
-    "title": "Newey–West Estimator: HAC Correction in Python and Excel",
-    "section": "Takeaways",
-    "text": "Takeaways\n\nPoint 1\nPoint 2\n\nAll data in this article is synthetic."
-  },
-  {
     "objectID": "blog.html",
     "href": "blog.html",
     "title": "Credit Risk Diary",
     "section": "",
-    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  StatisticPDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  3 min read\n  \n  \n    Sasiwut Chaiyadecha • 29 Nov 2026\n    Newey–West Estimator: HAC Correction in Python and Excel\n    แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient\n    Statistic\n  \n\n\n\n  \n  5 min read\n  \n  \n    Sasiwut Chaiyadecha • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
+    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  PDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  5 min read\n  \n  \n    Sasiwut Chaiyadecha • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
   },
   {
     "objectID": "about.html",
