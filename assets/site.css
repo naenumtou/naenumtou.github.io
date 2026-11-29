@@ -434,3 +434,38 @@ body.quarto-dark .quarto-color-scheme-toggle .bi::before { --icon: url("data:ima
 /* Author photo in byline and author card */
 img.avatar-photo { object-fit: cover; padding: 0; background: var(--surface); border: 1px solid var(--border); }
 div.sourceCode code > span, div.sourceCode code > span > a { color: var(--code-ink) !important; }
+
+/* ---------- Mobile menu: drawer sliding in from the left (< 992px) ----------
+   site.js moves #navbarCollapse to <body> on small screens so the fixed
+   drawer is not clipped by the sticky header. */
+@media (max-width: 991.98px) {
+  body > #navbarCollapse {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 1060;
+    width: min(300px, 82vw); height: 100vh !important;
+    display: block !important; visibility: hidden;
+    padding: 20px 20px 32px; overflow-y: auto;
+    background: var(--bg); border-right: 1px solid var(--border); box-shadow: var(--shadow-xl, 0 20px 24px -4px rgba(16,24,40,.08));
+    transform: translateX(-100%); transition: transform .28s ease, visibility 0s linear .28s;
+  }
+  body > #navbarCollapse.show, body > #navbarCollapse.collapsing {
+    visibility: visible; transform: translateX(0); transition: transform .28s ease;
+  }
+  body > #navbarCollapse.collapsing { height: 100vh !important; }
+  body > #navbarCollapse .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  body > #navbarCollapse .drawer-title { font-weight: 600; font-size: 16px; color: var(--ink); }
+  body > #navbarCollapse .drawer-close { width: 40px; height: 40px; border-radius: var(--radius-full); border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-secondary); display: grid; place-items: center; font-size: 20px; line-height: 1; cursor: pointer; }
+  body > #navbarCollapse .navbar-nav { flex-direction: column; gap: 4px; margin: 0; padding: 0; }
+  body > #navbarCollapse .navbar-nav .nav-link { display: flex; align-items: center; gap: 10px; padding: 12px 12px !important; border-radius: var(--radius-md); font-weight: 600; font-size: 16px; color: var(--ink-secondary); }
+  body > #navbarCollapse .navbar-nav .nav-link:hover { background: var(--bg-subtle); color: var(--ink); }
+  body > #navbarCollapse .navbar-nav .nav-link.active { background: var(--brand-subtle); color: var(--brand-strong); }
+  body > #navbarCollapse .navbar-nav.ms-auto { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  body > #navbarCollapse .navbar-nav.ms-auto .menu-text { display: inline; }
+  .drawer-backdrop { position: fixed; inset: 0; z-index: 1055; background: rgba(12, 17, 29, .45); opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility 0s linear .28s; }
+  .drawer-backdrop.show { opacity: 1; visibility: visible; transition: opacity .28s ease; }
+  body.drawer-open { overflow: hidden; }
+}
+
+/* ---------- Code blocks scroll sideways (all screen sizes) ---------- */
+div.sourceCode pre.sourceCode, div.sourceCode > pre { overflow-x: auto !important; white-space: pre !important; -webkit-overflow-scrolling: touch; }
+div.sourceCode pre code { white-space: pre !important; display: block; min-width: max-content; }
+div.sourceCode pre code > span { white-space: pre !important; }

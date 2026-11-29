@@ -162,8 +162,49 @@
     if (tpl) content.appendChild(tpl.content.cloneNode(true));
   }
 
+
+  // Mobile menu: move the collapse panel to <body> below 992px so it can be a
+  // fixed drawer from the left; put it back on wider screens.
+  function initDrawer() {
+    const panel = document.getElementById("navbarCollapse");
+    const toggler = document.querySelector(".navbar-toggler");
+    if (!panel || !toggler) return;
+    const home = panel.parentElement, next = panel.nextSibling;
+    const mq = window.matchMedia("(max-width: 991.98px)");
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "drawer-backdrop";
+    document.body.appendChild(backdrop);
+
+    const head = document.createElement("div");
+    head.className = "drawer-head";
+    head.innerHTML = '<span class="drawer-title">Menu</span><button type="button" class="drawer-close" aria-label="Close menu">&times;</button>';
+
+    const close = () => {
+      if (!panel.classList.contains("show")) return;
+      if (window.bootstrap && bootstrap.Collapse) bootstrap.Collapse.getOrCreateInstance(panel, { toggle: false }).hide();
+      else panel.classList.remove("show");
+    };
+    head.querySelector(".drawer-close").addEventListener("click", close);
+    backdrop.addEventListener("click", close);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    panel.addEventListener("show.bs.collapse", () => { backdrop.classList.add("show"); document.body.classList.add("drawer-open"); });
+    panel.addEventListener("hide.bs.collapse", () => { backdrop.classList.remove("show"); document.body.classList.remove("drawer-open"); });
+
+    const place = () => {
+      if (mq.matches) {
+        if (panel.parentElement !== document.body) { document.body.appendChild(panel); panel.prepend(head); }
+      } else if (panel.parentElement === document.body) {
+        close(); head.remove(); home.insertBefore(panel, next);
+      }
+    };
+    mq.addEventListener("change", place);
+    place();
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     drawCovers(document);
+    initDrawer();
     initTabs();
     initArticle();
   });
