@@ -409,6 +409,8 @@ window.Quarto = {
   <li><a href="#model-classification-ability" id="toc-model-classification-ability" class="nav-link" data-scroll-target="#model-classification-ability">Model classification ability</a></li>
   <li><a href="#model-risk-driver-accuracy" id="toc-model-risk-driver-accuracy" class="nav-link" data-scroll-target="#model-risk-driver-accuracy">Model risk driver accuracy</a></li>
   <li><a href="#model-stability" id="toc-model-stability" class="nav-link" data-scroll-target="#model-stability">Model stability</a></li>
+  <li><a href="#validation-period" id="toc-validation-period" class="nav-link" data-scroll-target="#validation-period">Validation period</a></li>
+  <li><a href="#validation-thresholds-1" id="toc-validation-thresholds-1" class="nav-link" data-scroll-target="#validation-thresholds-1">Validation thresholds</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
@@ -875,11 +877,148 @@ Show code
 <p><span class="math display">\[
 \text{WOE}_i = \ln \left( \frac{\text{\%Good}_i}{\text{\%Bad}_i} \right)
 \]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="odds-analysis.png" class="img-fluid figure-img"></p>
+<figcaption>Log-odds analysis</figcaption>
+</figure>
+</div>
 <p>สิ่งที่คาดหวังคือ WOE และ Bad rate เป็น Monotonic ตาม Bin เช่น Factor A ที่ WOE ลดลงจาก 0.54 ใน Bin 1 เป็น −1.47 ใน Bin 3 ขณะที่ Bad rate เพิ่มจาก 0.17% เป็น 1.25%</p>
+</section>
+<section id="iv-information-value" class="level3">
+<h3 class="anchored" data-anchor-id="iv-information-value">IV: Information Value</h3>
+<p>IV มักคำนวณคู่กับ WOE เสมอ และเป็น Process ที่ทำตั้งแต่ Model development เพราะบอกว่า Factor นั้นแบ่งคนดีและคนแย่ออกจากกันได้มากน้อยแค่ไหน IV ของ Factor คือผลรวม WOE ของทุก Bin</p>
+<p><span class="math display">\[
+\text{IV} = \sum_{i=1}^{n} \left( \text{\%Good}_i - \text{\%Bad}_i \right) \times \text{WOE}_i
+\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="iv-plot.png" class="img-fluid figure-img"></p>
+<figcaption>Information Value</figcaption>
+</figure>
+</div>
 </section>
 </section>
 <section id="model-stability" class="level2">
 <h2 class="anchored" data-anchor-id="model-stability">Model stability</h2>
+<p>ขั้นตอนปกติของ Model development มักแบ่งข้อมูลเป็น Development และ Validation การวัด Model stability คือการดูว่าโมเดลยังเสถียรเมื่อนำไปใช้กับข้อมูลที่ไม่ใช่ Development dataset หรือไม่ โดยเทียบ Distribution ของ Population ระหว่าง 2 ช่วงเวลา หรือในกรณีของการทำ Validation ข้อมูลที่สามารถนำมาใช้ทดสอบเทียบได้คือข้อมูลนอกช่วงเวลา หรือ Out-of-time</p>
+<p>ข้อมูล Out-of-time ตัวอย่างเป็น Summary ของ Scoring model ที่แบ่ง Bands แบบเดิม แต่ข้อมูลภายในเปลี่ยนไป</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Band</th>
+<th>N</th>
+<th>Bad</th>
+<th>Bad rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B9</td>
+<td>102,115</td>
+<td>5,936</td>
+<td>5.81%</td>
+</tr>
+<tr class="even">
+<td>B8</td>
+<td>255,195</td>
+<td>5,541</td>
+<td>2.17%</td>
+</tr>
+<tr class="odd">
+<td>B7</td>
+<td>397,493</td>
+<td>4,300</td>
+<td>1.08%</td>
+</tr>
+<tr class="even">
+<td>B6</td>
+<td>818,480</td>
+<td>3,739</td>
+<td>0.46%</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>829,249</td>
+<td>2,226</td>
+<td>0.27%</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>584,136</td>
+<td>1,138</td>
+<td>0.19%</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>406,596</td>
+<td>544</td>
+<td>0.13%</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>396,638</td>
+<td>391</td>
+<td>0.10%</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>168,201</td>
+<td>84</td>
+<td>0.05%</td>
+</tr>
+</tbody>
+</table>
+<section id="psi-population-stability-index" class="level3">
+<h3 class="anchored" data-anchor-id="psi-population-stability-index">PSI: Population Stability Index</h3>
+<p>PSI ใช้ดูว่า Distribution ของ Score band ระหว่าง 2 ชุดข้อมูลต่างกันมากน้อยแค่ไหน</p>
+<p><span class="math display">\[
+\text{PSI} = \sum_{i=1}^{n} \left( \text{\%N}^{Val}_i - \text{\%N}^{Dev}_i \right) \times \ln \left( \frac{\text{\%N}^{Val}_i}{\text{\%N}^{Dev}_i} \right)
+\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> PSI(df1, df2):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  valTime <span class="op">=</span> df1[<span class="st">'N'</span>] <span class="op">/</span> df1[<span class="st">'N'</span>].<span class="bu">sum</span>()</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  inTime <span class="op">=</span> df2[<span class="st">'N'</span>] <span class="op">/</span> df2[<span class="st">'N'</span>].<span class="bu">sum</span>()</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  result <span class="op">=</span> (valTime <span class="op">-</span> inTime) <span class="op">*</span> np.log(valTime <span class="op">/</span> inTime)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> np.<span class="bu">sum</span>(result)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="psi.png" class="img-fluid figure-img"></p>
+<figcaption>Population Stability Index</figcaption>
+</figure>
+</div>
+</section>
+<section id="csi-characteristic-stability-index" class="level3">
+<h3 class="anchored" data-anchor-id="csi-characteristic-stability-index">CSI: Characteristic Stability Index</h3>
+<p>CSI ใช้หลักการเดียวกับ PSI แต่เปลี่ยนจาก Score band level เป็น Factor level โดยคำนวณแยกทีละ Risk factor</p>
+<p><span class="math display">\[
+\text{CSI}_{factor} = \sum_{i=1}^{n} \left( \text{\%N}^{Val}_{factor,i} - \text{\%N}^{Dev}_{factor,i} \right) \times \ln \left( \frac{\text{\%N}^{Val}_{factor,i}}{\text{\%N}^{Dev}_{factor,i}} \right)
+\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> CSI(df1, df2):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  valTime <span class="op">=</span> df1.copy()</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  inTime <span class="op">=</span> df2.copy()</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  valTime <span class="op">=</span> valTime.groupby([<span class="st">'Variable'</span>, <span class="st">'Bin'</span>]).<span class="bu">sum</span>() <span class="op">/</span> <span class="op">\</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>            valTime.groupby([<span class="st">'Variable'</span>]).<span class="bu">sum</span>().drop([<span class="st">'Bin'</span>], axis <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  valTime <span class="op">=</span> valTime[<span class="st">'N'</span>].rename(<span class="st">'%Validation'</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  inTime <span class="op">=</span> inTime.groupby([<span class="st">'Variable'</span>, <span class="st">'Bin'</span>]).<span class="bu">sum</span>() <span class="op">/</span> <span class="op">\</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>           inTime.groupby([<span class="st">'Variable'</span>]).<span class="bu">sum</span>().drop([<span class="st">'Bin'</span>], axis <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  inTime <span class="op">=</span> inTime[<span class="st">'N'</span>].rename(<span class="st">'%Development'</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  result <span class="op">=</span> pd.concat([valTime, inTime], axis <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  result[<span class="st">'CSI'</span>] <span class="op">=</span> (result[<span class="st">'%Validation'</span>] <span class="op">-</span> result[<span class="st">'%Development'</span>]) <span class="op">*</span> <span class="op">\</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>                  np.log(result[<span class="st">'%Validation'</span>] <span class="op">/</span> result[<span class="st">'%Development'</span>])</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> result.reset_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="csi.png" class="img-fluid figure-img"></p>
+<figcaption>Characteristic Stability Index</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="validation-period" class="level2">
+<h2 class="anchored" data-anchor-id="validation-period">Validation period</h2>
+</section>
+<section id="validation-thresholds-1" class="level2">
+<h2 class="anchored" data-anchor-id="validation-thresholds-1">Validation thresholds</h2>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
