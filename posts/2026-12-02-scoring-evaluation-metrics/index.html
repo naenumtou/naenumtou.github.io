@@ -693,6 +693,27 @@ Newey and West (1987) proposed the estimator.[^1]
 </tr>
 </tbody>
 </table>
+<p>โค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> modelClass(df):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  table <span class="op">=</span> df.copy()</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'Good'</span>] <span class="op">=</span> table[<span class="st">'N'</span>] <span class="op">-</span> table[<span class="st">'Bad'</span>]</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'badRate'</span>] <span class="op">=</span> table[<span class="st">'Bad'</span>] <span class="op">/</span> table[<span class="st">'N'</span>]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'goodRate'</span>] <span class="op">=</span> table[<span class="st">'Good'</span>] <span class="op">/</span> table[<span class="st">'N'</span>]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'%Bad'</span>] <span class="op">=</span> table[<span class="st">'Bad'</span>] <span class="op">/</span> table[<span class="st">'Bad'</span>].<span class="bu">sum</span>()</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'</span><span class="sc">%G</span><span class="st">ood'</span>] <span class="op">=</span> table[<span class="st">'Good'</span>] <span class="op">/</span> table[<span class="st">'Good'</span>].<span class="bu">sum</span>()</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'BGOdds'</span>] <span class="op">=</span> table[<span class="st">'Bad'</span>].cumsum() <span class="op">/</span> table[<span class="st">'Good'</span>].cumsum()</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'GBOdds'</span>] <span class="op">=</span> table[<span class="st">'Good'</span>].cumsum() <span class="op">/</span> table[<span class="st">'Bad'</span>].cumsum()</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'cumBad'</span>] <span class="op">=</span> table[<span class="st">'Bad'</span>].cumsum() <span class="op">/</span> table[<span class="st">'Bad'</span>].<span class="bu">sum</span>()</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'cumGood'</span>] <span class="op">=</span> table[<span class="st">'Good'</span>].cumsum() <span class="op">/</span> table[<span class="st">'Good'</span>].<span class="bu">sum</span>()</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'ROC'</span>] <span class="op">=</span> (table[<span class="st">'cumGood'</span>] <span class="op">-</span> table[<span class="st">'cumGood'</span>].shift(<span class="dv">1</span>, fill_value <span class="op">=</span> <span class="dv">0</span>)) <span class="op">*</span> <span class="op">\</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>                 (table[<span class="st">'cumBad'</span>] <span class="op">+</span> table[<span class="st">'cumBad'</span>].shift(<span class="dv">1</span>, fill_value <span class="op">=</span> <span class="dv">0</span>)) <span class="op">*</span> <span class="fl">0.5</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'KS'</span>] <span class="op">=</span> <span class="bu">abs</span>(table[<span class="st">'cumGood'</span>] <span class="op">-</span> table[<span class="st">'cumBad'</span>])</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> table</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>classDevResult <span class="op">=</span> modelClass(scoreDev)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>AUC <span class="op">=</span> classDevResult[<span class="st">'ROC'</span>].<span class="bu">sum</span>()</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>GINI <span class="op">=</span> AUC <span class="op">*</span> <span class="dv">2</span> <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>KS <span class="op">=</span> classDevResult[<span class="st">'KS'</span>].<span class="bu">max</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="auc-area-under-roc-curve" class="level3">
 <h3 class="anchored" data-anchor-id="auc-area-under-roc-curve">AUC: Area Under (ROC) Curve</h3>
 <p>AUC คือพื้นที่ใต้ ROC curve ที่ Plot ระหว่าง %Cumulative good และ %Cumulative bad ค่าอยู่ระหว่าง 0.5 (Random model) ถึง 1 (Perfect model) เมื่อข้อมูลอยู่ในรูปของ Score band สามารถคำนวณ %Cumulative ได้จาก</p>
@@ -715,15 +736,25 @@ Newey and West (1987) proposed the estimator.[^1]
 <p><span id="eq-gini"><span class="math display">\[
 \text{GINI} = 2 \times \text{AUC} - 1
 \tag{3}\]</span></span></p>
+<p>![<a href="roc-curve.png">ROC Curve</a></p>
+</section>
+<section id="ks-kolmogorovsmirnov-statistic" class="level3">
+<h3 class="anchored" data-anchor-id="ks-kolmogorovsmirnov-statistic">KS: Kolmogorov–Smirnov statistic</h3>
+<p>KS คือระยะห่างที่มากที่สุดระหว่าง %Cumulative good และ %Cumulative bad ยิ่งโมเดลแบ่งคนได้ดีเท่าไร ระยะห่างระหว่าง 2 กลุ่มยิ่งมากขึ้นเท่านั้น</p>
+<p><span class="math display">\[
+\text{KS} = \max_i \left| \text{\%Cum good}_i - \text{\%Cum bad}_i \right|
+\]</span></p>
+<p>![<a href="ks-curve.png">KS Curve</a></p>
+</section>
+<section id="visual-checks" class="level3">
+<h3 class="anchored" data-anchor-id="visual-checks">Visual checks</h3>
+<p>นอกจาก Metric ข้างต้น ยังมี Plot ที่ใช้ดูคุณภาพของโมเดลด้วยสายตาได้อีก 3 แบบ - <strong>Distribution plot:</strong> จำนวน Account ในแต่ละ Score band คู่กับ %Bad ใช้ดูว่า Default กระจุกอยู่ใน Band ที่แย่ และลดลงเมื่อ Band ดีขึ้น รวมถึงไม่มี Band ไหนที่ Account กระจุกตัวมากเกินไป - <strong>Odds area:</strong> Cumulative bad/good odds และ Cumulative good/bad odds ตาม Score band ใช้ดูว่า Odds เปลี่ยนแปลงอย่างต่อเนื่องเมื่อ Band เปลี่ยน - <strong>Percentage plot:</strong> Bad rate และ Good rate ในแต่ละ Band ใช้ดูว่า Bad rate เป็น Monotonic ตาม Score band</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="chart.png" class="img-fluid figure-img"></p>
-<figcaption>Caption shown under the picture</figcaption>
+<p><img src="visual-checks.png" class="img-fluid figure-img"></p>
+<figcaption>Visual checks</figcaption>
 </figure>
 </div>
-</section>
-<section id="third-idea" class="level3">
-<h3 class="anchored" data-anchor-id="third-idea">3. Third idea</h3>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -762,13 +793,13 @@ Newey and West (1987) proposed the estimator.[^1]
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
 <p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
