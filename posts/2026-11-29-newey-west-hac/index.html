@@ -631,6 +631,165 @@ L = \left\lfloor T^{1/4} \right\rfloor
 <h3 class="anchored" data-anchor-id="residual-cross-product-matrix">1. Residual cross-product matrix</h3>
 <p>ขั้นตอนแรกคือการสร้าง Matrix <span class="math inline">\(e_ie_j\)</span> จาก Model residual ได้เป็น Symmetric matrix ขนาด T × T (59 × 59) สร้างได้จาก Column residual × Row residual เขียนเป็นสูตร Excel ได้ตามด้านล่าง ใน Excel 365 สูตรจะ Spill ออกมาเป็น Matrix ให้อัตโนมัติ ส่วน Excel รุ่นเก่าต้องเลือก Range ขนาด 59 × 59 แล้วกด Ctrl+Shift+Enter</p>
 <pre class="excel"><code>=MMULT(residual, TRANSPOSE(residual))</code></pre>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Residuals</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.0057</td>
+<td>0.0010</td>
+<td>-0.0004</td>
+<td>-0.0028</td>
+<td>-0.0030</td>
+<td>-0.0005</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>0.0010</td>
+<td>0.0002</td>
+<td>-0.0001</td>
+<td>-0.0005</td>
+<td>-0.0005</td>
+<td>-0.0001</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>-0.0004</td>
+<td>-0.0001</td>
+<td>0.0000</td>
+<td>0.0002</td>
+<td>0.0002</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>-0.0028</td>
+<td>-0.0005</td>
+<td>0.0002</td>
+<td>0.0013</td>
+<td>0.0014</td>
+<td>0.0002</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>-0.0030</td>
+<td>-0.0005</td>
+<td>0.0002</td>
+<td>0.0014</td>
+<td>0.0015</td>
+<td>0.0003</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>-0.0005</td>
+<td>-0.0001</td>
+<td>0.0000</td>
+<td>0.0002</td>
+<td>0.0003</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>-0.0023</td>
+<td>-0.0004</td>
+<td>0.0002</td>
+<td>0.0011</td>
+<td>0.0012</td>
+<td>0.0002</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>-0.0002</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0001</td>
+<td>0.0001</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>0.0028</td>
+<td>0.0005</td>
+<td>-0.0002</td>
+<td>-0.0013</td>
+<td>-0.0014</td>
+<td>-0.0002</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>0.0024</td>
+<td>0.0004</td>
+<td>-0.0002</td>
+<td>-0.0012</td>
+<td>-0.0013</td>
+<td>-0.0002</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>-0.0001</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0001</td>
+<td>0.0001</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>0.0006</td>
+<td>0.0001</td>
+<td>0.0000</td>
+<td>-0.0003</td>
+<td>-0.0003</td>
+<td>-0.0001</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>-0.0016</td>
+<td>-0.0003</td>
+<td>0.0001</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0001</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>0.0020</td>
+<td>0.0003</td>
+<td>-0.0001</td>
+<td>-0.0010</td>
+<td>-0.0011</td>
+<td>-0.0002</td>
+</tr>
+<tr class="odd">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="weighted-matrix-w" class="level3">
 <h3 class="anchored" data-anchor-id="weighted-matrix-w">2. Weighted matrix (W)</h3>
@@ -648,16 +807,192 @@ W_{ij} = \begin{cases} e_i e_j \left( 1 - \dfrac{|i-j|}{L+1} \right) &amp; \text
 \]</span></p>
 <p>เขียนเป็นสูตร Excel ได้ตามด้านล่าง โดยใส่เลขลำดับ 1 ถึง 59 ไว้ที่ Header ของ Row (i) และ Column (j) ของ Matrix</p>
 <pre class="excel"><code>=IF(ABS(i-j)&gt;lags, 0, eiej*(1-ABS(i-j)/(lags+1)))</code></pre>
-<p>ผลลัพธ์ที่ได้คือ Matrix ที่มีค่าเฉพาะแถบรอบ Diagonal กว้าง L ช่องทั้งด้านบนและด้านล่าง ส่วน Cell ที่ห่างจาก Diagonal มากกว่า L จะเป็น 0 ทั้งหมด ที่ lags = 3 Weight จะลดลงตามระยะห่างจาก Diagonal ดังนี้</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Weights</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.0057</td>
+<td>0.0007</td>
+<td>-0.0002</td>
+<td>-0.0007</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>0.0007</td>
+<td>0.0002</td>
+<td>0.0000</td>
+<td>-0.0002</td>
+<td>-0.0001</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>-0.0002</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0001</td>
+<td>0.0001</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>-0.0007</td>
+<td>-0.0002</td>
+<td>0.0001</td>
+<td>0.0013</td>
+<td>0.0011</td>
+<td>0.0001</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>0.0000</td>
+<td>-0.0001</td>
+<td>0.0001</td>
+<td>0.0011</td>
+<td>0.0015</td>
+<td>0.0002</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0001</td>
+<td>0.0002</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0003</td>
+<td>0.0006</td>
+<td>0.0002</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>-0.0001</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+<p>ผลลัพธ์ที่ได้คือ Matrix ที่มีค่าเฉพาะแถบรอบ Diagonal กว้าง L ช่องทั้งด้านบนและด้านล่าง ส่วน Cell ที่ห่างจาก Diagonal มากกว่า L จะเป็น 0 ทั้งหมด ที่ lags = 3 Weight จะลดลงตามระยะห่างจาก Diagonal หากดูที่ตารางตัวอย่างที่ Weights = 1 Cell จะมีค่าทั้งหมด 3 ช่องทางด้านขวาและด้านล่างจาก Weights = 1 เมื่อ Weights = 2 Cell จะมีค่าทั้งหมด 3 ช่องจากทางด้านขวาและด้านล่างเช่นกัน</p>
 </section>
 <section id="hac-covariance-matrix" class="level3">
 <h3 class="anchored" data-anchor-id="hac-covariance-matrix">3. HAC covariance matrix</h3>
 <p>เมื่อได้ Matrix W แล้ว สามารถผูกสูตรหา HAC covariance matrix ขนาด k × k (3 × 3) ได้ตามสูตร Excel ด้านล่าง โดย X คือ Range ของ Columns Intercept, GDP_C_lg12 และ MPI_C_lg12</p>
 <pre class="excel"><code>=MMULT(MMULT(MINVERSE(MMULT(TRANSPOSE(X),X)),MMULT(MMULT(TRANSPOSE(X),W),X)),MINVERSE(MMULT(TRANSPOSE(X),X)))</code></pre>
-<p>ใน Excel 365 ใช้ LET เพื่อให้สูตรอ่านง่ายขึ้นได้</p>
-<pre class="excel"><code>=LET(XtXi, MINVERSE(MMULT(TRANSPOSE(X), X)),
-     XWX,  MMULT(MMULT(TRANSPOSE(X), W), X),
-     MMULT(MMULT(XtXi, XWX), XtXi))</code></pre>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>HAC</th>
+<th>Intercept</th>
+<th>GDP_C_lg12</th>
+<th>MPI_C_lg12</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Intercept</td>
+<td>0.0007</td>
+<td>-0.0187</td>
+<td>0.0051</td>
+</tr>
+<tr class="even">
+<td>GDP_C_lg12</td>
+<td>-0.0187</td>
+<td>0.5444</td>
+<td>-0.1323</td>
+</tr>
+<tr class="odd">
+<td>MPI_C_lg12</td>
+<td>0.0051</td>
+<td>-0.1323</td>
+<td>0.0477</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="hac-regression-result" class="level3">
 <h3 class="anchored" data-anchor-id="hac-regression-result">4. HAC regression result</h3>
@@ -670,26 +1005,26 @@ W_{ij} = \begin{cases} e_i e_j \left( 1 - \dfrac{|i-j|}{L+1} \right) &amp; \text
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: center;">ค่า</th>
-<th style="text-align: center;">วิธีคำนวณ</th>
-<th style="text-align: center;">Excel</th>
+<th>ค่า</th>
+<th>วิธีคำนวณ</th>
+<th>Excel</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: center;">Standard error</td>
-<td style="text-align: center;">Square root ของ Diagonal ใน HAC covariance matrix</td>
-<td style="text-align: center;">=SQRT(INDEX(HAC, n, n))</td>
+<td>Standard error</td>
+<td>Square root ของ Diagonal ใน HAC covariance matrix</td>
+<td>=SQRT(INDEX(HAC, n, n))</td>
 </tr>
 <tr class="even">
-<td style="text-align: center;">t-stat</td>
-<td style="text-align: center;">Coefficient ÷ Standard error</td>
-<td style="text-align: center;">=coefficient/standard_error</td>
+<td>t-stat</td>
+<td>Coefficient ÷ Standard error</td>
+<td>=coefficient/standard_error</td>
 </tr>
 <tr class="odd">
-<td style="text-align: center;">P-Value</td>
-<td style="text-align: center;">Two-tailed t-test ที่ Degrees of freedom = T − k</td>
-<td style="text-align: center;">=T.DIST.2T(ABS(t_stat), df)</td>
+<td>P-Value</td>
+<td>Two-tailed t-test ที่ Degrees of freedom = T − k</td>
+<td>=T.DIST.2T(ABS(t_stat), df)</td>
 </tr>
 </tbody>
 </table>
@@ -744,10 +1079,8 @@ W_{ij} = \begin{cases} e_i e_j \left( 1 - \dfrac{|i-j|}{L+1} \right) &amp; \text
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Point 1</li>
-<li>Point 2</li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/HACAdjustment.ipynb">GitHub: HAC Adjustment</a></li>
 </ul>
-<p><em>All data in this article is synthetic.</em></p>
 
 
 </section>
