@@ -213,7 +213,7 @@ mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; margin: 0 
 
 /* figures */
 .post-page main.content .quarto-figure img, .post-page main.content .cell-output-display img { border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--surface); }
-.post-page main.content figcaption, .post-page .figure-caption { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--ink-tertiary); text-align: left; }
+.post-page main.content figcaption, .post-page .figure-caption { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--ink-tertiary); text-align: center; }
 .cell-output-display .mermaid-js, .cell-output-display pre.mermaid { background: transparent; }
 
 /* ---------- Code blocks (light in light theme, dark in dark theme) ---------- */
@@ -516,3 +516,4 @@ div.sourceCode pre code > span { white-space: pre !important; }
 .article-cover.cover-static { aspect-ratio: 16 / 9 !important; }
 .post-card .cover.cover-static { aspect-ratio: 16 / 9 !important; }
 .grid-3 .post-card .cover { aspect-ratio: 16 / 9; }
+.post-page main.content .quarto-figure-center > figure > figcaption, .post-page main.content figure.figure figcaption { text-align: center !important; }
