@@ -407,8 +407,8 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
   <li><a href="#model-classification-ability" id="toc-model-classification-ability" class="nav-link" data-scroll-target="#model-classification-ability">Model classification ability</a></li>
-  <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#model-risk-driver-accuracy" id="toc-model-risk-driver-accuracy" class="nav-link" data-scroll-target="#model-risk-driver-accuracy">Model risk driver accuracy</a></li>
+  <li><a href="#model-stability" id="toc-model-stability" class="nav-link" data-scroll-target="#model-stability">Model stability</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
@@ -622,6 +622,19 @@ Newey and West (1987) proposed the estimator.[^1]
 </tr>
 </tbody>
 </table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Validation thresholds
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>แยกเป็นอีก 1 หัวข้อสุดท้าย สำหรับเกณฑ์การประเมินผลลัพธ์โมเดล</p>
+</div>
+</div>
 </section>
 <section id="model-classification-ability" class="level2">
 <h2 class="anchored" data-anchor-id="model-classification-ability">Model classification ability</h2>
@@ -694,6 +707,10 @@ Newey and West (1987) proposed the estimator.[^1]
 </tbody>
 </table>
 <p>โค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว</p>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> modelClass(df):</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  table <span class="op">=</span> df.copy()</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'Good'</span>] <span class="op">=</span> table[<span class="st">'N'</span>] <span class="op">-</span> table[<span class="st">'Bad'</span>]</span>
@@ -714,6 +731,7 @@ Newey and West (1987) proposed the estimator.[^1]
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>AUC <span class="op">=</span> classDevResult[<span class="st">'ROC'</span>].<span class="bu">sum</span>()</span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>GINI <span class="op">=</span> AUC <span class="op">*</span> <span class="dv">2</span> <span class="op">-</span> <span class="dv">1</span></span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>KS <span class="op">=</span> classDevResult[<span class="st">'KS'</span>].<span class="bu">max</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <section id="auc-area-under-roc-curve" class="level3">
 <h3 class="anchored" data-anchor-id="auc-area-under-roc-curve">AUC: Area Under (ROC) Curve</h3>
 <p>AUC คือพื้นที่ใต้ ROC curve ที่ Plot ระหว่าง %Cumulative good และ %Cumulative bad ค่าอยู่ระหว่าง 0.5 (Random model) ถึง 1 (Perfect model) เมื่อข้อมูลอยู่ในรูปของ Score band สามารถคำนวณ %Cumulative ได้จาก</p>
@@ -770,51 +788,98 @@ Newey and West (1987) proposed the estimator.[^1]
 <figcaption>Visual checks</figcaption>
 </figure>
 </div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The one or two sentences a reader should keep.</p>
-</div>
-</div>
 </section>
 </section>
-<section id="pitfalls-a-validator-will-raise" class="level2">
-<h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
+<section id="model-risk-driver-accuracy" class="level2">
+<h2 class="anchored" data-anchor-id="model-risk-driver-accuracy">Model risk driver accuracy</h2>
+<p>Credit scoring/rating model ประกอบขึ้นจาก Risk factor หลายตัวที่ทำหน้าที่เป็น Features หัวข้อนี้เป็นการประเมินในระดับที่ลึกลงไป จากเดิมที่ Classification ability วิเคราะห์ที่ Score band level ส่วน Risk driver accuracy วัดประสิทธิภาพของ Risk factor แต่ละตัว</p>
+<p>ข้อมูลตัวอย่างมี Risk factor 6 ตัว (A ถึง F) แต่ละตัวมีจำนวน Bin ไม่เท่ากันระหว่าง 3 ถึง 5 Bins</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Common pitfall
+<span class="screen-reader-only">Warning</span>Factor binning
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Describe the mistake and how to avoid it.</p>
+<p>ผลรวมของ N ในทุก Factor ต้องเท่ากัน จากตัวอย่างนี้คือ 5,797,914 Accounts ถ้าไม่เท่ากันต้องหาสาเหตุ</p>
 </div>
 </div>
-<ul>
-<li>Pitfall 1</li>
-<li>Pitfall 2</li>
-</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Bin</th>
+<th>N</th>
+<th>Bad</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>1</td>
+<td>4,522,324</td>
+<td>7,681</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>2</td>
+<td>774,007</td>
+<td>2,941</td>
+</tr>
+<tr class="odd">
+<td>A</td>
+<td>3</td>
+<td>501,583</td>
+<td>6,292</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>1</td>
+<td>4,244,180</td>
+<td>4,968</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td>2</td>
+<td>1,341,768</td>
+<td>6,658</td>
+</tr>
+</tbody>
+</table>
+<p>โค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว</p>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> oddsAnalysis(df):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  table <span class="op">=</span> df.copy()</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  table <span class="op">=</span> table.sort_values(by <span class="op">=</span> [<span class="st">'Variable'</span>, <span class="st">'Bin'</span>])</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  badRate <span class="op">=</span> <span class="bu">list</span>(table[<span class="st">'Bad'</span>] <span class="op">/</span> table[<span class="st">'N'</span>])</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'Good'</span>] <span class="op">=</span> table[<span class="st">'N'</span>] <span class="op">-</span> table[<span class="st">'Bad'</span>]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  table <span class="op">=</span> table.groupby([<span class="st">'Variable'</span>, <span class="st">'Bin'</span>]).<span class="bu">sum</span>() <span class="op">/</span> <span class="op">\</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>          table.groupby([<span class="st">'Variable'</span>]).<span class="bu">sum</span>().drop([<span class="st">'Bin'</span>], axis <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'WOE'</span>] <span class="op">=</span> np.log(table[<span class="st">'Good'</span>] <span class="op">/</span> table[<span class="st">'Bad'</span>])</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'IV'</span>] <span class="op">=</span> table[<span class="st">'WOE'</span>] <span class="op">*</span> (table[<span class="st">'Good'</span>] <span class="op">-</span> table[<span class="st">'Bad'</span>])</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  table[<span class="st">'badRate'</span>] <span class="op">=</span> badRate</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> table.reset_index()</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> IV(df):</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> df.groupby([<span class="st">'Variable'</span>], as_index <span class="op">=</span> <span class="va">False</span>)[<span class="st">'IV'</span>].<span class="bu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<section id="log-odds-analysis-woe" class="level3">
+<h3 class="anchored" data-anchor-id="log-odds-analysis-woe">Log-odds analysis (WOE)</h3>
+<p>Log-odds analysis หรือ WOE analysis ใช้ดูแนวโน้มของ Predictive power ในแต่ละ Bin ของ Risk factor คนที่ทำงานสาย Credit risk ต้องคุ้นเคยกับ Weight of Evidence เป็นอย่างดี เพราะมักใช้แปลง Bin ของ Feature ให้เป็นตัวเลขก่อนใส่เข้าโมเดล</p>
+<p><span class="math display">\[
+\text{WOE}_i = \ln \left( \frac{\text{\%Good}_i}{\text{\%Bad}_i} \right)
+\]</span></p>
+<p>สิ่งที่คาดหวังคือ WOE และ Bad rate เป็น Monotonic ตาม Bin เช่น Factor A ที่ WOE ลดลงจาก 0.54 ใน Bin 1 เป็น −1.47 ใน Bin 3 ขณะที่ Bad rate เพิ่มจาก 0.17% เป็น 1.25%</p>
 </section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="model-stability" class="level2">
+<h2 class="anchored" data-anchor-id="model-stability">Model stability</h2>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
@@ -822,7 +887,6 @@ Newey and West (1987) proposed the estimator.[^1]
 <li>Point 1</li>
 <li>Point 2</li>
 </ul>
-<p><em>All data in this article is synthetic.</em></p>
 
 
 </section>
