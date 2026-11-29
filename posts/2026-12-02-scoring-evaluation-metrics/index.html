@@ -722,33 +722,48 @@ Newey and West (1987) proposed the estimator.[^1]
 \text{\%Cum bad}_i = \frac{\text{Bads จนถึง Band } i}{\text{Total bads}}
 \]</span></p>
 <p>จากนั้นคำนวณพื้นที่ของแต่ละ Band ด้วยรูปสี่เหลี่ยมคางหมู (Trapezoid)</p>
-<p><span id="eq-auc-band"><span class="math display">\[
+<p><span class="math display">\[
 \text{AUC}_i = \frac{1}{2} \left( \text{\%Cum good}_i - \text{\%Cum good}_{i-1} \right) \left( \text{\%Cum bad}_i + \text{\%Cum bad}_{i-1} \right)
-\tag{1}\]</span></span></p>
+\]</span></p>
 <p>และ AUC ของทั้ง Portfolio คือผลรวมของทุก Band</p>
-<p><span id="eq-auc"><span class="math display">\[
+<p><span class="math display">\[
 \text{AUC} = \sum_{i=1}^{n} \text{AUC}_i
-\tag{2}\]</span></span></p>
+\]</span></p>
 </section>
 <section id="gini-gini-coefficient" class="level3">
 <h3 class="anchored" data-anchor-id="gini-gini-coefficient">GINI: GINI Coefficient</h3>
 <p>GINI คืออัตราส่วนของพื้นที่ระหว่างโมเดลกับ Random model เทียบกับพื้นที่ระหว่าง Perfect model กับ Random model ค่าอยู่ระหว่าง 0 (Random model) ถึง 1 (Perfect model) และคำนวณได้โดยตรงจาก AUC</p>
-<p><span id="eq-gini"><span class="math display">\[
+<p><span class="math display">\[
 \text{GINI} = 2 \times \text{AUC} - 1
-\tag{3}\]</span></span></p>
-<p>![<a href="roc-curve.png">ROC Curve</a></p>
+\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="roc-curve.png" class="img-fluid figure-img"></p>
+<figcaption>ROC Curve</figcaption>
+</figure>
+</div>
 </section>
 <section id="ks-kolmogorovsmirnov-statistic" class="level3">
 <h3 class="anchored" data-anchor-id="ks-kolmogorovsmirnov-statistic">KS: Kolmogorov–Smirnov statistic</h3>
 <p>KS คือระยะห่างที่มากที่สุดระหว่าง %Cumulative good และ %Cumulative bad ยิ่งโมเดลแบ่งคนได้ดีเท่าไร ระยะห่างระหว่าง 2 กลุ่มยิ่งมากขึ้นเท่านั้น</p>
 <p><span class="math display">\[
-\text{KS} = \max_i \left| \text{\%Cum good}_i - \text{\%Cum bad}_i \right|
+\text{KS} = \max \left| \text{\%Cum good}_i - \text{\%Cum bad}_i \right|
 \]</span></p>
-<p>![<a href="ks-curve.png">KS Curve</a></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="ks-curve.png" class="img-fluid figure-img"></p>
+<figcaption>KS Curve</figcaption>
+</figure>
+</div>
 </section>
 <section id="visual-checks" class="level3">
 <h3 class="anchored" data-anchor-id="visual-checks">Visual checks</h3>
-<p>นอกจาก Metric ข้างต้น ยังมี Plot ที่ใช้ดูคุณภาพของโมเดลด้วยสายตาได้อีก 3 แบบ - <strong>Distribution plot:</strong> จำนวน Account ในแต่ละ Score band คู่กับ %Bad ใช้ดูว่า Default กระจุกอยู่ใน Band ที่แย่ และลดลงเมื่อ Band ดีขึ้น รวมถึงไม่มี Band ไหนที่ Account กระจุกตัวมากเกินไป - <strong>Odds area:</strong> Cumulative bad/good odds และ Cumulative good/bad odds ตาม Score band ใช้ดูว่า Odds เปลี่ยนแปลงอย่างต่อเนื่องเมื่อ Band เปลี่ยน - <strong>Percentage plot:</strong> Bad rate และ Good rate ในแต่ละ Band ใช้ดูว่า Bad rate เป็น Monotonic ตาม Score band</p>
+<p>นอกจาก Metric ข้างต้น ยังมี Plot ที่ใช้ดูคุณภาพของโมเดลด้วยสายตาได้อีก 3 แบบ</p>
+<ul>
+<li><strong>Distribution plot:</strong> จำนวน Account ในแต่ละ Score band คู่กับ %Bad ใช้ดูว่า Default กระจุกอยู่ใน Band ที่แย่ และลดลงเมื่อ Band ดีขึ้น รวมถึงไม่มี Band ไหนที่ Account กระจุกตัวมากเกินไป</li>
+<li><strong>Odds area:</strong> Cumulative bad/good odds และ Cumulative good/bad odds ตาม Score band ใช้ดูว่า Odds เปลี่ยนแปลงอย่างต่อเนื่องเมื่อ Band เปลี่ยน</li>
+<li><strong>Percentage plot:</strong> Bad rate และ Good rate ในแต่ละ Band ใช้ดูว่า Bad rate เป็น Monotonic ตาม Score band</li>
+</ul>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="visual-checks.png" class="img-fluid figure-img"></p>
