@@ -143,7 +143,7 @@
     const words = text.replace(/[\u0E00-\u0E7F]/g, " ").trim().split(/\s+/).length;
     // ~230 English words/min; Thai ~ 1000 characters/min
     const minutes = Math.max(1, Math.round(words / 230 + thaiChars / 1000));
-    document.querySelectorAll("[data-read-time]").forEach((el) => { el.textContent = `${minutes} min read`; });
+    document.querySelectorAll("[data-read-time]:not([data-fixed])").forEach((el) => { el.textContent = `${minutes} min read`; });
 
     // progress bar
     const bar = document.createElement("div");
