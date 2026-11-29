@@ -202,9 +202,36 @@
     place();
   }
 
+
+  // Copy button for plain code blocks (e.g. ```excel), which Quarto leaves
+  // without one because the language has no syntax highlighting.
+  function initPlainCopy() {
+    document.querySelectorAll("main.content pre:not(.sourceCode):not(.mermaid)").forEach((pre) => {
+      if (pre.closest(".cell-output") || pre.dataset.copy) return;
+      pre.dataset.copy = "1";
+      const wrap = document.createElement("div");
+      wrap.className = "plain-code";
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "code-copy-button plain-copy";
+      btn.title = "Copy to Clipboard";
+      btn.innerHTML = '<i class="bi"></i>';
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(pre.innerText.replace(/\n$/, "")).then(() => {
+          btn.classList.add("code-copy-button-checked");
+          setTimeout(() => btn.classList.remove("code-copy-button-checked"), 1200);
+        });
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     drawCovers(document);
     initDrawer();
+    initPlainCopy();
     initTabs();
     initArticle();
   });

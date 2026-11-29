@@ -498,3 +498,15 @@ div.sourceCode pre code > span { white-space: pre !important; }
 .post-page div.callout .callout-icon-container { display: flex; align-items: center; align-self: center; }
 .post-page div.callout .callout-icon::before { display: block; vertical-align: middle; }
 .post-page div.callout.callout-caution .callout-icon::before { transform: translateY(-2px); }
+
+/* Plain code blocks (languages without syntax colouring, e.g. ```excel)
+   get the same frame as highlighted code. */
+.post-page main.content pre:not(.sourceCode):not(.mermaid):not(.cell-output pre) {
+  background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px 20px; margin: 0 0 32px;
+  font-family: var(--font-mono); font-size: 14px; line-height: 22px;
+  overflow-x: auto; white-space: pre;
+}
+.post-page main.content pre:not(.sourceCode) code { background: transparent; padding: 0; color: inherit; font-size: inherit; }
+.plain-code { position: relative; }
+.plain-code .plain-copy { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; }
