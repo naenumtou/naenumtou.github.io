@@ -565,3 +565,11 @@ div.sourceCode pre code > span { white-space: pre !important; }
   #quarto-header .navbar { padding-left: 0 !important; padding-right: 0 !important; }
   #quarto-header .navbar-container { max-width: none; }
 }
+
+/* Footer: copyright line stays on one line; icons keep only the space they need */
+@media (min-width: 768px) {
+  .nav-footer { display: flex; align-items: center; gap: 24px; }
+  .nav-footer .nav-footer-left { flex: 1 1 auto; white-space: nowrap; text-align: left; }
+  .nav-footer .nav-footer-center { flex: 0 0 auto; }
+  .nav-footer .nav-footer-right { flex: 0 0 auto; }
+}
