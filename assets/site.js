@@ -191,11 +191,17 @@
     panel.addEventListener("show.bs.collapse", () => { backdrop.classList.add("show"); document.body.classList.add("drawer-open"); });
     panel.addEventListener("hide.bs.collapse", () => { backdrop.classList.remove("show"); document.body.classList.remove("drawer-open"); });
 
+    // GitHub / LinkedIn icons stay in the header (not in the drawer) on small screens.
+    const social = panel.querySelector(".navbar-nav.ms-auto");
+    const tools = document.querySelector("#quarto-header .quarto-navbar-tools");
+
     const place = () => {
       if (mq.matches) {
         if (panel.parentElement !== document.body) { document.body.appendChild(panel); panel.prepend(head); }
-      } else if (panel.parentElement === document.body) {
-        close(); head.remove(); home.insertBefore(panel, next);
+        if (social && tools && social.parentElement !== tools) { social.classList.add("header-social"); tools.prepend(social); }
+      } else {
+        if (social && social.parentElement !== panel) { social.classList.remove("header-social"); panel.appendChild(social); }
+        if (panel.parentElement === document.body) { close(); head.remove(); home.insertBefore(panel, next); }
       }
     };
     mq.addEventListener("change", place);
