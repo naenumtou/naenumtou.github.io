@@ -901,7 +901,7 @@ Show code
 </section>
 <section id="model-stability" class="level2">
 <h2 class="anchored" data-anchor-id="model-stability">Model stability</h2>
-<p>ขั้นตอนปกติของ Model development มักแบ่งข้อมูลเป็น Development และ Validation การวัด Model stability คือการดูว่าโมเดลยังเสถียรเมื่อนำไปใช้กับข้อมูลที่ไม่ใช่ Development dataset หรือไม่ โดยเทียบ Distribution ของ Population ระหว่าง 2 ช่วงเวลา หรือในกรณีของการทำ Validation ข้อมูลที่สามารถนำมาใช้ทดสอบเทียบได้คือข้อมูลนอกช่วงเวลา หรือ Out-of-time</p>
+<p>ขั้นตอนปกติของ Model development มักแบ่งข้อมูลเป็น Development และ Validation การวัด Model stability คือการดูว่าโมเดลยังเสถียรเมื่อนำไปใช้กับข้อมูลที่ไม่ใช่ Development dataset หรือไม่ โดยเทียบ Distribution ของ Population ระหว่าง 2 ชุดข้อมูล (หรือช่วงเวลา) หรือในกรณีของการทำ Validation ข้อมูลที่สามารถนำมาใช้ทดสอบเทียบได้คือข้อมูลนอกช่วงเวลา หรือ Out-of-time</p>
 <p>ข้อมูล Out-of-time ตัวอย่างเป็น Summary ของ Scoring model ที่แบ่ง Bands แบบเดิม แต่ข้อมูลภายในเปลี่ยนไป</p>
 <table class="caption-top table">
 <thead>
@@ -989,7 +989,7 @@ Show code
 </section>
 <section id="csi-characteristic-stability-index" class="level3">
 <h3 class="anchored" data-anchor-id="csi-characteristic-stability-index">CSI: Characteristic Stability Index</h3>
-<p>CSI ใช้หลักการเดียวกับ PSI แต่เปลี่ยนจาก Score band level เป็น Factor level โดยคำนวณแยกทีละ Risk factor</p>
+<p>CSI ใช้หลักการเดียวกับ PSI แต่เปลี่ยนจาก Population ของ Score band level เป็น Factor level โดยคำนวณแยกแต่ละ Risk factor</p>
 <p><span class="math display">\[
 \text{CSI}_{factor} = \sum_{i=1}^{n} \left( \text{\%N}^{Val}_{factor,i} - \text{\%N}^{Dev}_{factor,i} \right) \times \ln \left( \frac{\text{\%N}^{Val}_{factor,i}}{\text{\%N}^{Dev}_{factor,i}} \right)
 \]</span></p>
@@ -1016,6 +1016,10 @@ Show code
 </section>
 <section id="validation-period" class="level2">
 <h2 class="anchored" data-anchor-id="validation-period">Validation period</h2>
+<p>เมื่อมีข้อมูลช่วง Validation แล้ว สามารถนำมาวัด Model classification ability และ Model risk driver accuracy ซ้ำ เพื่อเทียบกับผลลัพธ์ช่วง Development ถือเป็นการทำ Model validation หลังจากโมเดลเริ่มใช้งานอีกวิธีหนึ่ง โค้ดและ Logic ใช้แบบเดิมได้ทั้งหมด เปลี่ยนแปลงแค่ Input data</p>
+<section id="iv-changed" class="level3">
+<h3 class="anchored" data-anchor-id="iv-changed">IV Changed</h3>
+</section>
 </section>
 <section id="validation-thresholds-1" class="level2">
 <h2 class="anchored" data-anchor-id="validation-thresholds-1">Validation thresholds</h2>
