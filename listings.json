@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/credit-scoring-evaluation-metrics/index.html",
       "/posts/newey-west-hac/index.html",
       "/posts/2026-11-pd-calibration/index.html"
     ]
@@ -9,6 +10,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/credit-scoring-evaluation-metrics/index.html",
       "/posts/newey-west-hac/index.html",
       "/posts/2026-11-pd-calibration/index.html"
     ]
