@@ -86,9 +86,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-be19a1d2eef01d811f85a55a06423677.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-d07b8d22f46a7613ef7c3cd206a966c8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-be19a1d2eef01d811f85a55a06423677.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -737,8 +737,8 @@ Show code
 <h3 class="anchored" data-anchor-id="auc-area-under-roc-curve">AUC: Area Under (ROC) Curve</h3>
 <p>AUC คือพื้นที่ใต้ ROC curve ที่ Plot ระหว่าง %Cumulative good และ %Cumulative bad ค่าอยู่ระหว่าง 0.5 (Random model) ถึง 1 (Perfect model) เมื่อข้อมูลอยู่ในรูปของ Score band สามารถคำนวณ %Cumulative ได้จาก</p>
 <p><span class="math display">\[
-\text{\%Cum good}_i = \frac{\text{Goods จนถึง Band } i}{\text{Total goods}}, \qquad
-\text{\%Cum bad}_i = \frac{\text{Bads จนถึง Band } i}{\text{Total bads}}
+\text{\%Cum good}_i = \frac{\text{Goods until Band } i}{\text{Total goods}}, \qquad
+\text{\%Cum bad}_i = \frac{\text{Bads until Band } i}{\text{Total bads}}
 \]</span></p>
 <p>จากนั้นคำนวณพื้นที่ของแต่ละ Band ด้วยรูปสี่เหลี่ยมคางหมู (Trapezoid)</p>
 <p><span class="math display">\[
