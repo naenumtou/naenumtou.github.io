@@ -1,0 +1,65 @@
+/* Validation thresholds tables — this post only.
+   Selectors start with ".post-page main.content table" so they win over the
+   site-wide article table style in assets/site.css. */
+
+.post-page main.content table.threshold-table {
+  --pass: #12b76a;
+  --monitor: #f79009;
+  --fail: #f04438;
+  --inconclusive: #8a94a6;
+  --header: #7f56d9;
+  width: auto !important;
+  margin: 1rem auto 32px;
+  display: table;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-page main.content table.threshold-table thead th {
+  background: var(--header) !important;
+  color: #fff;
+  white-space: nowrap;
+  font-weight: 600;
+  text-align: center !important;
+  padding: 0.5rem 1rem;
+  border: none;
+}
+
+.post-page main.content table.threshold-table thead th:first-child { border-top-left-radius: 8px; }
+.post-page main.content table.threshold-table thead th:last-child  { border-top-right-radius: 8px; }
+
+.post-page main.content table.threshold-table tbody td {
+  text-align: center !important;
+  padding: 0.45rem 1rem;
+  border-bottom: 1px solid rgba(138, 148, 166, 0.25);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Result badges: fill the whole first cell */
+.post-page main.content table.threshold-table tbody td:first-child { padding: 0.25rem; }
+
+.threshold-table .result {
+  display: block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.threshold-table .pass         { background: color-mix(in srgb, var(--pass) 18%, transparent);         color: #067647; }
+.threshold-table .monitor      { background: color-mix(in srgb, var(--monitor) 18%, transparent);      color: #b54708; }
+.threshold-table .fail         { background: color-mix(in srgb, var(--fail) 18%, transparent);         color: #b42318; }
+.threshold-table .inconclusive { background: color-mix(in srgb, var(--inconclusive) 18%, transparent); color: #475467; }
+
+/* Dark mode (Quarto adds .quarto-dark to <body>) */
+.quarto-dark .threshold-table .pass         { color: #47cd89; }
+.quarto-dark .threshold-table .monitor      { color: #fdb022; }
+.quarto-dark .threshold-table .fail         { color: #f97066; }
+.quarto-dark .threshold-table .inconclusive { color: #98a2b3; }
+
+/* Phones: keep the table its natural width and let it scroll sideways */
+@media (max-width: 860px) {
+  .post-page main.content table.threshold-table { display: block; max-width: 100%; overflow-x: auto; margin: 1rem 0 32px; }
+}

@@ -155,6 +155,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=98d16642">
 <link rel="stylesheet" href="../../assets/site.css?v=cc54b46f">
+<link rel="stylesheet" href="styles.css">
 <meta property="og:title" content="Credit scoring / Rating model evaluation metrics – Credit Risk Diary">
 <meta property="og:description" content="AUC, GINI, KS, Odds analysis, IV Analysis, PSI and CSI">
 <meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
@@ -1044,7 +1045,7 @@ Show code
 <p>ดังนั้น Section นี้จึงรวบรวมเกณฑ์ (Thresholds) ของทุกการทดสอบไว้ในที่เดียว เพื่อให้แปลผลได้ทันทีว่าโมเดลยังใช้งานได้ ควรติดตามใกล้ชิด หรือควรพิจารณาพัฒนาใหม่ เกณฑ์เหล่านี้เป็นค่าที่ใช้กันทั่วไปในอุตสาหกรรม ในทางปฏิบัติแต่ละองค์กรอาจกำหนดเกณฑ์ของตัวเองให้เข้มงวดหรือผ่อนปรนกว่านี้ ขึ้นอยู่กับ Model risk appetite และประเภทของ Portfolio</p>
 <section id="model-classification-ability-1" class="level3">
 <h3 class="anchored" data-anchor-id="model-classification-ability-1">Model classification ability</h3>
-<table class="caption-top table">
+<table class="threshold-table caption-top table">
 <colgroup>
 <col style="width: 40%">
 <col style="width: 13%">
@@ -1088,7 +1089,7 @@ Show code
 </section>
 <section id="model-risk-driver-accuracy-and-model-stability" class="level3">
 <h3 class="anchored" data-anchor-id="model-risk-driver-accuracy-and-model-stability">Model risk driver accuracy and Model stability</h3>
-<table class="caption-top table">
+<table class="threshold-table caption-top table">
 <colgroup>
 <col style="width: 50%">
 <col style="width: 16%">
