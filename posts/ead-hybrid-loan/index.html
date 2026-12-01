@@ -411,8 +411,9 @@ window.Quarto = {
   <li><a href="#amortization" id="toc-amortization" class="nav-link" data-scroll-target="#amortization">Amortization</a></li>
   <li><a href="#truncation" id="toc-truncation" class="nav-link" data-scroll-target="#truncation">Truncation</a></li>
   <li><a href="#dataset" id="toc-dataset" class="nav-link" data-scroll-target="#dataset">Dataset</a></li>
-  <li><a href="#calculation" id="toc-calculation" class="nav-link" data-scroll-target="#calculation">Calculation</a></li>
-  <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
+  <li><a href="#amortization-function" id="toc-amortization-function" class="nav-link" data-scroll-target="#amortization-function">Amortization function</a></li>
+  <li><a href="#example-term-loan-cases" id="toc-example-term-loan-cases" class="nav-link" data-scroll-target="#example-term-loan-cases">Example term loan cases</a></li>
+  <li><a href="#example-revolving-product-cases" id="toc-example-revolving-product-cases" class="nav-link" data-scroll-target="#example-revolving-product-cases">Example revolving product cases</a></li>
   <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
@@ -624,6 +625,12 @@ Newey and West (1987) proposed the estimator.[^1]
 <section id="amortization" class="level2">
 <h2 class="anchored" data-anchor-id="amortization">Amortization</h2>
 <p>Loan amortization หรือการตัดจำหน่าย คือการทยอยชำระคืนเงินกู้ทั้งเงินต้นและดอกเบี้ย โดยธนาคารรับรู้ดอกเบี้ยก่อน ส่วนที่เหลือจึงนำไปหักเงินต้น ในกรณีปกติ Installment หาได้จากสูตร PMT จากยอดหนี้ อัตราดอกเบี้ย และระยะเวลาผ่อนที่เหลือ เมื่อถึงงวดสุดท้ายยอดหนี้จะลดลงเหลือ 0 พอดี</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="loan-amortization.png" class="img-fluid figure-img"></p>
+<figcaption>Loan amortization</figcaption>
+</figure>
+</div>
 </section>
 <section id="truncation" class="level2">
 <h2 class="anchored" data-anchor-id="truncation">Truncation</h2>
@@ -669,7 +676,7 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ข้อมูล Mock-up 25 Accounts ภายใต้ 5 Limits เพื่อให้มีหลายเคสสำหรับอธิบายผลลัพธ์</p>
+<p>ข้อมูล Mock-up 25 Accounts ภายใต้ 5 Limits เพื่อให้มีหลายเตัวอยย่างำหรับอธิบายผลลัพธ์</p>
 </div>
 </div>
 <p>ตัวอย่างข้อมูล</p>
@@ -777,39 +784,125 @@ Newey and West (1987) proposed the estimator.[^1]
 <li><strong>Account maturity:</strong> วันสิ้นสุดสัญญาของ Account ซึ่งเกิดก่อน Limit maturity ได้ แต่เกิดหลังไม่ได้</li>
 </ul>
 </section>
-<section id="calculation" class="level2">
-<h2 class="anchored" data-anchor-id="calculation">Calculation</h2>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart LR
-  A[Input data] --&gt; B[Step 1]
-  B --&gt; C[Step 2]
-  C --&gt; D[Output]
-</pre>
+<section id="amortization-function" class="level2">
+<h2 class="anchored" data-anchor-id="amortization-function">Amortization function</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
 </div>
-<p></p></figure><p></p>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
 </div>
 </div>
+<div class="callout-body-container callout-body">
+<p>การคำนวณ ECL ต้อง Amortize ไปจนจบอายุสัญญานับจาก Reporting date จึงต้องหาอายุสัญญาที่เหลือ (Remaining term) ในทางปฏิบัติควรต้องคำนวณ Amortization เป็นรายเดือน เนื่องจากการจ่ายเงินคืนคิดแบบรายเดือน</p>
 </div>
-</section>
-<section id="key-logic" class="level2">
-<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<section id="first-idea-worth-understanding" class="level3">
-<h3 class="anchored" data-anchor-id="first-idea-worth-understanding">1. First idea worth understanding</h3>
-<p>Explain the reasoning. Use an equation only if it carries the idea:</p>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Model paramters
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ถึงแม้ว่าโมเดล เช่น PD มีการคิดแบบรายปี (12 เดือน) แต่ไม่ได้เกี่ยวข้องกับ Amortization ที่ต้องคิดรายปี ไม่ใช่ Concept เดียวกัน แต่มีวิธีการทำให้อยู่ใน Basis เดียวกันได้</p>
+</div>
+</div>
+<p>เริ่มจาก Function หา Outstanding ของเดือนถัดไป (Next balance) โดยนำ Outstanding บวกดอกเบี้ยที่เกิดบน Outstanding แล้วลบด้วย Installment ที่จ่ายเข้ามา จึงเป็นการรับรู้ดอกเบี้ยก่อนแล้วค่อยลดเงินต้น</p>
 <p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
+\text{Balance}_{t+1} = \text{Balance}_t \times \left( 1 + \frac{\text{EIR}}{12} \right) - \text{Installment}_t
 \]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define next balance function</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> balances(rate, payment, os):</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  interestAmount <span class="op">=</span> os <span class="op">*</span> rate <span class="op">/</span> <span class="dv">100</span> <span class="op">/</span> <span class="dv">12</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  nextBalance <span class="op">=</span> os <span class="op">+</span> interestAmount <span class="op">-</span> payment</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> nextBalance</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>จากนั้นใช้ <code>balances()</code> เขียนเป็น Amortization function <code>AMT()</code> ที่คำนวณแบบ Truncate และแยกตาม Stage</p>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define amortization function</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> AMT(inputData, stage, tenor):</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  rate, payment, amount <span class="op">=</span> inputData[[<span class="st">'EIR'</span>, <span class="st">'Installment'</span>, <span class="st">'Outstanding'</span>]].iloc[<span class="dv">0</span>]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Outstanding less than payment: reporting date is the last month</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> amount <span class="op">-</span> payment <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> inputData.assign(DiscountTime <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Amortization horizon: stage 1 for 12 months, stage 2 for remaining life</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  horizon <span class="op">=</span> <span class="dv">12</span> <span class="cf">if</span> stage <span class="op">==</span> <span class="dv">1</span> <span class="kw">and</span> tenor <span class="op">&gt;</span> <span class="dv">12</span> <span class="cf">else</span> tenor</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  amortization <span class="op">=</span> [amount] <span class="co">#Outstanding at reporting date</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(horizon <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    amount <span class="op">=</span> balances(rate, payment, amount)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> amount <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>      <span class="cf">break</span> <span class="co">#Loan is closed before horizon</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    amortization.append(amount)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Last payment closes outstanding when loan is closed or reaches maturity</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  newPayment <span class="op">=</span> np.full(<span class="bu">len</span>(amortization), payment)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="bu">len</span>(amortization) <span class="op">&lt;</span> horizon <span class="kw">or</span> horizon <span class="op">==</span> tenor:</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    newPayment[<span class="op">-</span><span class="dv">1</span>] <span class="op">=</span> amortization[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="co"># To DataFrame</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  scheduleTable <span class="op">=</span> inputData.loc[inputData.index.repeat(<span class="bu">len</span>(amortization))].reset_index(drop <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  scheduleTable[<span class="st">'Outstanding'</span>] <span class="op">=</span> amortization</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  scheduleTable[<span class="st">'Installment'</span>] <span class="op">=</span> newPayment</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  scheduleTable[<span class="st">'DiscountTime'</span>] <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="bu">len</span>(amortization) <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> scheduleTable</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<ul>
+<li><strong>Stage 1:</strong> คำนวณ ECL 12 เดือน ถ้า Remaining term มากกว่า 12 เดือน ให้ Amortize แค่ 12 เดือน แต่ถ้า Remaining term ไม่เกิน 12 เดือน ให้ Amortize ตาม Remaining term และงวดสุดท้ายต้องจ่ายยอดหนี้ที่เหลือทั้งหมด (Truncate)</li>
+<li><strong>Stage 2:</strong> คำนวณ ECL ตลอดอายุสัญญา (Lifetime) จึง Amortize ไปจนครบ Remaining term และงวดสุดท้ายต้องจ่ายยอดหนี้ที่เหลือทั้งหมด</li>
+<li><strong>Stage 3:</strong> ถือเป็น Credit-impaired asset แล้ว ไม่ต้อง Amortize ใช้ยอดหนี้ที่ Reporting date ได้เลย จึงไม่ได้ผ่าน <code>AMT()</code></li>
+</ul>
+<p>ทุก Stage มีเงื่อนไขร่วมกัน 2 ข้อ</p>
+<ul>
+<li>ถ้า Outstanding ที่ Reporting date น้อยกว่า Installment แปลว่าเดือนนี้เป็นเดือนสุดท้ายของ Account จึงไม่ต้อง Amortize</li>
+<li>ถ้ายอดหนี้หมดก่อนครบช่วงเวลาที่ต้อง Amortize ให้หยุดทันที และงวดสุดท้ายเท่ากับยอดหนี้ที่เหลือ</li>
+</ul>
+<p>Outstanding ที่ Reporting date นับเป็นเดือนแรกแล้ว (Month-end report) Loop จึงวนอีก <code>horizon - 1</code> รอบ ผลลัพธ์เก็บเป็น Long table ที่ Outstanding ลดลงตามเดือนที่เพิ่มขึ้น พร้อม Installment ของแต่ละเดือน</p>
 </section>
-<section id="second-idea" class="level3">
-<h3 class="anchored" data-anchor-id="second-idea">2. Second idea</h3>
+<section id="example-term-loan-cases" class="level2">
+<h2 class="anchored" data-anchor-id="example-term-loan-cases">Example term loan cases</h2>
+<section id="case-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-1">Case 1</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="term-loan-case-1.png" class="img-fluid figure-img"></p>
+<figcaption>Stage 1 ที่มี Remaining term 13 เดือน จึง Amortize 12 เดือนเท่านั้น</figcaption>
+</figure>
+</div>
 </section>
-<section id="third-idea" class="level3">
-<h3 class="anchored" data-anchor-id="third-idea">3. Third idea</h3>
+<section id="case-2" class="level3">
+<h3 class="anchored" data-anchor-id="case-2">Case 2</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="term-loan-case-2.png" class="img-fluid figure-img"></p>
+<figcaption>Stage 1 ที่มี Remaining term 8 เดือน จึง Amortize แค่ 8 เดือน แม้อยู่ Stage 1 ก็ไม่ต้องครบ 12 เดือน เพราะอายุสัญญาสั้นกว่า เดือนที่ 8 ต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด Installment เดือนสุดท้ายจึงสูงขึ้น</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-3" class="level3">
+<h3 class="anchored" data-anchor-id="case-3">Case 3</h3>
+<p>Stage 1 ที่มี Remaining term 21 เดือน แต่ Account ปิดได้ก่อน จึง Amortize ตามจริง 4 เดือน และ Installment เดือนสุดท้ายเท่ากับยอดหนี้ที่เหลือ</p>
+</section>
+<section id="case-4" class="level3">
+<h3 class="anchored" data-anchor-id="case-4">Case 4</h3>
+</section>
+<section id="case-5" class="level3">
+<h3 class="anchored" data-anchor-id="case-5">Case 5</h3>
+</section>
+<section id="case-6" class="level3">
+<h3 class="anchored" data-anchor-id="case-6">Case 6</h3>
+</section>
+</section>
+<section id="example-revolving-product-cases" class="level2">
+<h2 class="anchored" data-anchor-id="example-revolving-product-cases">Example revolving product cases</h2>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -823,7 +916,6 @@ Newey and West (1987) proposed the estimator.[^1]
 <p>The one or two sentences a reader should keep.</p>
 </div>
 </div>
-</section>
 </section>
 <section id="pitfalls-a-validator-will-raise" class="level2">
 <h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
@@ -848,13 +940,9 @@ Newey and West (1987) proposed the estimator.[^1]
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
 <p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
