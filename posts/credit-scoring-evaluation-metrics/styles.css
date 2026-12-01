@@ -8,8 +8,8 @@
   --fail: #f04438;
   --inconclusive: #8a94a6;
   --header: #7f56d9;
-  width: auto !important;
-  margin: 1rem auto 32px;
+  width: 100% !important;
+  margin: 1rem 0 32px;
   display: table;
   border-collapse: separate;
   border-spacing: 0;
@@ -36,6 +36,20 @@
   vertical-align: middle;
   white-space: nowrap;
 }
+
+/* Column widths: ignore the widths Pandoc derives from the dash lines.
+   Result column shrinks to its text; the other columns share the rest equally. */
+.post-page main.content table.threshold-table col { width: auto !important; }
+.post-page main.content table.threshold-table th:first-child,
+.post-page main.content table.threshold-table td:first-child { width: 1%; }
+.post-page main.content table.threshold-table th:not(:first-child),
+.post-page main.content table.threshold-table td:not(:first-child) { width: calc(99% / var(--data-cols, 4)); }
+/* Number of data columns (all columns except Result), so they split the space evenly */
+.post-page main.content table.threshold-table:has(thead th:nth-child(3):last-child) { --data-cols: 2; }
+.post-page main.content table.threshold-table:has(thead th:nth-child(4):last-child) { --data-cols: 3; }
+.post-page main.content table.threshold-table:has(thead th:nth-child(5):last-child) { --data-cols: 4; }
+.post-page main.content table.threshold-table:has(thead th:nth-child(6):last-child) { --data-cols: 5; }
+.post-page main.content table.threshold-table:has(thead th:nth-child(7):last-child) { --data-cols: 6; }
 
 /* Result badges: fill the whole first cell */
 .post-page main.content table.threshold-table tbody td:first-child { padding: 0.25rem; }
