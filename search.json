@@ -7,160 +7,6 @@
     "text": "Projects\nA curated collection of open-source risk models, from methodology to code, bridging quantitative theory and implementation.\n\nEvery project is a complete, end-to-end implementation, with code, documentation and notebooks openly available on GitHub.\n\n\nIFRS 9 PD Modelling Framework via Cohort Approach\nA cohort-based IFRS 9 PD models that estimates lifetime marginal PD(s) from default behaviour across origination cohorts.\nView on GitHub →\n\n\nIFRS 9 PD Modelling Framework via Empirical Migration Matrix and Credit Cycle Index Approach\nAn IFRS 9 PD models that conditions an empirical TTC migration matrix into forward-looking PiT matrices using a Credit Cycle Index.\nView on GitHub →\n\n\nIFRS 9 LGD Modelling Framework via Advanced Workout Approach\nA workout-based IFRS 9 LGD models that estimates unbiased, forward-looking and residual LGD from post-default recovery cash flows and resolution pathways.\nView on GitHub →\n\n\nNon-Maturity Deposit Models (NMD Models)\nAn end-to-end Non-Maturity Deposit (NMD) models suite for IRRBB measurement and ALM, built in Python across 10 sequential notebooks.\nView on GitHub →\n\n\nML Scoring Model\nA machine learning scoring model for credit risk and propensity, built for real-world use with explainability and stability in mind.\nView on GitHub →"
   },
   {
-    "objectID": "posts/2026-11-pd-calibration/index.html",
-    "href": "posts/2026-11-pd-calibration/index.html",
-    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
-    "section": "",
-    "text": "A PD scorecard is usually developed on a sample whose default rate differs from the long-run level the bank wants to report — the central tendency (CT). The model ranks borrowers well, but its average PD sits at the sample’s default rate, not at the CT.\nCalibration fixes the level of PD while leaving the ranking untouched. Under IFRS 9 / TFRS 9 this is the step that links a statistical score to a number that drives ECL, so it is also where validators look first."
-  },
-  {
-    "objectID": "posts/2026-11-pd-calibration/index.html#the-problem",
-    "href": "posts/2026-11-pd-calibration/index.html#the-problem",
-    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
-    "section": "",
-    "text": "A PD scorecard is usually developed on a sample whose default rate differs from the long-run level the bank wants to report — the central tendency (CT). The model ranks borrowers well, but its average PD sits at the sample’s default rate, not at the CT.\nCalibration fixes the level of PD while leaving the ranking untouched. Under IFRS 9 / TFRS 9 this is the step that links a statistical score to a number that drives ECL, so it is also where validators look first."
-  },
-  {
-    "objectID": "posts/2026-11-pd-calibration/index.html#the-model-in-one-picture",
-    "href": "posts/2026-11-pd-calibration/index.html#the-model-in-one-picture",
-    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
-    "section": "The model in one picture",
-    "text": "The model in one picture\n\n\n\n\n\n\nflowchart LR\n  A[Development sample] --&gt; B[Logistic score&lt;br/&gt;log-odds per borrower]\n  B --&gt; C{Calibration}\n  D[Central tendency&lt;br/&gt;long-run default rate] --&gt; C\n  C --&gt; E[Calibrated PD]\n  E --&gt; F[Rating grades / ECL]"
-  },
-  {
-    "objectID": "posts/2026-11-pd-calibration/index.html#key-logic",
-    "href": "posts/2026-11-pd-calibration/index.html#key-logic",
-    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
-    "section": "Key logic",
-    "text": "Key logic\n\n1. Ranking and level are separable\nA logistic model produces a log-odds score \\(s_i\\) for each borrower, and \\(\\text{PD}_i = \\sigma(s_i)\\). Adding a constant \\(\\delta\\) to every score,\n\\[\n\\text{PD}_i^{\\text{cal}} = \\sigma(s_i + \\delta),\n\\]\nmoves every PD in the same direction while preserving rank order — so discriminatory power (AUC, Gini) is unchanged. That is the whole argument for an intercept shift.\n\n\n2. The quick approximation\nIf the sample default rate is \\(\\bar{p}\\) and the target is CT, the classical prior-correction shift is\n\\[\n\\delta \\approx \\text{logit}(\\text{CT}) - \\text{logit}(\\bar{p}).\n\\]\nIt is exact only when every borrower has the same PD. With a spread of PDs, the mean of \\(\\sigma(s_i + \\delta)\\) does not land exactly on CT, because \\(\\sigma\\) is non-linear.\n\n\n3. The exact solution is a one-dimensional root find\nSolve for \\(\\delta\\) such that\n\\[\n\\frac{1}{n}\\sum_{i=1}^{n} \\sigma(s_i + \\delta) = \\text{CT}.\n\\]\nThe left side is strictly increasing in \\(\\delta\\), so a bracketing root finder converges reliably.\n\n\n\n\n\n\nNoteKey idea\n\n\n\nCalibration changes the level, not the ranking. Use the approximation to understand the shift; use the root find to report the number."
-  },
-  {
-    "objectID": "posts/2026-11-pd-calibration/index.html#pitfalls-a-validator-will-raise",
-    "href": "posts/2026-11-pd-calibration/index.html#pitfalls-a-validator-will-raise",
-    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
-    "section": "Pitfalls a validator will raise",
-    "text": "Pitfalls a validator will raise\n\n\n\n\n\n\nWarningCommon pitfall\n\n\n\nCalibrating on the development sample instead of the portfolio the model is applied to.\n\n\n\nCalibrating to the wrong population. The mean PD should match CT on the portfolio you apply the model to, not on the development sample.\nCT window too short. A CT taken from a benign period understates through-the-cycle risk; document why the window covers a full cycle.\nCalibrating per grade after the fact. Adjusting grades individually can break monotonicity — check that calibrated PD still rises with risk grade.\nForgetting the ECL overlay. The calibrated PD is through-the-cycle; forward-looking adjustment for IFRS 9 is a separate step."
-  },
-  {
-    "objectID": "posts/2026-11-pd-calibration/index.html#results",
-    "href": "posts/2026-11-pd-calibration/index.html#results",
-    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
-    "section": "Results",
-    "text": "Results\n\n\nShow code\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom scipy.optimize import brentq\nfrom scipy.special import expit, logit\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import roc_auc_score\n\nrng = np.random.default_rng(42)\n\n\ndef simulate_portfolio(n: int, base_rate: float, rng: np.random.Generator) -&gt; pd.DataFrame:\n    \"\"\"Simulate a synthetic retail portfolio with three risk drivers and a default flag.\"\"\"\n    x = rng.normal(size=(n, 3))\n    true_score = logit(base_rate) + x @ np.array([0.9, -0.6, 0.4])\n    default = rng.binomial(1, expit(true_score))\n    return pd.DataFrame(x, columns=[\"dti\", \"tenure\", \"utilisation\"]).assign(default=default)\n\n\ndef fit_score(df: pd.DataFrame) -&gt; np.ndarray:\n    \"\"\"Fit a logistic scorecard and return log-odds scores.\"\"\"\n    features = [\"dti\", \"tenure\", \"utilisation\"]\n    model = LogisticRegression().fit(df[features], df[\"default\"])\n    return model.decision_function(df[features])\n\n\ndef shift_approx(scores: np.ndarray, target: float) -&gt; float:\n    \"\"\"Prior-correction intercept shift: logit(target) - logit(mean PD).\"\"\"\n    return logit(target) - logit(expit(scores).mean())\n\n\ndef shift_exact(scores: np.ndarray, target: float) -&gt; float:\n    \"\"\"Exact intercept shift so that mean calibrated PD equals the target.\"\"\"\n    return brentq(lambda d: expit(scores + d).mean() - target, -20, 20)\n\n\n\n\nShow code\nCT = 0.035  # long-run central tendency\n\ndev = simulate_portfolio(20_000, base_rate=0.08, rng=rng)\nscores = fit_score(dev)\n\nd_approx = shift_approx(scores, CT)\nd_exact = shift_exact(scores, CT)\n\nsummary = pd.DataFrame({\n    \"Method\": [\"Uncalibrated\", \"Approximate shift\", \"Exact shift\"],\n    \"Shift (δ)\": [0.0, d_approx, d_exact],\n    \"Mean PD\": [expit(scores).mean(), expit(scores + d_approx).mean(), expit(scores + d_exact).mean()],\n    \"AUC\": [roc_auc_score(dev[\"default\"], scores + d) for d in (0.0, d_approx, d_exact)],\n})\nsummary.style.format({\"Shift (δ)\": \"{:.4f}\", \"Mean PD\": \"{:.2%}\", \"AUC\": \"{:.4f}\"}).hide(axis=\"index\")\n\n\n\n\n\n\n\nMethod\nShift (δ)\nMean PD\nAUC\n\n\n\n\nUncalibrated\n0.0000\n12.07%\n0.7749\n\n\nApproximate shift\n-1.3309\n3.98%\n0.7749\n\n\nExact shift\n-1.4723\n3.50%\n0.7749\n\n\n\n\n\nThe AUC is identical in every row — calibration did not change the ranking. The approximate shift misses the target slightly; the exact shift lands on it.\n\n\nShow code\nMUTED = \"#8a94a6\"  # readable on both light and dark grounds\nplt.rcParams.update({\"text.color\": MUTED, \"axes.labelcolor\": MUTED, \"xtick.color\": MUTED,\n                     \"ytick.color\": MUTED, \"axes.edgecolor\": MUTED, \"font.size\": 10})\n\nfig, ax = plt.subplots(figsize=(7, 3.8))\nfig.patch.set_alpha(0)\nax.set_facecolor(\"none\")\nbins = np.linspace(0, 0.4, 60)\nax.hist(expit(scores), bins=bins, color=\"#2e90fa\", alpha=0.45, label=\"Uncalibrated\")\nax.hist(expit(scores + d_exact), bins=bins, color=\"#7f56d9\", alpha=0.85, label=\"Calibrated (exact)\")\nax.axvline(CT, linestyle=\"--\", linewidth=1.2, color=MUTED, label=\"Central tendency\")\nax.set_xlabel(\"PD\")\nax.set_ylabel(\"Borrowers\")\nax.legend(frameon=False)\nax.spines[[\"top\", \"right\"]].set_visible(False)\nfig.tight_layout()\nfig.savefig(\"thumbnail.png\", dpi=150, transparent=False, facecolor=\"white\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: PD distribution before and after calibration to a 3.5% central tendency."
-  },
-  {
-    "objectID": "posts/2026-11-pd-calibration/index.html#takeaways",
-    "href": "posts/2026-11-pd-calibration/index.html#takeaways",
-    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
-    "section": "Takeaways",
-    "text": "Takeaways\n\nAn intercept shift moves PD to the central tendency without changing discriminatory power.\nThe logit-difference formula is a good approximation; a root find gives the exact shift for reporting.\nMost validation findings in this step are about which CT and which population — not the arithmetic.\n\nAll data in this article is synthetic."
-  },
-  {
-    "objectID": "blog.html",
-    "href": "blog.html",
-    "title": "Credit Risk Diary",
-    "section": "",
-    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  Credit RiskStatisticPDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  14 min read\n  \n  \n    Sasiwut Chaiyadecha • 1 Dec 2026\n    Credit scoring / Rating model evaluation metrics\n    AUC, GINI, KS, Odds analysis, IV Analysis, PSI and CSI\n    Credit Risk\n  \n\n\n\n  \n  13 min read\n  \n  \n    Sasiwut Chaiyadecha • 29 Nov 2026\n    Newey–West Estimator: HAC Correction in Python and Excel\n    แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient\n    Statistic\n  \n\n\n\n  \n  5 min read\n  \n  \n    Sasiwut Chaiyadecha • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
-  },
-  {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
-    "section": "",
-    "text": "About\n\n\n GitHub  LinkedIn  Email\n\n\nI am a credit risk modeller and Former Consulting Manager in Financial Services Risk Management (FSRM) at EY Thailand (Ex-EY). I specialise in IFRS 9 / TFRS 9 Impairment modelling. For commercial/government banks and financial institutions across Thailand, I have developed and independently validated PD, LGD, EAD and SICR models, along with the ECL Frameworks they feed into.\nCredit scoring is also my core strength. I build scorecards with advanced machine learning to capture complex, non-linear risk patterns, and I keep them explainable and aligned with regulatory expectations.\nI combine rigorous statistics with strong programming to turn complex regulatory and business requirements into practical, audit-ready models.\n\n\n\n\n\n\nProbability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP\n\n\n\n\nArticles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise with complete, reproducible code for every example. All data used is public or synthetic.\nIf you are working on credit risk models, whether building, validating or simply exploring ideas, I am always happy to connect. Feel free to get in touch."
-  },
-  {
-    "objectID": "about.html#expertise",
-    "href": "about.html#expertise",
-    "title": "About",
-    "section": "",
-    "text": "Probability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP"
-  },
-  {
-    "objectID": "about.html#about-this-site",
-    "href": "about.html#about-this-site",
-    "title": "About",
-    "section": "",
-    "text": "Articles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise with complete, reproducible code for every example. All data used is public or synthetic.\nIf you are working on credit risk models, whether building, validating or simply exploring ideas, I am always happy to connect. Feel free to get in touch."
-  },
-  {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Credit risk models, explained from first principles",
-    "section": "",
-    "text": "My notes on credit risk modelling and many more\n\n\nI turn a niche discipline into knowledge anyone can use - IFRS 9 ECL models, Credit scoring models and beyond, explained in plain, intuitive terms with full end-to-end code.\n\nGitHub"
-  },
-  {
-    "objectID": "index.html#recent-blog-posts",
-    "href": "index.html#recent-blog-posts",
-    "title": "Credit risk models, explained from first principles",
-    "section": "Recent blog posts",
-    "text": "Recent blog posts"
-  },
-  {
-    "objectID": "index.html#all-blog-posts",
-    "href": "index.html#all-blog-posts",
-    "title": "Credit risk models, explained from first principles",
-    "section": "All blog posts",
-    "text": "All blog posts\nView all"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "",
-    "text": "TipTL;DR\n\n\n\nการประเมิน Credit scoring/rating model ต้องพิจารณาอย่างน้อย 3 ด้าน คือ 1) Model classification ability 2) Model risk driver accuracy 3) Model stability\n\n\nBlog ตอนนี้เป็นเรื่องการ Evaluate model สำหรับ Credit scoring/rating model ซึ่งเป็นขั้นตอนวัดประสิทธิภาพของโมเดลหลังจากพัฒนาเสร็จ หรือหลังจากใช้งานไปแล้วระยะหนึ่ง แม้ว่า Core model ของ Credit scoring/rating model จะเป็น Classification model แต่ Metric ที่ใช้ต่างจาก Classification model ทั่วไปที่ดู Accuracy หรือ F1 score เพราะการประเมินทำที่ระดับ Score band และระดับ Risk factor โดยหลักแล้วมี 3 Aspects ที่ต้องพิจารณา\n\n\n\n\n\n\n\n\nAspect\nคำถามที่ตอบ\nMetrics\n\n\n\n\nModel classification ability\nโมเดลแบ่งคนดีออกจากคนแย่ได้ดีแค่ไหน\nAUC, GINI, KS และ Visual checks\n\n\nModel risk driver accuracy\nRisk factor แต่ละตัวยังมี Predictive power หรือไม่\nWOE และ IV\n\n\nModel stability\nPopulation ที่ใช้งานจริงยังเหมือนตอนพัฒนาโมเดลหรือไม่\nPSI และ CSI\n\n\n\n\n\n\n\n\n\nWarningValidation thresholds\n\n\n\nแยกเป็นอีก 1 หัวข้อสุดท้าย สำหรับเกณฑ์การประเมินผลลัพธ์โมเดล"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#introduction",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#introduction",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "",
-    "text": "TipTL;DR\n\n\n\nการประเมิน Credit scoring/rating model ต้องพิจารณาอย่างน้อย 3 ด้าน คือ 1) Model classification ability 2) Model risk driver accuracy 3) Model stability\n\n\nBlog ตอนนี้เป็นเรื่องการ Evaluate model สำหรับ Credit scoring/rating model ซึ่งเป็นขั้นตอนวัดประสิทธิภาพของโมเดลหลังจากพัฒนาเสร็จ หรือหลังจากใช้งานไปแล้วระยะหนึ่ง แม้ว่า Core model ของ Credit scoring/rating model จะเป็น Classification model แต่ Metric ที่ใช้ต่างจาก Classification model ทั่วไปที่ดู Accuracy หรือ F1 score เพราะการประเมินทำที่ระดับ Score band และระดับ Risk factor โดยหลักแล้วมี 3 Aspects ที่ต้องพิจารณา\n\n\n\n\n\n\n\n\nAspect\nคำถามที่ตอบ\nMetrics\n\n\n\n\nModel classification ability\nโมเดลแบ่งคนดีออกจากคนแย่ได้ดีแค่ไหน\nAUC, GINI, KS และ Visual checks\n\n\nModel risk driver accuracy\nRisk factor แต่ละตัวยังมี Predictive power หรือไม่\nWOE และ IV\n\n\nModel stability\nPopulation ที่ใช้งานจริงยังเหมือนตอนพัฒนาโมเดลหรือไม่\nPSI และ CSI\n\n\n\n\n\n\n\n\n\nWarningValidation thresholds\n\n\n\nแยกเป็นอีก 1 หัวข้อสุดท้าย สำหรับเกณฑ์การประเมินผลลัพธ์โมเดล"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#model-classification-ability",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#model-classification-ability",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "Model classification ability",
-    "text": "Model classification ability\nไม่ว่าจะเป็น Credit scoring/rating model หรือไม่ Classification model ทุกตัวต้องถูกวัด Discriminatory power หรือความสามารถในการแบ่ง Events ออกจาก Non-events ในมุมของ Credit risk คือการแบ่งคนดีออกจากคนแย่\nข้อมูลตัวอย่างเป็น Summary ของ Scoring model ที่แบ่งออกเป็น 9 Score bands โดย B1 คือลูกหนี้ชั้นดีและ B9 คือลูกหนี้ที่ใกล้ Default ตารางเรียงจาก Band ที่แย่ที่สุดไปดีที่สุด เพราะการสะสมค่า Cumulative ต้องเริ่มจากกลุ่มที่เสี่ยงที่สุด\n\n\n\nBand\nN\nBad\nBad rate\n\n\n\n\nB9\n173,402\n5,782\n3.33%\n\n\nB8\n363,116\n4,366\n1.20%\n\n\nB7\n558,965\n3,110\n0.56%\n\n\nB6\n1,167,112\n2,212\n0.19%\n\n\nB5\n1,089,056\n876\n0.08%\n\n\nB4\n871,794\n326\n0.04%\n\n\nB3\n709,425\n137\n0.02%\n\n\nB2\n600,909\n87\n0.01%\n\n\nB1\n264,135\n18\n0.01%\n\n\n\nโค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว\n\n\nShow code\n\ndef modelClass(df):\n  table = df.copy()\n  table['Good'] = table['N'] - table['Bad']\n  table['badRate'] = table['Bad'] / table['N']\n  table['goodRate'] = table['Good'] / table['N']\n  table['%Bad'] = table['Bad'] / table['Bad'].sum()\n  table['%Good'] = table['Good'] / table['Good'].sum()\n  table['BGOdds'] = table['Bad'].cumsum() / table['Good'].cumsum()\n  table['GBOdds'] = table['Good'].cumsum() / table['Bad'].cumsum()\n  table['cumBad'] = table['Bad'].cumsum() / table['Bad'].sum()\n  table['cumGood'] = table['Good'].cumsum() / table['Good'].sum()\n  table['ROC'] = (table['cumGood'] - table['cumGood'].shift(1, fill_value = 0)) * \\\n                 (table['cumBad'] + table['cumBad'].shift(1, fill_value = 0)) * 0.5\n  table['KS'] = abs(table['cumGood'] - table['cumBad'])\n  return table\n\nclassDevResult = modelClass(scoreDev)\nAUC = classDevResult['ROC'].sum()\nGINI = AUC * 2 - 1\nKS = classDevResult['KS'].max()\n\n\nAUC: Area Under (ROC) Curve\nAUC คือพื้นที่ใต้ ROC curve ที่ Plot ระหว่าง %Cumulative good และ %Cumulative bad ค่าอยู่ระหว่าง 0.5 (Random model) ถึง 1 (Perfect model) เมื่อข้อมูลอยู่ในรูปของ Score band สามารถคำนวณ %Cumulative ได้จาก\n\\[\n\\text{\\%Cum good}_i = \\frac{\\text{Goods until Band } i}{\\text{Total goods}}, \\qquad\n\\text{\\%Cum bad}_i = \\frac{\\text{Bads until Band } i}{\\text{Total bads}}\n\\]\nจากนั้นคำนวณพื้นที่ของแต่ละ Band ด้วยรูปสี่เหลี่ยมคางหมู (Trapezoid)\n\\[\n\\text{AUC}_i = \\frac{1}{2} \\left( \\text{\\%Cum good}_i - \\text{\\%Cum good}_{i-1} \\right) \\left( \\text{\\%Cum bad}_i + \\text{\\%Cum bad}_{i-1} \\right)\n\\]\nและ AUC ของทั้ง Portfolio คือผลรวมของทุก Band\n\\[\n\\text{AUC} = \\sum_{i=1}^{n} \\text{AUC}_i\n\\]\n\n\nGINI: GINI Coefficient\nGINI คืออัตราส่วนของพื้นที่ระหว่างโมเดลกับ Random model เทียบกับพื้นที่ระหว่าง Perfect model กับ Random model ค่าอยู่ระหว่าง 0 (Random model) ถึง 1 (Perfect model) และคำนวณได้โดยตรงจาก AUC\n\\[\n\\text{GINI} = 2 \\times \\text{AUC} - 1\n\\]\n\n\n\nROC Curve\n\n\n\n\nKS: Kolmogorov–Smirnov statistic\nKS คือระยะห่างที่มากที่สุดระหว่าง %Cumulative good และ %Cumulative bad ยิ่งโมเดลแบ่งคนได้ดีเท่าไร ระยะห่างระหว่าง 2 กลุ่มยิ่งมากขึ้นเท่านั้น\n\\[\n\\text{KS} = \\max \\left| \\text{\\%Cum good}_i - \\text{\\%Cum bad}_i \\right|\n\\]\n\n\n\nKS Curve\n\n\n\n\nVisual checks\nนอกจาก Metric ข้างต้น ยังมี Plot ที่ใช้ดูคุณภาพของโมเดลอย่างง่ายได้อีก 3 แบบ\n\nDistribution plot: จำนวน Account ในแต่ละ Score band คู่กับ %Bad ใช้ดูว่า Default กระจุกอยู่ใน Band ที่แย่ และลดลงเมื่อ Band ดีขึ้น รวมถึงไม่มี Band ไหนที่ Account กระจุกตัวมากเกินไป\nOdds area: Cumulative bad/good odds และ Cumulative good/bad odds ตาม Score band ใช้ดูว่า Odds เปลี่ยนแปลงอย่างต่อเนื่องเมื่อ Band เปลี่ยน\nPercentage plot: Bad rate และ Good rate ในแต่ละ Band ใช้ดูว่า Bad rate เป็น Monotonic ตาม Score band\n\n\n\n\nVisual checks"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#model-risk-driver-accuracy",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#model-risk-driver-accuracy",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "Model risk driver accuracy",
-    "text": "Model risk driver accuracy\nCredit scoring/rating model ประกอบขึ้นจาก Risk factor หลายตัวที่ทำหน้าที่เป็น Features หัวข้อนี้เป็นการประเมินในระดับที่ลึกลงไป จากเดิมที่ Classification ability วิเคราะห์ที่ Score band level ส่วน Risk driver accuracy วัดประสิทธิภาพของ Risk factor แต่ละตัว\nข้อมูลตัวอย่างมี Risk factor 6 ตัว (A ถึง F) แต่ละตัวมีจำนวน Bin ไม่เท่ากันระหว่าง 3 ถึง 5 Bins\n\n\n\n\n\n\nWarningFactor binning\n\n\n\nผลรวมของ N ในทุก Factor ต้องเท่ากัน จากตัวอย่างนี้คือ 5,797,914 Accounts ถ้าไม่เท่ากันต้องหาสาเหตุ\n\n\n\n\n\nVariable\nBin\nN\nBad\n\n\n\n\nA\n1\n4,522,324\n7,681\n\n\nA\n2\n774,007\n2,941\n\n\nA\n3\n501,583\n6,292\n\n\nB\n1\n4,244,180\n4,968\n\n\nB\n2\n1,341,768\n6,658\n\n\n\nโค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว\n\n\nShow code\n\ndef oddsAnalysis(df):\n  table = df.copy()\n  table = table.sort_values(by = ['Variable', 'Bin'])\n  badRate = list(table['Bad'] / table['N'])\n  table['Good'] = table['N'] - table['Bad']\n  table = table.groupby(['Variable', 'Bin']).sum() / \\\n          table.groupby(['Variable']).sum().drop(['Bin'], axis = 1)\n  table['WOE'] = np.log(table['Good'] / table['Bad'])\n  table['IV'] = table['WOE'] * (table['Good'] - table['Bad'])\n  table['badRate'] = badRate\n  return table.reset_index()\n\ndef IV(df):\n  return df.groupby(['Variable'], as_index = False)['IV'].sum()\n\n\nLog-odds analysis (WOE)\nLog-odds analysis หรือ WOE analysis ใช้ดูแนวโน้มของ Predictive power ในแต่ละ Bin ของ Risk factor คนที่ทำงานสาย Credit risk ต้องคุ้นเคยกับ Weight of Evidence เป็นอย่างดี เพราะมักใช้แปลง Bin ของ Feature ให้เป็นตัวเลขก่อนใส่เข้าโมเดล\n\\[\n\\text{WOE}_i = \\ln \\left( \\frac{\\text{\\%Good}_i}{\\text{\\%Bad}_i} \\right)\n\\]\n\n\n\nLog-odds analysis\n\n\nสิ่งที่คาดหวังคือ WOE และ Bad rate เป็น Monotonic ตาม Bin เช่น Factor A ที่ WOE ลดลงจาก 0.54 ใน Bin 1 เป็น −1.47 ใน Bin 3 ขณะที่ Bad rate เพิ่มจาก 0.17% เป็น 1.25%\n\n\nIV: Information Value\nIV มักคำนวณคู่กับ WOE เสมอ และเป็น Process ที่ทำตั้งแต่ Model development เพราะบอกว่า Factor นั้นแบ่งคนดีและคนแย่ออกจากกันได้มากน้อยแค่ไหน IV ของ Factor คือผลรวม WOE ของทุก Bin\n\\[\n\\text{IV} = \\sum_{i=1}^{n} \\left( \\text{\\%Good}_i - \\text{\\%Bad}_i \\right) \\times \\text{WOE}_i\n\\]\n\n\n\nInformation Value"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#model-stability",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#model-stability",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "Model stability",
-    "text": "Model stability\nขั้นตอนปกติของ Model development มักแบ่งข้อมูลเป็น Development และ Validation การวัด Model stability คือการดูว่าโมเดลยังเสถียรเมื่อนำไปใช้กับข้อมูลที่ไม่ใช่ Development dataset หรือไม่ โดยเทียบ Distribution ของ Population ระหว่าง 2 ชุดข้อมูล (หรือช่วงเวลา) หรือในกรณีของการทำ Validation ข้อมูลที่สามารถนำมาใช้ทดสอบเทียบได้คือข้อมูลนอกช่วงเวลา หรือ Out-of-time\nข้อมูล Out-of-time ตัวอย่างเป็น Summary ของ Scoring model ที่แบ่ง Bands แบบเดิม แต่ข้อมูลภายในเปลี่ยนไป\n\n\n\nBand\nN\nBad\nBad rate\n\n\n\n\nB9\n102,115\n5,936\n5.81%\n\n\nB8\n255,195\n5,541\n2.17%\n\n\nB7\n397,493\n4,300\n1.08%\n\n\nB6\n818,480\n3,739\n0.46%\n\n\nB5\n829,249\n2,226\n0.27%\n\n\nB4\n584,136\n1,138\n0.19%\n\n\nB3\n406,596\n544\n0.13%\n\n\nB2\n396,638\n391\n0.10%\n\n\nB1\n168,201\n84\n0.05%\n\n\n\n\nPSI: Population Stability Index\nPSI ใช้ดูว่า Distribution ของ Score band ระหว่าง 2 ชุดข้อมูลต่างกันมากน้อยแค่ไหน\n\\[\n\\text{PSI} = \\sum_{i=1}^{n} \\left( \\text{\\%N}^{Val}_i - \\text{\\%N}^{Dev}_i \\right) \\times \\ln \\left( \\frac{\\text{\\%N}^{Val}_i}{\\text{\\%N}^{Dev}_i} \\right)\n\\]\ndef PSI(df1, df2):\n  valTime = df1['N'] / df1['N'].sum()\n  inTime = df2['N'] / df2['N'].sum()\n  result = (valTime - inTime) * np.log(valTime / inTime)\n  return np.sum(result)\n\n\n\nPopulation Stability Index\n\n\n\n\nCSI: Characteristic Stability Index\nCSI ใช้หลักการเดียวกับ PSI แต่เปลี่ยนจาก Population ของ Score band level เป็น Factor level โดยคำนวณแยกแต่ละ Risk factor\n\\[\n\\text{CSI}_{factor} = \\sum_{i=1}^{n} \\left( \\text{\\%N}^{Val}_{factor,i} - \\text{\\%N}^{Dev}_{factor,i} \\right) \\times \\ln \\left( \\frac{\\text{\\%N}^{Val}_{factor,i}}{\\text{\\%N}^{Dev}_{factor,i}} \\right)\n\\]\ndef CSI(df1, df2):\n  valTime = df1.copy()\n  inTime = df2.copy()\n  valTime = valTime.groupby(['Variable', 'Bin']).sum() / \\\n            valTime.groupby(['Variable']).sum().drop(['Bin'], axis = 1)\n  valTime = valTime['N'].rename('%Validation')\n  inTime = inTime.groupby(['Variable', 'Bin']).sum() / \\\n           inTime.groupby(['Variable']).sum().drop(['Bin'], axis = 1)\n  inTime = inTime['N'].rename('%Development')\n  result = pd.concat([valTime, inTime], axis = 1)\n  result['CSI'] = (result['%Validation'] - result['%Development']) * \\\n                  np.log(result['%Validation'] / result['%Development'])\n  return result.reset_index()\n\n\n\nCharacteristic Stability Index"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#validation-period",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#validation-period",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "Validation period",
-    "text": "Validation period\nเมื่อมีข้อมูลช่วง Validation แล้ว สามารถนำมาวัด Model classification ability และ Model risk driver accuracy ซ้ำ เพื่อเทียบกับผลลัพธ์ช่วง Development ถือเป็นการทำ Model validation หลังจากโมเดลเริ่มใช้งานอีกวิธีหนึ่ง โค้ดและ Logic ใช้แบบเดิมได้ทั้งหมด เปลี่ยนแปลงแค่ Input data\n\n\n\nModel classification ability comparison\n\n\n\nIV Changed\nสำหรับ Model risk driver accuracy นอกเหนือจากการทำซ้ำแล้ว ช่วง Validation สามารถความสามารถของโมเดลเพิ่มเติม ได้จาก IV Changed หรือการเปลี่ยนแปลงของ IV เมื่อเทียบกับช่วง Development\n\\[\n\\text{IV Changed} = \\frac{\\text{IV}^{Val}}{\\text{IV}^{Dev}} - 1\n\\]\n\n\n\nIV Changed\n\n\nIV ของ Factor ส่วนใหญ่ลดลงระหว่าง 23% ถึง 53% ยกเว้น Factor D ที่เพิ่มขึ้น แต่ค่า IV ของ D ยังต่ำมากทั้ง 2 ช่วงเวลา ส่วน Factor อื่นแม้ IV ลดลงแต่ยังมี Predictive power อยู่"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#validation-thresholds-1",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#validation-thresholds-1",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "Validation thresholds",
-    "text": "Validation thresholds\nถึงตรงนี้จะเห็นว่าการวัดประสิทธิภาพของ Credit scoring/rating model มี Metric ให้คำนวณค่อนข้างเยอะ ทั้ง AUC, GINI, KS, IV, PSI และ CSI แต่ตัวเลขเพียงอย่างเดียวยังตอบไม่ได้ว่าโมเดล “ดี” หรือ “ไม่ดี” ถ้าคำนวณออกมาครบทุกอย่างแต่ไม่มีเกณฑ์ตัดสิน ผลลัพธ์ที่ได้ก็นำไปใช้ตัดสินใจต่อไม่ได้\nดังนั้น Section นี้จึงรวบรวมเกณฑ์ (Thresholds) ของทุกการทดสอบไว้ในที่เดียว เพื่อให้แปลผลได้ทันทีว่าโมเดลยังใช้งานได้ ควรติดตามใกล้ชิด หรือควรพิจารณาพัฒนาใหม่ เกณฑ์เหล่านี้เป็นค่าที่ใช้กันทั่วไปในอุตสาหกรรม ในทางปฏิบัติแต่ละองค์กรอาจกำหนดเกณฑ์ของตัวเองให้เข้มงวดหรือผ่อนปรนกว่านี้ ขึ้นอยู่กับ Model risk appetite และประเภทของ Portfolio\n\nModel classification ability\n\n\n\n\n\n\n\n\n\n\nResult\nCriteria\nAUC\nGINI\nKS\n\n\n\n\nPass\n&gt;\n70%\n40%\n43%\n\n\nMonitor\nBetween\n60% – 70%\n20% – 40%\n34% – 43%\n\n\nFail\n≤\n60%\n20%\n34%\n\n\n\n\n\nModel risk driver accuracy and Model stability\n\n\n\n\n\n\n\n\n\nResult\nCriteria\nPSI / CSI\nIV Decreased\n\n\n\n\nInconclusive\nN less than\n30\n\n\n\nPass\n≤\n10%\n25%\n\n\nMonitor\nBetween\n10% – 25%\n25% – 50%\n\n\nFail\n&gt;\n25%\n50%"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#takeaways",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#takeaways",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "Takeaways",
-    "text": "Takeaways\n\nJupyter notebook GitHub: Credit scoring/rating model evaluation metrics"
-  },
-  {
     "objectID": "posts/newey-west-hac/index.html",
     "href": "posts/newey-west-hac/index.html",
     "title": "Newey–West Estimator: HAC Correction in Python and Excel",
@@ -222,5 +68,159 @@
     "title": "Newey–West Estimator: HAC Correction in Python and Excel",
     "section": "Takeaways",
     "text": "Takeaways\n\nJupyter notebook GitHub: HAC Adjustment"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "",
+    "text": "TipTL;DR\n\n\n\nการประเมิน Credit scoring/rating model ต้องพิจารณาอย่างน้อย 3 ด้าน คือ 1) Model classification ability 2) Model risk driver accuracy 3) Model stability\n\n\nBlog ตอนนี้เป็นเรื่องการ Evaluate model สำหรับ Credit scoring/rating model ซึ่งเป็นขั้นตอนวัดประสิทธิภาพของโมเดลหลังจากพัฒนาเสร็จ หรือหลังจากใช้งานไปแล้วระยะหนึ่ง แม้ว่า Core model ของ Credit scoring/rating model จะเป็น Classification model แต่ Metric ที่ใช้ต่างจาก Classification model ทั่วไปที่ดู Accuracy หรือ F1 score เพราะการประเมินทำที่ระดับ Score band และระดับ Risk factor โดยหลักแล้วมี 3 Aspects ที่ต้องพิจารณา\n\n\n\n\n\n\n\n\nAspect\nคำถามที่ตอบ\nMetrics\n\n\n\n\nModel classification ability\nโมเดลแบ่งคนดีออกจากคนแย่ได้ดีแค่ไหน\nAUC, GINI, KS และ Visual checks\n\n\nModel risk driver accuracy\nRisk factor แต่ละตัวยังมี Predictive power หรือไม่\nWOE และ IV\n\n\nModel stability\nPopulation ที่ใช้งานจริงยังเหมือนตอนพัฒนาโมเดลหรือไม่\nPSI และ CSI\n\n\n\n\n\n\n\n\n\nWarningValidation thresholds\n\n\n\nแยกเป็นอีก 1 หัวข้อสุดท้าย สำหรับเกณฑ์การประเมินผลลัพธ์โมเดล"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#introduction",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#introduction",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "",
+    "text": "TipTL;DR\n\n\n\nการประเมิน Credit scoring/rating model ต้องพิจารณาอย่างน้อย 3 ด้าน คือ 1) Model classification ability 2) Model risk driver accuracy 3) Model stability\n\n\nBlog ตอนนี้เป็นเรื่องการ Evaluate model สำหรับ Credit scoring/rating model ซึ่งเป็นขั้นตอนวัดประสิทธิภาพของโมเดลหลังจากพัฒนาเสร็จ หรือหลังจากใช้งานไปแล้วระยะหนึ่ง แม้ว่า Core model ของ Credit scoring/rating model จะเป็น Classification model แต่ Metric ที่ใช้ต่างจาก Classification model ทั่วไปที่ดู Accuracy หรือ F1 score เพราะการประเมินทำที่ระดับ Score band และระดับ Risk factor โดยหลักแล้วมี 3 Aspects ที่ต้องพิจารณา\n\n\n\n\n\n\n\n\nAspect\nคำถามที่ตอบ\nMetrics\n\n\n\n\nModel classification ability\nโมเดลแบ่งคนดีออกจากคนแย่ได้ดีแค่ไหน\nAUC, GINI, KS และ Visual checks\n\n\nModel risk driver accuracy\nRisk factor แต่ละตัวยังมี Predictive power หรือไม่\nWOE และ IV\n\n\nModel stability\nPopulation ที่ใช้งานจริงยังเหมือนตอนพัฒนาโมเดลหรือไม่\nPSI และ CSI\n\n\n\n\n\n\n\n\n\nWarningValidation thresholds\n\n\n\nแยกเป็นอีก 1 หัวข้อสุดท้าย สำหรับเกณฑ์การประเมินผลลัพธ์โมเดล"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#model-classification-ability",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#model-classification-ability",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "Model classification ability",
+    "text": "Model classification ability\nไม่ว่าจะเป็น Credit scoring/rating model หรือไม่ Classification model ทุกตัวต้องถูกวัด Discriminatory power หรือความสามารถในการแบ่ง Events ออกจาก Non-events ในมุมของ Credit risk คือการแบ่งคนดีออกจากคนแย่\nข้อมูลตัวอย่างเป็น Summary ของ Scoring model ที่แบ่งออกเป็น 9 Score bands โดย B1 คือลูกหนี้ชั้นดีและ B9 คือลูกหนี้ที่ใกล้ Default ตารางเรียงจาก Band ที่แย่ที่สุดไปดีที่สุด เพราะการสะสมค่า Cumulative ต้องเริ่มจากกลุ่มที่เสี่ยงที่สุด\n\n\n\nBand\nN\nBad\nBad rate\n\n\n\n\nB9\n173,402\n5,782\n3.33%\n\n\nB8\n363,116\n4,366\n1.20%\n\n\nB7\n558,965\n3,110\n0.56%\n\n\nB6\n1,167,112\n2,212\n0.19%\n\n\nB5\n1,089,056\n876\n0.08%\n\n\nB4\n871,794\n326\n0.04%\n\n\nB3\n709,425\n137\n0.02%\n\n\nB2\n600,909\n87\n0.01%\n\n\nB1\n264,135\n18\n0.01%\n\n\n\nโค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว\n\n\nShow code\n\ndef modelClass(df):\n  table = df.copy()\n  table['Good'] = table['N'] - table['Bad']\n  table['badRate'] = table['Bad'] / table['N']\n  table['goodRate'] = table['Good'] / table['N']\n  table['%Bad'] = table['Bad'] / table['Bad'].sum()\n  table['%Good'] = table['Good'] / table['Good'].sum()\n  table['BGOdds'] = table['Bad'].cumsum() / table['Good'].cumsum()\n  table['GBOdds'] = table['Good'].cumsum() / table['Bad'].cumsum()\n  table['cumBad'] = table['Bad'].cumsum() / table['Bad'].sum()\n  table['cumGood'] = table['Good'].cumsum() / table['Good'].sum()\n  table['ROC'] = (table['cumGood'] - table['cumGood'].shift(1, fill_value = 0)) * \\\n                 (table['cumBad'] + table['cumBad'].shift(1, fill_value = 0)) * 0.5\n  table['KS'] = abs(table['cumGood'] - table['cumBad'])\n  return table\n\nclassDevResult = modelClass(scoreDev)\nAUC = classDevResult['ROC'].sum()\nGINI = AUC * 2 - 1\nKS = classDevResult['KS'].max()\n\n\nAUC: Area Under (ROC) Curve\nAUC คือพื้นที่ใต้ ROC curve ที่ Plot ระหว่าง %Cumulative good และ %Cumulative bad ค่าอยู่ระหว่าง 0.5 (Random model) ถึง 1 (Perfect model) เมื่อข้อมูลอยู่ในรูปของ Score band สามารถคำนวณ %Cumulative ได้จาก\n\\[\n\\text{\\%Cum good}_i = \\frac{\\text{Goods until Band } i}{\\text{Total goods}}, \\qquad\n\\text{\\%Cum bad}_i = \\frac{\\text{Bads until Band } i}{\\text{Total bads}}\n\\]\nจากนั้นคำนวณพื้นที่ของแต่ละ Band ด้วยรูปสี่เหลี่ยมคางหมู (Trapezoid)\n\\[\n\\text{AUC}_i = \\frac{1}{2} \\left( \\text{\\%Cum good}_i - \\text{\\%Cum good}_{i-1} \\right) \\left( \\text{\\%Cum bad}_i + \\text{\\%Cum bad}_{i-1} \\right)\n\\]\nและ AUC ของทั้ง Portfolio คือผลรวมของทุก Band\n\\[\n\\text{AUC} = \\sum_{i=1}^{n} \\text{AUC}_i\n\\]\n\n\nGINI: GINI Coefficient\nGINI คืออัตราส่วนของพื้นที่ระหว่างโมเดลกับ Random model เทียบกับพื้นที่ระหว่าง Perfect model กับ Random model ค่าอยู่ระหว่าง 0 (Random model) ถึง 1 (Perfect model) และคำนวณได้โดยตรงจาก AUC\n\\[\n\\text{GINI} = 2 \\times \\text{AUC} - 1\n\\]\n\n\n\nROC Curve\n\n\n\n\nKS: Kolmogorov–Smirnov statistic\nKS คือระยะห่างที่มากที่สุดระหว่าง %Cumulative good และ %Cumulative bad ยิ่งโมเดลแบ่งคนได้ดีเท่าไร ระยะห่างระหว่าง 2 กลุ่มยิ่งมากขึ้นเท่านั้น\n\\[\n\\text{KS} = \\max \\left| \\text{\\%Cum good}_i - \\text{\\%Cum bad}_i \\right|\n\\]\n\n\n\nKS Curve\n\n\n\n\nVisual checks\nนอกจาก Metric ข้างต้น ยังมี Plot ที่ใช้ดูคุณภาพของโมเดลอย่างง่ายได้อีก 3 แบบ\n\nDistribution plot: จำนวน Account ในแต่ละ Score band คู่กับ %Bad ใช้ดูว่า Default กระจุกอยู่ใน Band ที่แย่ และลดลงเมื่อ Band ดีขึ้น รวมถึงไม่มี Band ไหนที่ Account กระจุกตัวมากเกินไป\nOdds area: Cumulative bad/good odds และ Cumulative good/bad odds ตาม Score band ใช้ดูว่า Odds เปลี่ยนแปลงอย่างต่อเนื่องเมื่อ Band เปลี่ยน\nPercentage plot: Bad rate และ Good rate ในแต่ละ Band ใช้ดูว่า Bad rate เป็น Monotonic ตาม Score band\n\n\n\n\nVisual checks"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#model-risk-driver-accuracy",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#model-risk-driver-accuracy",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "Model risk driver accuracy",
+    "text": "Model risk driver accuracy\nCredit scoring/rating model ประกอบขึ้นจาก Risk factor หลายตัวที่ทำหน้าที่เป็น Features หัวข้อนี้เป็นการประเมินในระดับที่ลึกลงไป จากเดิมที่ Classification ability วิเคราะห์ที่ Score band level ส่วน Risk driver accuracy วัดประสิทธิภาพของ Risk factor แต่ละตัว\nข้อมูลตัวอย่างมี Risk factor 6 ตัว (A ถึง F) แต่ละตัวมีจำนวน Bin ไม่เท่ากันระหว่าง 3 ถึง 5 Bins\n\n\n\n\n\n\nWarningFactor binning\n\n\n\nผลรวมของ N ในทุก Factor ต้องเท่ากัน จากตัวอย่างนี้คือ 5,797,914 Accounts ถ้าไม่เท่ากันต้องหาสาเหตุ\n\n\n\n\n\nVariable\nBin\nN\nBad\n\n\n\n\nA\n1\n4,522,324\n7,681\n\n\nA\n2\n774,007\n2,941\n\n\nA\n3\n501,583\n6,292\n\n\nB\n1\n4,244,180\n4,968\n\n\nB\n2\n1,341,768\n6,658\n\n\n\nโค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว\n\n\nShow code\n\ndef oddsAnalysis(df):\n  table = df.copy()\n  table = table.sort_values(by = ['Variable', 'Bin'])\n  badRate = list(table['Bad'] / table['N'])\n  table['Good'] = table['N'] - table['Bad']\n  table = table.groupby(['Variable', 'Bin']).sum() / \\\n          table.groupby(['Variable']).sum().drop(['Bin'], axis = 1)\n  table['WOE'] = np.log(table['Good'] / table['Bad'])\n  table['IV'] = table['WOE'] * (table['Good'] - table['Bad'])\n  table['badRate'] = badRate\n  return table.reset_index()\n\ndef IV(df):\n  return df.groupby(['Variable'], as_index = False)['IV'].sum()\n\n\nLog-odds analysis (WOE)\nLog-odds analysis หรือ WOE analysis ใช้ดูแนวโน้มของ Predictive power ในแต่ละ Bin ของ Risk factor คนที่ทำงานสาย Credit risk ต้องคุ้นเคยกับ Weight of Evidence เป็นอย่างดี เพราะมักใช้แปลง Bin ของ Feature ให้เป็นตัวเลขก่อนใส่เข้าโมเดล\n\\[\n\\text{WOE}_i = \\ln \\left( \\frac{\\text{\\%Good}_i}{\\text{\\%Bad}_i} \\right)\n\\]\n\n\n\nLog-odds analysis\n\n\nสิ่งที่คาดหวังคือ WOE และ Bad rate เป็น Monotonic ตาม Bin เช่น Factor A ที่ WOE ลดลงจาก 0.54 ใน Bin 1 เป็น −1.47 ใน Bin 3 ขณะที่ Bad rate เพิ่มจาก 0.17% เป็น 1.25%\n\n\nIV: Information Value\nIV มักคำนวณคู่กับ WOE เสมอ และเป็น Process ที่ทำตั้งแต่ Model development เพราะบอกว่า Factor นั้นแบ่งคนดีและคนแย่ออกจากกันได้มากน้อยแค่ไหน IV ของ Factor คือผลรวม WOE ของทุก Bin\n\\[\n\\text{IV} = \\sum_{i=1}^{n} \\left( \\text{\\%Good}_i - \\text{\\%Bad}_i \\right) \\times \\text{WOE}_i\n\\]\n\n\n\nInformation Value"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#model-stability",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#model-stability",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "Model stability",
+    "text": "Model stability\nขั้นตอนปกติของ Model development มักแบ่งข้อมูลเป็น Development และ Validation การวัด Model stability คือการดูว่าโมเดลยังเสถียรเมื่อนำไปใช้กับข้อมูลที่ไม่ใช่ Development dataset หรือไม่ โดยเทียบ Distribution ของ Population ระหว่าง 2 ชุดข้อมูล (หรือช่วงเวลา) หรือในกรณีของการทำ Validation ข้อมูลที่สามารถนำมาใช้ทดสอบเทียบได้คือข้อมูลนอกช่วงเวลา หรือ Out-of-time\nข้อมูล Out-of-time ตัวอย่างเป็น Summary ของ Scoring model ที่แบ่ง Bands แบบเดิม แต่ข้อมูลภายในเปลี่ยนไป\n\n\n\nBand\nN\nBad\nBad rate\n\n\n\n\nB9\n102,115\n5,936\n5.81%\n\n\nB8\n255,195\n5,541\n2.17%\n\n\nB7\n397,493\n4,300\n1.08%\n\n\nB6\n818,480\n3,739\n0.46%\n\n\nB5\n829,249\n2,226\n0.27%\n\n\nB4\n584,136\n1,138\n0.19%\n\n\nB3\n406,596\n544\n0.13%\n\n\nB2\n396,638\n391\n0.10%\n\n\nB1\n168,201\n84\n0.05%\n\n\n\n\nPSI: Population Stability Index\nPSI ใช้ดูว่า Distribution ของ Score band ระหว่าง 2 ชุดข้อมูลต่างกันมากน้อยแค่ไหน\n\\[\n\\text{PSI} = \\sum_{i=1}^{n} \\left( \\text{\\%N}^{Val}_i - \\text{\\%N}^{Dev}_i \\right) \\times \\ln \\left( \\frac{\\text{\\%N}^{Val}_i}{\\text{\\%N}^{Dev}_i} \\right)\n\\]\ndef PSI(df1, df2):\n  valTime = df1['N'] / df1['N'].sum()\n  inTime = df2['N'] / df2['N'].sum()\n  result = (valTime - inTime) * np.log(valTime / inTime)\n  return np.sum(result)\n\n\n\nPopulation Stability Index\n\n\n\n\nCSI: Characteristic Stability Index\nCSI ใช้หลักการเดียวกับ PSI แต่เปลี่ยนจาก Population ของ Score band level เป็น Factor level โดยคำนวณแยกแต่ละ Risk factor\n\\[\n\\text{CSI}_{factor} = \\sum_{i=1}^{n} \\left( \\text{\\%N}^{Val}_{factor,i} - \\text{\\%N}^{Dev}_{factor,i} \\right) \\times \\ln \\left( \\frac{\\text{\\%N}^{Val}_{factor,i}}{\\text{\\%N}^{Dev}_{factor,i}} \\right)\n\\]\ndef CSI(df1, df2):\n  valTime = df1.copy()\n  inTime = df2.copy()\n  valTime = valTime.groupby(['Variable', 'Bin']).sum() / \\\n            valTime.groupby(['Variable']).sum().drop(['Bin'], axis = 1)\n  valTime = valTime['N'].rename('%Validation')\n  inTime = inTime.groupby(['Variable', 'Bin']).sum() / \\\n           inTime.groupby(['Variable']).sum().drop(['Bin'], axis = 1)\n  inTime = inTime['N'].rename('%Development')\n  result = pd.concat([valTime, inTime], axis = 1)\n  result['CSI'] = (result['%Validation'] - result['%Development']) * \\\n                  np.log(result['%Validation'] / result['%Development'])\n  return result.reset_index()\n\n\n\nCharacteristic Stability Index"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#validation-period",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#validation-period",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "Validation period",
+    "text": "Validation period\nเมื่อมีข้อมูลช่วง Validation แล้ว สามารถนำมาวัด Model classification ability และ Model risk driver accuracy ซ้ำ เพื่อเทียบกับผลลัพธ์ช่วง Development ถือเป็นการทำ Model validation หลังจากโมเดลเริ่มใช้งานอีกวิธีหนึ่ง โค้ดและ Logic ใช้แบบเดิมได้ทั้งหมด เปลี่ยนแปลงแค่ Input data\n\n\n\nModel classification ability comparison\n\n\n\nIV Changed\nสำหรับ Model risk driver accuracy นอกเหนือจากการทำซ้ำแล้ว ช่วง Validation สามารถความสามารถของโมเดลเพิ่มเติม ได้จาก IV Changed หรือการเปลี่ยนแปลงของ IV เมื่อเทียบกับช่วง Development\n\\[\n\\text{IV Changed} = \\frac{\\text{IV}^{Val}}{\\text{IV}^{Dev}} - 1\n\\]\n\n\n\nIV Changed\n\n\nIV ของ Factor ส่วนใหญ่ลดลงระหว่าง 23% ถึง 53% ยกเว้น Factor D ที่เพิ่มขึ้น แต่ค่า IV ของ D ยังต่ำมากทั้ง 2 ช่วงเวลา ส่วน Factor อื่นแม้ IV ลดลงแต่ยังมี Predictive power อยู่"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#validation-thresholds-1",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#validation-thresholds-1",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "Validation thresholds",
+    "text": "Validation thresholds\nถึงตรงนี้จะเห็นว่าการวัดประสิทธิภาพของ Credit scoring/rating model มี Metric ให้คำนวณค่อนข้างเยอะ ทั้ง AUC, GINI, KS, IV, PSI และ CSI แต่ตัวเลขเพียงอย่างเดียวยังตอบไม่ได้ว่าโมเดล “ดี” หรือ “ไม่ดี” ถ้าคำนวณออกมาครบทุกอย่างแต่ไม่มีเกณฑ์ตัดสิน ผลลัพธ์ที่ได้ก็นำไปใช้ตัดสินใจต่อไม่ได้\nดังนั้น Section นี้จึงรวบรวมเกณฑ์ (Thresholds) ของทุกการทดสอบไว้ในที่เดียว เพื่อให้แปลผลได้ทันทีว่าโมเดลยังใช้งานได้ ควรติดตามใกล้ชิด หรือควรพิจารณาพัฒนาใหม่ เกณฑ์เหล่านี้เป็นค่าที่ใช้กันทั่วไปในอุตสาหกรรม ในทางปฏิบัติแต่ละองค์กรอาจกำหนดเกณฑ์ของตัวเองให้เข้มงวดหรือผ่อนปรนกว่านี้ ขึ้นอยู่กับ Model risk appetite และประเภทของ Portfolio\n\nModel classification ability\n\n\n\n\n\n\n\n\n\n\nResult\nCriteria\nAUC\nGINI\nKS\n\n\n\n\nPass\n&gt;\n70%\n40%\n43%\n\n\nMonitor\nBetween\n60% – 70%\n20% – 40%\n34% – 43%\n\n\nFail\n≤\n60%\n20%\n34%\n\n\n\n\n\nModel risk driver accuracy and Model stability\n\n\n\n\n\n\n\n\n\nResult\nCriteria\nPSI / CSI\nIV Decreased\n\n\n\n\nInconclusive\nN less than\n30\n\n\n\nPass\n≤\n10%\n25%\n\n\nMonitor\nBetween\n10% – 25%\n25% – 50%\n\n\nFail\n&gt;\n25%\n50%"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#takeaways",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#takeaways",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nJupyter notebook GitHub: Credit scoring/rating model evaluation metrics"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Credit risk models, explained from first principles",
+    "section": "",
+    "text": "My notes on credit risk modelling and many more\n\n\nI turn a niche discipline into knowledge anyone can use - IFRS 9 ECL models, Credit scoring models and beyond, explained in plain, intuitive terms with full end-to-end code.\n\nGitHub"
+  },
+  {
+    "objectID": "index.html#recent-blog-posts",
+    "href": "index.html#recent-blog-posts",
+    "title": "Credit risk models, explained from first principles",
+    "section": "Recent blog posts",
+    "text": "Recent blog posts"
+  },
+  {
+    "objectID": "index.html#all-blog-posts",
+    "href": "index.html#all-blog-posts",
+    "title": "Credit risk models, explained from first principles",
+    "section": "All blog posts",
+    "text": "All blog posts\nView all"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About\n\n\n GitHub  LinkedIn  Email\n\n\nI am a credit risk modeller and Former Consulting Manager in Financial Services Risk Management (FSRM) at EY Thailand (Ex-EY). I specialise in IFRS 9 / TFRS 9 Impairment modelling. For commercial/government banks and financial institutions across Thailand, I have developed and independently validated PD, LGD, EAD and SICR models, along with the ECL Frameworks they feed into.\nCredit scoring is also my core strength. I build scorecards with advanced machine learning to capture complex, non-linear risk patterns, and I keep them explainable and aligned with regulatory expectations.\nI combine rigorous statistics with strong programming to turn complex regulatory and business requirements into practical, audit-ready models.\n\n\n\n\n\n\nProbability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP\n\n\n\n\nArticles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise with complete, reproducible code for every example. All data used is public or synthetic.\nIf you are working on credit risk models, whether building, validating or simply exploring ideas, I am always happy to connect. Feel free to get in touch."
+  },
+  {
+    "objectID": "about.html#expertise",
+    "href": "about.html#expertise",
+    "title": "About",
+    "section": "",
+    "text": "Probability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP"
+  },
+  {
+    "objectID": "about.html#about-this-site",
+    "href": "about.html#about-this-site",
+    "title": "About",
+    "section": "",
+    "text": "Articles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise with complete, reproducible code for every example. All data used is public or synthetic.\nIf you are working on credit risk models, whether building, validating or simply exploring ideas, I am always happy to connect. Feel free to get in touch."
+  },
+  {
+    "objectID": "blog.html",
+    "href": "blog.html",
+    "title": "Credit Risk Diary",
+    "section": "",
+    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  Credit RiskStatisticPDCalibrationIFRS 9\n  English\n\n\n\n\n\n  \n  14 min read\n  \n  \n    Sasiwut Chaiyadecha • 1 Dec 2026\n    Credit scoring / Rating model evaluation metrics\n    AUC, GINI, KS, Odds analysis, IV Analysis, PSI and CSI\n    Credit Risk\n  \n\n\n\n  \n  13 min read\n  \n  \n    Sasiwut Chaiyadecha • 29 Nov 2026\n    Newey–West Estimator: HAC Correction in Python and Excel\n    แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient\n    Statistic\n  \n\n\n\n  \n  5 min read\n  \n  \n    Sasiwut Chaiyadecha • 28 Nov 2026\n    Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough\n    A scorecard ranks borrowers; calibration decides the level. How to move the average PD to a target without touching rank order — and where it goes wrong.\n    ENPDCalibrationIFRS 9\n  \n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html",
+    "href": "posts/2026-11-pd-calibration/index.html",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "",
+    "text": "A PD scorecard is usually developed on a sample whose default rate differs from the long-run level the bank wants to report — the central tendency (CT). The model ranks borrowers well, but its average PD sits at the sample’s default rate, not at the CT.\nCalibration fixes the level of PD while leaving the ranking untouched. Under IFRS 9 / TFRS 9 this is the step that links a statistical score to a number that drives ECL, so it is also where validators look first."
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html#the-problem",
+    "href": "posts/2026-11-pd-calibration/index.html#the-problem",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "",
+    "text": "A PD scorecard is usually developed on a sample whose default rate differs from the long-run level the bank wants to report — the central tendency (CT). The model ranks borrowers well, but its average PD sits at the sample’s default rate, not at the CT.\nCalibration fixes the level of PD while leaving the ranking untouched. Under IFRS 9 / TFRS 9 this is the step that links a statistical score to a number that drives ECL, so it is also where validators look first."
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html#the-model-in-one-picture",
+    "href": "posts/2026-11-pd-calibration/index.html#the-model-in-one-picture",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "The model in one picture",
+    "text": "The model in one picture\n\n\n\n\n\n\nflowchart LR\n  A[Development sample] --&gt; B[Logistic score&lt;br/&gt;log-odds per borrower]\n  B --&gt; C{Calibration}\n  D[Central tendency&lt;br/&gt;long-run default rate] --&gt; C\n  C --&gt; E[Calibrated PD]\n  E --&gt; F[Rating grades / ECL]"
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html#key-logic",
+    "href": "posts/2026-11-pd-calibration/index.html#key-logic",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "Key logic",
+    "text": "Key logic\n\n1. Ranking and level are separable\nA logistic model produces a log-odds score \\(s_i\\) for each borrower, and \\(\\text{PD}_i = \\sigma(s_i)\\). Adding a constant \\(\\delta\\) to every score,\n\\[\n\\text{PD}_i^{\\text{cal}} = \\sigma(s_i + \\delta),\n\\]\nmoves every PD in the same direction while preserving rank order — so discriminatory power (AUC, Gini) is unchanged. That is the whole argument for an intercept shift.\n\n\n2. The quick approximation\nIf the sample default rate is \\(\\bar{p}\\) and the target is CT, the classical prior-correction shift is\n\\[\n\\delta \\approx \\text{logit}(\\text{CT}) - \\text{logit}(\\bar{p}).\n\\]\nIt is exact only when every borrower has the same PD. With a spread of PDs, the mean of \\(\\sigma(s_i + \\delta)\\) does not land exactly on CT, because \\(\\sigma\\) is non-linear.\n\n\n3. The exact solution is a one-dimensional root find\nSolve for \\(\\delta\\) such that\n\\[\n\\frac{1}{n}\\sum_{i=1}^{n} \\sigma(s_i + \\delta) = \\text{CT}.\n\\]\nThe left side is strictly increasing in \\(\\delta\\), so a bracketing root finder converges reliably.\n\n\n\n\n\n\nNoteKey idea\n\n\n\nCalibration changes the level, not the ranking. Use the approximation to understand the shift; use the root find to report the number."
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html#pitfalls-a-validator-will-raise",
+    "href": "posts/2026-11-pd-calibration/index.html#pitfalls-a-validator-will-raise",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "Pitfalls a validator will raise",
+    "text": "Pitfalls a validator will raise\n\n\n\n\n\n\nWarningCommon pitfall\n\n\n\nCalibrating on the development sample instead of the portfolio the model is applied to.\n\n\n\nCalibrating to the wrong population. The mean PD should match CT on the portfolio you apply the model to, not on the development sample.\nCT window too short. A CT taken from a benign period understates through-the-cycle risk; document why the window covers a full cycle.\nCalibrating per grade after the fact. Adjusting grades individually can break monotonicity — check that calibrated PD still rises with risk grade.\nForgetting the ECL overlay. The calibrated PD is through-the-cycle; forward-looking adjustment for IFRS 9 is a separate step."
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html#results",
+    "href": "posts/2026-11-pd-calibration/index.html#results",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "Results",
+    "text": "Results\n\n\nShow code\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom scipy.optimize import brentq\nfrom scipy.special import expit, logit\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import roc_auc_score\n\nrng = np.random.default_rng(42)\n\n\ndef simulate_portfolio(n: int, base_rate: float, rng: np.random.Generator) -&gt; pd.DataFrame:\n    \"\"\"Simulate a synthetic retail portfolio with three risk drivers and a default flag.\"\"\"\n    x = rng.normal(size=(n, 3))\n    true_score = logit(base_rate) + x @ np.array([0.9, -0.6, 0.4])\n    default = rng.binomial(1, expit(true_score))\n    return pd.DataFrame(x, columns=[\"dti\", \"tenure\", \"utilisation\"]).assign(default=default)\n\n\ndef fit_score(df: pd.DataFrame) -&gt; np.ndarray:\n    \"\"\"Fit a logistic scorecard and return log-odds scores.\"\"\"\n    features = [\"dti\", \"tenure\", \"utilisation\"]\n    model = LogisticRegression().fit(df[features], df[\"default\"])\n    return model.decision_function(df[features])\n\n\ndef shift_approx(scores: np.ndarray, target: float) -&gt; float:\n    \"\"\"Prior-correction intercept shift: logit(target) - logit(mean PD).\"\"\"\n    return logit(target) - logit(expit(scores).mean())\n\n\ndef shift_exact(scores: np.ndarray, target: float) -&gt; float:\n    \"\"\"Exact intercept shift so that mean calibrated PD equals the target.\"\"\"\n    return brentq(lambda d: expit(scores + d).mean() - target, -20, 20)\n\n\n\n\nShow code\nCT = 0.035  # long-run central tendency\n\ndev = simulate_portfolio(20_000, base_rate=0.08, rng=rng)\nscores = fit_score(dev)\n\nd_approx = shift_approx(scores, CT)\nd_exact = shift_exact(scores, CT)\n\nsummary = pd.DataFrame({\n    \"Method\": [\"Uncalibrated\", \"Approximate shift\", \"Exact shift\"],\n    \"Shift (δ)\": [0.0, d_approx, d_exact],\n    \"Mean PD\": [expit(scores).mean(), expit(scores + d_approx).mean(), expit(scores + d_exact).mean()],\n    \"AUC\": [roc_auc_score(dev[\"default\"], scores + d) for d in (0.0, d_approx, d_exact)],\n})\nsummary.style.format({\"Shift (δ)\": \"{:.4f}\", \"Mean PD\": \"{:.2%}\", \"AUC\": \"{:.4f}\"}).hide(axis=\"index\")\n\n\n\n\n\n\n\nMethod\nShift (δ)\nMean PD\nAUC\n\n\n\n\nUncalibrated\n0.0000\n12.07%\n0.7749\n\n\nApproximate shift\n-1.3309\n3.98%\n0.7749\n\n\nExact shift\n-1.4723\n3.50%\n0.7749\n\n\n\n\n\nThe AUC is identical in every row — calibration did not change the ranking. The approximate shift misses the target slightly; the exact shift lands on it.\n\n\nShow code\nMUTED = \"#8a94a6\"  # readable on both light and dark grounds\nplt.rcParams.update({\"text.color\": MUTED, \"axes.labelcolor\": MUTED, \"xtick.color\": MUTED,\n                     \"ytick.color\": MUTED, \"axes.edgecolor\": MUTED, \"font.size\": 10})\n\nfig, ax = plt.subplots(figsize=(7, 3.8))\nfig.patch.set_alpha(0)\nax.set_facecolor(\"none\")\nbins = np.linspace(0, 0.4, 60)\nax.hist(expit(scores), bins=bins, color=\"#2e90fa\", alpha=0.45, label=\"Uncalibrated\")\nax.hist(expit(scores + d_exact), bins=bins, color=\"#7f56d9\", alpha=0.85, label=\"Calibrated (exact)\")\nax.axvline(CT, linestyle=\"--\", linewidth=1.2, color=MUTED, label=\"Central tendency\")\nax.set_xlabel(\"PD\")\nax.set_ylabel(\"Borrowers\")\nax.legend(frameon=False)\nax.spines[[\"top\", \"right\"]].set_visible(False)\nfig.tight_layout()\nfig.savefig(\"thumbnail.png\", dpi=150, transparent=False, facecolor=\"white\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: PD distribution before and after calibration to a 3.5% central tendency."
+  },
+  {
+    "objectID": "posts/2026-11-pd-calibration/index.html#takeaways",
+    "href": "posts/2026-11-pd-calibration/index.html#takeaways",
+    "title": "Calibrating PD to a Central Tendency: Why an Intercept Shift Is Enough",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nAn intercept shift moves PD to the central tendency without changing discriminatory power.\nThe logit-difference formula is a good approximation; a root find gives the exact shift for reporting.\nMost validation findings in this step are about which CT and which population — not the arithmetic.\n\nAll data in this article is synthetic."
   }
 ]
