@@ -604,3 +604,19 @@ div.sourceCode pre code > span { white-space: pre !important; }
   .grid-3 .post-card .post-title { font-size: 20px; line-height: 28px; }
   .related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 }
+
+/* Recent posts on phones / tablets (<= 860px): the latest post keeps the big
+   cover; older posts become compact rows with a small thumbnail on the left. */
+@media (max-width: 860px) {
+  .recent .stack { gap: 20px; }
+  .recent .post-card.horizontal { flex-direction: row; align-items: flex-start; gap: 14px; }
+  .recent .post-card.horizontal .cover { flex: 0 0 38%; max-width: 200px; aspect-ratio: 4 / 3 !important; min-height: 0; border-radius: var(--radius-lg); }
+  .recent .post-card.horizontal .post-body { gap: 6px; min-width: 0; }
+  .recent .post-card.horizontal .meta-eyebrow { font-size: 12px; line-height: 16px; }
+  .recent .post-card.horizontal .post-title { font-size: 16px; line-height: 22px; }
+  .recent .post-card.horizontal .post-title .arrow { display: none; }
+  .recent .post-card.horizontal .excerpt { display: none; }
+  .recent .post-card.horizontal .badges .badge { font-size: 11px; height: 20px; padding: 0 7px; }
+  .recent .post-card.horizontal .read-badge { font-size: 10px; height: 20px; padding: 0 7px; right: 6px; bottom: 6px; }
+  .recent .post-card.featured { margin-bottom: 8px; }
+}
