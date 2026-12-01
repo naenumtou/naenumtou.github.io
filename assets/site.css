@@ -593,8 +593,13 @@ div.sourceCode pre code > span { white-space: pre !important; }
 .post-page main.content .related-grid .post-title a, .post-page main.content .related-grid .post-title a span { color: var(--ink) !important; text-decoration: none !important; }
 
 /* Wide tables scroll sideways inside the article instead of widening the page */
+.post-page main.content .table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 32px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.post-page main.content .table-scroll > table { margin: 0; border: 0; border-radius: 0; overflow: visible; }
+.post-page main.content .table-scroll th.nowrap, .post-page main.content .table-scroll td.nowrap { white-space: nowrap; }
+.post-page main.content .table-scroll td:not(.nowrap) { min-width: 220px; }
 @media (max-width: 860px) {
-  .post-page main.content table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .post-page main.content table:not(.threshold-table) { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .post-page main.content .table-scroll > table { display: table; max-width: none; overflow: visible; }
   .post-page main.content table th, .post-page main.content table td { padding: 10px 12px; }
 }
 

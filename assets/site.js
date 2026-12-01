@@ -268,7 +268,25 @@
       .catch(() => {});
   }
 
+  /* Wide article tables: wrap each table in a box that scrolls sideways (like code
+     blocks and equations) instead of squeezing the columns. Short cells (numbers,
+     IDs, dates, headers) never wrap; long text cells still wrap normally.
+     Tables with their own layout (.threshold-table) are left alone. */
+  function initTableScroll() {
+    document.querySelectorAll(".post-page main.content table").forEach((t) => {
+      if (t.classList.contains("threshold-table") || t.closest(".table-scroll, .sourceCode, .cell-output")) return;
+      const box = document.createElement("div");
+      box.className = "table-scroll";
+      t.parentNode.insertBefore(box, t);
+      box.appendChild(t);
+      t.querySelectorAll("th, td").forEach((c) => {
+        if (c.textContent.trim().length <= 24) c.classList.add("nowrap");
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initTableScroll();
     drawCovers(document);
     initDrawer();
     initPlainCopy();
