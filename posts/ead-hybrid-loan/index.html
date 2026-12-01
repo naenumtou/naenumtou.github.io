@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="description" content="แชร์วิธีทำ Expected Credit Loss (ECL) ของ Hybrid loan">
 
-<title>Article title – Credit Risk Diary</title>
+<title>การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -155,8 +155,8 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=98d16642">
 <link rel="stylesheet" href="../../assets/site.css?v=cc54b46f">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
+<meta property="og:title" content="การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ – Credit Risk Diary">
+<meta property="og:description" content="แชร์วิธีทำ Expected Credit Loss (ECL) ของ Hybrid loan">
 <meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
 <meta property="og:site_name" content="Credit Risk Diary">
 <meta property="og:image:alt" content="Sasiwut Chaiyadecha">
@@ -405,8 +405,13 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
-  <li><a href="#the-model-in-one-picture" id="toc-the-model-in-one-picture" class="nav-link" data-scroll-target="#the-model-in-one-picture">The model in one picture</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#the-banks-product" id="toc-the-banks-product" class="nav-link" data-scroll-target="#the-banks-product">The Bank’s product</a></li>
+  <li><a href="#hybrid-loan" id="toc-hybrid-loan" class="nav-link" data-scroll-target="#hybrid-loan">Hybrid loan</a></li>
+  <li><a href="#amortization" id="toc-amortization" class="nav-link" data-scroll-target="#amortization">Amortization</a></li>
+  <li><a href="#truncation" id="toc-truncation" class="nav-link" data-scroll-target="#truncation">Truncation</a></li>
+  <li><a href="#dataset" id="toc-dataset" class="nav-link" data-scroll-target="#dataset">Dataset</a></li>
+  <li><a href="#calculation" id="toc-calculation" class="nav-link" data-scroll-target="#calculation">Calculation</a></li>
   <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
   <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
@@ -424,14 +429,14 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>IFRS 9</b><span data-read-time="">Article</span></span>
+    <h1 class="title">การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ</h1>
+    <p class="lead">แชร์วิธีทำ Expected Credit Loss (ECL) ของ Hybrid loan</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.jpg?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">4 Dec 2026</p>
       </div>
     </div>
   </div>
@@ -576,12 +581,204 @@ Newey and West (1987) proposed the estimator.[^1]
 
 =====================================================================
 -->
-<section id="the-problem" class="level2">
-<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?</p>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>EAD ของ Hybrid loan ต้องคำนวณ Amortization ของแต่ละ Account โดยกำหนด Truncate ตาม Stage แล้วรวมขึ้นเป็น Limit level พร้อมวงเงินที่ยังเบิกเพิ่มได้คูณด้วย CCF</p>
+</div>
+</div>
+<p>เนื้อหาของ Blog ตอนนี้เป็นเรื่องการคำนวณยอดหนี้ ซึ่งเป็นส่วนประกอบหนึ่งในการตั้งสำรองของธนาคาร หรือที่เรียกว่า ECL (Expected Credit Loss) วิธีการทั้งหมดอ้างอิงจากมาตรฐานบัญชี IFRS 9 ซึ่งแตกต่างจากการคำนวณ Capital requirement ตามมาตรฐาน Basel</p>
+<p>ก่อนเข้าสู่การคำนวณ ขอเรียงลำดับตั้งแต่ลักษณะของ Product, การทำ Loan amortization แล้วค่อยเข้าสู่การคำนวณ EAD ตาม IFRS 9 ตอนนี้จึงค่อนข้างยาว เพราะมีรายละเอียดเยอะพอสมควร</p>
 </section>
-<section id="the-model-in-one-picture" class="level2">
-<h2 class="anchored" data-anchor-id="the-model-in-one-picture">The model in one picture</h2>
+<section id="the-banks-product" class="level2">
+<h2 class="anchored" data-anchor-id="the-banks-product">The Bank’s product</h2>
+<p>Product สินเชื่อของธนาคารแบ่งออกเป็นภาพใหญ่ได้ 2 แบบ</p>
+<ul>
+<li><strong>Term loan:</strong> การให้กู้เงินก้อน โดยสัญญาระบุยอดผ่อนต่องวด ระยะเวลา และอัตราดอกเบี้ยไว้ชัดเจน เช่น สินเชื่อบ้าน สินเชื่อรถ สินเชื่อส่วนบุคคล</li>
+<li><strong>Revolving product:</strong> การให้กู้แบบหมุนเวียน ผู้กู้เบิกใช้วงเงินเมื่อไหร่ก็ได้ ไม่มีกำหนดระยะเวลาผ่อนชัดเจน และคิดดอกเบี้ยเฉพาะส่วนที่เบิกใช้ เช่น บัตรเครดิต บัตรกดเงินสด สินเชื่อ Top-up</li>
+</ul>
+<p>เดิมสินเชื่อ 2 ประเภทนี้แยกจากกันชัดเจน จนเมื่อธุรกิจกลุ่ม Nano-Finance เข้ามา เส้นแบ่งของทั้ง 2 Products จึงค่อย ๆ จางลง</p>
+</section>
+<section id="hybrid-loan" class="level2">
+<h2 class="anchored" data-anchor-id="hybrid-loan">Hybrid loan</h2>
+<p>เพื่อเข้าถึงลูกค้าได้ง่ายขึ้นและแข่งขันกับธนาคารรายใหญ่ได้ ธุรกิจ Nano-Finance จึงนิยมออก Hybrid loan ซึ่งรวมลักษณะของ Term loan และ Revolving product ไว้ในสินเชื่อเดียว</p>
+<p>Hybrid loan มี Limit amount (วงเงิน) ที่ใช้ร่วมกันได้ทุก Account ภายใต้วงเงินนั้น (Shared limit) หากเป็น Term loan ลูกหนี้ต้องกู้เงินทั้งก้อนในครั้งเดียว แต่ Hybrid loan ลูกหนี้ “ทยอย” เบิกใช้ได้ภายใต้วงเงินเหมือน Revolving product และเลือกได้เองว่าแต่ละครั้งที่เบิกจะเป็น Term loan หรือ Revolving product</p>
+<p>หลังจากเบิกแล้ว การจ่ายคืนเป็นไปตามประเภทของ Account นั้น Term loan จ่าย Installment ตามงวดที่กำหนด ส่วน Revolving product สามารถจ่ายแค่ Minimum payment ได้ ส่วนวงเงินที่ยังไม่ได้เบิกเรียกว่า Undrawn portion หรือ Available limit</p>
+<p>นอกจากนี้ เงินลูกหนี้จ่ายคืนจะกลับไปเติม Available limit ในเดือนถัดไป ทำให้ลูกหนี้มีวงเงินใช้จ่ายเพิ่มขึ้น โดยไม่่ต้องรอให้เต็ม Limit ความยืดหยุ่นนี้ช่วยให้ลูกค้าที่ต้องการเงินด่วนแต่ไม่ได้ต้องการวงเงินก้อนใหญ่เข้าถึงสินเชื่อได้ง่ายขึ้น แต่ก็ทำให้ความเสี่ยงด้าน Credit สูงขึ้นตามไปด้วย</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="available-limit.png" class="img-fluid figure-img"></p>
+<figcaption>Available limit after reporting date</figcaption>
+</figure>
+</div>
+</section>
+<section id="amortization" class="level2">
+<h2 class="anchored" data-anchor-id="amortization">Amortization</h2>
+<p>Loan amortization หรือการตัดจำหน่าย คือการทยอยชำระคืนเงินกู้ทั้งเงินต้นและดอกเบี้ย โดยธนาคารรับรู้ดอกเบี้ยก่อน ส่วนที่เหลือจึงนำไปหักเงินต้น ในกรณีปกติ Installment หาได้จากสูตร PMT จากยอดหนี้ อัตราดอกเบี้ย และระยะเวลาผ่อนที่เหลือ เมื่อถึงงวดสุดท้ายยอดหนี้จะลดลงเหลือ 0 พอดี</p>
+</section>
+<section id="truncation" class="level2">
+<h2 class="anchored" data-anchor-id="truncation">Truncation</h2>
+<p>หลายกรณี Loan amortization ไม่เป็นไปตาม Schedule ในสัญญา เช่น Term loan ที่ผิดนัดชำระและไม่ได้จ่ายงวดที่ค้างคืน 1 งวด จะทำให้วันสิ้นสุดสัญญาต้องเลื่อนออกไป 1 งวด หรือมากกว่าในกรณีที่ผิดนัดชำระมากกว่า 1 งวด</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Minimum payment
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>การจ่ายขั้นต่ำเป็นสิ่งที่ต้องระวัง เพราะทำให้เงินต้นลดลงช้ามาก และอาจต้องจ่ายยอดคงเหลือก้อนใหญ่ตอนครบกำหนด</p>
+</div>
+</div>
+<p>แต่ Hybrid loan มีวันหมดอายุวงเงิน (Limit maturity) เข้ามาเกี่ยวข้อง เป็นวันที่ต้องเคลียร์หนี้ให้จบ ไม่สามารถเลื่อนออกไปได้ เมื่อเกิดการผิดนัดชำระ แต่เลื่อน Maturity date ออกไปไม่ได้ ยอดหนี้ที่เหลือทั้งหมดต้องจ่ายในงวดสุดท้าย การ Amortization แบบนี้เรียกว่า Truncate หรือ Truncation แต่ระยะหลังมีการนำ Minimum payment ที่เคยใช้เฉพาะในการใช้จ่ายของบัตรเครดิต มาใช้กับการจ่ายเงินคือของ Product ประเภทนี้ ทำให้ความซับซ้อนในการคำนวณเพิ่มขึ้น</p>
+<p>แต่ Blog ตอนนี้กำหนดให้ Lifetime ของทุก Account สิ้นสุดที่ Maturity ตามสัญญา เพื่อให้เห็นผลของการ Truncate ได้ชัดเจน ซึ่งหากอ้างอิงตามมาตรฐานแล้ว อาจยาวกว่าอายุตามสัญญา ดังนั้นก่อนนำไปใช้งานจริง ควรพิสูจน์ก่อนว่า Maturity ตามสัญญาสะท้อนช่วงเวลาที่มีความเสี่ยงจริงของ Portfolio</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ในทางปฏิบัติ IFRS 9 (ย่อหน้า 5.5.20 และ B5.5.39–B5.5.40) กำหนดให้สินเชื่อที่มีวงเงินแบบ Revolving ซึ่งรวมถึงส่วน Revolving ของ Hybrid loan ใช้ช่วงเวลาที่ธนาคารยังมี Credit risk exposure จริง โดยดูจากพฤติกรรมในอดีตและการบริหารความเสี่ยงของธนาคาร (Behavioural life)</p>
+</div>
+</div>
+</section>
+<section id="dataset" class="level2">
+<h2 class="anchored" data-anchor-id="dataset">Dataset</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ข้อมูล Mock-up 25 Accounts ภายใต้ 5 Limits เพื่อให้มีหลายเคสสำหรับอธิบายผลลัพธ์</p>
+</div>
+</div>
+<p>ตัวอย่างข้อมูล</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 9%">
+<col style="width: 8%">
+<col style="width: 9%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 12%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Limit ID</th>
+<th>Account ID</th>
+<th>Loan type</th>
+<th>Limit</th>
+<th>Outstanding</th>
+<th>Installment</th>
+<th>EIR</th>
+<th>Stage</th>
+<th>Limit maturity</th>
+<th>Account maturity</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>999999999999941</td>
+<td>611267004</td>
+<td>TL</td>
+<td>574,225.24</td>
+<td>167,028.16</td>
+<td>10,443.93</td>
+<td>6.58%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2024-01-31</td>
+</tr>
+<tr class="even">
+<td>999999999999941</td>
+<td>611267005</td>
+<td>RP</td>
+<td>574,225.24</td>
+<td>83,661.58</td>
+<td>—</td>
+<td>9.06%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2025-12-31</td>
+</tr>
+<tr class="odd">
+<td>999999999999941</td>
+<td>611267006</td>
+<td>RP</td>
+<td>574,225.24</td>
+<td>18,832.65</td>
+<td>—</td>
+<td>7.34%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2025-06-30</td>
+</tr>
+<tr class="even">
+<td>999999999999941</td>
+<td>611267007</td>
+<td>TL</td>
+<td>574,225.24</td>
+<td>56,400.00</td>
+<td>3,460.97</td>
+<td>5.23%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2023-12-31</td>
+</tr>
+<tr class="odd">
+<td>999999999999941</td>
+<td>611267008</td>
+<td>TL</td>
+<td>574,225.24</td>
+<td>24,890.00</td>
+<td>1,346.45</td>
+<td>5.26%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2023-08-31</td>
+</tr>
+</tbody>
+</table>
+<p>ข้อมูลที่จำเป็นสำหรับการคำนวณ EAD ของ Hybrid loan ณ 1 Reporting date มีดังนี้</p>
+<ul>
+<li><strong>Limit ID:</strong> Key ID หลักที่คุมวงเงินทั้งหมด แต่อาจมีการแยกโมเดลตามลักษณะของบัญชี</li>
+<li><strong>Account ID:</strong> Accounts ทั้งหมดที่เปิดอยู่ภายใต้ Limit นั้น ทั้ง Term loan หรือ Revolving product ที่ Share limit ร่วมกันได้</li>
+<li><strong>Loan type:</strong> TL (Term loan) หรือ RP (Revolving product) เพราะวิธีคำนวณต่างกัน</li>
+<li><strong>Limit:</strong> วงเงินทั้งหมดที่ใช้ได้เท่ากันทุก Accounts</li>
+<li><strong>Outstanding:</strong> ยอดหนี้ของ Account นั้น ๆ ที่เบิกออกมาจาก Limit</li>
+<li><strong>Installment:</strong> ยอดจ่ายต่องวด Revolving product ไม่มี Schedule การจ่ายที่ชัดเจน ในกรณีที่ใช้หลักการของ Minimum payment มักกำหนดเป็นจำนวนเงิน (ขั้นต่ำ) หรือเป็น % ของ Outstanding</li>
+<li><strong>EIR:</strong> อัตราดอกเบี้ยที่คิดบน Outstanding</li>
+<li><strong>Stage:</strong> Stage ตาม IFRS 9 ซึ่งกำหนดระยะเวลาความเสี่ยงที่ต้อง Amortize</li>
+<li><strong>Limit maturity:</strong> วันสิ้นสุดสัญญาของ Limit</li>
+<li><strong>Account maturity:</strong> วันสิ้นสุดสัญญาของ Account ซึ่งเกิดก่อน Limit maturity ได้ แต่เกิดหลังไม่ได้</li>
+</ul>
+</section>
+<section id="calculation" class="level2">
+<h2 class="anchored" data-anchor-id="calculation">Calculation</h2>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
@@ -662,10 +859,8 @@ Newey and West (1987) proposed the estimator.[^1]
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Point 1</li>
-<li>Point 2</li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/HACAdjustment.ipynb">GitHub: EAD Hybird loan</a></li>
 </ul>
-<p><em>All data in this article is synthetic.</em></p>
 
 
 </section>
