@@ -234,10 +234,45 @@
     });
   }
 
+
+  // Related posts: up to three published posts that share a tag with this
+  // one, picked at random each visit. Data comes from /related.json, which a
+  // post-render step builds from the blog listing. Hidden when none match.
+  function initRelated() {
+    if (!document.body.classList.contains("post-page")) return;
+    const content = document.querySelector("main.content");
+    const crumbs = document.querySelector(".crumbs b");
+    if (!content || !crumbs) return;
+    const tags = crumbs.textContent.split("·").map((t) => t.trim()).filter(Boolean);
+    const here = location.pathname.replace(/index\.html$/, "");
+
+    fetch("/related.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((posts) => {
+        const pool = posts.filter((p) => p.path !== here && p.tags.some((t) => tags.includes(t)));
+        for (let i = pool.length - 1; i > 0; i--) {
+          const k = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[k]] = [pool[k], pool[i]];
+        }
+        const picks = pool.slice(0, 3);
+        if (!picks.length) return;
+
+        const section = document.createElement("section");
+        section.className = "related-posts";
+        section.innerHTML = '<h2 class="related-title">Related posts</h2><div class="related-grid">' +
+          picks.map((p) => p.html).join("") + "</div>";
+        const card = content.querySelector(".author-card");
+        if (card) content.insertBefore(section, card); else content.appendChild(section);
+        drawCovers(section);
+      })
+      .catch(() => {});
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     drawCovers(document);
     initDrawer();
     initPlainCopy();
+    initRelated();
     initTabs();
     initArticle();
   });
