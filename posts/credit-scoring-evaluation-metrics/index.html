@@ -86,9 +86,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-be19a1d2eef01d811f85a55a06423677.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-d07b8d22f46a7613ef7c3cd206a966c8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-be19a1d2eef01d811f85a55a06423677.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1017,18 +1017,36 @@ Show code
 <section id="validation-period" class="level2">
 <h2 class="anchored" data-anchor-id="validation-period">Validation period</h2>
 <p>เมื่อมีข้อมูลช่วง Validation แล้ว สามารถนำมาวัด Model classification ability และ Model risk driver accuracy ซ้ำ เพื่อเทียบกับผลลัพธ์ช่วง Development ถือเป็นการทำ Model validation หลังจากโมเดลเริ่มใช้งานอีกวิธีหนึ่ง โค้ดและ Logic ใช้แบบเดิมได้ทั้งหมด เปลี่ยนแปลงแค่ Input data</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="roc-ks-compare.png" class="img-fluid figure-img"></p>
+<figcaption>Model classification ability comparison</figcaption>
+</figure>
+</div>
 <section id="iv-changed" class="level3">
 <h3 class="anchored" data-anchor-id="iv-changed">IV Changed</h3>
+<p>สำหรับ Model risk driver accuracy นอกเหนือจากการทำซ้ำแล้ว ช่วง Validation สามารถความสามารถของโมเดลเพิ่มเติม ได้จาก IV Changed หรือการเปลี่ยนแปลงของ IV เมื่อเทียบกับช่วง Development</p>
+<p><span class="math display">\[
+\text{IV Changed} = \frac{\text{IV}^{Val}}{\text{IV}^{Dev}} - 1
+\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="iv-change.png" class="img-fluid figure-img"></p>
+<figcaption>IV Changed</figcaption>
+</figure>
+</div>
+<p>IV ของ Factor ส่วนใหญ่ลดลงระหว่าง 23% ถึง 53% ยกเว้น Factor D ที่เพิ่มขึ้น แต่ค่า IV ของ D ยังต่ำมากทั้ง 2 ช่วงเวลา ส่วน Factor อื่นแม้ IV ลดลงแต่ยังมี Predictive power อยู่</p>
 </section>
 </section>
 <section id="validation-thresholds-1" class="level2">
 <h2 class="anchored" data-anchor-id="validation-thresholds-1">Validation thresholds</h2>
+<p>ถึงตรงนี้จะเห็นว่าการวัดประสิทธิภาพของ Credit scoring/rating model มี Metric ให้คำนวณค่อนข้างเยอะ ทั้ง AUC, GINI, KS, IV, PSI และ CSI แต่ตัวเลขเพียงอย่างเดียวยังตอบไม่ได้ว่าโมเดล “ดี” หรือ “ไม่ดี” ถ้าคำนวณออกมาครบทุกอย่างแต่ไม่มีเกณฑ์ตัดสิน ผลลัพธ์ที่ได้ก็นำไปใช้ตัดสินใจต่อไม่ได้</p>
+<p>ดังนั้น Section นี้จึงรวบรวมเกณฑ์ (Thresholds) ของทุกการทดสอบไว้ในที่เดียว เพื่อให้แปลผลได้ทันทีว่าโมเดลยังใช้งานได้ ควรติดตามใกล้ชิด หรือควรพิจารณาพัฒนาใหม่ เกณฑ์เหล่านี้เป็นค่าที่ใช้กันทั่วไปในอุตสาหกรรม ในทางปฏิบัติแต่ละองค์กรอาจกำหนดเกณฑ์ของตัวเองให้เข้มงวดหรือผ่อนปรนกว่านี้ ขึ้นอยู่กับ Model risk appetite และประเภทของ Portfolio</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Point 1</li>
-<li>Point 2</li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/creditrisk/blob/main/scoringEvaluationMetrics.ipynb">GitHub: Credit scoring/rating model evaluation metrics</a></li>
 </ul>
 
 
