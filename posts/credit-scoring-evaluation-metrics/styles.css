@@ -37,19 +37,17 @@
   white-space: nowrap;
 }
 
-/* Column widths: ignore the widths Pandoc derives from the dash lines.
-   Result column shrinks to its text; the other columns share the rest equally. */
+/* Column widths (same in every threshold table):
+   Result   = fits the "Inconclusive" badge
+   Criteria = fits "N less than"
+   the other columns share the remaining width equally.
+   Pandoc's widths from the dash lines are ignored. */
+.post-page main.content table.threshold-table { table-layout: fixed; }
 .post-page main.content table.threshold-table col { width: auto !important; }
-.post-page main.content table.threshold-table th:first-child,
-.post-page main.content table.threshold-table td:first-child { width: 1%; }
-.post-page main.content table.threshold-table th:not(:first-child),
-.post-page main.content table.threshold-table td:not(:first-child) { width: calc(99% / var(--data-cols, 4)); }
-/* Number of data columns (all columns except Result), so they split the space evenly */
-.post-page main.content table.threshold-table:has(thead th:nth-child(3):last-child) { --data-cols: 2; }
-.post-page main.content table.threshold-table:has(thead th:nth-child(4):last-child) { --data-cols: 3; }
-.post-page main.content table.threshold-table:has(thead th:nth-child(5):last-child) { --data-cols: 4; }
-.post-page main.content table.threshold-table:has(thead th:nth-child(6):last-child) { --data-cols: 5; }
-.post-page main.content table.threshold-table:has(thead th:nth-child(7):last-child) { --data-cols: 6; }
+.post-page main.content table.threshold-table th:nth-child(1),
+.post-page main.content table.threshold-table td:nth-child(1) { width: 126px; }
+.post-page main.content table.threshold-table th:nth-child(2),
+.post-page main.content table.threshold-table td:nth-child(2) { width: 114px; }
 
 /* Result badges: fill the whole first cell */
 .post-page main.content table.threshold-table tbody td:first-child { padding: 0.25rem; }
@@ -75,5 +73,11 @@
 
 /* Phones: keep the table its natural width and let it scroll sideways */
 @media (max-width: 860px) {
-  .post-page main.content table.threshold-table { display: block; max-width: 100%; overflow-x: auto; margin: 1rem 0 32px; }
+  .post-page main.content table.threshold-table { display: block; max-width: 100%; overflow-x: auto; margin: 1rem 0 32px; table-layout: auto; }
+  .post-page main.content table.threshold-table th:nth-child(1),
+  .post-page main.content table.threshold-table td:nth-child(1) { min-width: 126px; }
+  .post-page main.content table.threshold-table th:nth-child(2),
+  .post-page main.content table.threshold-table td:nth-child(2) { min-width: 114px; }
+  .post-page main.content table.threshold-table th:nth-child(n+3),
+  .post-page main.content table.threshold-table td:nth-child(n+3) { min-width: 116px; }
 }
