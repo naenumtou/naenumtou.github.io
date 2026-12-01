@@ -414,8 +414,9 @@ window.Quarto = {
   <li><a href="#amortization-function" id="toc-amortization-function" class="nav-link" data-scroll-target="#amortization-function">Amortization function</a></li>
   <li><a href="#example-term-loan-cases" id="toc-example-term-loan-cases" class="nav-link" data-scroll-target="#example-term-loan-cases">Example term loan cases</a></li>
   <li><a href="#example-revolving-product-cases" id="toc-example-revolving-product-cases" class="nav-link" data-scroll-target="#example-revolving-product-cases">Example revolving product cases</a></li>
-  <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#ead-exposure-at-default" id="toc-ead-exposure-at-default" class="nav-link" data-scroll-target="#ead-exposure-at-default">EAD: Exposure At Default</a></li>
+  <li><a href="#result" id="toc-result" class="nav-link" data-scroll-target="#result">Result</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
@@ -441,7 +442,7 @@ window.Quarto = {
       </div>
     </div>
   </div>
-  <div class="article-cover-wrap"><div class="article-cover cover" data-cover="lines" data-tone="blue"></div></div>
+  
 </header>
 
 
@@ -827,33 +828,49 @@ Newey and West (1987) proposed the estimator.[^1]
 Show code
 </summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define amortization function</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> AMT(inputData, stage, tenor):</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  rate, payment, amount <span class="op">=</span> inputData[[<span class="st">'EIR'</span>, <span class="st">'Installment'</span>, <span class="st">'Outstanding'</span>]].iloc[<span class="dv">0</span>]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>MIN_PAYMENT_AMOUNT <span class="op">=</span> <span class="dv">200</span> <span class="co">#Minimum payment of revolving product at least 200</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>MIN_PAYMENT_RATE <span class="op">=</span> <span class="fl">0.02</span> <span class="co">#Minimum payment of revolving product at 2% of outstanding</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Outstanding less than payment: reporting date is the last month</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> amount <span class="op">-</span> payment <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> inputData.assign(DiscountTime <span class="op">=</span> <span class="dv">1</span>)</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Amortization horizon: stage 1 for 12 months, stage 2 for remaining life</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  horizon <span class="op">=</span> <span class="dv">12</span> <span class="cf">if</span> stage <span class="op">==</span> <span class="dv">1</span> <span class="kw">and</span> tenor <span class="op">&gt;</span> <span class="dv">12</span> <span class="cf">else</span> tenor</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  amortization <span class="op">=</span> [amount] <span class="co">#Outstanding at reporting date</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(horizon <span class="op">-</span> <span class="dv">1</span>):</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    amount <span class="op">=</span> balances(rate, payment, amount)</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> amount <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>      <span class="cf">break</span> <span class="co">#Loan is closed before horizon</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    amortization.append(amount)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> minimumPayment(os, rate <span class="op">=</span> MIN_PAYMENT_RATE, amount <span class="op">=</span> MIN_PAYMENT_AMOUNT):</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="bu">max</span>(amount, rate <span class="op">*</span> os)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> AMT(inputData, stage, tenor):</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  rate, amount <span class="op">=</span> inputData[[<span class="st">'EIR'</span>, <span class="st">'Outstanding'</span>]].iloc[<span class="dv">0</span>]</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> inputData[<span class="st">'LoanType'</span>].iloc[<span class="dv">0</span>] <span class="op">==</span> <span class="st">'RP'</span>:</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    minRate <span class="op">=</span> inputData[<span class="st">'MinPaymentRate'</span>].iloc[<span class="dv">0</span>] <span class="cf">if</span> <span class="st">'MinPaymentRate'</span> <span class="kw">in</span> inputData <span class="cf">else</span> MIN_PAYMENT_RATE</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    getPayment <span class="op">=</span> <span class="kw">lambda</span> os: minimumPayment(os, minRate)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">else</span>:</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    installment <span class="op">=</span> inputData[<span class="st">'Installment'</span>].iloc[<span class="dv">0</span>]</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    getPayment <span class="op">=</span> <span class="kw">lambda</span> os: installment</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  payment <span class="op">=</span> getPayment(amount)</span>
 <span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Last payment closes outstanding when loan is closed or reaches maturity</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  newPayment <span class="op">=</span> np.full(<span class="bu">len</span>(amortization), payment)</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="bu">len</span>(amortization) <span class="op">&lt;</span> horizon <span class="kw">or</span> horizon <span class="op">==</span> tenor:</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    newPayment[<span class="op">-</span><span class="dv">1</span>] <span class="op">=</span> amortization[<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="co"># To DataFrame</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  scheduleTable <span class="op">=</span> inputData.loc[inputData.index.repeat(<span class="bu">len</span>(amortization))].reset_index(drop <span class="op">=</span> <span class="va">True</span>)</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  scheduleTable[<span class="st">'Outstanding'</span>] <span class="op">=</span> amortization</span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  scheduleTable[<span class="st">'Installment'</span>] <span class="op">=</span> newPayment</span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  scheduleTable[<span class="st">'DiscountTime'</span>] <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="bu">len</span>(amortization) <span class="op">+</span> <span class="dv">1</span>)</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> scheduleTable</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Outstanding less than payment: reporting date is the last month</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> amount <span class="op">-</span> payment <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> inputData.assign(Installment <span class="op">=</span> payment, DiscountTime <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Amortization horizon: stage 1 for 12 months, stage 2 for remaining life</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  horizon <span class="op">=</span> <span class="dv">12</span> <span class="cf">if</span> stage <span class="op">==</span> <span class="dv">1</span> <span class="kw">and</span> tenor <span class="op">&gt;</span> <span class="dv">12</span> <span class="cf">else</span> tenor</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  amortization <span class="op">=</span> [amount] <span class="co">#Outstanding at reporting date</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  payments <span class="op">=</span> [payment]</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(horizon <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    amount <span class="op">=</span> balances(rate, payment, amount)</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> amount <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>      <span class="cf">break</span> <span class="co">#Loan is closed before horizon</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    payment <span class="op">=</span> getPayment(amount)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    amortization.append(amount)</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    payments.append(payment)</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Last payment closes outstanding when loan is closed or reaches maturity</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  newPayment <span class="op">=</span> np.array(payments)</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="bu">len</span>(amortization) <span class="op">&lt;</span> horizon <span class="kw">or</span> horizon <span class="op">==</span> tenor:</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    newPayment[<span class="op">-</span><span class="dv">1</span>] <span class="op">=</span> amortization[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>  <span class="co"># To DataFrame</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>  scheduleTable <span class="op">=</span> inputData.loc[inputData.index.repeat(<span class="bu">len</span>(amortization))].reset_index(drop <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>  scheduleTable[<span class="st">'Outstanding'</span>] <span class="op">=</span> amortization</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>  scheduleTable[<span class="st">'Installment'</span>] <span class="op">=</span> newPayment</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>  scheduleTable[<span class="st">'DiscountTime'</span>] <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="bu">len</span>(amortization) <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> scheduleTable</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <ul>
 <li><strong>Stage 1:</strong> คำนวณ ECL 12 เดือน ถ้า Remaining term มากกว่า 12 เดือน ให้ Amortize แค่ 12 เดือน แต่ถ้า Remaining term ไม่เกิน 12 เดือน ให้ Amortize ตาม Remaining term และงวดสุดท้ายต้องจ่ายยอดหนี้ที่เหลือทั้งหมด (Truncate)</li>
@@ -917,6 +934,84 @@ Show code
 </section>
 <section id="example-revolving-product-cases" class="level2">
 <h2 class="anchored" data-anchor-id="example-revolving-product-cases">Example revolving product cases</h2>
+<p>Revolving product ไม่มี Installment ที่ชัดเจน แต่ต้องจ่ายขั้นต่ำ (Minimum payment) ทุกเดือน กำหนดให้จ่ายขั้นต่ำ 2% ของยอดหนี้ ณ เดือนนั้น หรือ 200</p>
+<p><span class="math display">\[
+\text{Minimum payment}_t = \max \left( 200,\ 2\% \times \text{Outstanding}_t \right)
+\]</span></p>
+<p>Minimum payment จึงคำนวณใหม่ทุกเดือนและลดลงตามยอดหนี้ Installment ของ Revolving product จึงไม่เท่ากันทุกเดือนเหมือน Term loan และเมื่อยอดหนี้ต่ำกว่า 10,000 บาท ขั้นต่ำ 200 บาทจะเริ่มมีผลแทน 2%</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>การจ่ายขั้นต่ำ
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ความน่ากลัวของการจ่ายขั้นต่ำ จะทำให้โดยดอกเบี้ยเยอะกว่าที่ควรจะเป็น แสดงให้ดูในตัวอย่าง</p>
+</div>
+</div>
+<section id="case-1-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-1-1">Case 1</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="revolving-case-1.png" class="img-fluid figure-img"></p>
+<figcaption>Stage 1 ที่มี Remaining term 36 เดือน จึง Amortize 12 เดือนเท่านั้น</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-2-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-2-1">Case 2</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="revolving-case-2.png" class="img-fluid figure-img"></p>
+<figcaption>Stage 2 ที่มี Remaining term 3 เดือน จึง Amortize ตาม Remaining term และถ้าจบสัญญาภายใน 3 เดือนไม่ได้ Installment งวดสุดท้ายต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-3-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-3-1">Case 3</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="revolving-case-2.png" class="img-fluid figure-img"></p>
+<figcaption>Stage 2 ที่มี Remaining term 39 เดือน จึง Amortize ไปจนถึง Lifetime และถ้าจบสัญญาภายใน 39 เดือนไม่ได้ Installment งวดสุดท้ายต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-4-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-4-1">Case 4</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="revolving-case-4.png" class="img-fluid figure-img"></p>
+<figcaption>Account เดียวกับ Case 3 แต่เปลี่ยน Minimum payment เป็นค่าที่มากกว่าระหว่าง 200 บาท กับ 5% ของยอดหนี้ ยอดหนี้ลดลงเร็วกว่า Case 3 แต่ยังจ่ายไม่หมดภายใน 39 เดือน งวดสุดท้ายจึงต้องจ่ายยอดที่เหลือทั้งหมด ซึ่งน้อยกว่า Case 3 มาก (15,906 บาท เทียบกับ 51,490 บาท)</figcaption>
+</figure>
+</div>
+<p>ความน่ากลัวของการจ่ายขั้นต่ำของฝั่งลูกหนี้ คือการโดนเงินต้นพร้อมดอกเบี้ยเยอะมาก เมื่อจบอายุสัญญา และความน่ากลัวนี้สะท้อนไปยังฝั่งธนาคาร คือเมื่อลูกหนี้โดนจัดชั้นเป็น Stage 2 ธนาคารอาจโดนสำรองที่สูงและนานมากของลูกหนี้กลุ่มนี้</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Behavioural life
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ตัวอย่างทั้งหมดเป็นการ Assume ว่าลูกหนี้ต้องจ่ายจบในวันครบอายุสัญญา แต่หากมีการใช้ Behavioural life การจ่ายเงินทั้งหมดจะยาวนานกว่านี้มาก</p>
+</div>
+</div>
+</section>
+</section>
+<section id="ead-exposure-at-default" class="level2">
+<h2 class="anchored" data-anchor-id="ead-exposure-at-default">EAD: Exposure At Default</h2>
+<p>ต่อมาคือการคำนวณ EAD ของ Hybrid loan ซึ่งต้องทำเพิ่มจาก Amortization รายบัญชี เพราะวงเงินแชร์ข้าม Accounts ได้ และมีผลต่อโอกาสเบิกเพิ่มของทั้ง Limit</p>
+<p>ตัวอย่างเช่น 1 Limit มี 3 Accounts แชร์วงเงินร่วมกันทั้งหมด 100 บาท ยอดหนี้ 25, 25 และ 10 บาท จึงเหลือวงเงินให้ใช้ได้อีก 40 บาท ผ่านไป 1 เดือน ทั้ง 3 Accounts จ่ายเงินต้นคืนมา 3, 3 และ 6 บาท ยอดหนี้ลดลงเหลือ 22, 22 และ 4 บาท วงเงินที่ใช้ได้จึงเพิ่มเป็น 52 บาท</p>
+<p><span class="math display">\[
+\text{Available limit}_t = \max \left( \text{Limit} - \sum_{a} \text{Outstanding}_{a,t},\ 0 \right)
+\]</span></p>
+<section id="ccf-credit-conversion-factor" class="level3">
+<h3 class="anchored" data-anchor-id="ccf-credit-conversion-factor">CCF: Credit Conversion Factor</h3>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -927,41 +1022,150 @@ Show code
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The one or two sentences a reader should keep.</p>
+<p>CCF Model มีวิธีการทำที่หลากหลาย ซึ่งยังไม่ได้ Cover ใน Blog ตอนนี้</p>
 </div>
 </div>
+<p>ทำไมต้องรวมวงเงินที่ยังไม่ได้เบิกเข้าไปด้วย คำตอบอยู่ที่ Credit risk เมื่อลูกหนี้ยังเบิกเงินเพิ่มได้ ความเสี่ยงก็เพิ่มขึ้นตาม IFRS 9 จึงต้องครอบคลุมเงินที่ลูกหนี้ยังไม่ได้ใช้แต่มีโอกาสใช้ด้วย CCF คือการประมาณว่าลูกหนี้มีโอกาสเบิกวงเงินที่เหลือเพิ่มเป็นสัดส่วนเท่าไหร่ก่อนผิดนัดชำระ EAD ของแต่ละเดือนจึงเป็น</p>
+<p><span class="math display">\[
+\text{EAD}_t = \sum_{a} \text{Outstanding}_{a,t} + \text{CCF} \times \text{Available limit}_t
+\]</span></p>
+<p>การรวมวงเงินที่ยังเบิกได้เข้าไปจึงสะท้อนความเสี่ยงจริงได้ดีที่สุด และป้องกันการตั้งสำรองต่ำเกินไป (Underestimate)</p>
 </section>
-<section id="pitfalls-a-validator-will-raise" class="level2">
-<h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
-<div class="callout callout-style-default callout-warning callout-titled">
+<section id="calculation" class="level3">
+<h3 class="anchored" data-anchor-id="calculation">Calculation</h3>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>OUTPUT_COLUMNS <span class="op">=</span> [</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'AsOfDate'</span>, <span class="st">'LimitID'</span>, <span class="st">'Limit'</span>, <span class="st">'Stage'</span>, <span class="st">'DiscountTime'</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Outstanding'</span>, <span class="st">'Installment'</span>, <span class="st">'EIR'</span>, <span class="st">'AvailableLimit'</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> limitSchedule(loanData):</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  stage <span class="op">=</span> <span class="bu">int</span>(loanData[<span class="st">'Stage'</span>].<span class="bu">max</span>()) <span class="co">#Limit stage follows the worst account</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  keys <span class="op">=</span> [<span class="st">'AsOfDate'</span>, <span class="st">'LimitID'</span>, <span class="st">'Limit'</span>]</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Revolving product: minimum payment at reporting date</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  loanData <span class="op">=</span> loanData.assign(</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      Installment <span class="op">=</span> np.where(</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>          loanData[<span class="st">'LoanType'</span>] <span class="op">==</span> <span class="st">'RP'</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>          np.maximum(MIN_PAYMENT_AMOUNT, MIN_PAYMENT_RATE <span class="op">*</span> loanData[<span class="st">'Outstanding'</span>]),</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>          loanData[<span class="st">'Installment'</span>]</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> stage <span class="op">==</span> <span class="dv">3</span>:</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    schedule <span class="op">=</span> loanData.groupby(keys, as_index <span class="op">=</span> <span class="va">False</span>)[[<span class="st">'Outstanding'</span>, <span class="st">'Installment'</span>]].<span class="bu">sum</span>()</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    schedule[<span class="st">'DiscountTime'</span>] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="cf">else</span>:</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    accountSchedule <span class="op">=</span> pd.concat(</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>        [AMT(account, stage, account[<span class="st">'AccountTenor'</span>].iloc[<span class="dv">0</span>])</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>         <span class="cf">for</span> _, account <span class="kw">in</span> loanData.groupby(<span class="st">'AccountID'</span>, sort <span class="op">=</span> <span class="va">False</span>)],</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>        ignore_index <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    schedule <span class="op">=</span> accountSchedule.groupby(</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>        keys <span class="op">+</span> [<span class="st">'DiscountTime'</span>],</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>        as_index <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    )[[<span class="st">'Outstanding'</span>, <span class="st">'Installment'</span>]].<span class="bu">sum</span>()</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>  schedule[<span class="st">'Stage'</span>] <span class="op">=</span> stage</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>  schedule[<span class="st">'EIR'</span>] <span class="op">=</span> np.average(loanData[<span class="st">'EIR'</span>], weights <span class="op">=</span> loanData[<span class="st">'Outstanding'</span>]) <span class="co">#Weighted EIR</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  schedule[<span class="st">'AvailableLimit'</span>] <span class="op">=</span> (schedule[<span class="st">'Limit'</span>] <span class="op">-</span> schedule[<span class="st">'Outstanding'</span>]).clip(lower <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> schedule[OUTPUT_COLUMNS]</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>ECL <span class="op">=</span> pd.concat(</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    [limitSchedule(loanData) <span class="cf">for</span> _, loanData <span class="kw">in</span> df.groupby(<span class="st">'LimitID'</span>, sort <span class="op">=</span> <span class="va">False</span>)],</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>    ignore_index <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<p>Code รวมทุกขั้นตอนเข้าด้วยกัน คือ Amortize แต่ละ Account (Account level) แล้วรวมขึ้นเป็น Limit level จำนวนเงินรวมกันได้ตรง ๆ ส่วน EIR ใช้ Weighted average ด้วย Outstanding เพื่อกระจาย Effect ตามสัดส่วน Stage ของ Limit ใช้ Stage ที่แย่ที่สุดของ Accounts ภายใต้ Limit นั้น และ Minimum payment ของ Revolving product ใช้ค่าที่มากกว่าระหว่าง 200 บาท กับ 2% ของยอดหนี้ในแต่ละเดือน</p>
+</section>
+</section>
+<section id="result" class="level2">
+<h2 class="anchored" data-anchor-id="result">Result</h2>
+<div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Common pitfall
+<span class="screen-reader-only">Note</span>Key idea
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Describe the mistake and how to avoid it.</p>
+<p>สมมติ CCF = 30% เพื่อให้เห็นการเปลี่ยนแปลงของ Available limit และโอกาสเบิกเพิ่ม ผลรวมของ Outstanding กับส่วนที่คาดว่าจะเบิกเพิ่มคือ EAD ที่ใช้คำนวณการตั้งสำรอง</p>
 </div>
 </div>
-<ul>
-<li>Pitfall 1</li>
-<li>Pitfall 2</li>
-</ul>
+<section id="stage-1" class="level3">
+<h3 class="anchored" data-anchor-id="stage-1">Stage 1</h3>
+<p>Limit ที่ Stage 1 มีทั้ง Term loan และ Revolving product จึง Amortize 12 เดือน ที่เดือนที่ 8 และ 12 มี Term loan ครบสัญญาและต้องจ่ายคืนยอดหนี้ทั้งหมด Installment จึงสูงขึ้นในเดือนนั้น และ Outstanding ลดลงในเดือนถัดไป ขณะที่ Available limit เพิ่มขึ้นตามเงินต้นที่จ่ายคืน</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="ead-stage-1.png" class="img-fluid figure-img"></p>
+<figcaption>Stage 1</figcaption>
+</figure>
+</div>
 </section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="stage-2-term-loan-และ-revolving-product" class="level3">
+<h3 class="anchored" data-anchor-id="stage-2-term-loan-และ-revolving-product">Stage 2 (Term loan และ Revolving product)</h3>
+<p>Limit ที่ Stage 2 ไม่มี Available limit เหลือเลยที่ Reporting date เพราะเบิกเต็มวงเงิน เมื่อ Amortize ไปเรื่อย ๆ เงินต้นที่จ่ายคืนเติม Available limit กลับมาทุกเดือน ใกล้จบสัญญา Outstanding เหลือน้อย วงเงินเกือบทั้งหมดกลับเป็น Available limit EAD ช่วงท้ายจึงมาจากส่วนที่คาดว่าจะเบิกเพิ่มเป็นหลัก</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="ead-stage-2.png" class="img-fluid figure-img"></p>
+<figcaption>Stage 2</figcaption>
+</figure>
+</div>
+</section>
+<section id="stage-2-revolving-product-อยางเดยว" class="level3">
+<h3 class="anchored" data-anchor-id="stage-2-revolving-product-อยางเดยว">Stage 2 (Revolving product อย่างเดียว)</h3>
+<p>Limit ที่ Stage 2 ที่มีแต่ Revolving product สังเกตได้ว่า Outstanding ลดลงเป็นขั้นบันได เพราะ Minimum payment 2% ลดยอดหนี้ได้ช้า ยอดหนี้จึงลดลงก้อนใหญ่เฉพาะเดือนที่แต่ละ Account ครบสัญญาและต้องจ่ายคืนทั้งหมด เช่น เดือนที่ 3</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="ead-stage-2-rp.png" class="img-fluid figure-img"></p>
+<figcaption>Stage 2</figcaption>
+</figure>
+</div>
+</section>
+<section id="stage-3" class="level3">
+<h3 class="anchored" data-anchor-id="stage-3">Stage 3</h3>
+<p>Limit ที่ Stage 3 ไม่ต้อง Amortize เพราะถือเป็น Credit-impaired asset แล้ว EAD คือยอดหนี้ทั้งหมดที่ Reporting date บวก Available limit คูณ CCF</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="ead-stage-3.png" class="img-fluid figure-img"></p>
+<figcaption>Stage 3</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>EAD ของ Hybrid loan ไม่ใช่แค่ยอดหนี้ ณ วันนี้ แต่คือยอดหนี้ที่ Amortize ไปข้างหน้า รวมกับวงเงินที่ลูกหนี้ยังมีโอกาสเบิกเพิ่ม</p>
+</div>
+</div>
+<p>ความยากของ Hybrid loan อยู่ที่หลาย Accounts ใช้วงเงินร่วมกัน การคำนวณ EAD จึงต้องทำ 2 ระดับ ระดับแรกคือ Account level ที่ Amortize แต่ละ Account ตามประเภทของสินเชื่อและ Stage ระดับที่สองคือ Limit level ที่รวมยอดหนี้ทั้งหมด แล้วดูว่าวงเงินคงเหลือมีเท่าไหร่</p>
+<p>สรุปหลักการทั้งหมดได้ดังนี้</p>
+<ul>
+<li>Amortization ตาม Stage: Stage 1 Amortize 12 เดือน Stage 2 Amortize ตลอดอายุสัญญา และ Stage 3 ใช้ยอดหนี้ที่ Reporting date ได้เลย</li>
+<li>Truncate: เมื่อครบ Maturity ยอดหนี้ที่เหลือต้องจ่ายทั้งหมดในงวดสุดท้าย และถ้าจ่ายหมดก่อนก็หยุด Amortize ทันที</li>
+<li>ยอดจ่ายแต่ละเดือน: Term loan จ่าย Installment คงที่ ส่วน Revolving product จ่าย Minimum payment ที่คำนวณใหม่ทุกเดือน ซึ่งลดลงตามยอดหนี้ ยอดหนี้จึงลดช้าและมักเหลือก้อนใหญ่ตอนครบกำหนด</li>
+<li>CCF: วงเงินที่ยังไม่ได้เบิกก็มีความเสี่ยง จึงต้องคูณด้วย CCF แล้วรวมเข้าไปใน EAD เพื่อไม่ให้ตั้งสำรองต่ำเกินไป</li>
+</ul>
+<p>สิ่งที่น่าสังเกตจากผลลัพธ์คือ เมื่อ Amortize ไปเรื่อย ๆ ยอดหนี้ลดลง แต่วงเงินคงเหลือกลับเพิ่มขึ้น ในช่วงท้ายของสัญญา EAD จึงมาจากโอกาสเบิกเพิ่มเป็นหลัก ตัวเลข CCF จึงมีผลต่อการตั้งสำรองของ Hybrid loan มากกว่าที่คิด</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/HACAdjustment.ipynb">GitHub: EAD Hybird loan</a></li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/ECL/ECLLimitLevel_Truncate.ipynb">GitHub: EAD Hybird loan</a></li>
 </ul>
 
 
