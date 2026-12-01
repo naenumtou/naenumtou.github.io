@@ -86,9 +86,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-be19a1d2eef01d811f85a55a06423677.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-d07b8d22f46a7613ef7c3cd206a966c8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-be19a1d2eef01d811f85a55a06423677.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1042,6 +1042,95 @@ Show code
 <h2 class="anchored" data-anchor-id="validation-thresholds-1">Validation thresholds</h2>
 <p>ถึงตรงนี้จะเห็นว่าการวัดประสิทธิภาพของ Credit scoring/rating model มี Metric ให้คำนวณค่อนข้างเยอะ ทั้ง AUC, GINI, KS, IV, PSI และ CSI แต่ตัวเลขเพียงอย่างเดียวยังตอบไม่ได้ว่าโมเดล “ดี” หรือ “ไม่ดี” ถ้าคำนวณออกมาครบทุกอย่างแต่ไม่มีเกณฑ์ตัดสิน ผลลัพธ์ที่ได้ก็นำไปใช้ตัดสินใจต่อไม่ได้</p>
 <p>ดังนั้น Section นี้จึงรวบรวมเกณฑ์ (Thresholds) ของทุกการทดสอบไว้ในที่เดียว เพื่อให้แปลผลได้ทันทีว่าโมเดลยังใช้งานได้ ควรติดตามใกล้ชิด หรือควรพิจารณาพัฒนาใหม่ เกณฑ์เหล่านี้เป็นค่าที่ใช้กันทั่วไปในอุตสาหกรรม ในทางปฏิบัติแต่ละองค์กรอาจกำหนดเกณฑ์ของตัวเองให้เข้มงวดหรือผ่อนปรนกว่านี้ ขึ้นอยู่กับ Model risk appetite และประเภทของ Portfolio</p>
+<section id="model-classification-ability-1" class="level3">
+<h3 class="anchored" data-anchor-id="model-classification-ability-1">Model classification ability</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 40%">
+<col style="width: 13%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>Criteria</th>
+<th>AUC</th>
+<th>GINI</th>
+<th>KS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="result pass">Pass</span></td>
+<td>&gt;</td>
+<td>70%</td>
+<td>40%</td>
+<td>43%</td>
+</tr>
+<tr class="even">
+<td><span class="result monitor">Monitor</span></td>
+<td>Between</td>
+<td>60% – 70%</td>
+<td>20% – 40%</td>
+<td>34% – 43%</td>
+</tr>
+<tr class="odd">
+<td><span class="result fail">Fail</span></td>
+<td>≤</td>
+<td>60%</td>
+<td>20%</td>
+<td>34%</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="model-risk-driver-accuracy-and-model-stability" class="level3">
+<h3 class="anchored" data-anchor-id="model-risk-driver-accuracy-and-model-stability">Model risk driver accuracy and Model stability</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 16%">
+<col style="width: 14%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>Criteria</th>
+<th>PSI / CSI</th>
+<th>IV Decreased</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="result inconclusive">Inconclusive</span></td>
+<td>N less than</td>
+<td>30</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><span class="result pass">Pass</span></td>
+<td>≤</td>
+<td>10%</td>
+<td>25%</td>
+</tr>
+<tr class="odd">
+<td><span class="result monitor">Monitor</span></td>
+<td>Between</td>
+<td>10% – 25%</td>
+<td>25% – 50%</td>
+</tr>
+<tr class="even">
+<td><span class="result fail">Fail</span></td>
+<td>&gt;</td>
+<td>25%</td>
+<td>50%</td>
+</tr>
+</tbody>
+</table>
+</section>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
