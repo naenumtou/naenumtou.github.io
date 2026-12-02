@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="description" content="การแปลง Annual migration matrix เป็น Horizon ไม่ใช่จำนวนเต็มปี">
 
-<title>Article title – Credit Risk Diary</title>
+<title>A generator migration matrix for PD Model – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -116,10 +116,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<meta name="mermaid-theme" content="neutral">
-<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=650c72e3">
 <meta name="quarto:status" content="draft">
 
@@ -155,8 +151,8 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=98d16642">
 <link rel="stylesheet" href="../../assets/site.css?v=39096108">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
+<meta property="og:title" content="A generator migration matrix for PD Model – Credit Risk Diary">
+<meta property="og:description" content="การแปลง Annual migration matrix เป็น Horizon ไม่ใช่จำนวนเต็มปี">
 <meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
 <meta property="og:site_name" content="Credit Risk Diary">
 <meta property="og:image:alt" content="Sasiwut Chaiyadecha">
@@ -406,10 +402,12 @@ window.Quarto = {
    
   <ul class="collapse">
   <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
-  <li><a href="#the-model-in-one-picture" id="toc-the-model-in-one-picture" class="nav-link" data-scroll-target="#the-model-in-one-picture">The model in one picture</a></li>
   <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
-  <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#log-series-generator" id="toc-log-series-generator" class="nav-link" data-scroll-target="#log-series-generator">Log series generator</a></li>
+  <li><a href="#diagnostics" id="toc-diagnostics" class="nav-link" data-scroll-target="#diagnostics">Diagnostics</a></li>
+  <li><a href="#adjust-negative-intensities" id="toc-adjust-negative-intensities" class="nav-link" data-scroll-target="#adjust-negative-intensities">Adjust negative intensities</a></li>
+  <li><a href="#pd-term-structure" id="toc-pd-term-structure" class="nav-link" data-scroll-target="#pd-term-structure">PD term structure</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
@@ -424,14 +422,14 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>IFRS 9 · PD</b><span data-read-time="">Article</span></span>
+    <h1 class="title">A generator migration matrix for PD Model</h1>
+    <p class="lead">การแปลง Annual migration matrix เป็น Horizon ไม่ใช่จำนวนเต็มปี</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">4 Dec 2026</p>
       </div>
     </div>
   </div>
@@ -439,166 +437,40 @@ window.Quarto = {
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
 <section id="the-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?</p>
-</section>
-<section id="the-model-in-one-picture" class="level2">
-<h2 class="anchored" data-anchor-id="the-model-in-one-picture">The model in one picture</h2>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart LR
-  A[Input data] --&gt; B[Step 1]
-  B --&gt; C[Step 2]
-  C --&gt; D[Output]
-</pre>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
 </div>
-<p></p></figure><p></p>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
 </div>
 </div>
+<div class="callout-body-container callout-body">
+<p>Fractional power ของ Migration matrix เช่น <span class="math inline">\(P^{2.5}\)</span> ไม่รับประกันว่าจะเป็น Migration matrix ที่ถูกต้อง ทางออกคือหา Generator matrix ซึ่งให้คำนวณ PD ได้ทุก Horizon</p>
+</div>
+</div>
+<p>การหา Cumulative PD จาก Annual migration matrix ที่ Horizon เป็นจำนวนเต็มทำได้ตรงไปตรงมาด้วยการคูณ Matrix เช่น <span class="math inline">\(P^2\)</span> หรือ <span class="math inline">\(P^3\)</span> แล้วนำค่า Default rate เพื่อมาใช้คำนวณ ECL แต่ในการคำนวณ Lifetime ECL ของ IFRS 9 นั้น Horizon ที่ต้องใช้มักไม่ใช่จำนวนเต็ม ไม่ว่าจะเป็นสัญญาที่มี Remaining term 2.5 ปี หรือการคำนวณ ECL เป็นรายเดือนที่ต้องการ PD ที่ 1 เดือน นอกการจากปรับที่วิธีการ Amortization แล้ว ยังมีวิธีการปรับด้วย Model เอง เพื่อให้ค่า PD ตาม Horizon ที่ต้องการ</p>
+<p>ปัญหาคือ <span class="math inline">\(P^{2.5}\)</span> หรือ <span class="math inline">\(P^{1/12}\)</span> โดยทั่วไปไม่ใช่ Migration matrix ที่ถูกต้อง เพราะ Fractional power ของ Matrix อาจให้ค่าความน่าจะเป็นที่ติดลบ หรือแม้กระทั่งเป็นจำนวนเชิงซ้อน เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ปัญหานี้ด้วย Generator matrix</p>
+<p>ข้อมูลที่ใช้ใน Blog ตอนนี้คือ Annual migration matrix ของ 7 Rating และ Default (D) ซึ่งเป็น Absorbing state</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="annual-migration-matrix.webp" class="img-fluid figure-img"></p>
+<figcaption>Annual migration matrix</figcaption>
+</figure>
 </div>
 </section>
 <section id="key-logic" class="level2">
 <h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<section id="first-idea-worth-understanding" class="level3">
-<h3 class="anchored" data-anchor-id="first-idea-worth-understanding">1. First idea worth understanding</h3>
-<p>Explain the reasoning. Use an equation only if it carries the idea:</p>
-<p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
-\]</span></p>
-</section>
-<section id="second-idea" class="level3">
-<h3 class="anchored" data-anchor-id="second-idea">2. Second idea</h3>
-</section>
-<section id="third-idea" class="level3">
-<h3 class="anchored" data-anchor-id="third-idea">3. Third idea</h3>
+<p>แนวคิดหลักคือการมอง Rating migration เป็น Continuous-time Markov chain แทนที่จะเป็น Chain ที่เปลี่ยนสถานะทีละปี ซึ่งในกรณีนี้สิ่งที่กำหนดการเปลี่ยน Rating คือ Generator matrix <span class="math inline">\(Q\)</span> ที่เก็บ Intensity ของการย้ายจาก Rating หนึ่งไปอีก Rating หนึ่งต่อหน่วยเวลา และ Migration matrix ที่ Horizon ใด ๆ คำนวณได้จาก</p>
+<p><span class="math display">\[P(t) = \exp(tQ), \qquad t \ge 0\]</span></p>
+<p>โดย <span class="math inline">\(\exp(\cdot)\)</span> คือ Matrix exponential และ <span class="math inline">\(t\)</span> เป็นค่าใดก็ได้ ทั้ง <span class="math inline">\(1/12\)</span> หรือ <span class="math inline">\(2.5\)</span> ซึ่ง <span class="math inline">\(P(t)\)</span> จะเป็น Migration matrix ที่ถูกต้องเสมอ ถ้า <span class="math inline">\(Q\)</span> เป็น Generator ที่ Valid คือต้องมีึคุณสมบัติ</p>
+<ul>
+<li>Off-diagonal ต้องไม่ติดลบ (<span class="math inline">\(q_{ij} \ge 0\)</span> สำหรับ <span class="math inline">\(i \ne j\)</span>) เพราะ Intensity ติดลบไม่มีความหมาย</li>
+<li>ผลรวมของแต่ละ Row ต้องเท่ากับศูนย์ (<span class="math inline">\(\sum_j q_{ij} = 0\)</span>)</li>
+</ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -609,49 +481,213 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The one or two sentences a reader should keep.</p>
+<p>โจทย์จึงเปลี่ยนจาก “หา <span class="math inline">\(P^{2.5}\)</span>” เป็น “หา <span class="math inline">\(Q\)</span> ที่ทำให้ <span class="math inline">\(\exp(Q) = P\)</span>” ซึ่งเมื่อได้ <span class="math inline">\(Q\)</span> แล้ว PD ทุก Horizon จะมาจาก Model เดียวกัน</p>
 </div>
 </div>
 </section>
+<section id="log-series-generator" class="level2">
+<h2 class="anchored" data-anchor-id="log-series-generator">Log series generator</h2>
+<p>ถ้า <span class="math inline">\(\exp(Q) = P\)</span> แล้ว <span class="math inline">\(Q = \mathrm{Log}(P)\)</span> แสดงว่าคำนวณได้จาก Log series</p>
+<p><span class="math display">\[Q_e = \sum_{k \ge 1} \frac{(-1)^{k+1} (P - I)^k}{k}\]</span></p>
+<p>โดย <span class="math inline">\(I\)</span> คือ Identity matrix และ Series นี้จะ Converge เมื่อ <span class="math inline">\(S = \max_\lambda |\lambda - 1|^2 &lt; 1\)</span> สำหรับทุก Eigenvalue <span class="math inline">\(\lambda\)</span> ของ <span class="math inline">\(P\)</span> ซึ่งเงื่อนไขที่เช็กได้ง่ายกว่าคือ Diagonal ทุกตัว <span class="math inline">\(p_{ii} &gt; 0.5\)</span> และ Rating matrix ส่วนใหญ่ผ่านเงื่อนไขนี้ เพราะลูกหนี้ส่วนใหญ่ยังคงอยู่ใน Rating เดิม</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> log_series_generator(P, tol <span class="op">=</span> <span class="fl">1e-12</span>, max_terms <span class="op">=</span> <span class="dv">1000</span>):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> P.shape[<span class="dv">0</span>]</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> P.values <span class="op">-</span> np.eye(n)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    power, q <span class="op">=</span> np.eye(n), np.zeros((n, n))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, max_terms <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        power <span class="op">=</span> power <span class="op">@</span> a</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        term <span class="op">=</span> ((<span class="op">-</span><span class="dv">1</span>) <span class="op">**</span> (k <span class="op">+</span> <span class="dv">1</span>)) <span class="op">*</span> power <span class="op">/</span> k</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        q <span class="op">+=</span> term</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> np.<span class="bu">max</span>(np.<span class="bu">abs</span>(term)) <span class="op">&lt;</span> tol: <span class="co">#Stop when the latest term is negligible</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(q, index <span class="op">=</span> P.index, columns <span class="op">=</span> P.columns)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="unadjusted-generator.webp" class="img-fluid figure-img"></p>
+<figcaption>Unadjusted generator</figcaption>
+</figure>
+</div>
+<p>สำหรับข้อมูลตัวอย่าง Series converge ภายใน 28 Terms และ <span class="math inline">\(\exp(Q_e)\)</span> ให้ <span class="math inline">\(P\)</span> กลับมาแทบสมบูรณ์ด้วย L1 error ประมาณ <span class="math inline">\(5.7 \times 10^{-13}\)</span> แต่ <span class="math inline">\(Q_e\)</span> มี Off-diagonal ติดลบหนึ่งตัว คือ Intensity จาก C ไป AAA ที่มีค่าประมาณ <span class="math inline">\(-1.4 \times 10^{-5}\)</span> ซึ่งถ้านำ <span class="math inline">\(Q_e\)</span> ไปใช้ตรง ๆ ที่ <span class="math inline">\(t\)</span> เวลาสั้น ๆ เช่น 1 เดือน จะได้ความน่าจะเป็นที่ติดลบ</p>
 </section>
-<section id="pitfalls-a-validator-will-raise" class="level2">
-<h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
-<div class="callout callout-style-default callout-warning callout-titled">
+<section id="diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="diagnostics">Diagnostics</h2>
+<p>ก่อนแก้ค่าติดลบ คำถามที่ต้องตอบคือปัญหานี้หลีกเลี่ยงได้หรือไม่ มีทฤษฎีบทสำหรับตรวจสอบไว้ 2 เรื่อง</p>
+<ul>
+<li><strong>Exact generator มีอยู่จริงหรือไม่?</strong> ตาม Theorem 3(c) ถ้า Rating <span class="math inline">\(j\)</span> ไปถึงได้จาก <span class="math inline">\(i\)</span> ผ่าน Rating อื่น แต่ <span class="math inline">\(p_{ij} = 0\)</span> จะไม่มี Valid generator ใดที่ให้ <span class="math inline">\(P\)</span> ได้แบบ Exact เหตุผลคือใน Continuous time ถ้า C ไป B ได้ และ B ไป A ได้ ไปเรื่อย ๆ จนถึง AAA แล้ว ใน 1 ปีก็ต้องมีโอกาสที่ C ไปถึง AAA แม้จะน้อยมาก แต่ข้อมูลบันทึก <span class="math inline">\(p_{\text{C,AAA}} = 0\)</span> ข้อมูลจึงขัดกับสมมติฐานของ Continuous-time chain เอง ซึ่งเป็นเรื่องปกติของ Empirical rating matrix เพราะ Migration ที่ไกลมาก ๆ แทบไม่เกิดขึ้นจริงและถูกบันทึกเป็นศูนย์</li>
+<li><strong><span class="math inline">\(\mathrm{Log}(P)\)</span> เป็น Candidate เดียวหรือไม่?</strong> Matrix logarithm มีได้หลาย Branch ถ้ามี Branch อื่นที่ Valid การ Adjust <span class="math inline">\(Q_e\)</span> จะทำให้ Fit แย่ลงโดยไม่จำเป็น ตาม Theorem 4(c) ถ้า Eigenvalue ของ <span class="math inline">\(P\)</span> ต่างกันทั้งหมด และ <span class="math inline">\(\det P &gt; e^{-\pi}\)</span> แล้ว <span class="math inline">\(\mathrm{Log}(P)\)</span> จะเป็น Candidate เดียว</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 33%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Result</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Log series converge (<span class="math inline">\(S &lt; 1\)</span>)</td>
+<td><span class="math inline">\(S = 0.1695\)</span></td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\mathrm{Log}(P)\)</span> is the only candidate (Thm 4c)</td>
+<td><span class="math inline">\(\det P = 0.2794 &gt; e^{-\pi} = 0.0432\)</span></td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Exact generator exists (Thm 3c)</td>
+<td><span class="math inline">\(p_{\text{C,AAA}} = 0\)</span> แต่ไปถึงได้</td>
+<td>Adjustment required</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Common pitfall
+<span class="screen-reader-only">Caution</span>Why diagnostics matter?
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Describe the mistake and how to avoid it.</p>
+<p>เหตุผลที่ต้อง Adjust เพราะ Exact generator พิสูจน์ได้ว่าไม่มี และ <span class="math inline">\(\mathrm{Log}(P)\)</span> ไม่มี Branch อื่นให้เลือก การ Adjust จึงไม่ใช่ทางลัด แต่เป็นทางเดียวที่มี ซึ่งเป็นคำอธิบายที่ Model validator ต้องการเห็น</p>
 </div>
 </div>
-<ul>
-<li>Pitfall 1</li>
-<li>Pitfall 2</li>
-</ul>
 </section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="adjust-negative-intensities" class="level2">
+<h2 class="anchored" data-anchor-id="adjust-negative-intensities">Adjust negative intensities</h2>
+<p>หลักการคือตั้ง Off-diagonal ที่ติดลบให้เป็นศูนย์ แล้วชดเชยส่วนต่างเพื่อให้ผลรวมของ Row ยังเป็นศูนย์ สามารถทำได้ 2 แบบที่ต่างกันตรงที่นำส่วนชดเชยไปไว้ที่ใด</p>
+<ul>
+<li><strong>Eq. (2):</strong> นำส่วนชดเชยทั้งหมดไปไว้ที่ Diagonal ซึ่งทำได้ง่าย แต่ถ้าค่าติดลบมีขนาดใหญ่ ความน่าจะเป็นที่จะอยู่ใน Rating เดิมจะเปลี่ยนไปอย่างชัดเจน</li>
+<li><strong>Eq. (20) (Blog เลือกใช้วิธีนี้):</strong> กระจายส่วนชดเชยไปทุก Entry ใน Row ตามสัดส่วนของขนาด ค่าที่ใหญ่รับมาก ค่าที่เล็กรับน้อย โครงสร้างของ Row จึงยังคงเดิม สูตรของ Eq. (20) สำหรับ Row <span class="math inline">\(i\)</span> คือ</li>
+</ul>
+<p><span class="math display">\[q_{ij} = q^e_{ij} - \frac{B_i \, |q^e_{ij}|}{G_i}\]</span></p>
+<p>โดย <span class="math inline">\(G_i = |q^e_{ii}| + \sum_{j \ne i} \max(q^e_{ij}, 0)\)</span> คือผลรวมขนาดของ Entry ที่ไม่ติดลบ และ <span class="math inline">\(B_i = \sum_{j \ne i} \max(-q^e_{ij}, 0)\)</span> คือผลรวมของค่าที่ติดลบ ส่วน Entry ที่ติดลบจะถูกตั้งเป็นศูนย์</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> adjust_generator_eq20(Q):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    q <span class="op">=</span> Q.values</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> q.shape[<span class="dv">0</span>]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    off <span class="op">=</span> <span class="op">~</span>np.eye(n, dtype <span class="op">=</span> <span class="bu">bool</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> np.<span class="bu">abs</span>(np.diag(q)) <span class="op">+</span> np.where(off, np.maximum(q, <span class="dv">0</span>), <span class="dv">0</span>).<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> np.where(off, np.maximum(<span class="op">-</span>q, <span class="dv">0</span>), <span class="dv">0</span>).<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    ratio <span class="op">=</span> np.divide(b, g, out <span class="op">=</span> np.zeros(n), where <span class="op">=</span> g <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    adjusted <span class="op">=</span> q <span class="op">-</span> ratio[:, <span class="va">None</span>] <span class="op">*</span> np.<span class="bu">abs</span>(q)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    adjusted[off <span class="op">&amp;</span> (q <span class="op">&lt;</span> <span class="dv">0</span>)] <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(adjusted, index <span class="op">=</span> Q.index, columns <span class="op">=</span> Q.columns)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="pd-term-structure" class="level2">
+<h2 class="anchored" data-anchor-id="pd-term-structure">PD term structure</h2>
+<p>เมื่อได้ <span class="math inline">\(Q\)</span> ที่ Valid แล้ว Cumulative PD ที่ Horizon <span class="math inline">\(t\)</span> คือ Column ของ Default ใน <span class="math inline">\(\exp(tQ)\)</span> ซึ่งคำนวณด้วย <code>scipy.linalg.expm</code> ที่แม่นยำทุก Horizon</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cumulative_pd(Q, horizons):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> {t: expm(t <span class="op">*</span> Q.values)[:, <span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> t <span class="kw">in</span> horizons} <span class="co">#Default is the last state</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(data, index <span class="op">=</span> Q.index)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>cum_pd <span class="op">=</span> cumulative_pd(Q, [<span class="dv">1</span> <span class="op">/</span> <span class="dv">12</span>, <span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">2.5</span>, <span class="fl">3.0</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Rating</th>
+<th>1M</th>
+<th>1Y</th>
+<th>2Y</th>
+<th>2.5Y</th>
+<th>3Y</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AAA</td>
+<td>0.0005%</td>
+<td>0.0100%</td>
+<td>0.0283%</td>
+<td>0.0409%</td>
+<td>0.0557%</td>
+</tr>
+<tr class="even">
+<td>AA</td>
+<td>0.0007%</td>
+<td>0.0200%</td>
+<td>0.0646%</td>
+<td>0.0958%</td>
+<td>0.1326%</td>
+</tr>
+<tr class="odd">
+<td>A</td>
+<td>0.0037%</td>
+<td>0.0600%</td>
+<td>0.1577%</td>
+<td>0.2221%</td>
+<td>0.2973%</td>
+</tr>
+<tr class="even">
+<td>BBB</td>
+<td>0.0082%</td>
+<td>0.1800%</td>
+<td>0.5189%</td>
+<td>0.7410%</td>
+<td>0.9952%</td>
+</tr>
+<tr class="odd">
+<td>BB</td>
+<td>0.0420%</td>
+<td>0.8000%</td>
+<td>2.1460%</td>
+<td>2.9778%</td>
+<td>3.8936%</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>0.2185%</td>
+<td>3.5000%</td>
+<td>8.1429%</td>
+<td>10.6288%</td>
+<td>13.1381%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>2.5546%</td>
+<td>24.9996%</td>
+<td>40.9321%</td>
+<td>46.6768%</td>
+<td>51.3626%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="cumulative-pd-term-structure.webp" class="img-fluid figure-img"></p>
+<figcaption>Cumulative PD term structure</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span><span class="math inline">\(\exp(nQ)\)</span> vs <span class="math inline">\(P^n\)</span>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ในทางทฤษฎี <span class="math inline">\(\exp(nQ) = \exp(Q)^n\)</span> เสมอ แต่เพราะ <span class="math inline">\(Q\)</span> ผ่านการ Adjust แล้ว <span class="math inline">\(\exp(Q)\)</span> จึงใกล้ <span class="math inline">\(P\)</span> แต่ไม่เท่ากันพอดี ส่วนต่างที่ 1–3 ปีอยู่ประมาณ <span class="math inline">\(10^{-5}\)</span> หรือ 0.001 Percentage point ซึ่งไม่มีนัยสำคัญต่อ ECL</p>
+</div>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>Generator matrix แก้ปัญหา PD ที่ Horizon ไม่ใช่จำนวนเต็มได้ภายใต้ Model เดียว โดยแลกกับ Fit ที่ปีจำนวนเต็มที่แตกต่างกันเพียงเล็กน้อย อาศัยหลักการ Time-homogeneous หมายความว่า Generator ตัวเดียวสมมติว่า Migration intensity คงที่ตลอดเวลา จึงเป็น Through-the-cycle term structure ที่ยังต้องปรับ Forward-looking เพิ่มเติมสำหรับ IFRS 9</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Point 1</li>
-<li>Point 2</li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/generatorMatrix.ipynb">GitHub: Generator matrix</a></li>
 </ul>
-<p><em>All data in this article is synthetic.</em></p>
 
 
 </section>
