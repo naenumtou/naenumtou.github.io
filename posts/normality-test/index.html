@@ -405,11 +405,12 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
-  <li><a href="#the-model-in-one-picture" id="toc-the-model-in-one-picture" class="nav-link" data-scroll-target="#the-model-in-one-picture">The model in one picture</a></li>
-  <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
-  <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#the-model" id="toc-the-model" class="nav-link" data-scroll-target="#the-model">The model</a></li>
+  <li><a href="#graphical-method" id="toc-graphical-method" class="nav-link" data-scroll-target="#graphical-method">Graphical method</a></li>
+  <li><a href="#statistical-method" id="toc-statistical-method" class="nav-link" data-scroll-target="#statistical-method">Statistical method</a></li>
+  <li><a href="#shapiro-wilk-vs-edf-tests" id="toc-shapiro-wilk-vs-edf-tests" class="nav-link" data-scroll-target="#shapiro-wilk-vs-edf-tests">Shapiro-Wilk vs EDF tests</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
@@ -435,7 +436,7 @@ window.Quarto = {
       </div>
     </div>
   </div>
-  <div class="article-cover-wrap"><div class="article-cover cover" data-cover="lines" data-tone="blue"></div></div>
+  
 </header>
 
 
@@ -576,96 +577,357 @@ Newey and West (1987) proposed the estimator.[^1]
 
 =====================================================================
 -->
-<section id="the-problem" class="level2">
-<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?</p>
-</section>
-<section id="the-model-in-one-picture" class="level2">
-<h2 class="anchored" data-anchor-id="the-model-in-one-picture">The model in one picture</h2>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart LR
-  A[Input data] --&gt; B[Step 1]
-  B --&gt; C[Step 2]
-  C --&gt; D[Output]
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
-</section>
-<section id="key-logic" class="level2">
-<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<section id="first-idea-worth-understanding" class="level3">
-<h3 class="anchored" data-anchor-id="first-idea-worth-understanding">1. First idea worth understanding</h3>
-<p>Explain the reasoning. Use an equation only if it carries the idea:</p>
-<p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
-\]</span></p>
-</section>
-<section id="second-idea" class="level3">
-<h3 class="anchored" data-anchor-id="second-idea">2. Second idea</h3>
-</section>
-<section id="third-idea" class="level3">
-<h3 class="anchored" data-anchor-id="third-idea">3. Third idea</h3>
-<div class="callout callout-style-default callout-note callout-titled">
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
+<span class="screen-reader-only">Tip</span>TL;DR
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The one or two sentences a reader should keep.</p>
+<p>กราฟใช้ดู Residual normality ได้แค่เบื้องต้น การสรุปผลต้องใช้ Statistical test ที่คำนวณ p-value โดยคำนึงว่า Mean และ SD ประมาณมาจากข้อมูลเอง</p>
+</div>
+</div>
+<p>หนึ่งใน Assumption ของ Linear regression model คือ Residual (Error) ต้องเป็น Normal distribution และ Linear regression เป็นโมเดลพื้นฐานที่ใช้บ่อยมากในงาน Credit risk และสายงานอื่น ๆ เพราะเรียบง่ายและให้ผลลัพธ์ค่อนข้างดีกับข้อมูลหลายประเภท ที่สำคัญสามารถอธิบายผลลัพธ์ในมุมของ Business ได้ดี</p>
+<p>สำหรับ IFRS 9 หลายที่ใช้ Linear regression ในส่วน Forward-looking model เพื่อ Forecast PD ในอนาคตจากความสัมพันธ์กับ Macroeconomic variables ก่อนนำโมเดลไปใช้งาน จึงต้องตรวจสอบ Model assumption ให้ครบถ้วนก่อน</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Forward-looking mainodel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>เนื้อหา Blog ตอนนี้ไม่ได้ Cover เรื่องนี้ เพราะมีรายละเอียดที่เยอะมาก เลยต้องแยกออกเป็นอีกตอน</p>
 </div>
 </div>
 </section>
+<section id="the-model" class="level2">
+<h2 class="anchored" data-anchor-id="the-model">The model</h2>
+<p>ตัวอย่างนี้ใช้ Multiple linear regression ระหว่าง Logit ODR กับ Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code> จากข้อมูลรายเดือนทั้งหมด 59 เดือน เพื่อนำ Residual ที่ได้จากโมเดลมาทดสอบ</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Linear regression model</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> logit(odr[<span class="st">'ODR'</span>])</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> sm.add_constant(mev[[<span class="st">'GDP_C_lg12'</span>, <span class="st">'MPI_C_lg12'</span>]])</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> sm.OLS(y, X).fit()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>การทดสอบ Residual normality แบ่งได้เป็น 2 วิธีหลัก ๆ คือ</p>
+<ul>
+<li><strong>Graphical method:</strong> ใช้กราฟตัดสินว่า Residual เป็น Normal distribution หรือไม่ ทำได้ง่าย แต่ขึ้นกับสายตาของแต่ละคน (Human judgement) จึงเหมาะกับการดูข้อมูลเบื้องต้น ยังไม่ควรใช้สรุปผล ได้แก่ <strong>Histogram, Box plot</strong> และ <strong>Q-Q plot</strong></li>
+<li><strong>Statistical method:</strong> ใช้ Hypothesis testing ที่มีทฤษฎีรองรับ ให้ผลลัพธ์เป็นสากลและลด Human bias จึงใช้สรุปผลได้ ได้แก่ <strong>Shapiro-Wilk, Anderson-Darling, Kolmogorov-Smirnov</strong> และ <strong>Cramér-von Mises</strong></li>
+</ul>
 </section>
-<section id="pitfalls-a-validator-will-raise" class="level2">
-<h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
+<section id="graphical-method" class="level2">
+<h2 class="anchored" data-anchor-id="graphical-method">Graphical method</h2>
+<section id="histogram" class="level3">
+<h3 class="anchored" data-anchor-id="histogram">Histogram</h3>
+<p>Histogram เป็นวิธีที่ตรงไปตรงมาที่สุด นำ Residual จาก <code>result.resid</code> มา Plot แล้วดูว่ารูปร่างเป็นระฆังคว่ำแบบ Normal distribution หรือไม่</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="residual-histogram.webp" class="img-fluid figure-img"></p>
+<figcaption>Residual histogram</figcaption>
+</figure>
+</div>
+</section>
+<section id="box-plot" class="level3">
+<h3 class="anchored" data-anchor-id="box-plot">Box plot</h3>
+<p>Box plot ดูง่ายเช่นเดียวกัน แต่ต้องอ่านให้ถูก ข้อมูลที่เป็น Normal จะสมมาตร คือ Median อยู่กลาง Box ปลายหางทั้งสองข้างยาวใกล้กัน และไม่มี Outlier มากผิดปกติ</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="residual-boxplot.webp" class="img-fluid figure-img"></p>
+<figcaption>Residual Box plot</figcaption>
+</figure>
+</div>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Common pitfall
+<span class="screen-reader-only">Warning</span>ข้อควรระวัง
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Describe the mistake and how to avoid it.</p>
+<p>Residual ของ OLS ที่มี Intercept มี Mean เท่ากับ 0 เสมอ การเทียบ Mean กับ Median จึงเท่ากับดูว่า Median ใกล้ 0 หรือไม่ ซึ่งบอกได้แค่ความสมมาตร ไม่ได้ยืนยันว่าเป็น Normal</p>
 </div>
 </div>
-<ul>
-<li>Pitfall 1</li>
-<li>Pitfall 2</li>
-</ul>
 </section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="q-q-plot-quantile-quantile-plot" class="level3">
+<h3 class="anchored" data-anchor-id="q-q-plot-quantile-quantile-plot">Q-Q plot: Quantile-Quantile plot</h3>
+<p>Q-Q plot เทียบ Quantile ของ Residual กับ Quantile ของ Normal distribution ถ้าจุดเกาะเส้นตรงได้ดี แปลว่า Residual “อาจจะ” เป็น Normal distribution</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="residual-qqplot.webp" class="img-fluid figure-img"></p>
+<figcaption>Residual Q-Q plot</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="statistical-method" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-method">Statistical method</h2>
+<p>จากการ Plot ทั้ง 3 กราฟให้ข้อสรุปว่า Residual “อาจจะ” เป็น Normal ซึ่งคำว่า “อาจจะ” นี้คือ Human bias ที่ทำให้แต่ละคนสรุปต่างกันได้ การใช้ Statistical method จึงช่วยให้ได้ข้อสรุปเดียวกัน โดยทั้ง 4 Tests ใช้ Hypothesis ร่วมกันคือ</p>
+<ul>
+<li><strong>H0:</strong> Residual เป็น Normal distribution</li>
+<li><strong>H1:</strong> Residual ไม่เป็น Normal distribution</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-value &gt; 5% (α) คือสิ่งที่บอกว่า Model นี้เข้าเงื่อนไข Assumption residual normality</p>
+</div>
+</div>
+<p>ที่ Significance level (α) 5% ถ้า p-value ≤ α ให้ Reject H0 คือ Residual ไม่เป็น Normal แต่ถ้า p-value &gt; α จะ Reject H0 ไม่ได้ คือสรุปว่า Residual เป็น Normal</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Mean และ SD
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>สิ่งสำคัญที่ต้องรู้ก่อนคือ Mean และ SD ของ Normal distribution ที่ใช้ทดสอบไม่ได้รู้ล่วงหน้า แต่ประมาณมาจาก Residual เอง p-value ของแต่ละ Test จึงต้องคำนึงถึงการประมาณนี้ด้วย</p>
+</div>
+</div>
+<section id="shapiro-wilk" class="level3">
+<h3 class="anchored" data-anchor-id="shapiro-wilk">Shapiro-Wilk</h3>
+<p>Shapiro-Wilk วัดว่า Residual ที่เรียงจากน้อยไปมาก สัมพันธ์กับค่าที่ควรเป็นของ Normal distribution (Expected order statistics) มากแค่ไหน ซึ่งก็คือการวัดว่า Q-Q plot ตรงมากน้อยแค่ไหน ค่า W ยิ่งใกล้ 1 ยิ่งเป็น Normal</p>
+<p><span class="math display">\[
+W = \frac{\left( \sum_{i=1}^{n} a_i \, x_{(i)} \right)^2}{\sum_{i=1}^{n} \left( x_i - \bar{x} \right)^2}
+\]</span></p>
+<p>โดย <span class="math inline">\(x_{(i)}\)</span> คือ Residual ที่เรียงแล้วลำดับที่ <span class="math inline">\(i\)</span> และ <span class="math inline">\(a_i\)</span> คือค่าคงที่ที่คำนวณจาก Expected order statistics ของ Normal distribution</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Shapiro-Wilk</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>swTest <span class="op">=</span> shapiro(result.resid)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Return -&gt; [swTest.statistic, swTest.pvalue]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Shapiro-Wilk เป็น Test ที่มี Power สูงที่สุดโดยรวมสำหรับข้อมูลขนาดเล็กถึงปานกลาง SciPy รองรับข้อมูล 3 ถึง 5,000 Observations จึงเหมาะกับ Forward-looking model ที่เป็นข้อมูลรายเดือน ไม่มี Observations มากถึงขนาดที่ Test จะรับไม่ได้</p>
+</section>
+<section id="kolmogorov-smirnov" class="level3">
+<h3 class="anchored" data-anchor-id="kolmogorov-smirnov">Kolmogorov-Smirnov</h3>
+<p>Kolmogorov-Smirnov เป็น EDF test (Empirical distribution function) ที่เรียบง่ายที่สุด ใช้ระยะห่างที่มากที่สุดเพียงจุดเดียวระหว่าง Empirical CDF กับ CDF ของ Normal distribution จึงไวต่อความต่างช่วงกลางของการกระจาย แต่จับปัญหาที่ปลายเส้นได้ไม่ดี</p>
+<p><span class="math display">\[
+D = \max_{x} \left| F_n(x) - F(x) \right|
+\]</span></p>
+</section>
+<section id="cramér-von-mises" class="level3">
+<h3 class="anchored" data-anchor-id="cramér-von-mises">Cramér-von Mises</h3>
+<p>Cramér-von Mises ใช้ระยะห่างของ CDF ทุกจุดมายกกำลังสองแล้วรวมกัน โดยให้น้ำหนักเท่ากันทั้งเส้น จึงใช้ข้อมูลทั้งชุด ต่างจาก Kolmogorov-Smirnov ที่ดูจุดเดียว และต่างจาก Anderson-Darling ที่ถ่วงน้ำหนักที่ปลายเส้น</p>
+<p><span class="math display">\[
+W^2 = \frac{1}{12n} + \sum_{i=1}^{n} \left( F\left( x_{(i)} \right) - \frac{2i - 1}{2n} \right)^2
+\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Kolmogorov-Smirnov</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>ksTest <span class="op">=</span> goodness_of_fit(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    norm,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    result.resid,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    statistic <span class="op">=</span> <span class="st">'ks'</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    n_mc_samples <span class="op">=</span> N_SIMULATION,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(SEED)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Return -&gt; [ksTest.statistic, ksTest.pvalue]</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Cramér-von Mises</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>cvmTest <span class="op">=</span> goodness_of_fit(</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    norm,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    result.resid,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    statistic <span class="op">=</span> <span class="st">'cvm'</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    n_mc_samples <span class="op">=</span> N_SIMULATION,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(SEED)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Return -&gt; [cvmTest.statistic, cvmTest.pvalue]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>p-value ของ Kolmogorov-Smirnov และ Cramér-von Mises
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ถือว่ารู้ Mean และ SD ล่วงหน้า แต่ในกรณีนี้ประมาณมาจาก Residual เอง จึงต้องคำนวณ p-value ใหม่ด้วย Monte Carlo simulation</p>
+</div>
+</div>
+<p>เมื่อ Mean และ SD ประมาณจากข้อมูลเอง การกระจายของ Statistic ภายใต้ H0 ไม่มีสูตรตรง ๆ จึงต้องจำลองหาด้วยขั้นตอนนี้</p>
+<ol type="1">
+<li>ประมาณ Mean และ SD จาก Residual แล้วคำนวณ Statistic ของข้อมูลจริง</li>
+<li>สุ่มข้อมูล Normal ขนาดเท่ากัน (n = 59) จาก Mean และ SD ที่ประมาณได้</li>
+<li>ประมาณ Mean และ SD ใหม่จากข้อมูลที่สุ่ม แล้วคำนวณ Statistic แบบเดียวกับข้อ 1</li>
+<li>ทำข้อ 2–3 ซ้ำตามจำนวน <code>n_mc_samples</code> รอบ</li>
+<li>p-value คือสัดส่วนของรอบที่ได้ Statistic มากกว่าหรือเท่ากับข้อมูลจริง</li>
+</ol>
+<p><code>n_mc_samples</code> จึงกำหนดความแม่นยำของ p-value ความคลาดเคลื่อนประมาณ √(p(1 − p) / N) ที่ p ≈ 0.12 และ 10,000 รอบ คลาดเคลื่อนประมาณ ±0.003 ซึ่งเพียงพอสำหรับการตัดสินที่ α = 5% เว้นแต่ p-value จะใกล้ 0.05 มาก และต้องกำหนด <code>rng</code> ใช้ตั้ง Seed ให้รันซ้ำแล้วได้ p-value เท่าเดิม</p>
+</section>
+<section id="anderson-darling" class="level3">
+<h3 class="anchored" data-anchor-id="anderson-darling">Anderson-Darling</h3>
+<p>Anderson-Darling อยู่ในกลุ่ม EDF test ซึ่งวัดระยะห่างระหว่าง Cumulative distribution ของ Residual (Empirical CDF) กับ CDF ของ Normal distribution จุดเด่นคือถ่วงน้ำหนักที่ปลายเส้นของการกระจายมากกว่าตรงกลาง จึงไวต่อปัญหาที่ปลายเส้นมีการกระจายตัวหนาหรือบาง</p>
+<p><span class="math display">\[
+A^2 = -n - \frac{1}{n} \sum_{i=1}^{n} (2i - 1) \left[ \ln F\left( x_{(i)} \right) + \ln \left( 1 - F\left( x_{(n+1-i)} \right) \right) \right]
+\]</span></p>
+<p>โดย <span class="math inline">\(F\)</span> คือ CDF ของ Normal distribution ที่ใช้ Mean และ SD ของ Residual</p>
+<p>การแปลง <span class="math inline">\(A^2\)</span> เป็น p-value ใช้วิธีของ D’Agostino and Stephens (1986) เริ่มจากปรับค่าสำหรับขนาดตัวอย่างเล็ก (Adjusted statistic)</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ปัจจุบันไม่ต้องเขียนสูตรนี้เอง เพราะ <code>normal_ad()</code> ของ Statsmodels ใช้วิธีเดียวกันและคืน p-value ให้เลย</p>
+</div>
+</div>
+<p><span class="math display">\[
+A^{2*} = A^2 \left( 1 + \frac{0.75}{n} + \frac{2.25}{n^2} \right)
+\]</span></p>
+<p>จากนั้นคำนวณ p-value ตามช่วงของ <span class="math inline">\(A^{2*}\)</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 68%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>เงื่อนไข</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(A^{2*} \ge 0.6\)</span></td>
+<td><span class="math inline">\(\exp(1.2937 - 5.709A^{2*} + 0.0186(A^{2*})^2)\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(0.34 &lt; A^{2*} &lt; 0.6\)</span></td>
+<td><span class="math inline">\(\exp(0.9177 - 4.279A^{2*} - 1.38(A^{2*})^2)\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(0.2 &lt; A^{2*} \le 0.34\)</span></td>
+<td><span class="math inline">\(1 - \exp(-8.318 + 42.796A^{2*} - 59.938(A^{2*})^2)\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(A^{2*} \le 0.2\)</span></td>
+<td><span class="math inline">\(1 - \exp(-13.436 + 101.14A^{2*} - 223.73(A^{2*})^2)\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Anderson-Darling</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>adStatistic, adPvalueLib <span class="op">=</span> normal_ad(result.resid)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="shapiro-wilk-vs-edf-tests" class="level2">
+<h2 class="anchored" data-anchor-id="shapiro-wilk-vs-edf-tests">Shapiro-Wilk vs EDF tests</h2>
+<p>ทั้ง 4 Tests แบ่งได้เป็น 2 กลุ่มตามหลักการ Shapiro-Wilk ดูจากความตรงของ Q-Q plot ส่วนอีก 3 Tests เป็น EDF test ที่เทียบ CDF โดยต่างกันแค่วิธีรวมระยะห่าง</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>การพิจารณา</th>
+<th>Shapiro-Wilk</th>
+<th>Kolmogorov-Smirnov</th>
+<th>Cramér-von Mises</th>
+<th>Anderson-Darling</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>หลักการ</td>
+<td>ความตรงของ Q-Q plot</td>
+<td>ระยะห่าง CDF สูงสุดจุดเดียว</td>
+<td>ระยะห่าง CDF² น้ำหนักเท่ากัน</td>
+<td>ระยะห่าง CDF² ถ่วงน้ำหนักหาง</td>
+</tr>
+<tr class="even">
+<td>ไวต่อ</td>
+<td>ความผิดปกติโดยรวม</td>
+<td>ช่วงกลาง</td>
+<td>ทั้งเส้นเท่ากัน</td>
+<td>ปลายเส้น</td>
+</tr>
+<tr class="odd">
+<td>ใช้กับ Distribution อื่น</td>
+<td>ไม่ได้</td>
+<td>ได้</td>
+<td>ได้</td>
+<td>ได้</td>
+</tr>
+<tr class="even">
+<td>Power โดยทั่วไป</td>
+<td>สูงสุด</td>
+<td>ต่ำสุด</td>
+<td>ปานกลาง</td>
+<td>สูง</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>กราฟอย่าง Histogram, Box plot และ Q-Q plot ช่วยให้เห็นภาพเบื้องต้น แต่การสรุปผลควรใช้ Statistical test ที่มีเกณฑ์ชัดเจน และต้องระวังเรื่อง p-value ที่ต้องคำนึงถึงการประมาณ Mean และ SD จากข้อมูลเอง และสำหรับ Residual ของ Forward-looking model ที่มีข้อมูลไม่มาก ใช้ Shapiro-Wilk เป็นหลักได้ และใช้ Anderson-Darling ยืนยันอีกครั้งเมื่อกังวลเรื่อง Outlier ที่ปลายเส้น</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Statistic</th>
+<th>p-value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shapiro-Wilk</td>
+<td>0.9680</td>
+<td>0.1219</td>
+<td>Normal</td>
+</tr>
+<tr class="even">
+<td>Anderson-Darling</td>
+<td>0.6105</td>
+<td>0.1074</td>
+<td>Normal</td>
+</tr>
+<tr class="odd">
+<td>Kolmogorov-Smirnov</td>
+<td>0.1026</td>
+<td>0.1226</td>
+<td>Normal</td>
+</tr>
+<tr class="even">
+<td>Cramér-von Mises</td>
+<td>0.0925</td>
+<td>0.1394</td>
+<td>Normal</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Point 1</li>
-<li>Point 2</li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/normalityTest.ipynb">GitHub: Residual normality tests</a></li>
 </ul>
-<p><em>All data in this article is synthetic.</em></p>
 
 
 </section>
