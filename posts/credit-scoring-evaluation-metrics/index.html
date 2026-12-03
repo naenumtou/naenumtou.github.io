@@ -421,7 +421,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>Credit Risk</b><span data-read-time data-fixed="1">10 min read</span></span>
+    <span class="crumbs"><b>Credit Risk</b><span data-read-time data-fixed="1">11 min read</span></span>
     <h1 class="title">Credit scoring / Rating model evaluation metrics</h1>
     <p class="lead">AUC, GINI, KS, Odds analysis, IV Analysis, PSI and CSI</p>
     <div class="byline">
@@ -617,7 +617,7 @@ Show code
 \]</span></p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="roc-curve.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="roc-curve.webp" class="img-fluid figure-img" alt="ROC curve ของ Model ที่โค้งอยู่เหนือเส้นทแยงของ Random model พร้อมค่า AUC และ GINI"></p>
 <figcaption>ROC Curve</figcaption>
 </figure>
 </div>
@@ -630,7 +630,7 @@ Show code
 \]</span></p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="ks-curve.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="ks-curve.webp" class="img-fluid figure-img" alt="กราฟสะสมของ Good และ Bad ตาม Score band โดยระยะห่างสูงสุดระหว่างสองเส้นคือค่า KS"></p>
 <figcaption>KS Curve</figcaption>
 </figure>
 </div>
@@ -645,7 +645,7 @@ Show code
 </ul>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="visual-checks.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="visual-checks.webp" class="img-fluid figure-img" alt="กราฟ 3 ช่องที่ใช้ตรวจ Model ด้วยสายตา ได้แก่ การกระจายของ Score, Bad rate และจำนวนตาม Score band"></p>
 <figcaption>Visual checks</figcaption>
 </figure>
 </div>
@@ -738,7 +738,7 @@ Show code
 \]</span></p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="odds-analysis.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="odds-analysis.webp" class="img-fluid figure-img" alt="กราฟ Log-odds ตาม Score band ที่ควรเรียงเป็นเส้นตรง แสดงว่า Score แยก Good และ Bad ได้สม่ำเสมอ"></p>
 <figcaption>Log-odds analysis</figcaption>
 </figure>
 </div>
@@ -752,7 +752,7 @@ Show code
 \]</span></p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="iv-plot.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="iv-plot.webp" class="img-fluid figure-img" alt="กราฟแท่ง Information Value ของแต่ละตัวแปรในโมเดล เรียงจากค่ามากไปน้อย"></p>
 <figcaption>Information Value</figcaption>
 </figure>
 </div>
@@ -841,7 +841,7 @@ Show code
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> np.<span class="bu">sum</span>(result)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="psi.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="psi.webp" class="img-fluid figure-img" alt="กราฟเทียบสัดส่วนประชากรตาม Score band ระหว่างช่วงพัฒนา Model และช่วง Validation พร้อมค่า PSI"></p>
 <figcaption>Population Stability Index</figcaption>
 </figure>
 </div>
@@ -867,7 +867,7 @@ Show code
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> result.reset_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="csi.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="csi.webp" class="img-fluid figure-img" alt="กราฟ Characteristic Stability Index ของแต่ละตัวแปร เทียบช่วงพัฒนา Model กับช่วง Validation"></p>
 <figcaption>Characteristic Stability Index</figcaption>
 </figure>
 </div>
@@ -878,7 +878,7 @@ Show code
 <p>เมื่อมีข้อมูลช่วง Validation แล้ว สามารถนำมาวัด Model classification ability และ Model risk driver accuracy ซ้ำ เพื่อเทียบกับผลลัพธ์ช่วง Development ถือเป็นการทำ Model validation หลังจากโมเดลเริ่มใช้งานอีกวิธีหนึ่ง โค้ดและ Logic ใช้แบบเดิมได้ทั้งหมด เปลี่ยนแปลงแค่ Input data</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="roc-ks-compare.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="roc-ks-compare.webp" class="img-fluid figure-img" alt="ROC curve และ KS curve วางคู่กัน เทียบความสามารถในการจำแนกของ Model ระหว่างช่วงพัฒนาและช่วง Validation"></p>
 <figcaption>Model classification ability comparison</figcaption>
 </figure>
 </div>
@@ -890,7 +890,7 @@ Show code
 \]</span></p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="iv-change.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="iv-change.webp" class="img-fluid figure-img" alt="กราฟเปอร์เซ็นต์การเปลี่ยนแปลงของ Information Value แต่ละตัวแปร จากช่วงพัฒนา Model ไปยังช่วง Validation"></p>
 <figcaption>IV Changed</figcaption>
 </figure>
 </div>
