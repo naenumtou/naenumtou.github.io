@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="description" content="Simple random sampling, Account-level split และ B-Score">
 
-<title>Article title – Credit Risk Diary</title>
+<title>แชร์วิธี Random sampling สำหรับ Credit scoring model – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -116,10 +116,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<meta name="mermaid-theme" content="neutral">
-<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=650c72e3">
 <meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
 <meta name="quarto:status" content="draft">
@@ -156,13 +152,12 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=98d16642">
 <link rel="stylesheet" href="../../assets/site.css?v=39096108">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:title" content="แชร์วิธี Random sampling สำหรับ Credit scoring model – Credit Risk Diary">
+<meta property="og:description" content="Simple random sampling, Account-level split และ B-Score">
+<meta property="og:image" content="https://naenumtou.github.io/posts/credit-scoring-ramdom-sampling/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="3078">
+<meta property="og:image:width" content="5472">
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -406,11 +401,14 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
-  <li><a href="#the-model-in-one-picture" id="toc-the-model-in-one-picture" class="nav-link" data-scroll-target="#the-model-in-one-picture">The model in one picture</a></li>
-  <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
-  <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#data-preparation" id="toc-data-preparation" class="nav-link" data-scroll-target="#data-preparation">Data preparation</a></li>
+  <li><a href="#srs-simple-random-sampling" id="toc-srs-simple-random-sampling" class="nav-link" data-scroll-target="#srs-simple-random-sampling">SRS: Simple Random Sampling</a></li>
+  <li><a href="#the-problem" id="toc-the-problem" class="nav-link" data-scroll-target="#the-problem">The problem</a></li>
+  <li><a href="#modified-sampling" id="toc-modified-sampling" class="nav-link" data-scroll-target="#modified-sampling">Modified sampling</a></li>
+  <li><a href="#modified-sampling-make-it-fast" id="toc-modified-sampling-make-it-fast" class="nav-link" data-scroll-target="#modified-sampling-make-it-fast">Modified sampling (Make it fast!)</a></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
@@ -426,8 +424,8 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
     <span class="crumbs"><b>Credit Risk</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <h1 class="title">แชร์วิธี Random sampling สำหรับ Credit scoring model</h1>
+    <p class="lead">Simple random sampling, Account-level split และ B-Score</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
@@ -436,7 +434,7 @@ window.Quarto = {
       </div>
     </div>
   </div>
-  <div class="article-cover-wrap"><div class="article-cover cover" data-cover="lines" data-tone="blue"></div></div>
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
@@ -563,96 +561,341 @@ Newey and West (1987) proposed the estimator.[^1]
 
 =====================================================================
 -->
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>การแบ่ง Dataset ออกเป็น Training set และ Testing set เป็นขั้นตอนมาตรฐานของการสร้าง Model เพื่อทดสอบว่า Model ยังทำงานได้ดีกับข้อมูลที่ไม่เคยเห็นมาก่อน และช่วยตรวจจับ Overfitting</p>
+<p>สำหรับ Credit scoring model การสุ่มข้อมูลมีรายละเอียดมากกว่าปกติเล็กน้อย โดยเฉพาะ Behaviour score (B-Score) ที่ข้อมูลเป็น Transaction รายเดือน Blog ตอนนี้ขอแชร์วิธีทำ Random sampling ที่มีเงื่อนไขต่าง ๆ และทำให้การสุ่มทำงานได้รวดเร็ว ในกรณีที่ต้องรองรับข้อมูลปริมาณมาก</p>
+</section>
+<section id="data-preparation" class="level2">
+<h2 class="anchored" data-anchor-id="data-preparation">Data preparation</h2>
+<p>ข้อมูลที่ใช้เป็น Transaction รายเดือนที่สร้างตัวแปร Behaviour เกี่ยวกับการจ่ายเงินของลูกหนี้ไว้แล้ว ก่อนแบ่ง Train/Test ขอสร้าง Target และตัดข้อมูลที่ไม่ใช้ในการสร้าง B-Score ออกก่อน ส่วนเหตุผลว่าทำไมต้องตัดออก อาจจะยังไม่ลงรายละเอียดใน Blog ตอนนี้</p>
+<ul>
+<li><strong>Target:</strong> <code>everDefault6</code> คือ Account ที่ค้างชำระ 60+ DPD อย่างน้อย 1 ครั้งใน 6 เดือนข้างหน้า (Performance window 6 เดือน)</li>
+<li><strong>Exclusion:</strong>
+<ul>
+<li>Account ที่มี MOB น้อยกว่า 12 เดือน เพราะต้องใช้ข้อมูลย้อนหลัง 12 เดือนสร้างตัวแปร</li>
+<li>Transaction ที่ Default แล้ว ณ จุดสังเกต</li>
+<li>Transaction ที่มี Performance window ไปข้างหน้าไม่ครบ 6 เดือน</li>
+<li>Transaction สุดท้ายของแต่ละ Account ที่ไม่มีข้อมูลเดือนถัดไป</li>
+</ul></li>
+</ul>
+<p>หลังตัดข้อมูลแล้ว มี Default rate เฉลี่ยทั้ง Dataset ที่ 4.24%</p>
+</section>
+<section id="srs-simple-random-sampling" class="level2">
+<h2 class="anchored" data-anchor-id="srs-simple-random-sampling">SRS: Simple Random Sampling</h2>
+<p>Scikit-learn มี <code>train_test_split()</code> ที่ใช้แบ่งข้อมูลได้ในคำสั่งเดียว กำหนด Testing set 30% และใช้ <code>stratify</code> กับ Target เพื่อให้สัดส่วนของ Default ใน Train และ Test เท่ากับข้อมูลต้นทาง</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Normal train/test split</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>train, test <span class="op">=</span> train_test_split(</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    transaction,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    test_size <span class="op">=</span> TEST_SIZE,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    stratify <span class="op">=</span> transaction[<span class="st">"everDefault6"</span>],</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    random_state <span class="op">=</span> <span class="dv">101</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>ผลของ Simple Random Sampling (SRS)</caption>
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th>Rows</th>
+<th>Default rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Total</td>
+<td>419,710</td>
+<td>4.24%</td>
+</tr>
+<tr class="even">
+<td>Train</td>
+<td>293,797</td>
+<td>4.24%</td>
+</tr>
+<tr class="odd">
+<td>Test</td>
+<td>125,913</td>
+<td>4.24%</td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="the-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?</p>
-</section>
-<section id="the-model-in-one-picture" class="level2">
-<h2 class="anchored" data-anchor-id="the-model-in-one-picture">The model in one picture</h2>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart LR
-  A[Input data] --&gt; B[Step 1]
-  B --&gt; C[Step 2]
-  C --&gt; D[Output]
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
-</section>
-<section id="key-logic" class="level2">
-<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<section id="first-idea-worth-understanding" class="level3">
-<h3 class="anchored" data-anchor-id="first-idea-worth-understanding">1. First idea worth understanding</h3>
-<p>Explain the reasoning. Use an equation only if it carries the idea:</p>
-<p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
-\]</span></p>
-</section>
-<section id="second-idea" class="level3">
-<h3 class="anchored" data-anchor-id="second-idea">2. Second idea</h3>
-</section>
-<section id="third-idea" class="level3">
-<h3 class="anchored" data-anchor-id="third-idea">3. Third idea</h3>
-<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
+<span class="screen-reader-only">Tip</span>TL;DR
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The one or two sentences a reader should keep.</p>
+<p>ข้อมูล B-Score เป็น Transaction รายเดือน การแบ่ง Train/Test จึงต้องสุ่มที่ระดับ Account และคุม Default rate ทั้งภาพรวมและรายเดือน ไม่ใช่แค่ใช้ <code>stratify</code> กับ Target แล้วเพียงพอ</p>
 </div>
 </div>
-</section>
-</section>
-<section id="pitfalls-a-validator-will-raise" class="level2">
-<h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
-<div class="callout callout-style-default callout-warning callout-titled">
+<p>ดูจาก Default rate รวมแล้วไม่มีปัญหาอะไร แต่ยังมีอีก 2 เรื่องที่ <code>stratify</code> ไม่ได้ดูแลให้ คือ</p>
+<section id="account-อยทง-train-และ-test" class="level3">
+<h3 class="anchored" data-anchor-id="account-อยทง-train-และ-test">Account อยู่ทั้ง Train และ Test</h3>
+<p>ข้อมูล B-Score เป็น Transaction รายเดือน 1 Account จึงมีหลายบรรทัดตามจำนวนเดือน แต่ <code>train_test_split()</code> สุ่มทีละบรรทัด จึงไม่ได้ดูว่า Account เดียวกันควรอยู่ใน Dataset เดียว</p>
+<p>เช่น Account A มี Transaction เกือบทั้งหมดอยู่ใน Training set แต่บางเดือนหลุดไปอยู่ใน Testing set พฤติกรรมของ Account นี้จึงถูกใช้ทั้ง Train และ Test ในกรณีที่ Account A เป็นคนที่ดี ทำให้ผลทดสอบดีเกินจริง หรือเกิดได้ในทางกลับกัน ปัญหานี้เรียกว่า Data leakage</p>
+<p>ตรวจทุก Account ได้ด้วยการหา Account ที่อยู่ทั้ง 2 Datasets</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define check overlap function</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> checkOverlap(trainset, testset, key <span class="op">=</span> <span class="st">"Br_Con"</span>):</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">"""Return number of accounts found in both datasets and total accounts"""</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  overlap <span class="op">=</span> np.intersect1d(trainset[key].unique(), testset[key].unique())</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  total <span class="op">=</span> np.union1d(trainset[key].unique(), testset[key].unique())</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> overlap.size, total.size</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Accounts in both datasets: 16,574 of 17,772 (93.3%)</code></pre>
+<div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Common pitfall
+<span class="screen-reader-only">Important</span>Data leakage
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Describe the mistake and how to avoid it.</p>
+<p>เกือบทุก Account มีข้อมูลอยู่ในทั้ง 2 Datasets</p>
 </div>
 </div>
+</section>
+<section id="default-rate-รายเดอนไม-stable" class="level3">
+<h3 class="anchored" data-anchor-id="default-rate-รายเดอนไม-stable">Default rate รายเดือนไม่ Stable</h3>
+<p>ถึงแม้ Default rate รวมจะเท่ากันทั้ง 3 Datasets (Train, Test และ Total) แต่ไม่ได้รับประกันว่า Default rate ของแต่ละเดือนจะใกล้เคียงกัน แสดงว่า Testing set แกว่งออกจาก Total มาก โดยเฉพาะช่วงแรก ๆ ที่ Test ได้ 15.38% ในขณะที่ Total เป็น 11.11%</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="monthly-rate-normal.webp" class="img-fluid figure-img" alt="กราฟเส้น Default rate รายเดือนปี 2015 ถึง 2019 ที่ Test แกว่งออกจาก Total มาก โดยเฉพาะเดือนแรกที่ขึ้นไปถึง 15.38%"></p>
+<figcaption>Default rate รายเดือนจาก Simple Random Sampling</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="modified-sampling" class="level2">
+<h2 class="anchored" data-anchor-id="modified-sampling">Modified sampling</h2>
+<p>เพื่อแก้ปัญหาทั้งหมด การสุ่มต้องผ่าน 3 เงื่อนไข</p>
+<ol type="1">
+<li><strong>Account level:</strong> สุ่มที่ระดับ Account ไม่ใช่ Transaction แต่ละ Account จึงอยู่ใน Train หรือ Test เพียงที่เดียว</li>
+<li><strong>Overall default rate:</strong> Default rate รวมของ Train และ Test ต้องต่างจาก Total ไม่เกิน Threshold</li>
+<li><strong>Monthly default rate:</strong> Default rate รายเดือนของ Train และ Test ต้องต่างจาก Total ของเดือนเดียวกันไม่เกิน Threshold</li>
+</ol>
+<p>วิธีตรงไปตรงมาคือสุ่ม Account ใหม่ แล้วกรอง Transaction ออกมาเป็น Train/Test และคำนวณ Default rate ซ้ำไปเรื่อย ๆ จนผ่านทุกเงื่อนไข ซึ่งทำงานได้ แต่ช้ามาก ด้วย 2 สาเหตุ</p>
 <ul>
-<li>Pitfall 1</li>
-<li>Pitfall 2</li>
+<li><strong>ต้องสุ่มหลายรอบ:</strong> เดือนแรกมีข้อมูลแค่ 45 Observations Testing set จึงได้ราว 13 Observations ต่อเดือนนั้น Default rate กระโดดเป็น 0%, 7.7% หรือ 15.4% ได้ง่าย ราวครึ่งหนึ่งของการสุ่มไม่ผ่านเงื่อนไขที่ 3 เพราะเดือนนี้เดือนเดียว</li>
+<li><strong>แต่ละรอบหนัก:</strong> ทุกรอบต้องกรองตาราง Transaction ทั้งก้อนที่มีหลายร้อย Columns ใหม่ทุกครั้ง</li>
 </ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="observations-per-month.webp" class="img-fluid figure-img" alt="กราฟเส้นจำนวน Observations รายเดือนที่เริ่มจากเพียง 45 ในเดือนแรก แล้วเพิ่มขึ้นจนเกิน 11,000 ในปี 2019"></p>
+<figcaption>จำนวน Observations รายเดือน</figcaption>
+</figure>
+</div>
+</section>
+<section id="modified-sampling-make-it-fast" class="level2">
+<h2 class="anchored" data-anchor-id="modified-sampling-make-it-fast">Modified sampling (Make it fast!)</h2>
+<p>ข้อสังเกตคือ Default rate ของ Train และ Test คำนวณจากแค่ 2 ค่า คือจำนวน Observations และจำนวน Default ของแต่ละเดือน จึงไม่จำเป็นต้องกรองตาราง Transaction ทุกรอบ</p>
+<ol type="1">
+<li>รวมข้อมูลเป็นตาราง Account × Month ครั้งเดียว ได้จำนวน Observations <span class="math inline">\(N_{i,t}\)</span> และจำนวน Default <span class="math inline">\(B_{i,t}\)</span> ของ Account <span class="math inline">\(i\)</span> ในเดือน <span class="math inline">\(t\)</span></li>
+<li>สุ่มแบ่ง Account ทีละหลาย ๆ แบบพร้อมกัน ให้ <span class="math inline">\(m_{k,i} = 1\)</span> ถ้า Account <span class="math inline">\(i\)</span> อยู่ใน Testing set ของแบบที่ <span class="math inline">\(k\)</span> โดยสุ่มแยกกลุ่ม Account ที่เคย Default กับไม่เคย Default ให้ได้สัดส่วนเท่ากัน (Stratify ระดับ Account)</li>
+<li>จำนวน Observations และ Default ของ Testing set ทุกแบบได้จากการคูณ Matrix ครั้งเดียว ส่วน Training set คือ Total ลบ Test set</li>
+</ol>
+<p><span class="math display">\[
+N^{test}_{k,t} = \sum_{i} m_{k,i} N_{i,t}, \qquad B^{test}_{k,t} = \sum_{i} m_{k,i} B_{i,t}
+\]</span></p>
+<ol start="4" type="1">
+<li>คำนวณ Default rate ของทุกแบบ แล้วเลือกแบบที่ผลต่างรวม (Overall + Monthly) ต่ำที่สุดจากแบบที่ผ่าน Threshold</li>
+<li>กรองตาราง Transaction จริงเพียงครั้งเดียวด้วยแบบที่เลือก</li>
+</ol>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Train/Test Split custom function</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> modified_train_test(</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    data: pd.DataFrame,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    id_col: <span class="bu">str</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    default_col: <span class="bu">str</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    period_col: <span class="bu">str</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    test_size: <span class="bu">float</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    threshold1: <span class="bu">float</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    threshold2: <span class="bu">float</span>,</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    max_iter: <span class="bu">int</span> <span class="op">=</span> <span class="dv">2000</span>,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    random_state: <span class="bu">int</span> <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    batch_size: <span class="bu">int</span> <span class="op">=</span> <span class="dv">500</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    patience: <span class="bu">int</span> <span class="op">=</span> <span class="dv">1000</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="bu">tuple</span>[pd.DataFrame, pd.DataFrame, <span class="bu">dict</span>]:</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Contract x period matrix of observations and defaults</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    grp <span class="op">=</span> data.groupby([id_col, period_col])[default_col].agg([<span class="st">"size"</span>, <span class="st">"sum"</span>])</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> grp[<span class="st">"size"</span>].unstack(fill_value <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    bad <span class="op">=</span> grp[<span class="st">"sum"</span>].unstack(fill_value <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    contracts <span class="op">=</span> n.index.to_numpy()</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    n, bad <span class="op">=</span> n.to_numpy(np.float64), bad.to_numpy(np.float64)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    ever_bad <span class="op">=</span> bad.<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">1</span>) <span class="op">&gt;</span> <span class="dv">0</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    total_n, total_bad <span class="op">=</span> n.<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">0</span>), bad.<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    total_odr <span class="op">=</span> total_bad.<span class="bu">sum</span>() <span class="op">/</span> total_n.<span class="bu">sum</span>()</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    monthly_odr <span class="op">=</span> total_bad <span class="op">/</span> total_n</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(random_state)</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    strata <span class="op">=</span> [np.flatnonzero(ever_bad), np.flatnonzero(<span class="op">~</span>ever_bad)]</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    n_test <span class="op">=</span> [<span class="bu">int</span>(<span class="bu">round</span>(test_size <span class="op">*</span> s.size)) <span class="cf">for</span> s <span class="kw">in</span> strata]</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    best <span class="op">=</span> {<span class="st">"score"</span>: np.inf}</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    no_improve, iterations <span class="op">=</span> <span class="dv">0</span>, <span class="dv">0</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> batch_start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, max_iter, batch_size):</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>        size <span class="op">=</span> <span class="bu">min</span>(batch_size, max_iter <span class="op">-</span> batch_start)</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Candidate test masks, stratified by ever-default contract</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>        masks <span class="op">=</span> np.zeros((size, contracts.size), dtype <span class="op">=</span> <span class="bu">bool</span>)</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> idx, k <span class="kw">in</span> <span class="bu">zip</span>(strata, n_test):</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>            pick <span class="op">=</span> np.argsort(rng.random((size, idx.size)), axis <span class="op">=</span> <span class="dv">1</span>)[:, :k]</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>            masks[np.arange(size)[:, <span class="va">None</span>], idx[pick]] <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Train and test counts of every candidate</span></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>        test_n, test_bad <span class="op">=</span> masks <span class="op">@</span> n, masks <span class="op">@</span> bad</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>        train_n, train_bad <span class="op">=</span> total_n <span class="op">-</span> test_n, total_bad <span class="op">-</span> test_bad</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Overall ODR difference</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>        train_odr <span class="op">=</span> train_bad.<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">1</span>) <span class="op">/</span> train_n.<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>        test_odr <span class="op">=</span> test_bad.<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">1</span>) <span class="op">/</span> test_n.<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>        d_total <span class="op">=</span> np.<span class="bu">max</span>(</span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>            [np.<span class="bu">abs</span>(total_odr <span class="op">-</span> train_odr), np.<span class="bu">abs</span>(total_odr <span class="op">-</span> test_odr), np.<span class="bu">abs</span>(train_odr <span class="op">-</span> test_odr)],</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>            axis <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Monthly ODR difference (Empty period is not allowed)</span></span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> np.errstate(invalid <span class="op">=</span> <span class="st">"ignore"</span>, divide <span class="op">=</span> <span class="st">"ignore"</span>):</span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>            train_monthly, test_monthly <span class="op">=</span> train_bad <span class="op">/</span> train_n, test_bad <span class="op">/</span> test_n</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>            d_monthly <span class="op">=</span> np.<span class="bu">max</span>(</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>                [np.<span class="bu">abs</span>(monthly_odr <span class="op">-</span> train_monthly), np.<span class="bu">abs</span>(monthly_odr <span class="op">-</span> test_monthly), np.<span class="bu">abs</span>(train_monthly <span class="op">-</span> test_monthly)],</span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>                axis <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>        d_monthly <span class="op">=</span> np.nan_to_num(d_monthly, nan <span class="op">=</span> np.inf).<span class="bu">max</span>(axis <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>        score <span class="op">=</span> d_total <span class="op">+</span> d_monthly</span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>        passed <span class="op">=</span> (d_total <span class="op">&lt;=</span> threshold1) <span class="op">&amp;</span> (d_monthly <span class="op">&lt;=</span> threshold2)</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> passed.<span class="bu">any</span>():</span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a>            score <span class="op">=</span> np.where(passed, score, np.inf) <span class="co">#Keep only candidates that meet thresholds</span></span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a>        iterations <span class="op">+=</span> size</span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a>        i <span class="op">=</span> <span class="bu">int</span>(score.argmin())</span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> score[i] <span class="op">&lt;</span> best[<span class="st">"score"</span>]:</span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> {</span>
+<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a>                <span class="st">"score"</span>: score[i], <span class="st">"d_total"</span>: <span class="bu">float</span>(d_total[i]), <span class="st">"d_monthly"</span>: <span class="bu">float</span>(d_monthly[i]),</span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a>                <span class="st">"passed"</span>: <span class="bu">bool</span>(passed[i]), <span class="st">"mask"</span>: masks[i]</span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a>            }</span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a>            no_improve <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a>            no_improve <span class="op">+=</span> size</span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Early stopping</span></span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> passed.<span class="bu">any</span>() <span class="kw">or</span> no_improve <span class="op">&gt;=</span> patience:</span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a>    test_mask <span class="op">=</span> data[id_col].isin(contracts[best[<span class="st">"mask"</span>]])</span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a>    info <span class="op">=</span> {<span class="st">"iterations"</span>: iterations, <span class="st">"d_total"</span>: best[<span class="st">"d_total"</span>], <span class="st">"d_monthly"</span>: best[<span class="st">"d_monthly"</span>], <span class="st">"passed"</span>: best[<span class="st">"passed"</span>]}</span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> data[<span class="op">~</span>test_mask], data[test_mask], info</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<p>กำหนด Overall threshold ที่ 0.007 และ Monthly threshold ที่ 0.07 เหมือนเดิม และใส่ <code>random_state</code> เพื่อให้รันซ้ำได้ผลเดิม</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Conditional train/test split</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>trainNew, testNew, info <span class="op">=</span> modified_train_test(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> transaction,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    id_col <span class="op">=</span> <span class="st">"Br_Con"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    default_col <span class="op">=</span> <span class="st">"everDefault6"</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    period_col <span class="op">=</span> <span class="st">"Monthkey"</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    test_size <span class="op">=</span> TEST_SIZE,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    threshold1 <span class="op">=</span> <span class="fl">0.007</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    threshold2 <span class="op">=</span> <span class="fl">0.07</span>,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    max_iter <span class="op">=</span> <span class="dv">2000</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    random_state <span class="op">=</span> SEED</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Candidate splits evaluated: 500
+Overall ODR difference: 0.0018
+Monthly ODR difference: 0.0101
+Meet thresholds: True
+Training size: 292509
+Testing size: 127201
+Wall time: 932 ms</code></pre>
+<p>Batch แรก 500 แบบมีแบบที่ผ่านทั้ง 2 Threshold จึงหยุดและเลือกแบบที่ดีที่สุดใน Batch นั้น ทั้งหมดใช้เวลาไม่ถึง 1 วินาที เทียบกับวิธีเดิมที่ใช้ราว 0.75 วินาทีต่อการสุ่มเพียง 1 แบบ</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Threshold
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Threshold ต่ำได้ แต่ตั้งเป็น 0 ไม่ได้ เพราะไม่มีข้อมูลชุดไหนที่สุ่มแล้วได้ Default rate เท่ากันทุกเดือน สำหรับข้อมูลชุดนี้ Monthly difference ลงได้ต่ำสุดราว 1 percentage point เพราะเดือนแรกมีข้อมูลเพียง 45 Observations ถ้าตั้ง Threshold ต่ำกว่านั้น Function จะคืนแบบที่ดีที่สุดที่หาได้ พร้อม <code>passed = False</code></p>
+</div>
+</div>
 </section>
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>เปรียบเทียบผลของ Simple random sampling และ Modified sampling</caption>
+<colgroup>
+<col style="width: 49%">
+<col style="width: 28%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Comparison</th>
+<th>Simple random sampling</th>
+<th>Modified sampling</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Train default rate</td>
+<td>4.24%</td>
+<td>4.29%</td>
+</tr>
+<tr class="even">
+<td>Test default rate</td>
+<td>4.24%</td>
+<td>4.12%</td>
+</tr>
+<tr class="odd">
+<td>Max monthly difference จาก Total (Train)</td>
+<td>1.74 pp</td>
+<td>0.43 pp</td>
+</tr>
+<tr class="even">
+<td>Max monthly difference จาก Total (Test)</td>
+<td>4.27 pp</td>
+<td>0.67 pp</td>
+</tr>
+<tr class="odd">
+<td>Accounts in both datasets</td>
+<td>16,574</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="monthly-rate-modified.webp" class="img-fluid figure-img" alt="กราฟเส้น Default rate รายเดือนที่ Train และ Test เกาะเส้น Total ตลอดช่วง ห่างกันไม่เกิน 0.67 percentage point"></p>
+<figcaption>Default rate รายเดือนจาก Modified sampling</figcaption>
+</figure>
+</div>
+<p>Default rate รวมของ Modified sampling ห่างจาก Total เล็กน้อย แต่ยังอยู่ใน Threshold ที่ตั้งไว้ ส่วน Default rate รายเดือนใกล้กับ Total มากขึ้นชัดเจน รวมถึงช่วงแรก ๆ ที่เคยเป็นปัญหา และที่สำคัญไม่มี Account ไหนอยู่ทั้ง 2 Datasets</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p><code>train_test_split()</code> กับ <code>stratify</code> เพียงพอสำหรับข้อมูลที่ 1 บรรทัดคือ 1 ลูกค้า อาจเหมาะสำหรับ A-Score แต่สำหรับข้อมูล Transaction รายเดือนของ B-Score ต้องคุมเพิ่มอีก 2 เรื่อง คือ Account ต้องอยู่ใน Dataset เดียว และ Default rate รายเดือนต้อง Stable ระหว่าง Train กับ Test ซึ่งช่วยให้ Model ที่ได้ทำงานได้คงเส้นคงวากับข้อมูลที่ไม่เคยเห็น</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Point 1</li>
-<li>Point 2</li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/creditrisk/blob/main/modifySampling.ipynb">GitHub: Modify sampling</a></li>
 </ul>
-<p><em>All data in this article is synthetic.</em></p>
 
 
 </section>
