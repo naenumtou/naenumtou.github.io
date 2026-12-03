@@ -493,14 +493,14 @@ window.Quarto = {
 <p>วิธีที่ง่ายที่สุดคือ Plot Fitted value บนแกน X และ Residual บนแกน Y แล้วดูว่าความกว้างของการกระจายเปลี่ยนไปตาม Fitted value หรือไม่</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="residual-patterns.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="residual-patterns.webp" class="img-fluid figure-img" alt="กราฟ 3 ช่องจากข้อมูลจำลอง แสดง Residual ที่กระจายกว้างขึ้นเป็นรูปกรวย แคบลง และกว้างเท่ากันตลอดตาม Fitted value"></p>
 <figcaption>Residual patterns</figcaption>
 </figure>
 </div>
 <p>ตัวอย่างที่พบบ่อย 2 รูปแรกเป็น Heteroscedasticity เพราะความกว้างของ Residual เปลี่ยนตาม Fitted value คือกว้างขึ้นเรื่อย ๆ (รูปกรวย) หรือแคบลงเรื่อย ๆ ส่วนรูปสุดท้ายเป็น Homoscedasticity เพราะ Residual กระจายกว้างเท่า ๆ กันตลอด</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="residual-fitted.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="residual-fitted.webp" class="img-fluid figure-img" alt="กราฟจุด Residual เทียบ Fitted value ที่จุดส่วนใหญ่กระจุกในช่วง −3.06 ถึง −2.88 จึงสรุปรูปแบบของ Variance จากกราฟได้ยาก"></p>
 <figcaption>Residual fitted</figcaption>
 </figure>
 </div>
@@ -511,7 +511,7 @@ window.Quarto = {
 <p>ถ้าเป็น Regression กับข้อมูล Time series อีกวิธีคือ Plot Residual ตามเวลา ถ้าขนาดของ Residual ในบางช่วงเวลาใหญ่กว่าช่วงอื่นอย่างชัดเจน อาจสันนิษฐานได้ว่า Variance ไม่คงที่</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="residual-time.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="residual-time.webp" class="img-fluid figure-img" alt="กราฟเส้น Residual รายเดือนปี 2014 ถึง 2018 ที่ช่วงปลายปี 2017 ถึง 2018 มีขนาดใหญ่กว่าช่วงอื่น"></p>
 <figcaption>Residual in time series</figcaption>
 </figure>
 </div>

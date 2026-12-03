@@ -457,7 +457,7 @@ window.Quarto = {
 <p>ข้อมูลที่ใช้ใน Blog ตอนนี้คือ Annual migration matrix ของ 7 Rating และ Default (D) ซึ่งเป็น Absorbing state</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="annual-migration-matrix.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="annual-migration-matrix.webp" class="img-fluid figure-img" alt="Annual migration matrix ขนาด 8×8 ตั้งแต่ rating AAA ถึง D ค่าบน diagonal อยู่ระหว่าง 62.15% ที่ C ถึง 91.50% ที่ AAA และ A การย้ายไป rating ข้างเคียงมีโอกาสสูงกว่าการย้ายไป rating ที่ห่างออกไป PD 1 ปีในคอลัมน์ D เพิ่มขึ้นตามความเสี่ยง จาก 0.01% ที่ AAA เป็น 0.18% ที่ BBB, 3.50% ที่ B และ 25.00% ที่ C แถว D เท่ากับ 100% เพราะเป็น absorbing state"></p>
 <figcaption>Annual migration matrix</figcaption>
 </figure>
 </div>
@@ -503,7 +503,7 @@ window.Quarto = {
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(q, index <span class="op">=</span> P.index, columns <span class="op">=</span> P.columns)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="unadjusted-generator.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="unadjusted-generator.webp" class="img-fluid figure-img" alt="Heatmap ของ unadjusted generator Q_e = Log(P) ขนาด 8×8 ค่าบน diagonal ติดลบทุกแถวยกเว้น D ตั้งแต่ −0.0892 ที่ AAA ถึง −0.4839 ที่ C intensity นอก diagonal ไม่ติดลบ ยกเว้นช่องจาก C ไป AAA ที่มีกรอบเน้นไว้ ซึ่งมีค่า −1.4e-05 และเป็นค่าลบเพียงช่องเดียวที่ต้องปรับ intensity นอก diagonal ที่สูงที่สุดคือจาก C ไป D เท่ากับ 0.3126 แถว D เป็นศูนย์ทั้งแถว"></p>
 <figcaption>Unadjusted generator</figcaption>
 </figure>
 </div>
@@ -661,7 +661,7 @@ window.Quarto = {
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="cumulative-pd-term-structure.webp" class="img-fluid figure-img"></p>
+<p><img loading="lazy" decoding="async" src="cumulative-pd-term-structure.webp" class="img-fluid figure-img" alt="กราฟเส้น cumulative PD บนแกน log scale ของ 7 rating ตั้งแต่ AAA ถึง C ช่วง horizon 1 เดือนถึง 3 ปี มีจุดกำกับที่ 1 เดือน, 1 ปี, 2 ปี, 2.5 ปี และ 3 ปี เส้นไม่ตัดกันเลย rating ที่แย่กว่าจึงมี PD สูงกว่าทุก horizon ที่ 1 เดือน PD อยู่ระหว่าง 0.0005% ที่ AAA ถึง 2.55% ที่ C และที่ 3 ปีเพิ่มเป็น 0.056% ที่ AAA และ 51.36% ที่ C"></p>
 <figcaption>Cumulative PD term structure</figcaption>
 </figure>
 </div>
