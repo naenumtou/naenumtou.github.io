@@ -625,3 +625,21 @@ div.sourceCode pre code > span { white-space: pre !important; }
   .recent .post-card.horizontal .read-badge { font-size: 10px; height: 20px; padding: 0 7px; right: 6px; bottom: 6px; }
   .recent .post-card.featured { margin-bottom: 8px; }
 }
+
+/* ---- Home hero: decorative activity grid (drawn by site.js) ----
+   Wide screens: text keeps the left ~60%, the grid sits in the free space on
+   the right. Narrower screens hide it so it never sits under the text. */
+:root { --act-0: #ebedf0; --act-1: #9be9a8; --act-2: #40c463; --act-3: #30a14e; --act-4: #216e39; }
+body.quarto-dark { --act-0: #1d2430; --act-1: #0e4429; --act-2: #006d32; --act-3: #26a641; --act-4: #39d353; }
+.hero { position: relative; }
+.hero > :not(.hero-grid) { position: relative; z-index: 1; }
+.hero-grid { display: none; }
+.hero-grid .a0 { fill: var(--act-0); } .hero-grid .a1 { fill: var(--act-1); } .hero-grid .a2 { fill: var(--act-2); }
+.hero-grid .a3 { fill: var(--act-3); } .hero-grid .a4 { fill: var(--act-4); }
+@media (min-width: 1200px) {
+  /* Top edge lines up with the eyebrow ("My notes ..."); faint, so text on top stays readable */
+  .hero-grid { display: block; position: absolute; right: 0; top: 96px; width: 42%; height: auto; z-index: 0; pointer-events: none; opacity: .5;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%); mask-image: linear-gradient(90deg, transparent 0%, #000 6%); }
+  body.quarto-dark .hero-grid { opacity: .6; }
+}
+

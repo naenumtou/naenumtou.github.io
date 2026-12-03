@@ -285,7 +285,55 @@
     });
   }
 
+  /* Home hero: a static, GitHub-style activity grid drawn behind the hero,
+     with the word RISK spelled in the darker squares. Decorative only (not
+     real data); a fixed seed keeps the same pattern on every visit. Colours
+     come from --act-0..4 in site.css, so the grid follows light / dark mode. */
+  function initHeroGrid() {
+    const hero = document.querySelector(".hero");
+    if (!hero || hero.querySelector(".hero-grid")) return;
+    let seed = 20261203;
+    const rand = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+    // 7-row pixel letters (1 = lit square), one week per column like GitHub.
+    const glyphs = {
+      R: ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+      I: ["111", "010", "010", "010", "010", "010", "111"],
+      S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+      K: ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+    };
+    const lead = 1, tail = 1, days = 7, cell = 22, gap = 5, step = cell + gap;
+    const on = new Set();
+    let col = lead;
+    "RISK".split("").forEach((ch, i) => {
+      const g = glyphs[ch];
+      g.forEach((row, d) => row.split("").forEach((v, x) => { if (v === "1") on.add(`${col + x},${d}`); }));
+      col += g[0].length + (i < 3 ? 1 : 0);
+    });
+    const weeks = col + tail;
+    let rects = "";
+    for (let w = 0; w < weeks; w++) {
+      for (let d = 0; d < days; d++) {
+        const r = rand();
+        const lv = on.has(`${w},${d}`) ? (r > 0.15 ? 4 : 3) : (r > 0.96 ? 1 : 0);
+        rects += `<rect class="a${lv}" x="${w * step}" y="${d * step}" width="${cell}" height="${cell}" rx="4"/>`;
+      }
+    }
+    const svg = `<svg class="hero-grid" aria-hidden="true" viewBox="0 0 ${weeks * step - gap} ${days * step - gap}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    hero.insertAdjacentHTML("afterbegin", svg);
+    // Line the grid's top edge up with the eyebrow text ("My notes ...").
+    const eyebrow = hero.querySelector(".eyebrow");
+    if (eyebrow) {
+      const place = () => {
+        const top = eyebrow.getBoundingClientRect().top - hero.getBoundingClientRect().top;
+        hero.querySelector(".hero-grid").style.top = `${Math.round(top)}px`;
+      };
+      place();
+      if (document.fonts) document.fonts.ready.then(place);
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initHeroGrid();
     initTableScroll();
     drawCovers(document);
     initDrawer();
