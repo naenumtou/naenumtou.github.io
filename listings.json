@@ -1,6 +1,6 @@
 [
   {
-    "listing": "/blog.html",
+    "listing": "/index.html",
     "items": [
       "/posts/normality-test/index.html",
       "/posts/ead-hybrid-loan/index.html",
@@ -9,7 +9,7 @@
     ]
   },
   {
-    "listing": "/index.html",
+    "listing": "/blog.html",
     "items": [
       "/posts/normality-test/index.html",
       "/posts/ead-hybrid-loan/index.html",
