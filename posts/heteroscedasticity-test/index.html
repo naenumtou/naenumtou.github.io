@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="description" content="Residual vs Fitted, Breusch-Pagan, White และ Goldfeld-Quandt">
 
-<title>Article title – Credit Risk Diary</title>
+<title>การทดสอบ Heteroscedasticity ใน Linear regression model ด้วย Python – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -156,13 +156,12 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=98d16642">
 <link rel="stylesheet" href="../../assets/site.css?v=39096108">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:title" content="การทดสอบ Heteroscedasticity ใน Linear regression model ด้วย Python – Credit Risk Diary">
+<meta property="og:description" content="Residual vs Fitted, Breusch-Pagan, White และ Goldfeld-Quandt">
+<meta property="og:image" content="https://naenumtou.github.io/posts/heteroscedasticity-test/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="1152">
+<meta property="og:image:width" content="2048">
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -406,7 +405,10 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#homoscedasticity" id="toc-homoscedasticity" class="nav-link" data-scroll-target="#homoscedasticity">Homoscedasticity</a></li>
+  <li><a href="#model" id="toc-model" class="nav-link" data-scroll-target="#model">Model</a></li>
+  <li><a href="#the-problem" id="toc-the-problem" class="nav-link" data-scroll-target="#the-problem">The problem</a></li>
   <li><a href="#the-model-in-one-picture" id="toc-the-model-in-one-picture" class="nav-link" data-scroll-target="#the-model-in-one-picture">The model in one picture</a></li>
   <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
   <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
@@ -425,18 +427,18 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>Statistic</b><span data-read-time="">Article</span></span>
+    <h1 class="title">การทดสอบ Heteroscedasticity ใน Linear regression model ด้วย Python</h1>
+    <p class="lead">Residual vs Fitted, Breusch-Pagan, White และ Goldfeld-Quandt</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">5 Dec 2026</p>
       </div>
     </div>
   </div>
-  <div class="article-cover-wrap"><div class="article-cover cover" data-cover="lines" data-tone="blue"></div></div>
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
@@ -563,6 +565,51 @@ Newey and West (1987) proposed the estimator.[^1]
 
 =====================================================================
 -->
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>กราฟใช้ดู Heteroscedasticity ได้แค่เบื้องต้น การสรุปผลต้องใช้ Statistical test ที่ Assumption ตรงกับ Residual เพราะบาง Test ต้องการ Normal residual ซึ่งอาจให้ผลต่างกัน</p>
+</div>
+</div>
+<p>Blog ตอนนี้ยังอยู่ในเรื่อง Linear regression model assumption ต่อจากตอน Normality test โดยครั้งนี้เป็นการทดสอบ Heteroscedasticity ซึ่งเป็นหนึ่งใน Assumption ที่ทำให้ OLS estimator เป็น BLUE (Best Linear Unbiased Estimator)</p>
+</section>
+<section id="homoscedasticity" class="level2">
+<h2 class="anchored" data-anchor-id="homoscedasticity">Homoscedasticity</h2>
+<p>Linear regression model ต้องเป็น Homoscedasticity หมายความว่า Variance ของ Residual (Error) ต้องคงที่ (Constant) ในทุกระดับของตัวแปรอิสระ (X)</p>
+<p><span class="math display">\[
+\text{Var}(\varepsilon_i \mid X) = \sigma^2
+\]</span></p>
+<p>ในทางกลับกัน ถ้า Variance ไม่คงที่แต่เปลี่ยนไปตามค่าของ X จะเรียกว่า Heteroscedasticity</p>
+<p><span class="math display">\[
+\text{Var}(\varepsilon_i \mid X) = \sigma_i^2 = f(X_i)
+\]</span></p>
+<p>เมื่อโมเดลเป็น Heteroscedasticity ค่า Coefficient ที่ได้จาก OLS ยังเป็น Unbiased อยู่ ไม่ใช่ค่าที่ Efficient ที่สุด และที่สำคัญคือ Standard error แบบปกติจะคำนวณผิด ทำให้ t-test และ p-value ของ Coefficient เชื่อถือไม่ได้ ดังนั้นตัวแปรที่ดูเหมือน Significant ที่ α อาจไม่ Significant จริง</p>
+</section>
+<section id="model" class="level2">
+<h2 class="anchored" data-anchor-id="model">Model</h2>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Forward-looking model
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง Normality ได้</p>
+</div>
+</div>
+</section>
 <section id="the-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
 <p>What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?</p>
@@ -650,9 +697,7 @@ Newey and West (1987) proposed the estimator.[^1]
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
 <li>Point 1</li>
-<li>Point 2</li>
 </ul>
-<p><em>All data in this article is synthetic.</em></p>
 
 
 </section>
