@@ -1,22 +1,20 @@
 [
   {
-    "listing": "/index.html",
-    "items": [
-      "/posts/normality-test/index.html",
-      "/posts/ead-hybrid-loan/index.html",
-      "/posts/credit-scoring-evaluation-metrics/index.html",
-      "/posts/newey-west-hac/index.html",
-      "/posts/2026-11-pd-calibration/index.html"
-    ]
-  },
-  {
     "listing": "/blog.html",
     "items": [
       "/posts/normality-test/index.html",
       "/posts/ead-hybrid-loan/index.html",
       "/posts/credit-scoring-evaluation-metrics/index.html",
-      "/posts/newey-west-hac/index.html",
-      "/posts/2026-11-pd-calibration/index.html"
+      "/posts/newey-west-hac/index.html"
+    ]
+  },
+  {
+    "listing": "/index.html",
+    "items": [
+      "/posts/normality-test/index.html",
+      "/posts/ead-hybrid-loan/index.html",
+      "/posts/credit-scoring-evaluation-metrics/index.html",
+      "/posts/newey-west-hac/index.html"
     ]
   }
 ]

@@ -116,10 +116,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<meta name="mermaid-theme" content="neutral">
-<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=650c72e3">
 <meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
 <meta name="quarto:status" content="draft">
@@ -408,11 +404,9 @@ window.Quarto = {
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
   <li><a href="#homoscedasticity" id="toc-homoscedasticity" class="nav-link" data-scroll-target="#homoscedasticity">Homoscedasticity</a></li>
   <li><a href="#model" id="toc-model" class="nav-link" data-scroll-target="#model">Model</a></li>
-  <li><a href="#the-problem" id="toc-the-problem" class="nav-link" data-scroll-target="#the-problem">The problem</a></li>
-  <li><a href="#the-model-in-one-picture" id="toc-the-model-in-one-picture" class="nav-link" data-scroll-target="#the-model-in-one-picture">The model in one picture</a></li>
-  <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
-  <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#graphical-method" id="toc-graphical-method" class="nav-link" data-scroll-target="#graphical-method">Graphical method</a></li>
+  <li><a href="#statistical-method" id="toc-statistical-method" class="nav-link" data-scroll-target="#statistical-method">Statistical method</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
@@ -442,129 +436,6 @@ window.Quarto = {
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -580,7 +451,7 @@ Newey and West (1987) proposed the estimator.[^1]
 <p>กราฟใช้ดู Heteroscedasticity ได้แค่เบื้องต้น การสรุปผลต้องใช้ Statistical test ที่ Assumption ตรงกับ Residual เพราะบาง Test ต้องการ Normal residual ซึ่งอาจให้ผลต่างกัน</p>
 </div>
 </div>
-<p>Blog ตอนนี้ยังอยู่ในเรื่อง Linear regression model assumption ต่อจากตอน Normality test โดยครั้งนี้เป็นการทดสอบ Heteroscedasticity ซึ่งเป็นหนึ่งใน Assumption ที่ทำให้ OLS estimator เป็น BLUE (Best Linear Unbiased Estimator)</p>
+<p>Blog ตอนนี้ยังอยู่ในเรื่อง Linear regression model assumption ต่อจากตอน <a href="https://naenumtou.github.io/posts/normality-test/">Normality test</a> โดยครั้งนี้เป็นการทดสอบ Heteroscedasticity ซึ่งเป็นหนึ่งใน Assumption ที่ทำให้ OLS estimator เป็น BLUE (Best Linear Unbiased Estimator)</p>
 </section>
 <section id="homoscedasticity" class="level2">
 <h2 class="anchored" data-anchor-id="homoscedasticity">Homoscedasticity</h2>
@@ -606,47 +477,120 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง Normality ได้</p>
+<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง <a href="https://naenumtou.github.io/posts/normality-test/">Normality</a> ได้ (Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code>)</p>
 </div>
 </div>
+<p>การทดสอบ Heteroscedasticity แบ่งได้เป็น 2 วิธีเหมือน <a href="https://naenumtou.github.io/posts/normality-test/">Normality test</a></p>
+<ul>
+<li><strong>Graphical method:</strong> ใช้กราฟดูการกระจายของ Residual ทำได้ง่าย แต่ขึ้นกับสายตาของแต่ละคน จึงเหมาะกับการดูข้อมูลเบื้องต้น ได้แก่ <strong>Residual vs Fitted</strong> และ <strong>Residual over time</strong></li>
+<li><strong>Statistical method:</strong> ใช้ Hypothesis testing ที่ให้ข้อสรุปชัดเจน ได้แก่ <strong>Breusch-Pagan, White</strong> และ <strong>Goldfeld-Quandt</strong></li>
+</ul>
 </section>
-<section id="the-problem" class="level2">
-<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?</p>
+<section id="graphical-method" class="level2">
+<h2 class="anchored" data-anchor-id="graphical-method">Graphical method</h2>
+<section id="residual-vs-fitted" class="level3">
+<h3 class="anchored" data-anchor-id="residual-vs-fitted">Residual vs Fitted</h3>
+<p>วิธีที่ง่ายที่สุดคือ Plot Fitted value บนแกน X และ Residual บนแกน Y แล้วดูว่าความกว้างของการกระจายเปลี่ยนไปตาม Fitted value หรือไม่</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="residual-patterns.webp" class="img-fluid figure-img"></p>
+<figcaption>Residual patterns</figcaption>
+</figure>
+</div>
+<p>ตัวอย่างที่พบบ่อย 2 รูปแรกเป็น Heteroscedasticity เพราะความกว้างของ Residual เปลี่ยนตาม Fitted value คือกว้างขึ้นเรื่อย ๆ (รูปกรวย) หรือแคบลงเรื่อย ๆ ส่วนรูปสุดท้ายเป็น Homoscedasticity เพราะ Residual กระจายกว้างเท่า ๆ กันตลอด</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="residual-fitted.webp" class="img-fluid figure-img"></p>
+<figcaption>Residual fitted</figcaption>
+</figure>
+</div>
+<p>สำหรับโมเดลตัวอย่าง Fitted value ส่วนใหญ่กระจุกอยู่ในช่วงแคบ ๆ ประมาณ −3.06 ถึง −2.88 และมีเพียงไม่กี่จุดที่อยู่ห่างออกไป จึงสรุปจากกราฟได้ยากว่า Variance คงที่หรือไม่</p>
 </section>
-<section id="the-model-in-one-picture" class="level2">
-<h2 class="anchored" data-anchor-id="the-model-in-one-picture">The model in one picture</h2>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart LR
-  A[Input data] --&gt; B[Step 1]
-  B --&gt; C[Step 2]
-  C --&gt; D[Output]
-</pre>
+<section id="residual-over-time" class="level3">
+<h3 class="anchored" data-anchor-id="residual-over-time">Residual over time</h3>
+<p>ถ้าเป็น Regression กับข้อมูล Time series อีกวิธีคือ Plot Residual ตามเวลา ถ้าขนาดของ Residual ในบางช่วงเวลาใหญ่กว่าช่วงอื่นอย่างชัดเจน อาจสันนิษฐานได้ว่า Variance ไม่คงที่</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="residual-time.webp" class="img-fluid figure-img"></p>
+<figcaption>Residual in time series</figcaption>
+</figure>
 </div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
+<p>กราฟนี้ก็ยังตอบได้ยาก Residual ช่วงปลายปี 2017 ถึง 2018 มีขนาดใหญ่กว่าช่วงอื่น แต่ก็ไม่ชัดพอจะสรุปได้ เมื่อ Graphical method สรุปผลไม่ได้ (ซึ่งเกิดขึ้นบ่อย) จึงต้องใช้ Statistical method</p>
 </section>
-<section id="key-logic" class="level2">
-<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<section id="first-idea-worth-understanding" class="level3">
-<h3 class="anchored" data-anchor-id="first-idea-worth-understanding">1. First idea worth understanding</h3>
-<p>Explain the reasoning. Use an equation only if it carries the idea:</p>
+</section>
+<section id="statistical-method" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-method">Statistical method</h2>
+<p>ปัญหาจากการตัดสินด้วยกราฟ คือ Human bias จึงแนะนำให้ใช้ Statistic test โดยวิธีการที่ยกตัวอย่างมาใช้ Hypothesis เดียวกันคือ</p>
+<ul>
+<li><strong>H0:</strong> Residual เป็น Homoscedasticity (Variance คงที่)</li>
+<li><strong>H1:</strong> Residual เป็น Heteroscedasticity</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-value &gt; 5% (α) คือสิ่งที่บอกว่า Model นี้เข้าเงื่อนไข Assumption residual homoscedasticity</p>
+</div>
+</div>
+<p>ที่ Significance level (α) 5% ถ้า p-value ≤ α ให้ Reject H0 คือ Residual เป็น Heteroscedasticity แต่ถ้า p-value &gt; α จะ Reject H0 ไม่ได้ คือสรุปว่า Residual เป็น Homoscedasticity</p>
+<section id="breusch-pagan" class="level3">
+<h3 class="anchored" data-anchor-id="breusch-pagan">Breusch-Pagan</h3>
+<p>Breusch-Pagan ใช้หลักการคือนำ Residual² ซึ่งเป็นตัวแทนของ Variance มาทำ Regression กับตัวแปรอธิบาย (เรียกว่า Auxiliary regression) ถ้าตัวแปรเหล่านั้นอธิบาย Residual² ได้มาก แปลว่า Variance เปลี่ยนไปตามตัวแปร ซึ่งก็คือ Heteroscedasticity โดย Statistic ที่ใช้คือ Lagrange Multiplier (LM)</p>
 <p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
+LM = n \times R^2_{aux} \sim \chi^2_{k}
 \]</span></p>
-</section>
-<section id="second-idea" class="level3">
-<h3 class="anchored" data-anchor-id="second-idea">2. Second idea</h3>
-</section>
-<section id="third-idea" class="level3">
-<h3 class="anchored" data-anchor-id="third-idea">3. Third idea</h3>
+<p>โดย <span class="math inline">\(n\)</span> คือจำนวน Observations, <span class="math inline">\(R^2_{aux}\)</span> คือ R² ของ Auxiliary regression และ <span class="math inline">\(k\)</span> คือจำนวนตัวแปรใน Auxiliary regression (ไม่นับ Intercept)</p>
+<p>Breusch-Pagan ทดสอบว่า Variance เป็น Linear function ของตัวแปรในโมเดลหรือไม่ โดยทำ Auxiliary regression ของ Residual² กับตัวแปรเดิมของโมเดล</p>
+<p><span class="math display">\[
+e_i^2 = \gamma_0 + \gamma_1 \text{GDP}_i + \gamma_2 \text{MPI}_i + v_i
+\]</span></p>
+<p>Breusch-Pagan มี 2 แบบที่ให้ผลต่างกันได้</p>
+<ul>
+<li><strong>Breusch-Pagan แบบดั้งเดิม:</strong> สมมติว่า Residual เป็น <strong>Normal distribution</strong> ซึ่งทำให้ <span class="math inline">\(\text{Var}(e^2) = 2\sigma^4\)</span> แล้วใช้ค่านี้คำนวณ LM</li>
+<li><strong>Koenker:</strong> ปรับเป็นแบบ Studentized คือใช้ <span class="math inline">\(\text{Var}(e^2)\)</span> ที่ประมาณจากข้อมูลจริงแทน จึงไม่ต้องการ Normal residual และได้ <span class="math inline">\(LM = n \times R^2_{aux}\)</span> ตรง ๆ</li>
+</ul>
+<p>ความสัมพันธ์ของทั้ง 2 แบบขึ้นกับ Kurtosis (<span class="math inline">\(\kappa\)</span>) ของ Residual</p>
+<p><span class="math display">\[
+LM_{BP} = LM_{Koenker} \times \frac{\kappa - 1}{2}
+\]</span></p>
+<p>ถ้า Residual เป็น Normal จริง (<span class="math inline">\(\kappa = 3\)</span>) ทั้ง 2 แบบจะได้ค่าเท่ากัน แต่ถ้า Residual มีปลายเส้นที่หนากว่า Normal (<span class="math inline">\(\kappa &gt; 3\)</span>) แบบดั้งเดิมจะได้ LM สูงเกินไป และ Reject H0 ง่ายกว่าที่ควร</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>ข้อควรระวัง
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>het_breuschpagan()</code> ของ Statsmodels ใช้แบบ Koenker เป็นค่า Default (<code>robust = True</code>) ถ้าต้องการแบบดั้งเดิมต้องกำหนด <code>robust = False</code></p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Breusch-Pagan test (Koenker, studentized)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>bpKoenker <span class="op">=</span> het_breuschpagan(result.resid, X, robust <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Return test statistic -&gt; bpKoenker[0]</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Return p-value -&gt; bpKoenker[1]</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Breusch-Pagan test (original)</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>bpClassic <span class="op">=</span> het_breuschpagan(result.resid, X, robust <span class="op">=</span> <span class="va">False</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Return test statistic -&gt; bpClassic[0]</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Return p-value -&gt; bpClassic[1]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Breusch-Pagan (Koenker) statistic: 4.1140
+Breusch-Pagan (Koenker) p-value: 0.1278
+Residuals are homoscedastic
+
+Breusch-Pagan (original) statistic: 6.9527
+Breusch-Pagan (original) p-value: 0.0309
+Residuals are heteroscedastic</code></pre>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -657,46 +601,251 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The one or two sentences a reader should keep.</p>
+<p>Residual ของโมเดลนี้มี Kurtosis 4.38 ทำให้ LM ของแบบดั้งเดิมสูงกว่าแบบ Koenker 1.69 เท่า (<span class="math inline">\((4.38 - 1) / 2 = 1.69\)</span>) จนข้อสรุปเปลี่ยนจาก Homoscedasticity เป็น Heteroscedasticity</p>
 </div>
 </div>
 </section>
-</section>
-<section id="pitfalls-a-validator-will-raise" class="level2">
-<h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
-<div class="callout callout-style-default callout-warning callout-titled">
+<section id="white" class="level3">
+<h3 class="anchored" data-anchor-id="white">White</h3>
+<p><strong>White test</strong> ยังคงใช้หลักการ Auxiliary regression แต่ไม่ได้สมมติว่า Variance เป็น Linear function ของตัวแปร แต่เพิ่มตัวแปรยกกำลังสองและ Interaction (Cross product) เข้าไปใน Auxiliary regression ด้วย จึงจับรูปแบบที่ไม่เป็นเส้นตรงได้ สำหรับโมเดลที่มี 2 ตัวแปร Auxiliary regression มีตัวแปรทั้งหมด 5 ตัว</p>
+<p><span class="math display">\[
+e_i^2 = \gamma_0 + \gamma_1 \text{GDP}_i + \gamma_2 \text{MPI}_i + \gamma_3 \text{GDP}_i^2 + \gamma_4 \text{MPI}_i^2 + \gamma_5 \text{GDP}_i \text{MPI}_i + v_i
+\]</span></p>
+<p><span class="math display">\[
+LM = n \times R^2_{aux} \sim \chi^2_{5}
+\]</span></p>
+<p>White test ใช้ LM แบบ <span class="math inline">\(n \times R^2\)</span> เหมือน Koenker จึงไม่ต้องการ Normal residual แต่เพราะครอบคลุมรูปแบบกว้างกว่า White test จึงไวต่อการระบุโมเดลผิด (Model misspecification) ด้วย เช่นลืมใส่ตัวแปรยกกำลังที่ควรมี</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># White test</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>white <span class="op">=</span> het_white(result.resid, X)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Return test statistic -&gt; white[0]</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Return p-value -&gt; white[1]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>White specification test</strong> Statsmodels มีอีกฟังก์ชันคือ <code>spec_white()</code> ซึ่งเป็น White test เหมือนกัน ใช้ตัวแปรชุดเดียวกันและได้ df = 5 เท่ากัน ต่างกันแค่การประมาณ Variance ของ Residual² ที่ใช้เป็นตัวหาร ให้ <span class="math inline">\(z_i\)</span> คือตัวแปรทั้ง 5 ตัวของ Observation ที่ <span class="math inline">\(i\)</span> ทั้งสองแบบเริ่มจากผลรวมเดียวกัน ทั้งสองแบบไม่ต้องการ Normal residual และให้ผลใกล้กันเมื่อข้อมูลมาก</p>
+<p><span class="math display">\[
+d = \sum_{i=1}^{n} z_i \left( e_i^2 - \bar{e^2} \right)
+\]</span></p>
+<ul>
+<li><strong><code>het_white()</code></strong> สมมติว่า Variance ของ Residual² คงที่ทั้งชุด จึงใช้ค่าเฉลี่ยค่าเดียวเป็นตัวหาร ซึ่งได้ผลเท่ากับ <span class="math inline">\(n \times R^2_{aux}\)</span></li>
+</ul>
+<p><span class="math display">\[
+LM = \frac{d^\top \left[ \sum_{i} (z_i - \bar{z})(z_i - \bar{z})^\top \right]^{-1} d}{\frac{1}{n} \sum_{i} \left( e_i^2 - \bar{e^2} \right)^2}
+\]</span></p>
+<ul>
+<li><strong><code>spec_white()</code></strong> ไม่สมมติข้อนี้ แต่ถ่วงน้ำหนักแต่ละ Observation ด้วย <span class="math inline">\((e_i^2 - \bar{e^2})^2\)</span> ของตัวเอง ซึ่งเป็นรูปแบบตามต้นฉบับของ White</li>
+</ul>
+<p><span class="math display">\[
+W = d^\top \left[ \sum_{i} (z_i - \bar{z})(z_i - \bar{z})^\top \left( e_i^2 - \bar{e^2} \right)^2 \right]^{-1} d \sim \chi^2_{5}
+\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># White specification test</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>specWhite <span class="op">=</span> spec_white(result.resid, X)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Return test statistic -&gt; specWhite[0]</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Return p-value -&gt; specWhite[1]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>White statistic: 6.9122
+White p-value: 0.2273
+Residuals are homoscedastic
+
+White (spec_white) statistic: 6.4371
+White (spec_white) p-value: 0.2660
+Residuals are homoscedastic</code></pre>
+<p><strong>White test แบบใช้ Fitted value</strong> จำนวนตัวแปรใน Auxiliary regression ของ White test จะเพิ่มขึ้นเร็วมากตามจำนวนตัวแปรในโมเดล เช่น โมเดล 5 ตัวแปร จะเป็น 20 ตัวใน Auxiliary regression ทำให้เสีย Degree of freedom มากเมื่อข้อมูลน้อย ทางเลือกคือใช้ Fitted value และ Fitted value² เป็นตัวแทนของตัวแปรทั้งหมด ซึ่งจะมีแค่ 2 ตัวเสมอ</p>
+<p><span class="math display">\[
+e_i^2 = \delta_0 + \delta_1 \hat{y}_i + \delta_2 \hat{y}_i^2 + v_i, \qquad LM = n \times R^2_{aux} \sim \chi^2_{2}
+\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define auxiliary regression LM test</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> auxiliaryTest(resid, Z):</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  aux <span class="op">=</span> sm.OLS(resid <span class="op">**</span> <span class="dv">2</span>, sm.add_constant(Z)).fit() <span class="co">#Regress squared residuals on Z</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  lm <span class="op">=</span> aux.nobs <span class="op">*</span> aux.rsquared <span class="co">#LM = n * R-squared</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  df <span class="op">=</span> Z.shape[<span class="dv">1</span>]</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> {<span class="st">"LM"</span>: lm, <span class="st">"LM p-value"</span>: chi2.sf(lm, df), <span class="st">"R-squared"</span>: aux.rsquared, <span class="st">"df"</span>: df}</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># White test using fitted values</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>ZFitted <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  {</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Fitted"</span>: result.fittedvalues,</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Fitted^2"</span>: result.fittedvalues <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>whiteFitted <span class="op">=</span> auxiliaryTest(result.resid, ZFitted)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Return test statistic -&gt; whiteFitted["LM"]</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Return p-value -&gt; whiteFitted["LM p-value"]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>White (fitted) statistic: 2.4665
+White (fitted) p-value: 0.2913
+Residuals are homoscedastic</code></pre>
+<div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Common pitfall
+<span class="screen-reader-only">Tip</span>TL;DR
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Describe the mistake and how to avoid it.</p>
+<p>ค่า Statistic เปลี่ยนไปจาก White test ปกติ แต่ข้อสรุปยังเหมือนเดิม</p>
 </div>
 </div>
-<ul>
-<li>Pitfall 1</li>
-<li>Pitfall 2</li>
-</ul>
 </section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="goldfeld-quandt" class="level3">
+<h3 class="anchored" data-anchor-id="goldfeld-quandt">Goldfeld-Quandt</h3>
+<p>Goldfeld-Quandt ใช้หลักการที่ต่างออกไป แต่ไปวัดที่ Graphical method ด้วยสถิติ คือเรียงข้อมูลตามตัวแปรที่สงสัยว่าทำให้ Variance เปลี่ยน แบ่งเป็น 2 กลุ่ม ทำ Regression แยกกัน แล้วเทียบ Variance ของ Residual ของ 2 กลุ่มด้วย F-test</p>
+<p><span class="math display">\[
+F = \frac{SSR_2 / (n_2 - k)}{SSR_1 / (n_1 - k)} \sim F_{n_2 - k, \; n_1 - k}
+\]</span></p>
+<p>โดย <span class="math inline">\(SSR\)</span> คือผลรวม Residual² ของแต่ละกลุ่ม และ <span class="math inline">\(k\)</span> คือจำนวน Parameters ของโมเดล (รวม Intercept) ถ้า Variance คงที่ ค่า F ควรใกล้ 1</p>
+<p>F-test นี้ให้ p-value ที่ถูกต้องเมื่อ Residual เป็น Normal distribution เท่านั้น ตัวอย่างนี้แบ่งข้อมูลครึ่งต่อครึ่ง (29 และ 30 เดือน) และใช้ Two-sided test เพราะไม่ได้กำหนดทิศทางไว้ก่อน โดยทดสอบ 3 แบบ คือเรียงตามเวลา (ลำดับเดิมของข้อมูล) เรียงตาม <code>GDP_C_lg12</code> และเรียงตาม <code>MPI_C_lg12</code></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define Goldfeld-Quandt test</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gqTest(y, X, sortBy <span class="op">=</span> <span class="va">None</span>):</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  idx <span class="op">=</span> <span class="va">None</span> <span class="cf">if</span> sortBy <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> X.columns.get_loc(sortBy) <span class="co">#None = keep time order</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  F, pValue, _ <span class="op">=</span> het_goldfeldquandt(y, X, idx <span class="op">=</span> idx, alternative <span class="op">=</span> <span class="st">'two-sided'</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> F, pValue</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>gqResults <span class="op">=</span> {}</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> sortBy <span class="kw">in</span> [<span class="va">None</span>, <span class="st">'GDP_C_lg12'</span>, <span class="st">'MPI_C_lg12'</span>]:</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  name <span class="op">=</span> <span class="ss">f"Goldfeld-Quandt (</span><span class="sc">{</span>sortBy <span class="kw">or</span> <span class="st">'Time'</span><span class="sc">}</span><span class="ss">)"</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  gqResults[name] <span class="op">=</span> gqTest(y, X, sortBy)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  testResult(name, <span class="op">*</span>gqResults[name])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Goldfeld-Quandt (Time) statistic: 2.1565
+Goldfeld-Quandt (Time) p-value: 0.0537
+Residuals are homoscedastic
+
+Goldfeld-Quandt (GDP_C_lg12) statistic: 4.1036
+Goldfeld-Quandt (GDP_C_lg12) p-value: 0.0006
+Residuals are heteroscedastic
+
+Goldfeld-Quandt (MPI_C_lg12) statistic: 5.5425
+Goldfeld-Quandt (MPI_C_lg12) p-value: 0.0000
+Residuals are heteroscedastic</code></pre>
+<p>เมื่อเรียงตามเวลา p-value 0.0537 เกือบถึงเกณฑ์ ซึ่งสอดคล้องกับกราฟ Residual over time ที่ Residual ช่วงหลังมีขนาดใหญ่กว่า ส่วนเมื่อเรียงตามตัวแปร Variance ของกลุ่มที่ค่าตัวแปรสูงมากกว่ากลุ่มที่ค่าต่ำประมาณ 4 ถึง 5.5 เท่า จึง Reject H0</p>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Test ที่ไม่ต้องการ Normal residual สรุปตรงกันว่าโมเดลนี้เป็น Homoscedasticity ส่วน Test ที่ต้องการ Normal residual Reject H0 เพราะ Residual มีปลายเส้นที่หนากว่า Normal</p>
+</div>
+</div>
+<p>แม้ว่า Graphical method ช่วยให้เห็นภาพเบื้องต้น แต่การสรุปผลต้องใช้ Statistical test และต้องเลือก Test ที่ Assumption ตรงกับข้อมูล ถ้า Residual ไม่ได้เป็น Normal ชัดเจน ควรใช้ Breusch-Pagan แบบ Koenker หรือ White test และต้องรู้ด้วยว่า Library ที่ใช้คำนวณแบบไหน</p>
+<table class="caption-top table">
+<caption>ผลการทดสอบ Heteroscedasticity ของ Residual (α = 5%)</caption>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 18%">
+<col style="width: 20%">
+<col style="width: 9%">
+<col style="width: 7%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Variance เปลี่ยนตาม</th>
+<th>ต้องการ Normal residual</th>
+<th>Statistic</th>
+<th>p-value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Breusch-Pagan (Koenker)</td>
+<td>Linear ของ X</td>
+<td>ไม่ต้องการ</td>
+<td>4.1140</td>
+<td>0.1278</td>
+<td>Homoscedasticity</td>
+</tr>
+<tr class="even">
+<td>Breusch-Pagan (original)</td>
+<td>Linear ของ X</td>
+<td>ต้องการ</td>
+<td>6.9527</td>
+<td>0.0309</td>
+<td>Heteroscedasticity</td>
+</tr>
+<tr class="odd">
+<td>White</td>
+<td>X, X², Cross product</td>
+<td>ไม่ต้องการ</td>
+<td>6.9122</td>
+<td>0.2273</td>
+<td>Homoscedasticity</td>
+</tr>
+<tr class="even">
+<td>White (spec_white)</td>
+<td>X, X², Cross product</td>
+<td>ไม่ต้องการ</td>
+<td>6.4371</td>
+<td>0.2660</td>
+<td>Homoscedasticity</td>
+</tr>
+<tr class="odd">
+<td>White (fitted)</td>
+<td>Fitted, Fitted²</td>
+<td>ไม่ต้องการ</td>
+<td>2.4665</td>
+<td>0.2913</td>
+<td>Homoscedasticity</td>
+</tr>
+<tr class="even">
+<td>Goldfeld-Quandt (Time)</td>
+<td>2 กลุ่มตามเวลา</td>
+<td>ต้องการ</td>
+<td>2.1565</td>
+<td>0.0537</td>
+<td>Homoscedasticity</td>
+</tr>
+<tr class="odd">
+<td>Goldfeld-Quandt (GDP_C_lg12)</td>
+<td>2 กลุ่มตาม GDP</td>
+<td>ต้องการ</td>
+<td>4.1036</td>
+<td>0.0006</td>
+<td>Heteroscedasticity</td>
+</tr>
+<tr class="even">
+<td>Goldfeld-Quandt (MPI_C_lg12)</td>
+<td>2 กลุ่มตาม MPI</td>
+<td>ต้องการ</td>
+<td>5.5425</td>
+<td>0.0000</td>
+<td>Heteroscedasticity</td>
+</tr>
+</tbody>
+</table>
+<p>ผลแบ่งเป็น 2 กลุ่มตาม Assumption ของ Test</p>
+<ul>
+<li><strong>Test ที่ไม่ต้องการ Normal residual</strong> (Breusch-Pagan แบบ Koenker, White ทั้ง 3 แบบ) สรุปตรงกันว่าเป็น Homoscedasticity</li>
+<li><strong>Test ที่ต้องการ Normal residual</strong> (Breusch-Pagan แบบดั้งเดิม และ Goldfeld-Quandt) Reject H0 ทั้งหมด ยกเว้น Goldfeld-Quandt ที่เรียงตามเวลาซึ่งเกือบถึงเกณฑ์</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>สำหรับ Forward-looking model ใน IFRS 9 แนะนำให้ใช้วิธีที่ไม่ต้องการ Normal residual และควรแยก Test normality อีกครั้ง</p>
+</div>
+</div>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Point 1</li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/heteroTest.ipynb">GitHub: Residual heteroscedasticity tests</a></li>
 </ul>
 
 
