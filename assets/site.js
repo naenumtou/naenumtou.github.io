@@ -145,10 +145,12 @@
     const minutes = Math.max(1, Math.round(words / 230 + thaiChars / 1000));
     document.querySelectorAll("[data-read-time]:not([data-fixed])").forEach((el) => { el.textContent = `${minutes} min read`; });
 
-    // progress bar
+    // progress bar: runs along the bottom edge of the (always visible) header
     const bar = document.createElement("div");
     bar.className = "progress-bar-read";
-    document.body.appendChild(bar);
+    const header = document.getElementById("quarto-header");
+    if (header) { bar.classList.add("in-header"); header.appendChild(bar); }
+    else document.body.appendChild(bar);
     const onScroll = () => {
       const h = document.documentElement;
       const max = h.scrollHeight - h.clientHeight;
@@ -285,7 +287,25 @@
     });
   }
 
+  /* Blur-fade: cards and section headings fade in, un-blurring, as they
+     scroll into view. Items entering together are staggered slightly. */
+  function initBlurFade() {
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const items = document.querySelectorAll(
+      ".post-card, .project-card, .section-head, .related-grid > *, .page-head, .hero > *, .about-grid > *"
+    );
+    const io = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+        e.target.style.setProperty("--bf-delay", `${Math.min(i, 5) * 80}ms`);
+        e.target.classList.add("bf-in");
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    items.forEach((el) => { el.classList.add("bf"); io.observe(el); });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initBlurFade();
     initTableScroll();
     drawCovers(document);
     initDrawer();
