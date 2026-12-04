@@ -1,0 +1,3589 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss  xmlns:atom="http://www.w3.org/2005/Atom" 
+      xmlns:media="http://search.yahoo.com/mrss/" 
+      xmlns:content="http://purl.org/rss/1.0/modules/content/" 
+      xmlns:dc="http://purl.org/dc/elements/1.1/" 
+      version="2.0">
+<channel>
+<title>Credit Risk Diary</title>
+<link>https://naenumtou.github.io/blog.html</link>
+<atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
+<description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
+<generator>quarto-1.11.9</generator>
+<lastBuildDate>Fri, 04 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>A generator migration matrix for PD Model</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/generator-matrix/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Fractional power ของ Migration matrix เช่น <img src="https://latex.codecogs.com/png.latex?P%5E%7B2.5%7D"> ไม่รับประกันว่าจะเป็น Migration matrix ที่ถูกต้อง ทางออกคือหา Generator matrix ซึ่งให้คำนวณ PD ได้ทุก Horizon</p>
+</div>
+</div>
+<p>การหา Cumulative PD จาก Annual migration matrix ที่ Horizon เป็นจำนวนเต็มทำได้ตรงไปตรงมาด้วยการคูณ Matrix เช่น <img src="https://latex.codecogs.com/png.latex?P%5E2"> หรือ <img src="https://latex.codecogs.com/png.latex?P%5E3"> แล้วนำค่า Default rate เพื่อมาใช้คำนวณ ECL แต่ในการคำนวณ Lifetime ECL ของ IFRS 9 นั้น Horizon ที่ต้องใช้มักไม่ใช่จำนวนเต็ม ไม่ว่าจะเป็นสัญญาที่มี Remaining term 2.5 ปี หรือการคำนวณ ECL เป็นรายเดือนที่ต้องการ PD ที่ 1 เดือน นอกการจากปรับที่วิธีการ Amortization แล้ว ยังมีวิธีการปรับด้วย Model เอง เพื่อให้ค่า PD ตาม Horizon ที่ต้องการ</p>
+<p>ปัญหาคือ <img src="https://latex.codecogs.com/png.latex?P%5E%7B2.5%7D"> หรือ <img src="https://latex.codecogs.com/png.latex?P%5E%7B1/12%7D"> โดยทั่วไปไม่ใช่ Migration matrix ที่ถูกต้อง เพราะ Fractional power ของ Matrix อาจให้ค่าความน่าจะเป็นที่ติดลบ หรือแม้กระทั่งเป็นจำนวนเชิงซ้อน เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ปัญหานี้ด้วย Generator matrix</p>
+<p>ข้อมูลที่ใช้ใน Blog ตอนนี้คือ Annual migration matrix ของ 7 Rating และ Default (D) ซึ่งเป็น Absorbing state</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/generator-matrix/annual-migration-matrix.png" class="img-fluid figure-img" alt="Annual migration matrix ขนาด 8×8 ตั้งแต่ rating AAA ถึง D ค่าบน diagonal อยู่ระหว่าง 62.15% ที่ C ถึง 91.50% ที่ AAA และ A การย้ายไป rating ข้างเคียงมีโอกาสสูงกว่าการย้ายไป rating ที่ห่างออกไป PD 1 ปีในคอลัมน์ D เพิ่มขึ้นตามความเสี่ยง จาก 0.01% ที่ AAA เป็น 0.18% ที่ BBB, 3.50% ที่ B และ 25.00% ที่ C แถว D เท่ากับ 100% เพราะเป็น absorbing state"></p>
+<figcaption>Annual migration matrix</figcaption>
+</figure>
+</div>
+</section>
+<section id="key-logic" class="level2">
+<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
+<p>แนวคิดหลักคือการมอง Rating migration เป็น Continuous-time Markov chain แทนที่จะเป็น Chain ที่เปลี่ยนสถานะทีละปี ซึ่งในกรณีนี้สิ่งที่กำหนดการเปลี่ยน Rating คือ Generator matrix <img src="https://latex.codecogs.com/png.latex?Q"> ที่เก็บ Intensity ของการย้ายจาก Rating หนึ่งไปอีก Rating หนึ่งต่อหน่วยเวลา และ Migration matrix ที่ Horizon ใด ๆ คำนวณได้จาก</p>
+<p><img src="https://latex.codecogs.com/png.latex?P(t)%20=%20%5Cexp(tQ),%20%5Cqquad%20t%20%5Cge%200"></p>
+<p>โดย <img src="https://latex.codecogs.com/png.latex?%5Cexp(%5Ccdot)"> คือ Matrix exponential และ <img src="https://latex.codecogs.com/png.latex?t"> เป็นค่าใดก็ได้ ทั้ง <img src="https://latex.codecogs.com/png.latex?1/12"> หรือ <img src="https://latex.codecogs.com/png.latex?2.5"> ซึ่ง <img src="https://latex.codecogs.com/png.latex?P(t)"> จะเป็น Migration matrix ที่ถูกต้องเสมอ ถ้า <img src="https://latex.codecogs.com/png.latex?Q"> เป็น Generator ที่ Valid คือต้องมีึคุณสมบัติ</p>
+<ul>
+<li>Off-diagonal ต้องไม่ติดลบ (<img src="https://latex.codecogs.com/png.latex?q_%7Bij%7D%20%5Cge%200"> สำหรับ <img src="https://latex.codecogs.com/png.latex?i%20%5Cne%20j">) เพราะ Intensity ติดลบไม่มีความหมาย</li>
+<li>ผลรวมของแต่ละ Row ต้องเท่ากับศูนย์ (<img src="https://latex.codecogs.com/png.latex?%5Csum_j%20q_%7Bij%7D%20=%200">)</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>โจทย์จึงเปลี่ยนจาก “หา <img src="https://latex.codecogs.com/png.latex?P%5E%7B2.5%7D">” เป็น “หา <img src="https://latex.codecogs.com/png.latex?Q"> ที่ทำให้ <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q)%20=%20P">” ซึ่งเมื่อได้ <img src="https://latex.codecogs.com/png.latex?Q"> แล้ว PD ทุก Horizon จะมาจาก Model เดียวกัน</p>
+</div>
+</div>
+</section>
+<section id="log-series-generator" class="level2">
+<h2 class="anchored" data-anchor-id="log-series-generator">Log series generator</h2>
+<p>ถ้า <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q)%20=%20P"> แล้ว <img src="https://latex.codecogs.com/png.latex?Q%20=%20%5Cmathrm%7BLog%7D(P)"> แสดงว่าคำนวณได้จาก Log series</p>
+<p><img src="https://latex.codecogs.com/png.latex?Q_e%20=%20%5Csum_%7Bk%20%5Cge%201%7D%20%5Cfrac%7B(-1)%5E%7Bk+1%7D%20(P%20-%20I)%5Ek%7D%7Bk%7D"></p>
+<p>โดย <img src="https://latex.codecogs.com/png.latex?I"> คือ Identity matrix และ Series นี้จะ Converge เมื่อ <img src="https://latex.codecogs.com/png.latex?S%20=%20%5Cmax_%5Clambda%20%7C%5Clambda%20-%201%7C%5E2%20%3C%201"> สำหรับทุก Eigenvalue <img src="https://latex.codecogs.com/png.latex?%5Clambda"> ของ <img src="https://latex.codecogs.com/png.latex?P"> ซึ่งเงื่อนไขที่เช็กได้ง่ายกว่าคือ Diagonal ทุกตัว <img src="https://latex.codecogs.com/png.latex?p_%7Bii%7D%20%3E%200.5"> และ Rating matrix ส่วนใหญ่ผ่านเงื่อนไขนี้ เพราะลูกหนี้ส่วนใหญ่ยังคงอยู่ใน Rating เดิม</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> log_series_generator(P, tol <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1e-12</span>, max_terms <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1000</span>):</span>
+<span id="cb1-2">    n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> P.shape[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb1-3">    a <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> P.values <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> np.eye(n)</span>
+<span id="cb1-4">    power, q <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.eye(n), np.zeros((n, n))</span>
+<span id="cb1-5">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> k <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, max_terms <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>):</span>
+<span id="cb1-6">        power <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> power <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> a</span>
+<span id="cb1-7">        term <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ((<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> (k <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> power <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> k</span>
+<span id="cb1-8">        q <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+=</span> term</span>
+<span id="cb1-9">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>(np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(term)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> tol: <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Stop when the latest term is negligible</span></span>
+<span id="cb1-10">            <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">break</span></span>
+<span id="cb1-11">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.DataFrame(q, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> P.index, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> P.columns)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/generator-matrix/unadjusted-generator.png" class="img-fluid figure-img" alt="Heatmap ของ unadjusted generator Q_e = Log(P) ขนาด 8×8 ค่าบน diagonal ติดลบทุกแถวยกเว้น D ตั้งแต่ −0.0892 ที่ AAA ถึง −0.4839 ที่ C intensity นอก diagonal ไม่ติดลบ ยกเว้นช่องจาก C ไป AAA ที่มีกรอบเน้นไว้ ซึ่งมีค่า −1.4e-05 และเป็นค่าลบเพียงช่องเดียวที่ต้องปรับ intensity นอก diagonal ที่สูงที่สุดคือจาก C ไป D เท่ากับ 0.3126 แถว D เป็นศูนย์ทั้งแถว"></p>
+<figcaption>Unadjusted generator</figcaption>
+</figure>
+</div>
+<p>สำหรับข้อมูลตัวอย่าง Series converge ภายใน 28 Terms และ <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q_e)"> ให้ <img src="https://latex.codecogs.com/png.latex?P"> กลับมาแทบสมบูรณ์ด้วย L1 error ประมาณ <img src="https://latex.codecogs.com/png.latex?5.7%20%5Ctimes%2010%5E%7B-13%7D"> แต่ <img src="https://latex.codecogs.com/png.latex?Q_e"> มี Off-diagonal ติดลบหนึ่งตัว คือ Intensity จาก C ไป AAA ที่มีค่าประมาณ <img src="https://latex.codecogs.com/png.latex?-1.4%20%5Ctimes%2010%5E%7B-5%7D"> ซึ่งถ้านำ <img src="https://latex.codecogs.com/png.latex?Q_e"> ไปใช้ตรง ๆ ที่ <img src="https://latex.codecogs.com/png.latex?t"> เวลาสั้น ๆ เช่น 1 เดือน จะได้ความน่าจะเป็นที่ติดลบ</p>
+</section>
+<section id="diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="diagnostics">Diagnostics</h2>
+<p>ก่อนแก้ค่าติดลบ คำถามที่ต้องตอบคือปัญหานี้หลีกเลี่ยงได้หรือไม่ มีทฤษฎีบทสำหรับตรวจสอบไว้ 2 เรื่อง</p>
+<ul>
+<li><strong>Exact generator มีอยู่จริงหรือไม่?</strong> ตาม Theorem 3(c) ถ้า Rating <img src="https://latex.codecogs.com/png.latex?j"> ไปถึงได้จาก <img src="https://latex.codecogs.com/png.latex?i"> ผ่าน Rating อื่น แต่ <img src="https://latex.codecogs.com/png.latex?p_%7Bij%7D%20=%200"> จะไม่มี Valid generator ใดที่ให้ <img src="https://latex.codecogs.com/png.latex?P"> ได้แบบ Exact เหตุผลคือใน Continuous time ถ้า C ไป B ได้ และ B ไป A ได้ ไปเรื่อย ๆ จนถึง AAA แล้ว ใน 1 ปีก็ต้องมีโอกาสที่ C ไปถึง AAA แม้จะน้อยมาก แต่ข้อมูลบันทึก <img src="https://latex.codecogs.com/png.latex?p_%7B%5Ctext%7BC,AAA%7D%7D%20=%200"> ข้อมูลจึงขัดกับสมมติฐานของ Continuous-time chain เอง ซึ่งเป็นเรื่องปกติของ Empirical rating matrix เพราะ Migration ที่ไกลมาก ๆ แทบไม่เกิดขึ้นจริงและถูกบันทึกเป็นศูนย์</li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> เป็น Candidate เดียวหรือไม่?</strong> Matrix logarithm มีได้หลาย Branch ถ้ามี Branch อื่นที่ Valid การ Adjust <img src="https://latex.codecogs.com/png.latex?Q_e"> จะทำให้ Fit แย่ลงโดยไม่จำเป็น ตาม Theorem 4(c) ถ้า Eigenvalue ของ <img src="https://latex.codecogs.com/png.latex?P"> ต่างกันทั้งหมด และ <img src="https://latex.codecogs.com/png.latex?%5Cdet%20P%20%3E%20e%5E%7B-%5Cpi%7D"> แล้ว <img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> จะเป็น Candidate เดียว</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 33%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Result</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Log series converge (<img src="https://latex.codecogs.com/png.latex?S%20%3C%201">)</td>
+<td><img src="https://latex.codecogs.com/png.latex?S%20=%200.1695"></td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td><img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> is the only candidate (Thm 4c)</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cdet%20P%20=%200.2794%20%3E%20e%5E%7B-%5Cpi%7D%20=%200.0432"></td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Exact generator exists (Thm 3c)</td>
+<td><img src="https://latex.codecogs.com/png.latex?p_%7B%5Ctext%7BC,AAA%7D%7D%20=%200"> แต่ไปถึงได้</td>
+<td>Adjustment required</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Why diagnostics matter?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>เหตุผลที่ต้อง Adjust เพราะ Exact generator พิสูจน์ได้ว่าไม่มี และ <img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> ไม่มี Branch อื่นให้เลือก การ Adjust จึงไม่ใช่ทางลัด แต่เป็นทางเดียวที่มี ซึ่งเป็นคำอธิบายที่ Model validator ต้องการเห็น</p>
+</div>
+</div>
+</section>
+<section id="adjust-negative-intensities" class="level2">
+<h2 class="anchored" data-anchor-id="adjust-negative-intensities">Adjust negative intensities</h2>
+<p>หลักการคือตั้ง Off-diagonal ที่ติดลบให้เป็นศูนย์ แล้วชดเชยส่วนต่างเพื่อให้ผลรวมของ Row ยังเป็นศูนย์ สามารถทำได้ 2 แบบที่ต่างกันตรงที่นำส่วนชดเชยไปไว้ที่ใด</p>
+<ul>
+<li><strong>Eq. (2):</strong> นำส่วนชดเชยทั้งหมดไปไว้ที่ Diagonal ซึ่งทำได้ง่าย แต่ถ้าค่าติดลบมีขนาดใหญ่ ความน่าจะเป็นที่จะอยู่ใน Rating เดิมจะเปลี่ยนไปอย่างชัดเจน</li>
+<li><strong>Eq. (20) (Blog เลือกใช้วิธีนี้):</strong> กระจายส่วนชดเชยไปทุก Entry ใน Row ตามสัดส่วนของขนาด ค่าที่ใหญ่รับมาก ค่าที่เล็กรับน้อย โครงสร้างของ Row จึงยังคงเดิม สูตรของ Eq. (20) สำหรับ Row <img src="https://latex.codecogs.com/png.latex?i"> คือ</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?q_%7Bij%7D%20=%20q%5Ee_%7Bij%7D%20-%20%5Cfrac%7BB_i%20%5C,%20%7Cq%5Ee_%7Bij%7D%7C%7D%7BG_i%7D"></p>
+<p>โดย <img src="https://latex.codecogs.com/png.latex?G_i%20=%20%7Cq%5Ee_%7Bii%7D%7C%20+%20%5Csum_%7Bj%20%5Cne%20i%7D%20%5Cmax(q%5Ee_%7Bij%7D,%200)"> คือผลรวมขนาดของ Entry ที่ไม่ติดลบ และ <img src="https://latex.codecogs.com/png.latex?B_i%20=%20%5Csum_%7Bj%20%5Cne%20i%7D%20%5Cmax(-q%5Ee_%7Bij%7D,%200)"> คือผลรวมของค่าที่ติดลบ ส่วน Entry ที่ติดลบจะถูกตั้งเป็นศูนย์</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> adjust_generator_eq20(Q):</span>
+<span id="cb2-2">    q <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Q.values</span>
+<span id="cb2-3">    n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> q.shape[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb2-4">    off <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>np.eye(n, dtype <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">bool</span>)</span>
+<span id="cb2-5">    g <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(np.diag(q)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> np.where(off, np.maximum(q, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>), <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb2-6">    b <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.where(off, np.maximum(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>q, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>), <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb2-7">    ratio <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.divide(b, g, out <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.zeros(n), where <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> g <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb2-8">    adjusted <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> q <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> ratio[:, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(q)</span>
+<span id="cb2-9">    adjusted[off <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&amp;</span> (q <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb2-10">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.DataFrame(adjusted, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Q.index, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Q.columns)</span></code></pre></div></div>
+</section>
+<section id="pd-term-structure" class="level2">
+<h2 class="anchored" data-anchor-id="pd-term-structure">PD term structure</h2>
+<p>เมื่อได้ <img src="https://latex.codecogs.com/png.latex?Q"> ที่ Valid แล้ว Cumulative PD ที่ Horizon <img src="https://latex.codecogs.com/png.latex?t"> คือ Column ของ Default ใน <img src="https://latex.codecogs.com/png.latex?%5Cexp(tQ)"> ซึ่งคำนวณด้วย <code>scipy.linalg.expm</code> ที่แม่นยำทุก Horizon</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> cumulative_pd(Q, horizons):</span>
+<span id="cb3-2">    data <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {t: expm(t <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> Q.values)[:, <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> t <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> horizons} <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Default is the last state</span></span>
+<span id="cb3-3">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.DataFrame(data, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Q.index)</span>
+<span id="cb3-4"></span>
+<span id="cb3-5">cum_pd <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> cumulative_pd(Q, [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.0</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.0</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3.0</span>])</span></code></pre></div></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Rating</th>
+<th>1M</th>
+<th>1Y</th>
+<th>2Y</th>
+<th>2.5Y</th>
+<th>3Y</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AAA</td>
+<td>0.0005%</td>
+<td>0.0100%</td>
+<td>0.0283%</td>
+<td>0.0409%</td>
+<td>0.0557%</td>
+</tr>
+<tr class="even">
+<td>AA</td>
+<td>0.0007%</td>
+<td>0.0200%</td>
+<td>0.0646%</td>
+<td>0.0958%</td>
+<td>0.1326%</td>
+</tr>
+<tr class="odd">
+<td>A</td>
+<td>0.0037%</td>
+<td>0.0600%</td>
+<td>0.1577%</td>
+<td>0.2221%</td>
+<td>0.2973%</td>
+</tr>
+<tr class="even">
+<td>BBB</td>
+<td>0.0082%</td>
+<td>0.1800%</td>
+<td>0.5189%</td>
+<td>0.7410%</td>
+<td>0.9952%</td>
+</tr>
+<tr class="odd">
+<td>BB</td>
+<td>0.0420%</td>
+<td>0.8000%</td>
+<td>2.1460%</td>
+<td>2.9778%</td>
+<td>3.8936%</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>0.2185%</td>
+<td>3.5000%</td>
+<td>8.1429%</td>
+<td>10.6288%</td>
+<td>13.1381%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>2.5546%</td>
+<td>24.9996%</td>
+<td>40.9321%</td>
+<td>46.6768%</td>
+<td>51.3626%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/generator-matrix/cumulative-pd-term-structure.png" class="img-fluid figure-img" alt="กราฟเส้น cumulative PD บนแกน log scale ของ 7 rating ตั้งแต่ AAA ถึง C ช่วง horizon 1 เดือนถึง 3 ปี มีจุดกำกับที่ 1 เดือน, 1 ปี, 2 ปี, 2.5 ปี และ 3 ปี เส้นไม่ตัดกันเลย rating ที่แย่กว่าจึงมี PD สูงกว่าทุก horizon ที่ 1 เดือน PD อยู่ระหว่าง 0.0005% ที่ AAA ถึง 2.55% ที่ C และที่ 3 ปีเพิ่มเป็น 0.056% ที่ AAA และ 51.36% ที่ C"></p>
+<figcaption>Cumulative PD term structure</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span><img src="https://latex.codecogs.com/png.latex?%5Cexp(nQ)"> vs <img src="https://latex.codecogs.com/png.latex?P%5En">
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ในทางทฤษฎี <img src="https://latex.codecogs.com/png.latex?%5Cexp(nQ)%20=%20%5Cexp(Q)%5En"> เสมอ แต่เพราะ <img src="https://latex.codecogs.com/png.latex?Q"> ผ่านการ Adjust แล้ว <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q)"> จึงใกล้ <img src="https://latex.codecogs.com/png.latex?P"> แต่ไม่เท่ากันพอดี ส่วนต่างที่ 1–3 ปีอยู่ประมาณ <img src="https://latex.codecogs.com/png.latex?10%5E%7B-5%7D"> หรือ 0.001 Percentage point ซึ่งไม่มีนัยสำคัญต่อ ECL</p>
+</div>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>Generator matrix แก้ปัญหา PD ที่ Horizon ไม่ใช่จำนวนเต็มได้ภายใต้ Model เดียว โดยแลกกับ Fit ที่ปีจำนวนเต็มที่แตกต่างกันเพียงเล็กน้อย อาศัยหลักการ Time-homogeneous หมายความว่า Generator ตัวเดียวสมมติว่า Migration intensity คงที่ตลอดเวลา จึงเป็น Through-the-cycle term structure ที่ยังต้องปรับ Forward-looking เพิ่มเติมสำหรับ IFRS 9</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/generatorMatrix.ipynb">GitHub: Generator matrix</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>PD</category>
+  <guid>https://naenumtou.github.io/posts/generator-matrix/</guid>
+  <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/generator-matrix/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
+<item>
+  <title>การทดสอบ Normality ใน Linear regression model ด้วย Python</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/normality-test/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>กราฟใช้ดู Residual normality ได้แค่เบื้องต้น การสรุปผลต้องใช้ Statistical test ที่คำนวณ p-value โดยคำนึงว่า Mean และ SD ประมาณมาจากข้อมูลเอง</p>
+</div>
+</div>
+<p>หนึ่งใน Assumption ของ Linear regression model คือ Residual (Error) ต้องเป็น Normal distribution และ Linear regression เป็นโมเดลพื้นฐานที่ใช้บ่อยมากในงาน Credit risk และสายงานอื่น ๆ เพราะเรียบง่ายและให้ผลลัพธ์ค่อนข้างดีกับข้อมูลหลายประเภท ที่สำคัญสามารถอธิบายผลลัพธ์ในมุมของ Business ได้ดี</p>
+<p>สำหรับ IFRS 9 หลายที่ใช้ Linear regression ในส่วน Forward-looking model เพื่อ Forecast PD ในอนาคตจากความสัมพันธ์กับ Macroeconomic variables ก่อนนำโมเดลไปใช้งาน จึงต้องตรวจสอบ Model assumption ให้ครบถ้วนก่อน</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Forward-looking model
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>เนื้อหา Blog ตอนนี้ไม่ได้ Cover เรื่องนี้ เพราะมีรายละเอียดที่เยอะมาก เลยต้องแยกออกเป็นอีกตอน</p>
+</div>
+</div>
+</section>
+<section id="the-model" class="level2">
+<h2 class="anchored" data-anchor-id="the-model">The model</h2>
+<p>ตัวอย่างนี้ใช้ Multiple linear regression ระหว่าง Logit ODR กับ Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code> จากข้อมูลรายเดือนทั้งหมด 59 เดือน เพื่อนำ Residual ที่ได้จากโมเดลมาทดสอบ</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Linear regression model</span></span>
+<span id="cb1-2">y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> logit(odr[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ODR"</span>])</span>
+<span id="cb1-3">X <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.add_constant(mev[[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"GDP_C_lg12"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"MPI_C_lg12"</span>]])</span>
+<span id="cb1-4"></span>
+<span id="cb1-5">result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.OLS(y, X).fit()</span></code></pre></div></div>
+<p>การทดสอบ Residual normality แบ่งได้เป็น 2 วิธีหลัก ๆ คือ</p>
+<ul>
+<li><strong>Graphical method:</strong> ใช้กราฟตัดสินว่า Residual เป็น Normal distribution หรือไม่ ทำได้ง่าย แต่ขึ้นกับสายตาของแต่ละคน (Human judgement) จึงเหมาะกับการดูข้อมูลเบื้องต้น ยังไม่ควรใช้สรุปผล ได้แก่ <strong>Histogram, Box plot</strong> และ <strong>Q-Q plot</strong></li>
+<li><strong>Statistical method:</strong> ใช้ Hypothesis testing ที่มีทฤษฎีรองรับ ให้ผลลัพธ์เป็นสากลและลด Human bias จึงใช้สรุปผลได้ ได้แก่ <strong>Shapiro-Wilk, Anderson-Darling, Kolmogorov-Smirnov</strong> และ <strong>Cramér-von Mises</strong></li>
+</ul>
+</section>
+<section id="graphical-method" class="level2">
+<h2 class="anchored" data-anchor-id="graphical-method">Graphical method</h2>
+<section id="histogram" class="level3">
+<h3 class="anchored" data-anchor-id="histogram">Histogram</h3>
+<p>Histogram เป็นวิธีที่ตรงไปตรงมาที่สุด นำ Residual จาก <code>result.resid</code> มา Plot แล้วดูว่ารูปร่างเป็นระฆังคว่ำแบบ Normal distribution หรือไม่</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/normality-test/residual-histogram.png" class="img-fluid figure-img" alt="Histogram ของ Residual ที่มีรูปทรงใกล้ระฆังคว่ำและค่อนข้างสมมาตรรอบศูนย์"></p>
+<figcaption>Residual histogram</figcaption>
+</figure>
+</div>
+</section>
+<section id="box-plot" class="level3">
+<h3 class="anchored" data-anchor-id="box-plot">Box plot</h3>
+<p>Box plot ดูง่ายเช่นเดียวกัน แต่ต้องอ่านให้ถูก ข้อมูลที่เป็น Normal จะสมมาตร คือ Median อยู่กลาง Box ปลายหางทั้งสองข้างยาวใกล้กัน และไม่มี Outlier มากผิดปกติ</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/normality-test/residual-boxplot.png" class="img-fluid figure-img" alt="Box plot ของ Residual ที่ Median อยู่ใกล้ศูนย์ หนวดสองข้างยาวใกล้กัน และมี Outlier ไม่กี่จุด"></p>
+<figcaption>Residual Box plot</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>ข้อควรระวัง
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Residual ของ OLS ที่มี Intercept มี Mean เท่ากับ 0 เสมอ การเทียบ Mean กับ Median จึงเท่ากับดูว่า Median ใกล้ 0 หรือไม่ ซึ่งบอกได้แค่ความสมมาตร ไม่ได้ยืนยันว่าเป็น Normal</p>
+</div>
+</div>
+</section>
+<section id="q-q-plot-quantile-quantile-plot" class="level3">
+<h3 class="anchored" data-anchor-id="q-q-plot-quantile-quantile-plot">Q-Q plot: Quantile-Quantile plot</h3>
+<p>Q-Q plot เทียบ Quantile ของ Residual กับ Quantile ของ Normal distribution ถ้าจุดเกาะเส้นตรงได้ดี แปลว่า Residual “อาจจะ” เป็น Normal distribution</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/normality-test/residual-qqplot.png" class="img-fluid figure-img" alt="Q-Q plot ที่จุดของ Residual ส่วนใหญ่เกาะเส้นตรงของ Normal distribution และเบี่ยงเล็กน้อยที่ปลายทั้งสองข้าง"></p>
+<figcaption>Residual Q-Q plot</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="statistical-method" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-method">Statistical method</h2>
+<p>จากการ Plot ทั้ง 3 กราฟให้ข้อสรุปว่า Residual “อาจจะ” เป็น Normal ซึ่งคำว่า “อาจจะ” นี้คือ Human bias ที่ทำให้แต่ละคนสรุปต่างกันได้ การใช้ Statistical method จึงช่วยให้ได้ข้อสรุปเดียวกัน โดยทั้ง 4 Tests ใช้ Hypothesis ร่วมกันคือ</p>
+<ul>
+<li><strong>H0:</strong> Residual เป็น Normal distribution</li>
+<li><strong>H1:</strong> Residual ไม่เป็น Normal distribution</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-value &gt; 5% (α) คือสิ่งที่บอกว่า Model นี้เข้าเงื่อนไข Assumption residual normality</p>
+</div>
+</div>
+<p>ที่ Significance level (α) 5% ถ้า p-value ≤ α ให้ Reject H0 คือ Residual ไม่เป็น Normal แต่ถ้า p-value &gt; α จะ Reject H0 ไม่ได้ คือสรุปว่า Residual เป็น Normal</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Mean และ SD
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>สิ่งสำคัญที่ต้องรู้ก่อนคือ Mean และ SD ของ Normal distribution ที่ใช้ทดสอบไม่ได้รู้ล่วงหน้า แต่ประมาณมาจาก Residual เอง p-value ของแต่ละ Test จึงต้องคำนึงถึงการประมาณนี้ด้วย</p>
+</div>
+</div>
+<section id="shapiro-wilk" class="level3">
+<h3 class="anchored" data-anchor-id="shapiro-wilk">Shapiro-Wilk</h3>
+<p>Shapiro-Wilk วัดว่า Residual ที่เรียงจากน้อยไปมาก สัมพันธ์กับค่าที่ควรเป็นของ Normal distribution (Expected order statistics) มากแค่ไหน ซึ่งก็คือการวัดว่า Q-Q plot ตรงมากน้อยแค่ไหน ค่า W ยิ่งใกล้ 1 ยิ่งเป็น Normal</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AW%20=%20%5Cfrac%7B%5Cleft(%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20a_i%20%5C,%20x_%7B(i)%7D%20%5Cright)%5E2%7D%7B%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Cleft(%20x_i%20-%20%5Cbar%7Bx%7D%20%5Cright)%5E2%7D%0A"></p>
+<p>โดย <img src="https://latex.codecogs.com/png.latex?x_%7B(i)%7D"> คือ Residual ที่เรียงแล้วลำดับที่ <img src="https://latex.codecogs.com/png.latex?i"> และ <img src="https://latex.codecogs.com/png.latex?a_i"> คือค่าคงที่ที่คำนวณจาก Expected order statistics ของ Normal distribution</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Shapiro-Wilk</span></span>
+<span id="cb2-2">swTest <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> shapiro(result.resid)</span>
+<span id="cb2-3"></span>
+<span id="cb2-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return -&gt; [swTest.statistic, swTest.pvalue]</span></span></code></pre></div></div>
+<p>Shapiro-Wilk เป็น Test ที่มี Power สูงที่สุดโดยรวมสำหรับข้อมูลขนาดเล็กถึงปานกลาง SciPy รองรับข้อมูล 3 ถึง 5,000 Observations จึงเหมาะกับ Forward-looking model ที่เป็นข้อมูลรายเดือน ไม่มี Observations มากถึงขนาดที่ Test จะรับไม่ได้</p>
+</section>
+<section id="kolmogorov-smirnov" class="level3">
+<h3 class="anchored" data-anchor-id="kolmogorov-smirnov">Kolmogorov-Smirnov</h3>
+<p>Kolmogorov-Smirnov เป็น EDF test (Empirical distribution function) ที่เรียบง่ายที่สุด ใช้ระยะห่างที่มากที่สุดเพียงจุดเดียวระหว่าง Empirical CDF กับ CDF ของ Normal distribution จึงไวต่อความต่างช่วงกลางของการกระจาย แต่จับปัญหาที่ปลายเส้นได้ไม่ดี</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AD%20=%20%5Cmax_%7Bx%7D%20%5Cleft%7C%20F_n(x)%20-%20F(x)%20%5Cright%7C%0A"></p>
+</section>
+<section id="cramér-von-mises" class="level3">
+<h3 class="anchored" data-anchor-id="cramér-von-mises">Cramér-von Mises</h3>
+<p>Cramér-von Mises ใช้ระยะห่างของ CDF ทุกจุดมายกกำลังสองแล้วรวมกัน โดยให้น้ำหนักเท่ากันทั้งเส้น จึงใช้ข้อมูลทั้งชุด ต่างจาก Kolmogorov-Smirnov ที่ดูจุดเดียว และต่างจาก Anderson-Darling ที่ถ่วงน้ำหนักที่ปลายเส้น</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AW%5E2%20=%20%5Cfrac%7B1%7D%7B12n%7D%20+%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Cleft(%20F%5Cleft(%20x_%7B(i)%7D%20%5Cright)%20-%20%5Cfrac%7B2i%20-%201%7D%7B2n%7D%20%5Cright)%5E2%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Kolmogorov-Smirnov</span></span>
+<span id="cb3-2">ksTest <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> goodness_of_fit(</span>
+<span id="cb3-3">    norm,</span>
+<span id="cb3-4">    result.resid,</span>
+<span id="cb3-5">    statistic <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ks"</span>,</span>
+<span id="cb3-6">    n_mc_samples <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> N_SIMULATION,</span>
+<span id="cb3-7">    rng <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.random.default_rng(SEED)</span>
+<span id="cb3-8">)</span>
+<span id="cb3-9"></span>
+<span id="cb3-10"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return -&gt; [ksTest.statistic, ksTest.pvalue]</span></span>
+<span id="cb3-11"></span>
+<span id="cb3-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Cramér-von Mises</span></span>
+<span id="cb3-13">cvmTest <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> goodness_of_fit(</span>
+<span id="cb3-14">    norm,</span>
+<span id="cb3-15">    result.resid,</span>
+<span id="cb3-16">    statistic <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"cvm"</span>,</span>
+<span id="cb3-17">    n_mc_samples <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> N_SIMULATION,</span>
+<span id="cb3-18">    rng <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.random.default_rng(SEED)</span>
+<span id="cb3-19">)</span>
+<span id="cb3-20"></span>
+<span id="cb3-21"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return -&gt; [cvmTest.statistic, cvmTest.pvalue]</span></span></code></pre></div></div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>p-value ของ Kolmogorov-Smirnov และ Cramér-von Mises
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ถือว่ารู้ Mean และ SD ล่วงหน้า แต่ในกรณีนี้ประมาณมาจาก Residual เอง จึงต้องคำนวณ p-value ใหม่ด้วย Monte Carlo simulation</p>
+</div>
+</div>
+<p>เมื่อ Mean และ SD ประมาณจากข้อมูลเอง การกระจายของ Statistic ภายใต้ H0 ไม่มีสูตรตรง ๆ จึงต้องจำลองหาด้วยขั้นตอนนี้</p>
+<ol type="1">
+<li>ประมาณ Mean และ SD จาก Residual แล้วคำนวณ Statistic ของข้อมูลจริง</li>
+<li>สุ่มข้อมูล Normal ขนาดเท่ากัน (n = 59) จาก Mean และ SD ที่ประมาณได้</li>
+<li>ประมาณ Mean และ SD ใหม่จากข้อมูลที่สุ่ม แล้วคำนวณ Statistic แบบเดียวกับข้อ 1</li>
+<li>ทำข้อ 2–3 ซ้ำตามจำนวน <code>n_mc_samples</code> รอบ</li>
+<li>p-value คือสัดส่วนของรอบที่ได้ Statistic มากกว่าหรือเท่ากับข้อมูลจริง</li>
+</ol>
+<p><code>n_mc_samples</code> จึงกำหนดความแม่นยำของ p-value ความคลาดเคลื่อนประมาณ √(p(1 − p) / N) ที่ p ≈ 0.12 และ 10,000 รอบ คลาดเคลื่อนประมาณ ±0.003 ซึ่งเพียงพอสำหรับการตัดสินที่ α = 5% เว้นแต่ p-value จะใกล้ 0.05 มาก และต้องกำหนด <code>rng</code> ใช้ตั้ง Seed ให้รันซ้ำแล้วได้ p-value เท่าเดิม</p>
+</section>
+<section id="anderson-darling" class="level3">
+<h3 class="anchored" data-anchor-id="anderson-darling">Anderson-Darling</h3>
+<p>Anderson-Darling อยู่ในกลุ่ม EDF test ซึ่งวัดระยะห่างระหว่าง Cumulative distribution ของ Residual (Empirical CDF) กับ CDF ของ Normal distribution จุดเด่นคือถ่วงน้ำหนักที่ปลายเส้นของการกระจายมากกว่าตรงกลาง จึงไวต่อปัญหาที่ปลายเส้นมีการกระจายตัวหนาหรือบาง</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AA%5E2%20=%20-n%20-%20%5Cfrac%7B1%7D%7Bn%7D%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20(2i%20-%201)%20%5Cleft%5B%20%5Cln%20F%5Cleft(%20x_%7B(i)%7D%20%5Cright)%20+%20%5Cln%20%5Cleft(%201%20-%20F%5Cleft(%20x_%7B(n+1-i)%7D%20%5Cright)%20%5Cright)%20%5Cright%5D%0A"></p>
+<p>โดย <img src="https://latex.codecogs.com/png.latex?F"> คือ CDF ของ Normal distribution ที่ใช้ Mean และ SD ของ Residual</p>
+<p>การแปลง <img src="https://latex.codecogs.com/png.latex?A%5E2"> เป็น p-value ใช้วิธีของ D’Agostino and Stephens (1986) เริ่มจากปรับค่าสำหรับขนาดตัวอย่างเล็ก (Adjusted statistic)</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ปัจจุบันไม่ต้องเขียนสูตรนี้เอง เพราะ <code>normal_ad()</code> ของ Statsmodels ใช้วิธีเดียวกันและคืน p-value ให้เลย</p>
+</div>
+</div>
+<p><img src="https://latex.codecogs.com/png.latex?%0AA%5E%7B2*%7D%20=%20A%5E2%20%5Cleft(%201%20+%20%5Cfrac%7B0.75%7D%7Bn%7D%20+%20%5Cfrac%7B2.25%7D%7Bn%5E2%7D%20%5Cright)%0A"></p>
+<p>จากนั้นคำนวณ p-value ตามช่วงของ <img src="https://latex.codecogs.com/png.latex?A%5E%7B2*%7D"></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 68%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>เงื่อนไข</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><img src="https://latex.codecogs.com/png.latex?A%5E%7B2*%7D%20%5Cge%200.6"></td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cexp(1.2937%20-%205.709A%5E%7B2*%7D%20+%200.0186(A%5E%7B2*%7D)%5E2)"></td>
+</tr>
+<tr class="even">
+<td><img src="https://latex.codecogs.com/png.latex?0.34%20%3C%20A%5E%7B2*%7D%20%3C%200.6"></td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cexp(0.9177%20-%204.279A%5E%7B2*%7D%20-%201.38(A%5E%7B2*%7D)%5E2)"></td>
+</tr>
+<tr class="odd">
+<td><img src="https://latex.codecogs.com/png.latex?0.2%20%3C%20A%5E%7B2*%7D%20%5Cle%200.34"></td>
+<td><img src="https://latex.codecogs.com/png.latex?1%20-%20%5Cexp(-8.318%20+%2042.796A%5E%7B2*%7D%20-%2059.938(A%5E%7B2*%7D)%5E2)"></td>
+</tr>
+<tr class="even">
+<td><img src="https://latex.codecogs.com/png.latex?A%5E%7B2*%7D%20%5Cle%200.2"></td>
+<td><img src="https://latex.codecogs.com/png.latex?1%20-%20%5Cexp(-13.436%20+%20101.14A%5E%7B2*%7D%20-%20223.73(A%5E%7B2*%7D)%5E2)"></td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Anderson-Darling</span></span>
+<span id="cb4-2">adStatistic, adPvalueLib <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> normal_ad(result.resid)</span></code></pre></div></div>
+</section>
+</section>
+<section id="shapiro-wilk-vs-edf-tests" class="level2">
+<h2 class="anchored" data-anchor-id="shapiro-wilk-vs-edf-tests">Shapiro-Wilk vs EDF tests</h2>
+<p>ทั้ง 4 Tests แบ่งได้เป็น 2 กลุ่มตามหลักการ Shapiro-Wilk ดูจากความตรงของ Q-Q plot ส่วนอีก 3 Tests เป็น EDF test ที่เทียบ CDF โดยต่างกันแค่วิธีรวมระยะห่าง</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>การพิจารณา</th>
+<th>Shapiro-Wilk</th>
+<th>Kolmogorov-Smirnov</th>
+<th>Cramér-von Mises</th>
+<th>Anderson-Darling</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>หลักการ</td>
+<td>ความตรงของ Q-Q plot</td>
+<td>ระยะห่าง CDF สูงสุดจุดเดียว</td>
+<td>ระยะห่าง CDF² น้ำหนักเท่ากัน</td>
+<td>ระยะห่าง CDF² ถ่วงน้ำหนักหาง</td>
+</tr>
+<tr class="even">
+<td>ไวต่อ</td>
+<td>ความผิดปกติโดยรวม</td>
+<td>ช่วงกลาง</td>
+<td>ทั้งเส้นเท่ากัน</td>
+<td>ปลายเส้น</td>
+</tr>
+<tr class="odd">
+<td>ใช้กับ Distribution อื่น</td>
+<td>ไม่ได้</td>
+<td>ได้</td>
+<td>ได้</td>
+<td>ได้</td>
+</tr>
+<tr class="even">
+<td>Power โดยทั่วไป</td>
+<td>สูงสุด</td>
+<td>ต่ำสุด</td>
+<td>ปานกลาง</td>
+<td>สูง</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>กราฟอย่าง Histogram, Box plot และ Q-Q plot ช่วยให้เห็นภาพเบื้องต้น แต่การสรุปผลควรใช้ Statistical test ที่มีเกณฑ์ชัดเจน และต้องระวังเรื่อง p-value ที่ต้องคำนึงถึงการประมาณ Mean และ SD จากข้อมูลเอง และสำหรับ Residual ของ Forward-looking model ที่มีข้อมูลไม่มาก ใช้ Shapiro-Wilk เป็นหลักได้ และใช้ Anderson-Darling ยืนยันอีกครั้งเมื่อกังวลเรื่อง Outlier ที่ปลายเส้น</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Statistic</th>
+<th>p-value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shapiro-Wilk</td>
+<td>0.9680</td>
+<td>0.1219</td>
+<td>Normal</td>
+</tr>
+<tr class="even">
+<td>Anderson-Darling</td>
+<td>0.6105</td>
+<td>0.1074</td>
+<td>Normal</td>
+</tr>
+<tr class="odd">
+<td>Kolmogorov-Smirnov</td>
+<td>0.1026</td>
+<td>0.1226</td>
+<td>Normal</td>
+</tr>
+<tr class="even">
+<td>Cramér-von Mises</td>
+<td>0.0925</td>
+<td>0.1394</td>
+<td>Normal</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/normalityTest.ipynb">GitHub: Residual normality tests</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/posts/normality-test/</guid>
+  <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/normality-test/thumbnail.jpg" medium="image" type="image/jpeg" height="96" width="144"/>
+</item>
+<item>
+  <title>การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/ead-hybrid-loan/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>EAD ของ Hybrid loan ต้องคำนวณ Amortization ของแต่ละ Account โดยกำหนด Truncate ตาม Stage แล้วรวมขึ้นเป็น Limit level พร้อมวงเงินที่ยังเบิกเพิ่มได้คูณด้วย CCF</p>
+</div>
+</div>
+<p>เนื้อหาของ Blog ตอนนี้เป็นเรื่องการคำนวณยอดหนี้ ซึ่งเป็นส่วนประกอบหนึ่งในการตั้งสำรองของธนาคาร หรือที่เรียกว่า ECL (Expected Credit Loss) วิธีการทั้งหมดอ้างอิงจากมาตรฐานบัญชี IFRS 9 ซึ่งแตกต่างจากการคำนวณ Capital requirement ตามมาตรฐาน Basel</p>
+<p>ก่อนเข้าสู่การคำนวณ ขอเรียงลำดับตั้งแต่ลักษณะของ Product, การทำ Loan amortization แล้วค่อยเข้าสู่การคำนวณ EAD ตาม IFRS 9 ตอนนี้จึงค่อนข้างยาว เพราะมีรายละเอียดเยอะพอสมควร</p>
+</section>
+<section id="the-banks-product" class="level2">
+<h2 class="anchored" data-anchor-id="the-banks-product">The Bank’s product</h2>
+<p>Product สินเชื่อของธนาคารแบ่งออกเป็นภาพใหญ่ได้ 2 แบบ</p>
+<ul>
+<li><strong>Term loan:</strong> การให้กู้เงินก้อน โดยสัญญาระบุยอดผ่อนต่องวด ระยะเวลา และอัตราดอกเบี้ยไว้ชัดเจน เช่น สินเชื่อบ้าน สินเชื่อรถ สินเชื่อส่วนบุคคล</li>
+<li><strong>Revolving product:</strong> การให้กู้แบบหมุนเวียน ผู้กู้เบิกใช้วงเงินเมื่อไหร่ก็ได้ ไม่มีกำหนดระยะเวลาผ่อนชัดเจน และคิดดอกเบี้ยเฉพาะส่วนที่เบิกใช้ เช่น บัตรเครดิต บัตรกดเงินสด สินเชื่อ Top-up</li>
+</ul>
+<p>เดิมสินเชื่อ 2 ประเภทนี้แยกจากกันชัดเจน จนเมื่อธุรกิจกลุ่ม Nano-Finance เข้ามา เส้นแบ่งของทั้ง 2 Products จึงค่อย ๆ จางลง</p>
+</section>
+<section id="hybrid-loan" class="level2">
+<h2 class="anchored" data-anchor-id="hybrid-loan">Hybrid loan</h2>
+<p>เพื่อเข้าถึงลูกค้าได้ง่ายขึ้นและแข่งขันกับธนาคารรายใหญ่ได้ ธุรกิจ Nano-Finance จึงนิยมออก Hybrid loan ซึ่งรวมลักษณะของ Term loan และ Revolving product ไว้ในสินเชื่อเดียว</p>
+<p>Hybrid loan มี Limit amount (วงเงิน) ที่ใช้ร่วมกันได้ทุก Account ภายใต้วงเงินนั้น (Shared limit) หากเป็น Term loan ลูกหนี้ต้องกู้เงินทั้งก้อนในครั้งเดียว แต่ Hybrid loan ลูกหนี้ “ทยอย” เบิกใช้ได้ภายใต้วงเงินเหมือน Revolving product และเลือกได้เองว่าแต่ละครั้งที่เบิกจะเป็น Term loan หรือ Revolving product</p>
+<p>หลังจากเบิกแล้ว การจ่ายคืนเป็นไปตามประเภทของ Account นั้น Term loan จ่าย Installment ตามงวดที่กำหนด ส่วน Revolving product สามารถจ่ายแค่ Minimum payment ได้ ส่วนวงเงินที่ยังไม่ได้เบิกเรียกว่า Undrawn portion หรือ Available limit</p>
+<p>นอกจากนี้ เงินลูกหนี้จ่ายคืนจะกลับไปเติม Available limit ในเดือนถัดไป ทำให้ลูกหนี้มีวงเงินใช้จ่ายเพิ่มขึ้น โดยไม่่ต้องรอให้เต็ม Limit ความยืดหยุ่นนี้ช่วยให้ลูกค้าที่ต้องการเงินด่วนแต่ไม่ได้ต้องการวงเงินก้อนใหญ่เข้าถึงสินเชื่อได้ง่ายขึ้น แต่ก็ทำให้ความเสี่ยงด้าน Credit สูงขึ้นตามไปด้วย</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/available-limit.png" class="img-fluid figure-img" alt="กราฟแท่งซ้อนวงเงิน 100 แสดงยอดคงค้างของ Term loan และ Revolving กับ Available limit ก่อนและหลังวันที่รายงาน"></p>
+<figcaption>Available limit after reporting date</figcaption>
+</figure>
+</div>
+</section>
+<section id="amortization" class="level2">
+<h2 class="anchored" data-anchor-id="amortization">Amortization</h2>
+<p>Loan amortization หรือการตัดจำหน่าย คือการทยอยชำระคืนเงินกู้ทั้งเงินต้นและดอกเบี้ย โดยธนาคารรับรู้ดอกเบี้ยก่อน ส่วนที่เหลือจึงนำไปหักเงินต้น ในกรณีปกติ Installment หาได้จากสูตร PMT จากยอดหนี้ อัตราดอกเบี้ย และระยะเวลาผ่อนที่เหลือ เมื่อถึงงวดสุดท้ายยอดหนี้จะลดลงเหลือ 0 พอดี</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/loan-amortization.png" class="img-fluid figure-img" alt="กราฟแท่งเงินผ่อนรายเดือนคู่กับเส้นยอดคงค้างที่ลดลงจนเป็นศูนย์ตามตาราง Amortization ของสินเชื่อ"></p>
+<figcaption>Loan amortization</figcaption>
+</figure>
+</div>
+</section>
+<section id="truncation" class="level2">
+<h2 class="anchored" data-anchor-id="truncation">Truncation</h2>
+<p>หลายกรณี Loan amortization ไม่เป็นไปตาม Schedule ในสัญญา เช่น Term loan ที่ผิดนัดชำระและไม่ได้จ่ายงวดที่ค้างคืน 1 งวด จะทำให้วันสิ้นสุดสัญญาต้องเลื่อนออกไป 1 งวด หรือมากกว่าในกรณีที่ผิดนัดชำระมากกว่า 1 งวด</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Minimum payment
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>การจ่ายขั้นต่ำเป็นสิ่งที่ต้องระวัง เพราะทำให้เงินต้นลดลงช้ามาก และอาจต้องจ่ายยอดคงเหลือก้อนใหญ่ตอนครบกำหนด</p>
+</div>
+</div>
+<p>แต่ Hybrid loan มีวันหมดอายุวงเงิน (Limit maturity) เข้ามาเกี่ยวข้อง เป็นวันที่ต้องเคลียร์หนี้ให้จบ ไม่สามารถเลื่อนออกไปได้ เมื่อเกิดการผิดนัดชำระ แต่เลื่อน Maturity date ออกไปไม่ได้ ยอดหนี้ที่เหลือทั้งหมดต้องจ่ายในงวดสุดท้าย การ Amortization แบบนี้เรียกว่า Truncate หรือ Truncation แต่ระยะหลังมีการนำ Minimum payment ที่เคยใช้เฉพาะในการใช้จ่ายของบัตรเครดิต มาใช้กับการจ่ายเงินคือของ Product ประเภทนี้ ทำให้ความซับซ้อนในการคำนวณเพิ่มขึ้น</p>
+<p>แต่ Blog ตอนนี้กำหนดให้ Lifetime ของทุก Account สิ้นสุดที่ Maturity ตามสัญญา เพื่อให้เห็นผลของการ Truncate ได้ชัดเจน ซึ่งหากอ้างอิงตามมาตรฐานแล้ว อาจยาวกว่าอายุตามสัญญา ดังนั้นก่อนนำไปใช้งานจริง ควรพิสูจน์ก่อนว่า Maturity ตามสัญญาสะท้อนช่วงเวลาที่มีความเสี่ยงจริงของ Portfolio</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ในทางปฏิบัติ IFRS 9 (ย่อหน้า 5.5.20 และ B5.5.39–B5.5.40) กำหนดให้สินเชื่อที่มีวงเงินแบบ Revolving ซึ่งรวมถึงส่วน Revolving ของ Hybrid loan ใช้ช่วงเวลาที่ธนาคารยังมี Credit risk exposure จริง โดยดูจากพฤติกรรมในอดีตและการบริหารความเสี่ยงของธนาคาร (Behavioural life)</p>
+</div>
+</div>
+</section>
+<section id="dataset" class="level2">
+<h2 class="anchored" data-anchor-id="dataset">Dataset</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ข้อมูล Mock-up 25 Accounts ภายใต้ 5 Limits เพื่อให้มีหลายเตัวอยย่างำหรับอธิบายผลลัพธ์</p>
+</div>
+</div>
+<p>ตัวอย่างข้อมูล</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 9%">
+<col style="width: 8%">
+<col style="width: 9%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 12%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Limit ID</th>
+<th>Account ID</th>
+<th>Loan type</th>
+<th>Limit</th>
+<th>Outstanding</th>
+<th>Installment</th>
+<th>EIR</th>
+<th>Stage</th>
+<th>Limit maturity</th>
+<th>Account maturity</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>999999999999941</td>
+<td>611267004</td>
+<td>TL</td>
+<td>574,225.24</td>
+<td>167,028.16</td>
+<td>10,443.93</td>
+<td>6.58%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2024-01-31</td>
+</tr>
+<tr class="even">
+<td>999999999999941</td>
+<td>611267005</td>
+<td>RP</td>
+<td>574,225.24</td>
+<td>83,661.58</td>
+<td>—</td>
+<td>9.06%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2025-12-31</td>
+</tr>
+<tr class="odd">
+<td>999999999999941</td>
+<td>611267006</td>
+<td>RP</td>
+<td>574,225.24</td>
+<td>18,832.65</td>
+<td>—</td>
+<td>7.34%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2025-06-30</td>
+</tr>
+<tr class="even">
+<td>999999999999941</td>
+<td>611267007</td>
+<td>TL</td>
+<td>574,225.24</td>
+<td>56,400.00</td>
+<td>3,460.97</td>
+<td>5.23%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2023-12-31</td>
+</tr>
+<tr class="odd">
+<td>999999999999941</td>
+<td>611267008</td>
+<td>TL</td>
+<td>574,225.24</td>
+<td>24,890.00</td>
+<td>1,346.45</td>
+<td>5.26%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2023-08-31</td>
+</tr>
+</tbody>
+</table>
+<p>ข้อมูลที่จำเป็นสำหรับการคำนวณ EAD ของ Hybrid loan ณ 1 Reporting date มีดังนี้</p>
+<ul>
+<li><strong>Limit ID:</strong> Key ID หลักที่คุมวงเงินทั้งหมด แต่อาจมีการแยกโมเดลตามลักษณะของบัญชี</li>
+<li><strong>Account ID:</strong> Accounts ทั้งหมดที่เปิดอยู่ภายใต้ Limit นั้น ทั้ง Term loan หรือ Revolving product ที่ Share limit ร่วมกันได้</li>
+<li><strong>Loan type:</strong> TL (Term loan) หรือ RP (Revolving product) เพราะวิธีคำนวณต่างกัน</li>
+<li><strong>Limit:</strong> วงเงินทั้งหมดที่ใช้ได้เท่ากันทุก Accounts</li>
+<li><strong>Outstanding:</strong> ยอดหนี้ของ Account นั้น ๆ ที่เบิกออกมาจาก Limit</li>
+<li><strong>Installment:</strong> ยอดจ่ายต่องวด Revolving product ไม่มี Schedule การจ่ายที่ชัดเจน ในกรณีที่ใช้หลักการของ Minimum payment มักกำหนดเป็นจำนวนเงิน (ขั้นต่ำ) หรือเป็น % ของ Outstanding</li>
+<li><strong>EIR:</strong> อัตราดอกเบี้ยที่คิดบน Outstanding</li>
+<li><strong>Stage:</strong> Stage ตาม IFRS 9 ซึ่งกำหนดระยะเวลาความเสี่ยงที่ต้อง Amortize</li>
+<li><strong>Limit maturity:</strong> วันสิ้นสุดสัญญาของ Limit</li>
+<li><strong>Account maturity:</strong> วันสิ้นสุดสัญญาของ Account ซึ่งเกิดก่อน Limit maturity ได้ แต่เกิดหลังไม่ได้</li>
+</ul>
+</section>
+<section id="amortization-function" class="level2">
+<h2 class="anchored" data-anchor-id="amortization-function">Amortization function</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>การคำนวณ ECL ต้อง Amortize ไปจนจบอายุสัญญานับจาก Reporting date จึงต้องหาอายุสัญญาที่เหลือ (Remaining term) ในทางปฏิบัติควรต้องคำนวณ Amortization เป็นรายเดือน เนื่องจากการจ่ายเงินคืนคิดแบบรายเดือน</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Model paramters
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ถึงแม้ว่าโมเดล เช่น PD มีการคิดแบบรายปี (12 เดือน) แต่ไม่ได้เกี่ยวข้องกับ Amortization ที่ต้องคิดรายปี ไม่ใช่ Concept เดียวกัน แต่มีวิธีการทำให้อยู่ใน Basis เดียวกันได้</p>
+</div>
+</div>
+<p>เริ่มจาก Function หา Outstanding ของเดือนถัดไป (Next balance) โดยนำ Outstanding บวกดอกเบี้ยที่เกิดบน Outstanding แล้วลบด้วย Installment ที่จ่ายเข้ามา จึงเป็นการรับรู้ดอกเบี้ยก่อนแล้วค่อยลดเงินต้น</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BBalance%7D_%7Bt+1%7D%20=%20%5Ctext%7BBalance%7D_t%20%5Ctimes%20%5Cleft(%201%20+%20%5Cfrac%7B%5Ctext%7BEIR%7D%7D%7B12%7D%20%5Cright)%20-%20%5Ctext%7BInstallment%7D_t%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define next balance function</span></span>
+<span id="cb1-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> balances(rate, payment, os):</span>
+<span id="cb1-3">  interestAmount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> os <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> rate <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span></span>
+<span id="cb1-4">  nextBalance <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> os <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> interestAmount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> payment</span>
+<span id="cb1-5">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> nextBalance</span></code></pre></div></div>
+<p>จากนั้นใช้ <code>balances()</code> เขียนเป็น Amortization function <code>AMT()</code> ที่คำนวณแบบ Truncate และแยกตาม Stage</p>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define amortization function</span></span>
+<span id="cb2-2">MIN_PAYMENT_AMOUNT <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">200</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Minimum payment of revolving product at least 200</span></span>
+<span id="cb2-3">MIN_PAYMENT_RATE <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.02</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Minimum payment of revolving product at 2% of outstanding</span></span>
+<span id="cb2-4"></span>
+<span id="cb2-5"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> minimumPayment(os, rate <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> MIN_PAYMENT_RATE, amount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> MIN_PAYMENT_AMOUNT):</span>
+<span id="cb2-6">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>(amount, rate <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> os)</span>
+<span id="cb2-7"></span>
+<span id="cb2-8"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> AMT(inputData, stage, tenor):</span>
+<span id="cb2-9">  rate, amount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> inputData[[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'EIR'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>]].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb2-10">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> inputData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'LoanType'</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'RP'</span>:</span>
+<span id="cb2-11">    minRate <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> inputData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'MinPaymentRate'</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>] <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'MinPaymentRate'</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> inputData <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> MIN_PAYMENT_RATE</span>
+<span id="cb2-12">    getPayment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">lambda</span> os: minimumPayment(os, minRate)</span>
+<span id="cb2-13">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span>:</span>
+<span id="cb2-14">    installment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> inputData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Installment'</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb2-15">    getPayment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">lambda</span> os: installment</span>
+<span id="cb2-16">  payment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> getPayment(amount)</span>
+<span id="cb2-17"></span>
+<span id="cb2-18">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Outstanding less than payment: reporting date is the last month</span></span>
+<span id="cb2-19">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> amount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> payment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>:</span>
+<span id="cb2-20">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> inputData.assign(Installment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> payment, DiscountTime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb2-21"></span>
+<span id="cb2-22">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Amortization horizon: stage 1 for 12 months, stage 2 for remaining life</span></span>
+<span id="cb2-23">  horizon <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> stage <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">and</span> tenor <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> tenor</span>
+<span id="cb2-24">  amortization <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [amount] <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Outstanding at reporting date</span></span>
+<span id="cb2-25">  payments <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [payment]</span>
+<span id="cb2-26">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> _ <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(horizon <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>):</span>
+<span id="cb2-27">    amount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> balances(rate, payment, amount)</span>
+<span id="cb2-28">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> amount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>:</span>
+<span id="cb2-29">      <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">break</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Loan is closed before horizon</span></span>
+<span id="cb2-30">    payment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> getPayment(amount)</span>
+<span id="cb2-31">    amortization.append(amount)</span>
+<span id="cb2-32">    payments.append(payment)</span>
+<span id="cb2-33"></span>
+<span id="cb2-34">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Last payment closes outstanding when loan is closed or reaches maturity</span></span>
+<span id="cb2-35">  newPayment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.array(payments)</span>
+<span id="cb2-36">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(amortization) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> horizon <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">or</span> horizon <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> tenor:</span>
+<span id="cb2-37">    newPayment[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> amortization[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]</span>
+<span id="cb2-38"></span>
+<span id="cb2-39">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># To DataFrame</span></span>
+<span id="cb2-40">  scheduleTable <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> inputData.loc[inputData.index.repeat(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(amortization))].reset_index(drop <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span>
+<span id="cb2-41">  scheduleTable[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> amortization</span>
+<span id="cb2-42">  scheduleTable[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Installment'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> newPayment</span>
+<span id="cb2-43">  scheduleTable[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'DiscountTime'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.arange(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(amortization) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb2-44">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> scheduleTable</span></code></pre></div></div>
+</details>
+<ul>
+<li><strong>Stage 1:</strong> คำนวณ ECL 12 เดือน ถ้า Remaining term มากกว่า 12 เดือน ให้ Amortize แค่ 12 เดือน แต่ถ้า Remaining term ไม่เกิน 12 เดือน ให้ Amortize ตาม Remaining term และงวดสุดท้ายต้องจ่ายยอดหนี้ที่เหลือทั้งหมด (Truncate)</li>
+<li><strong>Stage 2:</strong> คำนวณ ECL ตลอดอายุสัญญา (Lifetime) จึง Amortize ไปจนครบ Remaining term และงวดสุดท้ายต้องจ่ายยอดหนี้ที่เหลือทั้งหมด</li>
+<li><strong>Stage 3:</strong> ถือเป็น Credit-impaired asset แล้ว ไม่ต้อง Amortize ใช้ยอดหนี้ที่ Reporting date ได้เลย จึงไม่ได้ผ่าน <code>AMT()</code></li>
+</ul>
+<p>ทุก Stage มีเงื่อนไขร่วมกัน 2 ข้อ</p>
+<ul>
+<li>ถ้า Outstanding ที่ Reporting date น้อยกว่า Installment แปลว่าเดือนนี้เป็นเดือนสุดท้ายของ Account จึงไม่ต้อง Amortize</li>
+<li>ถ้ายอดหนี้หมดก่อนครบช่วงเวลาที่ต้อง Amortize ให้หยุดทันที และงวดสุดท้ายเท่ากับยอดหนี้ที่เหลือ</li>
+</ul>
+<p>Outstanding ที่ Reporting date นับเป็นเดือนแรกแล้ว (Month-end report) Loop จึงวนอีก <code>horizon - 1</code> รอบ ผลลัพธ์เก็บเป็น Long table ที่ Outstanding ลดลงตามเดือนที่เพิ่มขึ้น พร้อม Installment ของแต่ละเดือน</p>
+</section>
+<section id="example-term-loan-cases" class="level2">
+<h2 class="anchored" data-anchor-id="example-term-loan-cases">Example term loan cases</h2>
+<section id="case-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-1">Case 1</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/term-loan-case-1.png" class="img-fluid figure-img" alt="ตาราง Amortization ของ Term loan ใน Stage 1 ที่มีอายุคงเหลือ 13 เดือนแต่ตัดที่ 12 เดือน"></p>
+<figcaption>Stage 1 ที่มี Remaining term 13 เดือน จึง Amortize 12 เดือนเท่านั้น</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-2" class="level3">
+<h3 class="anchored" data-anchor-id="case-2">Case 2</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/term-loan-case-2.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 1 อายุคงเหลือ 8 เดือน ซึ่งงวดสุดท้ายสูงกว่างวดอื่น"></p>
+<figcaption>Stage 1 ที่มี Remaining term 8 เดือน จึง Amortize แค่ 8 เดือน แม้อยู่ Stage 1 ก็ไม่ต้องครบ 12 เดือน เพราะอายุสัญญาสั้นกว่า เดือนที่ 8 ต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด Installment เดือนสุดท้ายจึงสูงขึ้น</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-3" class="level3">
+<h3 class="anchored" data-anchor-id="case-3">Case 3</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/term-loan-case-3.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 1 ที่ปิดบัญชีก่อนกำหนด เหลือ 4 งวด งวดสุดท้ายเท่ากับยอดคงค้างทั้งหมด"></p>
+<figcaption>Stage 1 ที่มี Remaining term 21 เดือน แต่ Account ปิดได้ก่อน จึง Amortize ตามจริง 4 เดือน และ Installment เดือนสุดท้ายเท่ากับยอดหนี้ที่เหลือ</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-4" class="level3">
+<h3 class="anchored" data-anchor-id="case-4">Case 4</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/term-loan-case-4.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 1 อายุคงเหลือพอดี 12 เดือน งวดสุดท้ายรวมเงินต้นและดอกเบี้ยที่เหลือทั้งหมด"></p>
+<figcaption>Stage 1 ที่มี Remaining term 12 เดือนพอดี จึง Amortize 12 เดือน ถ้าจบสัญญาภายใน 12 เดือนไม่ได้ Installment งวดสุดท้ายต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด (คล้าย Case 2)</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-5" class="level3">
+<h3 class="anchored" data-anchor-id="case-5">Case 5</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/term-loan-case-5.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 2 อายุคงเหลือ 43 เดือน ผ่อนตลอดอายุสัญญาหรือจนปิดบัญชี"></p>
+<figcaption>Stage 2 ที่มี Remaining term 43 เดือน จึง Amortize ไปจนถึง Lifetime แต่ถ้าปิดได้ก่อน ให้ Amortize ตามจริง</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="example-revolving-product-cases" class="level2">
+<h2 class="anchored" data-anchor-id="example-revolving-product-cases">Example revolving product cases</h2>
+<p>Revolving product ไม่มี Installment ที่ชัดเจน แต่ต้องจ่ายขั้นต่ำ (Minimum payment) ทุกเดือน กำหนดให้จ่ายขั้นต่ำ 2% ของยอดหนี้ ณ เดือนนั้น หรือ 200</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BMinimum%20payment%7D_t%20=%20%5Cmax%20%5Cleft(%20200,%5C%202%5C%25%20%5Ctimes%20%5Ctext%7BOutstanding%7D_t%20%5Cright)%0A"></p>
+<p>Minimum payment จึงคำนวณใหม่ทุกเดือนและลดลงตามยอดหนี้ Installment ของ Revolving product จึงไม่เท่ากันทุกเดือนเหมือน Term loan และเมื่อยอดหนี้ต่ำกว่า 10,000 บาท ขั้นต่ำ 200 บาทจะเริ่มมีผลแทน 2%</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>การจ่ายขั้นต่ำ
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ความน่ากลัวของการจ่ายขั้นต่ำ จะทำให้โดยดอกเบี้ยเยอะกว่าที่ควรจะเป็น แสดงให้ดูในตัวอย่าง</p>
+</div>
+</div>
+<section id="case-1-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-1-1">Case 1</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/revolving-case-1.png" class="img-fluid figure-img" alt="Amortization ของ Revolving ใน Stage 1 อายุคงเหลือ 36 เดือนแต่ตัดที่ 12 เดือน จ่ายขั้นต่ำทุกเดือน"></p>
+<figcaption>Stage 1 ที่มี Remaining term 36 เดือน จึง Amortize 12 เดือนเท่านั้น</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-2-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-2-1">Case 2</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/revolving-case-2.png" class="img-fluid figure-img" alt="Amortization ของ Revolving ใน Stage 2 อายุคงเหลือ 3 เดือน งวดสุดท้ายจ่ายยอดคงค้างที่เหลือทั้งหมด"></p>
+<figcaption>Stage 2 ที่มี Remaining term 3 เดือน จึง Amortize ตาม Remaining term และถ้าจบสัญญาภายใน 3 เดือนไม่ได้ Installment งวดสุดท้ายต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-3-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-3-1">Case 3</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/revolving-case-3.png" class="img-fluid figure-img" alt="Amortization ของ Revolving ใน Stage 2 อายุคงเหลือ 39 เดือน จ่ายขั้นต่ำจนครบอายุแล้วปิดยอดที่เหลือในงวดสุดท้าย"></p>
+<figcaption>Stage 2 ที่มี Remaining term 39 เดือน จึง Amortize ไปจนถึง Lifetime และถ้าจบสัญญาภายใน 39 เดือนไม่ได้ Installment งวดสุดท้ายต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-4-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-4-1">Case 4</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/revolving-case-4.png" class="img-fluid figure-img" alt="Amortization ของบัญชีเดียวกับ Case 3 แต่ใช้อัตราจ่ายขั้นต่ำสูงขึ้น ทำให้ยอดที่เหลือในงวดสุดท้ายน้อยลงมาก"></p>
+<figcaption>Account เดียวกับ Case 3 แต่เปลี่ยน Minimum payment เป็นค่าที่มากกว่าระหว่าง 200 บาท กับ 5% ของยอดหนี้ ยอดหนี้ลดลงเร็วกว่า Case 3 แต่ยังจ่ายไม่หมดภายใน 39 เดือน งวดสุดท้ายจึงต้องจ่ายยอดที่เหลือทั้งหมด ซึ่งน้อยกว่า Case 3 มาก (15,906 บาท เทียบกับ 51,490 บาท)</figcaption>
+</figure>
+</div>
+<p>ความน่ากลัวของการจ่ายขั้นต่ำของฝั่งลูกหนี้ คือการโดนเงินต้นพร้อมดอกเบี้ยเยอะมาก เมื่อจบอายุสัญญา และความน่ากลัวนี้สะท้อนไปยังฝั่งธนาคาร คือเมื่อลูกหนี้โดนจัดชั้นเป็น Stage 2 ธนาคารอาจโดนสำรองที่สูงและนานมากของลูกหนี้กลุ่มนี้</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Behavioural life
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ตัวอย่างทั้งหมดเป็นการ Assume ว่าลูกหนี้ต้องจ่ายจบในวันครบอายุสัญญา แต่หากมีการใช้ Behavioural life การจ่ายเงินทั้งหมดจะยาวนานกว่านี้มาก</p>
+</div>
+</div>
+</section>
+</section>
+<section id="ead-exposure-at-default" class="level2">
+<h2 class="anchored" data-anchor-id="ead-exposure-at-default">EAD: Exposure At Default</h2>
+<p>ต่อมาคือการคำนวณ EAD ของ Hybrid loan ซึ่งต้องทำเพิ่มจาก Amortization รายบัญชี เพราะวงเงินแชร์ข้าม Accounts ได้ และมีผลต่อโอกาสเบิกเพิ่มของทั้ง Limit</p>
+<p>ตัวอย่างเช่น 1 Limit มี 3 Accounts แชร์วงเงินร่วมกันทั้งหมด 100 บาท ยอดหนี้ 25, 25 และ 10 บาท จึงเหลือวงเงินให้ใช้ได้อีก 40 บาท ผ่านไป 1 เดือน ทั้ง 3 Accounts จ่ายเงินต้นคืนมา 3, 3 และ 6 บาท ยอดหนี้ลดลงเหลือ 22, 22 และ 4 บาท วงเงินที่ใช้ได้จึงเพิ่มเป็น 52 บาท</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BAvailable%20limit%7D_t%20=%20%5Cmax%20%5Cleft(%20%5Ctext%7BLimit%7D%20-%20%5Csum_%7Ba%7D%20%5Ctext%7BOutstanding%7D_%7Ba,t%7D,%5C%200%20%5Cright)%0A"></p>
+<section id="ccf-credit-conversion-factor" class="level3">
+<h3 class="anchored" data-anchor-id="ccf-credit-conversion-factor">CCF: Credit Conversion Factor</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>CCF Model มีวิธีการทำที่หลากหลาย ซึ่งยังไม่ได้ Cover ใน Blog ตอนนี้</p>
+</div>
+</div>
+<p>ทำไมต้องรวมวงเงินที่ยังไม่ได้เบิกเข้าไปด้วย คำตอบอยู่ที่ Credit risk เมื่อลูกหนี้ยังเบิกเงินเพิ่มได้ ความเสี่ยงก็เพิ่มขึ้นตาม IFRS 9 จึงต้องครอบคลุมเงินที่ลูกหนี้ยังไม่ได้ใช้แต่มีโอกาสใช้ด้วย CCF คือการประมาณว่าลูกหนี้มีโอกาสเบิกวงเงินที่เหลือเพิ่มเป็นสัดส่วนเท่าไหร่ก่อนผิดนัดชำระ EAD ของแต่ละเดือนจึงเป็น</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BEAD%7D_t%20=%20%5Csum_%7Ba%7D%20%5Ctext%7BOutstanding%7D_%7Ba,t%7D%20+%20%5Ctext%7BCCF%7D%20%5Ctimes%20%5Ctext%7BAvailable%20limit%7D_t%0A"></p>
+<p>การรวมวงเงินที่ยังเบิกได้เข้าไปจึงสะท้อนความเสี่ยงจริงได้ดีที่สุด และป้องกันการตั้งสำรองต่ำเกินไป (Underestimate)</p>
+</section>
+<section id="calculation" class="level3">
+<h3 class="anchored" data-anchor-id="calculation">Calculation</h3>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1">OUTPUT_COLUMNS <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [</span>
+<span id="cb3-2">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AsOfDate'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'LimitID'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Limit'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Stage'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'DiscountTime'</span>,</span>
+<span id="cb3-3">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Installment'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'EIR'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AvailableLimit'</span></span>
+<span id="cb3-4">]</span>
+<span id="cb3-5"></span>
+<span id="cb3-6"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> limitSchedule(loanData):</span>
+<span id="cb3-7">  stage <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>(loanData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Stage'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>()) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Limit stage follows the worst account</span></span>
+<span id="cb3-8">  keys <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AsOfDate'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'LimitID'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Limit'</span>]</span>
+<span id="cb3-9">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Revolving product: minimum payment at reporting date</span></span>
+<span id="cb3-10">  loanData <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> loanData.assign(</span>
+<span id="cb3-11">      Installment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.where(</span>
+<span id="cb3-12">          loanData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'LoanType'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'RP'</span>,</span>
+<span id="cb3-13">          np.maximum(MIN_PAYMENT_AMOUNT, MIN_PAYMENT_RATE <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> loanData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>]),</span>
+<span id="cb3-14">          loanData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Installment'</span>]</span>
+<span id="cb3-15">      )</span>
+<span id="cb3-16">  )</span>
+<span id="cb3-17"></span>
+<span id="cb3-18">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> stage <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>:</span>
+<span id="cb3-19">    schedule <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> loanData.groupby(keys, as_index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)[[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Installment'</span>]].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb3-20">    schedule[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'DiscountTime'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb3-21">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span>:</span>
+<span id="cb3-22">    accountSchedule <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.concat(</span>
+<span id="cb3-23">        [AMT(account, stage, account[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AccountTenor'</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>])</span>
+<span id="cb3-24">         <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> _, account <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> loanData.groupby(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AccountID'</span>, sort <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)],</span>
+<span id="cb3-25">        ignore_index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span></span>
+<span id="cb3-26">    )</span>
+<span id="cb3-27">    schedule <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> accountSchedule.groupby(</span>
+<span id="cb3-28">        keys <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'DiscountTime'</span>],</span>
+<span id="cb3-29">        as_index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span></span>
+<span id="cb3-30">    )[[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Installment'</span>]].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb3-31"></span>
+<span id="cb3-32">  schedule[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Stage'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> stage</span>
+<span id="cb3-33">  schedule[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'EIR'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.average(loanData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'EIR'</span>], weights <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> loanData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>]) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Weighted EIR</span></span>
+<span id="cb3-34">  schedule[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AvailableLimit'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (schedule[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Limit'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> schedule[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>]).clip(lower <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb3-35">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> schedule[OUTPUT_COLUMNS]</span>
+<span id="cb3-36"></span>
+<span id="cb3-37">ECL <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.concat(</span>
+<span id="cb3-38">    [limitSchedule(loanData) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> _, loanData <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> df.groupby(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'LimitID'</span>, sort <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)],</span>
+<span id="cb3-39">    ignore_index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span></span>
+<span id="cb3-40">)</span></code></pre></div></div>
+</details>
+<p>Code รวมทุกขั้นตอนเข้าด้วยกัน คือ Amortize แต่ละ Account (Account level) แล้วรวมขึ้นเป็น Limit level จำนวนเงินรวมกันได้ตรง ๆ ส่วน EIR ใช้ Weighted average ด้วย Outstanding เพื่อกระจาย Effect ตามสัดส่วน Stage ของ Limit ใช้ Stage ที่แย่ที่สุดของ Accounts ภายใต้ Limit นั้น และ Minimum payment ของ Revolving product ใช้ค่าที่มากกว่าระหว่าง 200 บาท กับ 2% ของยอดหนี้ในแต่ละเดือน</p>
+</section>
+</section>
+<section id="result" class="level2">
+<h2 class="anchored" data-anchor-id="result">Result</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>สมมติ CCF = 30% เพื่อให้เห็นการเปลี่ยนแปลงของ Available limit และโอกาสเบิกเพิ่ม ผลรวมของ Outstanding กับส่วนที่คาดว่าจะเบิกเพิ่มคือ EAD ที่ใช้คำนวณการตั้งสำรอง</p>
+</div>
+</div>
+<section id="stage-1" class="level3">
+<h3 class="anchored" data-anchor-id="stage-1">Stage 1</h3>
+<p>Limit ที่ Stage 1 มีทั้ง Term loan และ Revolving product จึง Amortize 12 เดือน ที่เดือนที่ 8 และ 12 มี Term loan ครบสัญญาและต้องจ่ายคืนยอดหนี้ทั้งหมด Installment จึงสูงขึ้นในเดือนนั้น และ Outstanding ลดลงในเดือนถัดไป ขณะที่ Available limit เพิ่มขึ้นตามเงินต้นที่จ่ายคืน</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/ead-stage-1.png" class="img-fluid figure-img" alt="EAD รายเดือนของ Limit ใน Stage 1 ตลอด 12 เดือน แยกเป็นยอดคงค้างและส่วนที่มาจาก CCF × Available limit"></p>
+<figcaption>Stage 1</figcaption>
+</figure>
+</div>
+</section>
+<section id="stage-2-term-loan-และ-revolving-product" class="level3">
+<h3 class="anchored" data-anchor-id="stage-2-term-loan-และ-revolving-product">Stage 2 (Term loan และ Revolving product)</h3>
+<p>Limit ที่ Stage 2 ไม่มี Available limit เหลือเลยที่ Reporting date เพราะเบิกเต็มวงเงิน เมื่อ Amortize ไปเรื่อย ๆ เงินต้นที่จ่ายคืนเติม Available limit กลับมาทุกเดือน ใกล้จบสัญญา Outstanding เหลือน้อย วงเงินเกือบทั้งหมดกลับเป็น Available limit EAD ช่วงท้ายจึงมาจากส่วนที่คาดว่าจะเบิกเพิ่มเป็นหลัก</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/ead-stage-2.png" class="img-fluid figure-img" alt="EAD รายเดือนของ Limit ใน Stage 2 ตลอดอายุ แยกเป็นยอดคงค้างและส่วนที่มาจาก CCF × Available limit"></p>
+<figcaption>Stage 2</figcaption>
+</figure>
+</div>
+</section>
+<section id="stage-2-revolving-product-อยางเดยว" class="level3">
+<h3 class="anchored" data-anchor-id="stage-2-revolving-product-อยางเดยว">Stage 2 (Revolving product อย่างเดียว)</h3>
+<p>Limit ที่ Stage 2 ที่มีแต่ Revolving product สังเกตได้ว่า Outstanding ลดลงเป็นขั้นบันได เพราะ Minimum payment 2% ลดยอดหนี้ได้ช้า ยอดหนี้จึงลดลงก้อนใหญ่เฉพาะเดือนที่แต่ละ Account ครบสัญญาและต้องจ่ายคืนทั้งหมด เช่น เดือนที่ 3</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/ead-stage-2-rp.png" class="img-fluid figure-img" alt="EAD รายเดือนของ Limit ใน Stage 2 ที่มีแต่ Revolving ใช้ Behavioural life แทนอายุสัญญา"></p>
+<figcaption>Stage 2</figcaption>
+</figure>
+</div>
+</section>
+<section id="stage-3" class="level3">
+<h3 class="anchored" data-anchor-id="stage-3">Stage 3</h3>
+<p>Limit ที่ Stage 3 ไม่ต้อง Amortize เพราะถือเป็น Credit-impaired asset แล้ว EAD คือยอดหนี้ทั้งหมดที่ Reporting date บวก Available limit คูณ CCF</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/ead-stage-3.png" class="img-fluid figure-img" alt="EAD ของ Limit ใน Stage 3 ที่ไม่มี Amortization จึงเท่ากับยอดคงค้าง ณ วันที่รายงาน"></p>
+<figcaption>Stage 3</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>EAD ของ Hybrid loan ไม่ใช่แค่ยอดหนี้ ณ วันนี้ แต่คือยอดหนี้ที่ Amortize ไปข้างหน้า รวมกับวงเงินที่ลูกหนี้ยังมีโอกาสเบิกเพิ่ม</p>
+</div>
+</div>
+<p>ความยากของ Hybrid loan อยู่ที่หลาย Accounts ใช้วงเงินร่วมกัน การคำนวณ EAD จึงต้องทำ 2 ระดับ ระดับแรกคือ Account level ที่ Amortize แต่ละ Account ตามประเภทของสินเชื่อและ Stage ระดับที่สองคือ Limit level ที่รวมยอดหนี้ทั้งหมด แล้วดูว่าวงเงินคงเหลือมีเท่าไหร่</p>
+<p>สรุปหลักการทั้งหมดได้ดังนี้</p>
+<ul>
+<li>Amortization ตาม Stage: Stage 1 Amortize 12 เดือน Stage 2 Amortize ตลอดอายุสัญญา และ Stage 3 ใช้ยอดหนี้ที่ Reporting date ได้เลย</li>
+<li>Truncate: เมื่อครบ Maturity ยอดหนี้ที่เหลือต้องจ่ายทั้งหมดในงวดสุดท้าย และถ้าจ่ายหมดก่อนก็หยุด Amortize ทันที</li>
+<li>ยอดจ่ายแต่ละเดือน: Term loan จ่าย Installment คงที่ ส่วน Revolving product จ่าย Minimum payment ที่คำนวณใหม่ทุกเดือน ซึ่งลดลงตามยอดหนี้ ยอดหนี้จึงลดช้าและมักเหลือก้อนใหญ่ตอนครบกำหนด</li>
+<li>CCF: วงเงินที่ยังไม่ได้เบิกก็มีความเสี่ยง จึงต้องคูณด้วย CCF แล้วรวมเข้าไปใน EAD เพื่อไม่ให้ตั้งสำรองต่ำเกินไป</li>
+</ul>
+<p>สิ่งที่น่าสังเกตจากผลลัพธ์คือ เมื่อ Amortize ไปเรื่อย ๆ ยอดหนี้ลดลง แต่วงเงินคงเหลือกลับเพิ่มขึ้น ในช่วงท้ายของสัญญา EAD จึงมาจากโอกาสเบิกเพิ่มเป็นหลัก ตัวเลข CCF จึงมีผลต่อการตั้งสำรองของ Hybrid loan มากกว่าที่คิด</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/ECL/ECLLimitLevel_Truncate.ipynb">GitHub: EAD Hybird loan</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>EAD</category>
+  <guid>https://naenumtou.github.io/posts/ead-hybrid-loan/</guid>
+  <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/ead-hybrid-loan/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
+</item>
+<item>
+  <title>Credit scoring / Rating model evaluation metrics</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>การประเมิน Credit scoring/rating model ต้องพิจารณาอย่างน้อย 3 ด้าน คือ 1) Model classification ability 2) Model risk driver accuracy 3) Model stability</p>
+</div>
+</div>
+<p>Blog ตอนนี้เป็นเรื่องการ Evaluate model สำหรับ Credit scoring/rating model ซึ่งเป็นขั้นตอนวัดประสิทธิภาพของโมเดลหลังจากพัฒนาเสร็จ หรือหลังจากใช้งานไปแล้วระยะหนึ่ง แม้ว่า Core model ของ Credit scoring/rating model จะเป็น Classification model แต่ Metric ที่ใช้ต่างจาก Classification model ทั่วไปที่ดู Accuracy หรือ F1 score เพราะการประเมินทำที่ระดับ Score band และระดับ Risk factor โดยหลักแล้วมี 3 Aspects ที่ต้องพิจารณา</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 42%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspect</th>
+<th>คำถามที่ตอบ</th>
+<th>Metrics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model classification ability</td>
+<td>โมเดลแบ่งคนดีออกจากคนแย่ได้ดีแค่ไหน</td>
+<td>AUC, GINI, KS และ Visual checks</td>
+</tr>
+<tr class="even">
+<td>Model risk driver accuracy</td>
+<td>Risk factor แต่ละตัวยังมี Predictive power หรือไม่</td>
+<td>WOE และ IV</td>
+</tr>
+<tr class="odd">
+<td>Model stability</td>
+<td>Population ที่ใช้งานจริงยังเหมือนตอนพัฒนาโมเดลหรือไม่</td>
+<td>PSI และ CSI</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Validation thresholds
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>แยกเป็นอีก 1 หัวข้อสุดท้าย สำหรับเกณฑ์การประเมินผลลัพธ์โมเดล</p>
+</div>
+</div>
+</section>
+<section id="model-classification-ability" class="level2">
+<h2 class="anchored" data-anchor-id="model-classification-ability">Model classification ability</h2>
+<p>ไม่ว่าจะเป็น Credit scoring/rating model หรือไม่ Classification model ทุกตัวต้องถูกวัด Discriminatory power หรือความสามารถในการแบ่ง Events ออกจาก Non-events ในมุมของ Credit risk คือการแบ่งคนดีออกจากคนแย่</p>
+<p>ข้อมูลตัวอย่างเป็น Summary ของ Scoring model ที่แบ่งออกเป็น 9 Score bands โดย B1 คือลูกหนี้ชั้นดีและ B9 คือลูกหนี้ที่ใกล้ Default ตารางเรียงจาก Band ที่แย่ที่สุดไปดีที่สุด เพราะการสะสมค่า Cumulative ต้องเริ่มจากกลุ่มที่เสี่ยงที่สุด</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Band</th>
+<th>N</th>
+<th>Bad</th>
+<th>Bad rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B9</td>
+<td>173,402</td>
+<td>5,782</td>
+<td>3.33%</td>
+</tr>
+<tr class="even">
+<td>B8</td>
+<td>363,116</td>
+<td>4,366</td>
+<td>1.20%</td>
+</tr>
+<tr class="odd">
+<td>B7</td>
+<td>558,965</td>
+<td>3,110</td>
+<td>0.56%</td>
+</tr>
+<tr class="even">
+<td>B6</td>
+<td>1,167,112</td>
+<td>2,212</td>
+<td>0.19%</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>1,089,056</td>
+<td>876</td>
+<td>0.08%</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>871,794</td>
+<td>326</td>
+<td>0.04%</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>709,425</td>
+<td>137</td>
+<td>0.02%</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>600,909</td>
+<td>87</td>
+<td>0.01%</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>264,135</td>
+<td>18</td>
+<td>0.01%</td>
+</tr>
+</tbody>
+</table>
+<p>โค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว</p>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> modelClass(df):</span>
+<span id="cb1-2">  table <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df.copy()</span>
+<span id="cb1-3">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Good'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bad'</span>]</span>
+<span id="cb1-4">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'badRate'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bad'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>]</span>
+<span id="cb1-5">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'goodRate'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Good'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>]</span>
+<span id="cb1-6">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'%Bad'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bad'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bad'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb1-7">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%G</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">ood'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Good'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Good'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb1-8">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'BGOdds'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bad'</span>].cumsum() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Good'</span>].cumsum()</span>
+<span id="cb1-9">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'GBOdds'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Good'</span>].cumsum() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bad'</span>].cumsum()</span>
+<span id="cb1-10">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'cumBad'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bad'</span>].cumsum() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bad'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb1-11">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'cumGood'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Good'</span>].cumsum() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Good'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb1-12">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'ROC'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'cumGood'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'cumGood'</span>].shift(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, fill_value <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\</span></span>
+<span id="cb1-13">                 (table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'cumBad'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'cumBad'</span>].shift(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, fill_value <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span></span>
+<span id="cb1-14">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'KS'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'cumGood'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'cumBad'</span>])</span>
+<span id="cb1-15">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> table</span>
+<span id="cb1-16"></span>
+<span id="cb1-17">classDevResult <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> modelClass(scoreDev)</span>
+<span id="cb1-18">AUC <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> classDevResult[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'ROC'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb1-19">GINI <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> AUC <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb1-20">KS <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> classDevResult[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'KS'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>()</span></code></pre></div></div>
+</details>
+<section id="auc-area-under-roc-curve" class="level3">
+<h3 class="anchored" data-anchor-id="auc-area-under-roc-curve">AUC: Area Under (ROC) Curve</h3>
+<p>AUC คือพื้นที่ใต้ ROC curve ที่ Plot ระหว่าง %Cumulative good และ %Cumulative bad ค่าอยู่ระหว่าง 0.5 (Random model) ถึง 1 (Perfect model) เมื่อข้อมูลอยู่ในรูปของ Score band สามารถคำนวณ %Cumulative ได้จาก</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7B%5C%25Cum%20good%7D_i%20=%20%5Cfrac%7B%5Ctext%7BGoods%20until%20Band%20%7D%20i%7D%7B%5Ctext%7BTotal%20goods%7D%7D,%20%5Cqquad%0A%5Ctext%7B%5C%25Cum%20bad%7D_i%20=%20%5Cfrac%7B%5Ctext%7BBads%20until%20Band%20%7D%20i%7D%7B%5Ctext%7BTotal%20bads%7D%7D%0A"></p>
+<p>จากนั้นคำนวณพื้นที่ของแต่ละ Band ด้วยรูปสี่เหลี่ยมคางหมู (Trapezoid)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BAUC%7D_i%20=%20%5Cfrac%7B1%7D%7B2%7D%20%5Cleft(%20%5Ctext%7B%5C%25Cum%20good%7D_i%20-%20%5Ctext%7B%5C%25Cum%20good%7D_%7Bi-1%7D%20%5Cright)%20%5Cleft(%20%5Ctext%7B%5C%25Cum%20bad%7D_i%20+%20%5Ctext%7B%5C%25Cum%20bad%7D_%7Bi-1%7D%20%5Cright)%0A"></p>
+<p>และ AUC ของทั้ง Portfolio คือผลรวมของทุก Band</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BAUC%7D%20=%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Ctext%7BAUC%7D_i%0A"></p>
+</section>
+<section id="gini-gini-coefficient" class="level3">
+<h3 class="anchored" data-anchor-id="gini-gini-coefficient">GINI: GINI Coefficient</h3>
+<p>GINI คืออัตราส่วนของพื้นที่ระหว่างโมเดลกับ Random model เทียบกับพื้นที่ระหว่าง Perfect model กับ Random model ค่าอยู่ระหว่าง 0 (Random model) ถึง 1 (Perfect model) และคำนวณได้โดยตรงจาก AUC</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BGINI%7D%20=%202%20%5Ctimes%20%5Ctext%7BAUC%7D%20-%201%0A"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/roc-curve.png" class="img-fluid figure-img" alt="ROC curve ของ Model ที่โค้งอยู่เหนือเส้นทแยงของ Random model พร้อมค่า AUC และ GINI"></p>
+<figcaption>ROC Curve</figcaption>
+</figure>
+</div>
+</section>
+<section id="ks-kolmogorovsmirnov-statistic" class="level3">
+<h3 class="anchored" data-anchor-id="ks-kolmogorovsmirnov-statistic">KS: Kolmogorov–Smirnov statistic</h3>
+<p>KS คือระยะห่างที่มากที่สุดระหว่าง %Cumulative good และ %Cumulative bad ยิ่งโมเดลแบ่งคนได้ดีเท่าไร ระยะห่างระหว่าง 2 กลุ่มยิ่งมากขึ้นเท่านั้น</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BKS%7D%20=%20%5Cmax%20%5Cleft%7C%20%5Ctext%7B%5C%25Cum%20good%7D_i%20-%20%5Ctext%7B%5C%25Cum%20bad%7D_i%20%5Cright%7C%0A"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/ks-curve.png" class="img-fluid figure-img" alt="กราฟสะสมของ Good และ Bad ตาม Score band โดยระยะห่างสูงสุดระหว่างสองเส้นคือค่า KS"></p>
+<figcaption>KS Curve</figcaption>
+</figure>
+</div>
+</section>
+<section id="visual-checks" class="level3">
+<h3 class="anchored" data-anchor-id="visual-checks">Visual checks</h3>
+<p>นอกจาก Metric ข้างต้น ยังมี Plot ที่ใช้ดูคุณภาพของโมเดลอย่างง่ายได้อีก 3 แบบ</p>
+<ul>
+<li><strong>Distribution plot:</strong> จำนวน Account ในแต่ละ Score band คู่กับ %Bad ใช้ดูว่า Default กระจุกอยู่ใน Band ที่แย่ และลดลงเมื่อ Band ดีขึ้น รวมถึงไม่มี Band ไหนที่ Account กระจุกตัวมากเกินไป</li>
+<li><strong>Odds area:</strong> Cumulative bad/good odds และ Cumulative good/bad odds ตาม Score band ใช้ดูว่า Odds เปลี่ยนแปลงอย่างต่อเนื่องเมื่อ Band เปลี่ยน</li>
+<li><strong>Percentage plot:</strong> Bad rate และ Good rate ในแต่ละ Band ใช้ดูว่า Bad rate เป็น Monotonic ตาม Score band</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/visual-checks.png" class="img-fluid figure-img" alt="กราฟ 3 ช่องที่ใช้ตรวจ Model ด้วยสายตา ได้แก่ การกระจายของ Score, Bad rate และจำนวนตาม Score band"></p>
+<figcaption>Visual checks</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="model-risk-driver-accuracy" class="level2">
+<h2 class="anchored" data-anchor-id="model-risk-driver-accuracy">Model risk driver accuracy</h2>
+<p>Credit scoring/rating model ประกอบขึ้นจาก Risk factor หลายตัวที่ทำหน้าที่เป็น Features หัวข้อนี้เป็นการประเมินในระดับที่ลึกลงไป จากเดิมที่ Classification ability วิเคราะห์ที่ Score band level ส่วน Risk driver accuracy วัดประสิทธิภาพของ Risk factor แต่ละตัว</p>
+<p>ข้อมูลตัวอย่างมี Risk factor 6 ตัว (A ถึง F) แต่ละตัวมีจำนวน Bin ไม่เท่ากันระหว่าง 3 ถึง 5 Bins</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Factor binning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ผลรวมของ N ในทุก Factor ต้องเท่ากัน จากตัวอย่างนี้คือ 5,797,914 Accounts ถ้าไม่เท่ากันต้องหาสาเหตุ</p>
+</div>
+</div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Bin</th>
+<th>N</th>
+<th>Bad</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>1</td>
+<td>4,522,324</td>
+<td>7,681</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>2</td>
+<td>774,007</td>
+<td>2,941</td>
+</tr>
+<tr class="odd">
+<td>A</td>
+<td>3</td>
+<td>501,583</td>
+<td>6,292</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>1</td>
+<td>4,244,180</td>
+<td>4,968</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td>2</td>
+<td>1,341,768</td>
+<td>6,658</td>
+</tr>
+</tbody>
+</table>
+<p>โค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว</p>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> oddsAnalysis(df):</span>
+<span id="cb2-2">  table <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df.copy()</span>
+<span id="cb2-3">  table <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table.sort_values(by <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Variable'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bin'</span>])</span>
+<span id="cb2-4">  badRate <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">list</span>(table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bad'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>])</span>
+<span id="cb2-5">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Good'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bad'</span>]</span>
+<span id="cb2-6">  table <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table.groupby([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Variable'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bin'</span>]).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\</span></span>
+<span id="cb2-7">          table.groupby([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Variable'</span>]).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>().drop([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bin'</span>], axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb2-8">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'WOE'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.log(table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Good'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bad'</span>])</span>
+<span id="cb2-9">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'IV'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'WOE'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> (table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Good'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bad'</span>])</span>
+<span id="cb2-10">  table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'badRate'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> badRate</span>
+<span id="cb2-11">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> table.reset_index()</span>
+<span id="cb2-12"></span>
+<span id="cb2-13"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> IV(df):</span>
+<span id="cb2-14">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> df.groupby([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Variable'</span>], as_index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'IV'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span></code></pre></div></div>
+</details>
+<section id="log-odds-analysis-woe" class="level3">
+<h3 class="anchored" data-anchor-id="log-odds-analysis-woe">Log-odds analysis (WOE)</h3>
+<p>Log-odds analysis หรือ WOE analysis ใช้ดูแนวโน้มของ Predictive power ในแต่ละ Bin ของ Risk factor คนที่ทำงานสาย Credit risk ต้องคุ้นเคยกับ Weight of Evidence เป็นอย่างดี เพราะมักใช้แปลง Bin ของ Feature ให้เป็นตัวเลขก่อนใส่เข้าโมเดล</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BWOE%7D_i%20=%20%5Cln%20%5Cleft(%20%5Cfrac%7B%5Ctext%7B%5C%25Good%7D_i%7D%7B%5Ctext%7B%5C%25Bad%7D_i%7D%20%5Cright)%0A"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/odds-analysis.png" class="img-fluid figure-img" alt="กราฟ Log-odds ตาม Score band ที่ควรเรียงเป็นเส้นตรง แสดงว่า Score แยก Good และ Bad ได้สม่ำเสมอ"></p>
+<figcaption>Log-odds analysis</figcaption>
+</figure>
+</div>
+<p>สิ่งที่คาดหวังคือ WOE และ Bad rate เป็น Monotonic ตาม Bin เช่น Factor A ที่ WOE ลดลงจาก 0.54 ใน Bin 1 เป็น −1.47 ใน Bin 3 ขณะที่ Bad rate เพิ่มจาก 0.17% เป็น 1.25%</p>
+</section>
+<section id="iv-information-value" class="level3">
+<h3 class="anchored" data-anchor-id="iv-information-value">IV: Information Value</h3>
+<p>IV มักคำนวณคู่กับ WOE เสมอ และเป็น Process ที่ทำตั้งแต่ Model development เพราะบอกว่า Factor นั้นแบ่งคนดีและคนแย่ออกจากกันได้มากน้อยแค่ไหน IV ของ Factor คือผลรวม WOE ของทุก Bin</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BIV%7D%20=%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Cleft(%20%5Ctext%7B%5C%25Good%7D_i%20-%20%5Ctext%7B%5C%25Bad%7D_i%20%5Cright)%20%5Ctimes%20%5Ctext%7BWOE%7D_i%0A"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/iv-plot.png" class="img-fluid figure-img" alt="กราฟแท่ง Information Value ของแต่ละตัวแปรในโมเดล เรียงจากค่ามากไปน้อย"></p>
+<figcaption>Information Value</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="model-stability" class="level2">
+<h2 class="anchored" data-anchor-id="model-stability">Model stability</h2>
+<p>ขั้นตอนปกติของ Model development มักแบ่งข้อมูลเป็น Development และ Validation การวัด Model stability คือการดูว่าโมเดลยังเสถียรเมื่อนำไปใช้กับข้อมูลที่ไม่ใช่ Development dataset หรือไม่ โดยเทียบ Distribution ของ Population ระหว่าง 2 ชุดข้อมูล (หรือช่วงเวลา) หรือในกรณีของการทำ Validation ข้อมูลที่สามารถนำมาใช้ทดสอบเทียบได้คือข้อมูลนอกช่วงเวลา หรือ Out-of-time</p>
+<p>ข้อมูล Out-of-time ตัวอย่างเป็น Summary ของ Scoring model ที่แบ่ง Bands แบบเดิม แต่ข้อมูลภายในเปลี่ยนไป</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Band</th>
+<th>N</th>
+<th>Bad</th>
+<th>Bad rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B9</td>
+<td>102,115</td>
+<td>5,936</td>
+<td>5.81%</td>
+</tr>
+<tr class="even">
+<td>B8</td>
+<td>255,195</td>
+<td>5,541</td>
+<td>2.17%</td>
+</tr>
+<tr class="odd">
+<td>B7</td>
+<td>397,493</td>
+<td>4,300</td>
+<td>1.08%</td>
+</tr>
+<tr class="even">
+<td>B6</td>
+<td>818,480</td>
+<td>3,739</td>
+<td>0.46%</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>829,249</td>
+<td>2,226</td>
+<td>0.27%</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>584,136</td>
+<td>1,138</td>
+<td>0.19%</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>406,596</td>
+<td>544</td>
+<td>0.13%</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>396,638</td>
+<td>391</td>
+<td>0.10%</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>168,201</td>
+<td>84</td>
+<td>0.05%</td>
+</tr>
+</tbody>
+</table>
+<section id="psi-population-stability-index" class="level3">
+<h3 class="anchored" data-anchor-id="psi-population-stability-index">PSI: Population Stability Index</h3>
+<p>PSI ใช้ดูว่า Distribution ของ Score band ระหว่าง 2 ชุดข้อมูลต่างกันมากน้อยแค่ไหน</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BPSI%7D%20=%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Cleft(%20%5Ctext%7B%5C%25N%7D%5E%7BVal%7D_i%20-%20%5Ctext%7B%5C%25N%7D%5E%7BDev%7D_i%20%5Cright)%20%5Ctimes%20%5Cln%20%5Cleft(%20%5Cfrac%7B%5Ctext%7B%5C%25N%7D%5E%7BVal%7D_i%7D%7B%5Ctext%7B%5C%25N%7D%5E%7BDev%7D_i%7D%20%5Cright)%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> PSI(df1, df2):</span>
+<span id="cb3-2">  valTime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df1[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> df1[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb3-3">  inTime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df2[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> df2[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb3-4">  result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (valTime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> inTime) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> np.log(valTime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> inTime)</span>
+<span id="cb3-5">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(result)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/psi.png" class="img-fluid figure-img" alt="กราฟเทียบสัดส่วนประชากรตาม Score band ระหว่างช่วงพัฒนา Model และช่วง Validation พร้อมค่า PSI"></p>
+<figcaption>Population Stability Index</figcaption>
+</figure>
+</div>
+</section>
+<section id="csi-characteristic-stability-index" class="level3">
+<h3 class="anchored" data-anchor-id="csi-characteristic-stability-index">CSI: Characteristic Stability Index</h3>
+<p>CSI ใช้หลักการเดียวกับ PSI แต่เปลี่ยนจาก Population ของ Score band level เป็น Factor level โดยคำนวณแยกแต่ละ Risk factor</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BCSI%7D_%7Bfactor%7D%20=%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Cleft(%20%5Ctext%7B%5C%25N%7D%5E%7BVal%7D_%7Bfactor,i%7D%20-%20%5Ctext%7B%5C%25N%7D%5E%7BDev%7D_%7Bfactor,i%7D%20%5Cright)%20%5Ctimes%20%5Cln%20%5Cleft(%20%5Cfrac%7B%5Ctext%7B%5C%25N%7D%5E%7BVal%7D_%7Bfactor,i%7D%7D%7B%5Ctext%7B%5C%25N%7D%5E%7BDev%7D_%7Bfactor,i%7D%7D%20%5Cright)%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> CSI(df1, df2):</span>
+<span id="cb4-2">  valTime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df1.copy()</span>
+<span id="cb4-3">  inTime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df2.copy()</span>
+<span id="cb4-4">  valTime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> valTime.groupby([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Variable'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bin'</span>]).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\</span></span>
+<span id="cb4-5">            valTime.groupby([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Variable'</span>]).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>().drop([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bin'</span>], axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb4-6">  valTime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> valTime[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>].rename(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'%Validation'</span>)</span>
+<span id="cb4-7">  inTime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> inTime.groupby([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Variable'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bin'</span>]).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\</span></span>
+<span id="cb4-8">           inTime.groupby([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Variable'</span>]).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>().drop([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bin'</span>], axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb4-9">  inTime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> inTime[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>].rename(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'%Development'</span>)</span>
+<span id="cb4-10">  result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.concat([valTime, inTime], axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb4-11">  result[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'CSI'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (result[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'%Validation'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> result[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'%Development'</span>]) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\</span></span>
+<span id="cb4-12">                  np.log(result[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'%Validation'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> result[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'%Development'</span>])</span>
+<span id="cb4-13">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> result.reset_index()</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/csi.png" class="img-fluid figure-img" alt="กราฟ Characteristic Stability Index ของแต่ละตัวแปร เทียบช่วงพัฒนา Model กับช่วง Validation"></p>
+<figcaption>Characteristic Stability Index</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="validation-period" class="level2">
+<h2 class="anchored" data-anchor-id="validation-period">Validation period</h2>
+<p>เมื่อมีข้อมูลช่วง Validation แล้ว สามารถนำมาวัด Model classification ability และ Model risk driver accuracy ซ้ำ เพื่อเทียบกับผลลัพธ์ช่วง Development ถือเป็นการทำ Model validation หลังจากโมเดลเริ่มใช้งานอีกวิธีหนึ่ง โค้ดและ Logic ใช้แบบเดิมได้ทั้งหมด เปลี่ยนแปลงแค่ Input data</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/roc-ks-compare.png" class="img-fluid figure-img" alt="ROC curve และ KS curve วางคู่กัน เทียบความสามารถในการจำแนกของ Model ระหว่างช่วงพัฒนาและช่วง Validation"></p>
+<figcaption>Model classification ability comparison</figcaption>
+</figure>
+</div>
+<section id="iv-changed" class="level3">
+<h3 class="anchored" data-anchor-id="iv-changed">IV Changed</h3>
+<p>สำหรับ Model risk driver accuracy นอกเหนือจากการทำซ้ำแล้ว ช่วง Validation สามารถความสามารถของโมเดลเพิ่มเติม ได้จาก IV Changed หรือการเปลี่ยนแปลงของ IV เมื่อเทียบกับช่วง Development</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BIV%20Changed%7D%20=%20%5Cfrac%7B%5Ctext%7BIV%7D%5E%7BVal%7D%7D%7B%5Ctext%7BIV%7D%5E%7BDev%7D%7D%20-%201%0A"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/iv-change.png" class="img-fluid figure-img" alt="กราฟเปอร์เซ็นต์การเปลี่ยนแปลงของ Information Value แต่ละตัวแปร จากช่วงพัฒนา Model ไปยังช่วง Validation"></p>
+<figcaption>IV Changed</figcaption>
+</figure>
+</div>
+<p>IV ของ Factor ส่วนใหญ่ลดลงระหว่าง 23% ถึง 53% ยกเว้น Factor D ที่เพิ่มขึ้น แต่ค่า IV ของ D ยังต่ำมากทั้ง 2 ช่วงเวลา ส่วน Factor อื่นแม้ IV ลดลงแต่ยังมี Predictive power อยู่</p>
+</section>
+</section>
+<section id="validation-thresholds-1" class="level2">
+<h2 class="anchored" data-anchor-id="validation-thresholds-1">Validation thresholds</h2>
+<p>ถึงตรงนี้จะเห็นว่าการวัดประสิทธิภาพของ Credit scoring/rating model มี Metric ให้คำนวณค่อนข้างเยอะ ทั้ง AUC, GINI, KS, IV, PSI และ CSI แต่ตัวเลขเพียงอย่างเดียวยังตอบไม่ได้ว่าโมเดล “ดี” หรือ “ไม่ดี” ถ้าคำนวณออกมาครบทุกอย่างแต่ไม่มีเกณฑ์ตัดสิน ผลลัพธ์ที่ได้ก็นำไปใช้ตัดสินใจต่อไม่ได้</p>
+<p>ดังนั้น Section นี้จึงรวบรวมเกณฑ์ (Thresholds) ของทุกการทดสอบไว้ในที่เดียว เพื่อให้แปลผลได้ทันทีว่าโมเดลยังใช้งานได้ ควรติดตามใกล้ชิด หรือควรพิจารณาพัฒนาใหม่ เกณฑ์เหล่านี้เป็นค่าที่ใช้กันทั่วไปในอุตสาหกรรม ในทางปฏิบัติแต่ละองค์กรอาจกำหนดเกณฑ์ของตัวเองให้เข้มงวดหรือผ่อนปรนกว่านี้ ขึ้นอยู่กับ Model risk appetite และประเภทของ Portfolio</p>
+<section id="model-classification-ability-1" class="level3">
+<h3 class="anchored" data-anchor-id="model-classification-ability-1">Model classification ability</h3>
+<table class="threshold-table caption-top table">
+<colgroup>
+<col style="width: 40%">
+<col style="width: 13%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>Criteria</th>
+<th>AUC</th>
+<th>GINI</th>
+<th>KS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="result pass">Pass</span></td>
+<td>&gt;</td>
+<td>70%</td>
+<td>40%</td>
+<td>43%</td>
+</tr>
+<tr class="even">
+<td><span class="result monitor">Monitor</span></td>
+<td>Between</td>
+<td>60% – 70%</td>
+<td>20% – 40%</td>
+<td>34% – 43%</td>
+</tr>
+<tr class="odd">
+<td><span class="result fail">Fail</span></td>
+<td>≤</td>
+<td>60%</td>
+<td>20%</td>
+<td>34%</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="model-risk-driver-accuracy-and-model-stability" class="level3">
+<h3 class="anchored" data-anchor-id="model-risk-driver-accuracy-and-model-stability">Model risk driver accuracy and Model stability</h3>
+<table class="threshold-table caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 16%">
+<col style="width: 14%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>Criteria</th>
+<th>PSI / CSI</th>
+<th>IV Decreased</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="result inconclusive">Inconclusive</span></td>
+<td>N less than</td>
+<td>30</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><span class="result pass">Pass</span></td>
+<td>≤</td>
+<td>10%</td>
+<td>25%</td>
+</tr>
+<tr class="odd">
+<td><span class="result monitor">Monitor</span></td>
+<td>Between</td>
+<td>10% – 25%</td>
+<td>25% – 50%</td>
+</tr>
+<tr class="even">
+<td><span class="result fail">Fail</span></td>
+<td>&gt;</td>
+<td>25%</td>
+<td>50%</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/creditrisk/blob/main/scoringEvaluationMetrics.ipynb">GitHub: Credit scoring/rating model evaluation metrics</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Credit Risk</category>
+  <guid>https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/</guid>
+  <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
+</item>
+<item>
+  <title>Newey–West Estimator: HAC Correction in Python and Excel</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/newey-west-hac/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<p>Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน</p>
+<p>ผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ</p>
+</section>
+<section id="neweywest-estimator" class="level2">
+<h2 class="anchored" data-anchor-id="neweywest-estimator">Newey–West Estimator</h2>
+<p>เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ไขปัญหานี้ด้วย Standard error แบบ Heteroskedasticity and Autocorrelation Consistent หรืออาจย่อสั้น ๆ ว่า HAC โดยใช้วิธีที่นิยมที่สุดคือ Newey–West Estimator</p>
+<p>Newey–West Estimator (Newey &amp; West, 1987) เป็นวิธีประมาณ Covariance matrix ของ Coefficient ที่ยังคง Consistent แม้ Error term จะมีปัญหา Heteroskedasticity และ Autocorrelation ใน Lags ของตัวเอง วิธีนี้ไม่ได้เปลี่ยนค่า Coefficient ของโมเดล สิ่งที่เปลี่ยนคือ Standard error, T-Statistic และ P-Value เท่านั้น</p>
+</section>
+<section id="key-logic" class="level2">
+<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
+<p>ใน OLS ปกติ Covariance matrix คำนวณจาก Independent variables (X) กับ Variance ของ Residual เพียงค่าเดียว โดยสมมติว่า Error ทุกตัวมี Variance เท่ากันและไม่สัมพันธ์กัน</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathrm%7BVar%7D%7D_%7BOLS%7D(%5Chat%7B%5Cbeta%7D)%20=%20%5Chat%7B%5Csigma%7D%5E2%20(X'X)%5E%7B-1%7D%0A"></p>
+<p>หลักการของ Newey–West Estimator คือเปลี่ยน Covariance matrix ให้อยู่ในรูปแบบ Sandwich โดยสร้าง Matrix ตรงกลาง (S) ขึ้นใหม่จาก Residual ของโมเดลคูณกับ Independent variables</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathrm%7BVar%7D%7D_%7BNW%7D(%5Chat%7B%5Cbeta%7D)%20=%20(X'X)%5E%7B-1%7D%20%5C,%20%5Chat%7BS%7D%20%5C,%20(X'X)%5E%7B-1%7D%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Chat%7BS%7D%20=%20%5Csum_%7Bt=1%7D%5E%7BT%7D%20%5Chat%7Be%7D_t%5E2%20%5C,%20x_t%20x_t'%20+%20%5Csum_%7Bl=1%7D%5E%7BL%7D%20w_l%20%5Csum_%7Bt=l+1%7D%5E%7BT%7D%20%5Chat%7Be%7D_t%20%5Chat%7Be%7D_%7Bt-l%7D%20%5Cleft(%20x_t%20x_%7Bt-l%7D'%20+%20x_%7Bt-l%7D%20x_t'%20%5Cright),%20%5Cqquad%20w_l%20=%201%20-%20%5Cfrac%7Bl%7D%7BL+1%7D%0A"></p>
+<p>ส่วนแรกของ S คือส่วนที่แก้ปัญหา Heteroskedasticity (เหมือน White standard error) ส่วนที่สองเพิ่ม Covariance ระหว่าง Error ที่ห่างกัน l ช่วงเวลา ตั้งแต่ 1 ไปจนถึง L lags ซึ่งคือส่วนที่แก้ปัญหา Autocorrelation Weight <img src="https://latex.codecogs.com/png.latex?w_l"> เรียกว่า Bartlett kernel จะลดลงเมื่อ Lag ห่างออกไป และทำให้ Covariance matrix ที่ได้เป็น Positive semi-definite เสมอ ส่วนจำนวน Lags (L) เป็นค่าที่ผู้ใช้ต้องกำหนดเอง ซึ่งจะอธิบายในหัวข้อถัดไป</p>
+</section>
+<section id="define-number-of-lags" class="level2">
+<h2 class="anchored" data-anchor-id="define-number-of-lags">Define number of lags</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>สามารถใส่ maxlags = None แล้ว Statsmodels จะกำหนดจำนวน Lags ตามสูตร Rule of thumb ของ Newey &amp; West (1994) ให้อัตโนมัติ</p>
+</div>
+</div>
+<p>ปัญหาต่อมาที่เจอคือการกำหนดจำนวน Lags (L) ซึ่งคือ Lag สูงสุดของ Autocovariance ที่นำมารวมใน Matrix S เมื่อลองค้นดูจะเจอหลายวิธีในการกำหนดที่แตกต่างกัน ใน Blog ตอนนี้ขอเลือกมาให้ดูทั้งหมด 3 วิธี โดย T คือจำนวน Observation</p>
+<p>วิธีที่ 1 สูตรของ Newey &amp; West (1994) คือจำนวน Observation หารด้วย 100 ยกกำลัง 2/9 แล้วคูณด้วย 4 จากนั้นปัดลงเป็น Integer (จากข้อมูลตัวอย่างนี้ ให้ Lags = 3)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AL%20=%20%5Cleft%5Clfloor%204%20%5Cleft(%20%5Cfrac%7BT%7D%7B100%7D%20%5Cright)%5E%7B2/9%7D%20%5Cright%5Crfloor%0A"></p>
+<p>วิธีที่ 2 สูตรที่แนะนำใน Greene (Econometric Analysis) คือจำนวน Observation ยกกำลัง 1/4 จากนั้นปัดลงเป็น Integer (จากข้อมูลตัวอย่างนี้ ให้ Lags = 2)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AL%20=%20%5Cleft%5Clfloor%20T%5E%7B1/4%7D%20%5Cright%5Crfloor%0A"></p>
+<p>วิธีที่ 3 ไม่ระบุจำนวน Lags โดยใส่ maxlags = None แล้วให้ Library กำหนดให้อัตโนมัติ (TL;DR)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1">modelHAC <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> model.get_robustcov_results(cov_type <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HAC'</span>, maxlags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>)</span></code></pre></div></div>
+</section>
+<section id="hac-estimator-by-python" class="level2">
+<h2 class="anchored" data-anchor-id="hac-estimator-by-python">HAC Estimator by Python</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ในการแก้ไข Standard error จากปัญหา Autocorrelation สามารถใช้ Library Statsmodels</p>
+</div>
+</div>
+<p>สมมติให้โมเดลมี Dependent variable คือ <code>logitODR</code> และ Independent variables 2 ตัวคือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code> เมื่อรัน OLS ด้วย Formula API ของ Statsmodels แล้ว ได้ค่า Durbin-Watson statistic เท่ากับ 0.324 ซึ่งต่ำกว่า 2 มาก แสดงว่า Residual ของโมเดลมีปัญหา Positive autocorrelation</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Durbin-Watson
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>โดยค่า DW จะอยู่ระหว่าง 0–4 ถ้าใกล้ 2 หมายถึงไม่มี Autocorrelation ถ้าใกล้ 0 หมายถึง Positive autocorrelation และถ้าใกล้ 4 หมายถึง Negative autocorrelation หากใช้เกณฑ์อย่างง่าย ระหว่าง 1–3 ค่า 0.324 อยู่นอกช่วงนี้และใกล้ 0 มาก จึงสรุปได้ว่าโมเดลนี้เกิด Positive autocorrelation</p>
+</div>
+</div>
+<p>ส่วน HAC Adjustment สามารถทำได้ 2 ทาง คือ Call <code>.get_robustcov_results()</code> จาก Model object ที่ Fit แล้ว หรือระบุ <code>cov_type = "HAC"</code> ตั้งแต่ตอน <code>.fit()</code> ทั้งสองวิธีให้ผลลัพธ์เหมือนกัน และใช้ได้ทั้งกับ Formula API และ Array API</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Option 1: from fitted model object</span></span>
+<span id="cb2-2">modelHAC <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> model.get_robustcov_results(cov_type <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HAC'</span>, maxlags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)</span>
+<span id="cb2-3"></span>
+<span id="cb2-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Option 2: define covariance type when fitting</span></span>
+<span id="cb2-5">modelHAC <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> smf.ols(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'logitODR ~ 1 + GDP_C_lg12 + MPI_C_lg12'</span>, data <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df).fit(</span>
+<span id="cb2-6">    cov_type <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HAC'</span>,</span>
+<span id="cb2-7">    cov_kwds <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'maxlags'</span>: <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>}</span>
+<span id="cb2-8">)</span></code></pre></div></div>
+<p>ผลลัพธ์จากทั้ง 3 วิธีจะเห็นได้ว่าวิธีที่ 1 และวิธีที่ 3 ให้คำตอบเหมือนกัน เพราะใน Source code ใน <code>statsmodels.stats.sandwich_covariance</code> (ฟังก์ชัน <code>S_hac_simple</code>) กำหนดไว้ว่าเมื่อ <code>nlags</code> เป็น <code>None</code> จะใช้สูตรที่ 1 คำนวณจำนวน Lags</p>
+</section>
+<section id="hac-estimator-by-excel" class="level2">
+<h2 class="anchored" data-anchor-id="hac-estimator-by-excel">HAC Estimator by Excel</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Adjustment ทำใน Excel ได้ด้วย Matrix function พื้นฐานอย่าง MMULT, TRANSPOSE และ MINVERSE โดยได้ผลลัพธ์ตรงกับ Statsmodels ทุกตำแหน่ง</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Intercept term
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>สิ่งที่ต้องเพิ่มคือ Column ชื่อ Intercept ที่ใส่ค่า 1 ตลอดทั้ง Column เพราะต้องใช้เป็นส่วนหนึ่งของ Matrix X ในการคำนวณ HAC</p>
+</div>
+</div>
+<p>สร้าง Linear regression model ด้วย Excel ได้ที่ Tab Data → Data Analysis → Regression (ถ้าไม่เจอเมนู Data Analysis ให้เปิด Analysis ToolPak ก่อนที่ File → Options → Add-ins) - Input Y Range: logitODR - Input X Range: Intercept, GDP_C_lg12 และ MPI_C_lg12 - Residuals: เลือกให้ Excel return ค่า Residual เพราะต้องใช้ในการคำนวณต่อ</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Excel Data Analysis
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Data Analysis ใส่ Intercept ให้อัตโนมัติ ถ้าใส่ Column Intercept ลงใน Input X Range ด้วย ต้องเลือก Constant is Zero เพื่อไม่ให้มี Intercept ซ้ำกัน</p>
+</div>
+</div>
+<p>สร้าง Parameters ที่เกี่ยวข้องกับ HAC Adjustment</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 48%">
+<col style="width: 26%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>ความหมาย</th>
+<th>Excel</th>
+<th>ค่า</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T</td>
+<td>จำนวน Observation ทั้งหมด (จำนวนเดือน)</td>
+<td>=COUNT(residual)</td>
+<td>59</td>
+</tr>
+<tr class="even">
+<td>k</td>
+<td>จำนวน Explanatory variables รวม Intercept</td>
+<td>นับจำนวน Column ใน X</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>df</td>
+<td>Degrees of freedom เท่ากับ T − k</td>
+<td>=T-k</td>
+<td>56</td>
+</tr>
+<tr class="even">
+<td>s</td>
+<td>Standard error ใช้คำนวณ Covariance matrix ของ OLS</td>
+<td>=SQRT(SUMSQ(residual)/df)</td>
+<td>~4.50%</td>
+</tr>
+<tr class="odd">
+<td>lags</td>
+<td>จำนวน Lags (Rule of thumb)</td>
+<td>=INT(4*(T/100)^(2/9))</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<section id="residual-cross-product-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="residual-cross-product-matrix">1. Residual cross-product matrix</h3>
+<p>ขั้นตอนแรกคือการสร้าง Matrix <img src="https://latex.codecogs.com/png.latex?e_ie_j"> จาก Model residual ได้เป็น Symmetric matrix ขนาด T × T (59 × 59) สร้างได้จาก Column residual × Row residual เขียนเป็นสูตร Excel ได้ตามด้านล่าง ใน Excel 365 สูตรจะ Spill ออกมาเป็น Matrix ให้อัตโนมัติ ส่วน Excel รุ่นเก่าต้องเลือก Range ขนาด 59 × 59 แล้วกด Ctrl+Shift+Enter</p>
+<pre class="excel"><code>=MMULT(residual, TRANSPOSE(residual))</code></pre>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Residuals</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.0057</td>
+<td>0.0010</td>
+<td>-0.0004</td>
+<td>-0.0028</td>
+<td>-0.0030</td>
+<td>-0.0005</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>0.0010</td>
+<td>0.0002</td>
+<td>-0.0001</td>
+<td>-0.0005</td>
+<td>-0.0005</td>
+<td>-0.0001</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>-0.0004</td>
+<td>-0.0001</td>
+<td>0.0000</td>
+<td>0.0002</td>
+<td>0.0002</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>-0.0028</td>
+<td>-0.0005</td>
+<td>0.0002</td>
+<td>0.0013</td>
+<td>0.0014</td>
+<td>0.0002</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>-0.0030</td>
+<td>-0.0005</td>
+<td>0.0002</td>
+<td>0.0014</td>
+<td>0.0015</td>
+<td>0.0003</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>-0.0005</td>
+<td>-0.0001</td>
+<td>0.0000</td>
+<td>0.0002</td>
+<td>0.0003</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>-0.0023</td>
+<td>-0.0004</td>
+<td>0.0002</td>
+<td>0.0011</td>
+<td>0.0012</td>
+<td>0.0002</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>-0.0002</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0001</td>
+<td>0.0001</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>0.0028</td>
+<td>0.0005</td>
+<td>-0.0002</td>
+<td>-0.0013</td>
+<td>-0.0014</td>
+<td>-0.0002</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>0.0024</td>
+<td>0.0004</td>
+<td>-0.0002</td>
+<td>-0.0012</td>
+<td>-0.0013</td>
+<td>-0.0002</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>-0.0001</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0001</td>
+<td>0.0001</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>0.0006</td>
+<td>0.0001</td>
+<td>0.0000</td>
+<td>-0.0003</td>
+<td>-0.0003</td>
+<td>-0.0001</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>-0.0016</td>
+<td>-0.0003</td>
+<td>0.0001</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0001</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>0.0020</td>
+<td>0.0003</td>
+<td>-0.0001</td>
+<td>-0.0010</td>
+<td>-0.0011</td>
+<td>-0.0002</td>
+</tr>
+<tr class="odd">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="weighted-matrix-w" class="level3">
+<h3 class="anchored" data-anchor-id="weighted-matrix-w">2. Weighted matrix (W)</h3>
+<p>สิ่งที่แตกต่างระหว่าง OLS และ HAC คือสูตร Covariance matrix ของ Coefficient โดย OLS ใช้สูตร</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathrm%7BVar%7D%7D_%7BOLS%7D(%5Chat%7B%5Cbeta%7D)%20=%20s%5E2%20(X'X)%5E%7B-1%7D%0A"></p>
+<p>ส่วน HAC (Newey–West Estimator) ใช้สูตร</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathrm%7BVar%7D%7D_%7BHAC%7D(%5Chat%7B%5Cbeta%7D)%20=%20(X'X)%5E%7B-1%7D%20X'WX%20(X'X)%5E%7B-1%7D%0A"></p>
+<p>ตัวที่ยังขาดอยู่คือ Matrix W ซึ่งสร้างจาก Residual cross-product matrix คูณกับ Bartlett weight โดย i และ j คือลำดับ Observation ของ Row และ Column</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AW_%7Bij%7D%20=%20%5Cbegin%7Bcases%7D%20e_i%20e_j%20%5Cleft(%201%20-%20%5Cdfrac%7B%7Ci-j%7C%7D%7BL+1%7D%20%5Cright)%20&amp;%20%5Ctext%7Bif%20%7D%20%7Ci-j%7C%20%5Cle%20L%20%5C%5C%200%20&amp;%20%5Ctext%7Bif%20%7D%20%7Ci-j%7C%20%3E%20L%20%5Cend%7Bcases%7D%0A"></p>
+<p>เขียนเป็นสูตร Excel ได้ตามด้านล่าง โดยใส่เลขลำดับ 1 ถึง 59 ไว้ที่ Header ของ Row (i) และ Column (j) ของ Matrix</p>
+<pre class="excel"><code>=IF(ABS(i-j)&gt;lags, 0, eiej*(1-ABS(i-j)/(lags+1)))</code></pre>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Weights</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.0057</td>
+<td>0.0007</td>
+<td>-0.0002</td>
+<td>-0.0007</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>0.0007</td>
+<td>0.0002</td>
+<td>0.0000</td>
+<td>-0.0002</td>
+<td>-0.0001</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>-0.0002</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0001</td>
+<td>0.0001</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>-0.0007</td>
+<td>-0.0002</td>
+<td>0.0001</td>
+<td>0.0013</td>
+<td>0.0011</td>
+<td>0.0001</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>0.0000</td>
+<td>-0.0001</td>
+<td>0.0001</td>
+<td>0.0011</td>
+<td>0.0015</td>
+<td>0.0002</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0001</td>
+<td>0.0002</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0003</td>
+<td>0.0006</td>
+<td>0.0002</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>-0.0001</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+<p>ผลลัพธ์ที่ได้คือ Matrix ที่มีค่าเฉพาะแถบรอบ Diagonal กว้าง L ช่องทั้งด้านบนและด้านล่าง ส่วน Cell ที่ห่างจาก Diagonal มากกว่า L จะเป็น 0 ทั้งหมด ที่ lags = 3 Weight จะลดลงตามระยะห่างจาก Diagonal หากดูที่ตารางตัวอย่างที่ Weights = 1 Cell จะมีค่าทั้งหมด 3 ช่องทางด้านขวาและด้านล่างจาก Weights = 1 เมื่อ Weights = 2 Cell จะมีค่าทั้งหมด 3 ช่องจากทางด้านขวาและด้านล่างเช่นกัน</p>
+</section>
+<section id="hac-covariance-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="hac-covariance-matrix">3. HAC covariance matrix</h3>
+<p>เมื่อได้ Matrix W แล้ว สามารถผูกสูตรหา HAC covariance matrix ขนาด k × k (3 × 3) ได้ตามสูตร Excel ด้านล่าง โดย X คือ Range ของ Columns Intercept, GDP_C_lg12 และ MPI_C_lg12</p>
+<pre class="excel"><code>=MMULT(MMULT(MINVERSE(MMULT(TRANSPOSE(X),X)),MMULT(MMULT(TRANSPOSE(X),W),X)),MINVERSE(MMULT(TRANSPOSE(X),X)))</code></pre>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>HAC</th>
+<th>Intercept</th>
+<th>GDP_C_lg12</th>
+<th>MPI_C_lg12</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Intercept</td>
+<td>0.0007</td>
+<td>-0.0187</td>
+<td>0.0051</td>
+</tr>
+<tr class="even">
+<td>GDP_C_lg12</td>
+<td>-0.0187</td>
+<td>0.5444</td>
+<td>-0.1323</td>
+</tr>
+<tr class="odd">
+<td>MPI_C_lg12</td>
+<td>0.0051</td>
+<td>-0.1323</td>
+<td>0.0477</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="hac-regression-result" class="level3">
+<h3 class="anchored" data-anchor-id="hac-regression-result">4. HAC regression result</h3>
+<p>จากนั้นสร้างตาราง HAC regression result จากการคำนวณทั้งหมด โดย Coefficient มีค่าเท่าเดิมกับผลลัพธ์ของ OLS ส่วนที่เปลี่ยนคือ Standard error, t-stat และ P-Value</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 53%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ค่า</th>
+<th>วิธีคำนวณ</th>
+<th>Excel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Standard error</td>
+<td>Square root ของ Diagonal ใน HAC covariance matrix</td>
+<td>=SQRT(INDEX(HAC, n, n))</td>
+</tr>
+<tr class="even">
+<td>t-stat</td>
+<td>Coefficient ÷ Standard error</td>
+<td>=coefficient/standard_error</td>
+</tr>
+<tr class="odd">
+<td>P-Value</td>
+<td>Two-tailed t-test ที่ Degrees of freedom = T − k</td>
+<td>=T.DIST.2T(ABS(t_stat), df)</td>
+</tr>
+</tbody>
+</table>
+<p>โดย n คือลำดับของตัวแปรใน X (1 = Intercept, 2 = GDP_C_lg12, 3 = MPI_C_lg12)</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ตัวเลขที่ได้จะตรงกับผลลัพธ์จาก Statsmodels ทุกตำแหน่ง เพราะใช้ Bartlett weight แบบเดียวกัน</p>
+</div>
+</div>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ถ้า P-Value หลังจาก HAC Adjustment ยังต่ำกว่า Significance level ตัวแปรนั้นยังมีนัยสำคัญทางสถิติและใช้งานได้</p>
+</div>
+</div>
+<p>วิธีการสรุปผลจากการทำ HAC Adjustment สิ่งที่ต้องการรู้คือตัวแปรในโมเดลยังสามารถใช้งานได้หรือไม่ เมื่อเกิดปัญหา Autocorrelation วิธีการคือเปรียบเทียบ Regression summary จากทั้งสองโมเดล คือ OLS ปกติ (Covariance Type: nonrobust) และ OLS หลัง HAC Adjustment (Covariance Type: HAC) หลังจากทำ HAC Adjustment แล้ว ค่า Coefficient ยังคงเท่าเดิม สิ่งที่เปลี่ยนไปในตาราง Summary คือ Standard error, T-Statistic และ P-Value เท่านั้น จากตัวอย่างที่ Significance level 5% ค่า P-Value ของแต่ละตัวแปรเปลี่ยนไปดังนี้</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>P-Value (OLS)</th>
+<th>P-Value (HAC)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Intercept</td>
+<td>ไม่มีการเปลี่ยนแปลง</td>
+<td>ไม่มีการเปลี่ยนแปลง</td>
+</tr>
+<tr class="even">
+<td>GDP_C_lg12</td>
+<td>0.003</td>
+<td>0.011</td>
+</tr>
+<tr class="odd">
+<td>MPI_C_lg12</td>
+<td>0.016</td>
+<td>0.022</td>
+</tr>
+</tbody>
+</table>
+<p>โดยที่โมเดลหลังจาก HAC Adjustment ยังให้ค่า P-Value ที่น้อยกว่า 5% ดังนั้นหมายความว่า Independent variables ทั้งสองตัวยังมีนัยสำคัญทางสถิติและใช้งานได้ใน Linear model นี้ ในทางกลับกันถ้า P-Value หลังจาก HAC Adjustment มีค่ามากกว่า 5% หมายความว่าตัวแปรนั้นไม่มีนัยสำคัญเมื่อคำนึงถึง Autocorrelation แล้ว ควรพิจารณาทบทวนโมเดลนี้ใหม่</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/HACAdjustment.ipynb">GitHub: HAC Adjustment</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/posts/newey-west-hac/</guid>
+  <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/newey-west-hac/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
+</item>
+</channel>
+</rss>
