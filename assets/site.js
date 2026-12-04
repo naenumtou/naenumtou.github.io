@@ -122,10 +122,26 @@
         if (!btn) return;
         tabs.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
         const key = btn.dataset.tag;
+        const shown = [];
         target.querySelectorAll(".post-card").forEach((card) => {
           const tags = (card.dataset.tags || "").split("|");
           card.hidden = key !== "all" && !tags.includes(key);
+          if (!card.hidden) shown.push(card);
         });
+        // Replay the blur-fade on the cards that remain, one after another.
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          // jump (no transition) back to the hidden state first
+          shown.forEach((card) => { card.classList.add("bf", "bf-reset"); card.classList.remove("bf-in"); });
+          void target.offsetWidth;
+          shown.forEach((card) => card.classList.remove("bf-reset"));
+          // wait two frames so the hidden state is painted, then fade back in
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            shown.forEach((card, i) => {
+              card.style.setProperty("--bf-delay", `${Math.min(i, 8) * 60}ms`);
+              card.classList.add("bf-in");
+            });
+          }));
+        }
       });
     });
   }
