@@ -649,17 +649,13 @@ div.sourceCode pre code > span { white-space: pre !important; }
 /* ---- Page transitions (browser View Transitions; no library) ----
    Moving between pages of the site: the header stays put and the two pages
    cross-fade (old out and new in at the same time, so there is no blank gap).
-   A post card's cover image grows into the article's cover image. Browsers
-   without support simply change page as usual. */
+   Browsers without support simply change page as usual. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   #quarto-header { view-transition-name: site-header; }
-  .post-page .article-cover img { view-transition-name: post-cover; }
   ::view-transition-group(root) { animation-duration: .4s; }
   ::view-transition-old(root) { animation: vt-out .4s cubic-bezier(.4,0,.2,1) both; }
   ::view-transition-new(root) { animation: vt-in .4s cubic-bezier(.2,.8,.2,1) both; }
-  ::view-transition-group(post-cover) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2,.8,.2,1); overflow: hidden; border-radius: var(--radius-xl); }
-  ::view-transition-old(post-cover), ::view-transition-new(post-cover) { height: 100%; width: 100%; object-fit: cover; animation-duration: .5s; }
 }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }

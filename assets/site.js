@@ -336,25 +336,7 @@
   let bfStarted = false;
   const startBlurFade = () => { if (!bfStarted) { bfStarted = true; initBlurFade(); } };
 
-  /* Page transitions: when a post card is clicked, name its cover
-     "post-cover" so the browser grows it into the article's cover. */
-  function initCoverMorph() {
-    document.addEventListener("click", (ev) => {
-      const link = ev.target.closest && ev.target.closest(".post-card a[href]");
-      if (!link || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
-      document.querySelectorAll(".post-card .cover, .post-card .cover img").forEach((c) => (c.style.viewTransitionName = ""));
-      const card = link.closest(".post-card");
-      const cover = card.querySelector(".cover img") || card.querySelector(".cover");
-      if (cover) cover.style.viewTransitionName = "post-cover";
-    });
-    // Coming back (browser Back), the restored page must not keep the name.
-    window.addEventListener("pageshow", () => {
-      document.querySelectorAll(".post-card .cover, .post-card .cover img").forEach((c) => (c.style.viewTransitionName = ""));
-    });
-  }
-
   document.addEventListener("DOMContentLoaded", () => {
-    initCoverMorph();
     if (!("onpagereveal" in window) || !window.__vt || window.__vt.revealed) startBlurFade();
     else window.__vt.cb = startBlurFade;
     initTableScroll();
