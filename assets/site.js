@@ -320,7 +320,24 @@
     items.forEach((el) => { el.classList.add("bf"); io.observe(el); });
   }
 
+  /* Page transitions: when a post card is clicked, name its cover
+     "post-cover" so the browser grows it into the article's cover. */
+  function initCoverMorph() {
+    document.addEventListener("click", (ev) => {
+      const link = ev.target.closest && ev.target.closest(".post-card a[href]");
+      if (!link || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
+      document.querySelectorAll(".post-card .cover").forEach((c) => (c.style.viewTransitionName = ""));
+      const cover = link.closest(".post-card").querySelector(".cover");
+      if (cover) cover.style.viewTransitionName = "post-cover";
+    });
+    // Coming back (browser Back), the restored page must not keep the name.
+    window.addEventListener("pageshow", () => {
+      document.querySelectorAll(".post-card .cover").forEach((c) => (c.style.viewTransitionName = ""));
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initCoverMorph();
     initBlurFade();
     initTableScroll();
     drawCovers(document);

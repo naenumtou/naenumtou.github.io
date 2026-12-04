@@ -645,3 +645,19 @@ div.sourceCode pre code > span { white-space: pre !important; }
 @media (prefers-reduced-motion: reduce) {
   .bf { opacity: 1; filter: none; transform: none; transition: none; }
 }
+
+/* ---- Page transitions (browser View Transitions; no library) ----
+   Moving between pages of the site: the header stays put, the old page fades
+   out and the new one fades in rising slightly. A post card's cover grows into
+   the article's cover. Browsers without support simply change page as usual. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  #quarto-header { view-transition-name: site-header; }
+  .post-page .article-cover { view-transition-name: post-cover; }
+  ::view-transition-old(root) { animation: vt-out .22s cubic-bezier(.4,0,1,1) both; }
+  ::view-transition-new(root) { animation: vt-in .38s cubic-bezier(.22,1,.36,1) .05s both; }
+  ::view-transition-group(post-cover) { animation-duration: .45s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+  ::view-transition-old(post-cover), ::view-transition-new(post-cover) { height: 100%; object-fit: cover; overflow: hidden; border-radius: var(--radius-xl); }
+}
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
