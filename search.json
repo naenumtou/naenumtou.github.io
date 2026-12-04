@@ -70,174 +70,6 @@
     "text": "Takeaways\n\nJupyter notebook GitHub: HAC Adjustment"
   },
   {
-    "objectID": "posts/generator-matrix/index.html",
-    "href": "posts/generator-matrix/index.html",
-    "title": "A generator migration matrix for PD Model",
-    "section": "",
-    "text": "TipTL;DR\n\n\n\nFractional power ของ Migration matrix เช่น \\(P^{2.5}\\) ไม่รับประกันว่าจะเป็น Migration matrix ที่ถูกต้อง ทางออกคือหา Generator matrix ซึ่งให้คำนวณ PD ได้ทุก Horizon\n\n\nการหา Cumulative PD จาก Annual migration matrix ที่ Horizon เป็นจำนวนเต็มทำได้ตรงไปตรงมาด้วยการคูณ Matrix เช่น \\(P^2\\) หรือ \\(P^3\\) แล้วนำค่า Default rate เพื่อมาใช้คำนวณ ECL แต่ในการคำนวณ Lifetime ECL ของ IFRS 9 นั้น Horizon ที่ต้องใช้มักไม่ใช่จำนวนเต็ม ไม่ว่าจะเป็นสัญญาที่มี Remaining term 2.5 ปี หรือการคำนวณ ECL เป็นรายเดือนที่ต้องการ PD ที่ 1 เดือน นอกการจากปรับที่วิธีการ Amortization แล้ว ยังมีวิธีการปรับด้วย Model เอง เพื่อให้ค่า PD ตาม Horizon ที่ต้องการ\nปัญหาคือ \\(P^{2.5}\\) หรือ \\(P^{1/12}\\) โดยทั่วไปไม่ใช่ Migration matrix ที่ถูกต้อง เพราะ Fractional power ของ Matrix อาจให้ค่าความน่าจะเป็นที่ติดลบ หรือแม้กระทั่งเป็นจำนวนเชิงซ้อน เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ปัญหานี้ด้วย Generator matrix\nข้อมูลที่ใช้ใน Blog ตอนนี้คือ Annual migration matrix ของ 7 Rating และ Default (D) ซึ่งเป็น Absorbing state\n\n\n\nAnnual migration matrix"
-  },
-  {
-    "objectID": "posts/generator-matrix/index.html#the-problem",
-    "href": "posts/generator-matrix/index.html#the-problem",
-    "title": "A generator migration matrix for PD Model",
-    "section": "",
-    "text": "TipTL;DR\n\n\n\nFractional power ของ Migration matrix เช่น \\(P^{2.5}\\) ไม่รับประกันว่าจะเป็น Migration matrix ที่ถูกต้อง ทางออกคือหา Generator matrix ซึ่งให้คำนวณ PD ได้ทุก Horizon\n\n\nการหา Cumulative PD จาก Annual migration matrix ที่ Horizon เป็นจำนวนเต็มทำได้ตรงไปตรงมาด้วยการคูณ Matrix เช่น \\(P^2\\) หรือ \\(P^3\\) แล้วนำค่า Default rate เพื่อมาใช้คำนวณ ECL แต่ในการคำนวณ Lifetime ECL ของ IFRS 9 นั้น Horizon ที่ต้องใช้มักไม่ใช่จำนวนเต็ม ไม่ว่าจะเป็นสัญญาที่มี Remaining term 2.5 ปี หรือการคำนวณ ECL เป็นรายเดือนที่ต้องการ PD ที่ 1 เดือน นอกการจากปรับที่วิธีการ Amortization แล้ว ยังมีวิธีการปรับด้วย Model เอง เพื่อให้ค่า PD ตาม Horizon ที่ต้องการ\nปัญหาคือ \\(P^{2.5}\\) หรือ \\(P^{1/12}\\) โดยทั่วไปไม่ใช่ Migration matrix ที่ถูกต้อง เพราะ Fractional power ของ Matrix อาจให้ค่าความน่าจะเป็นที่ติดลบ หรือแม้กระทั่งเป็นจำนวนเชิงซ้อน เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ปัญหานี้ด้วย Generator matrix\nข้อมูลที่ใช้ใน Blog ตอนนี้คือ Annual migration matrix ของ 7 Rating และ Default (D) ซึ่งเป็น Absorbing state\n\n\n\nAnnual migration matrix"
-  },
-  {
-    "objectID": "posts/generator-matrix/index.html#key-logic",
-    "href": "posts/generator-matrix/index.html#key-logic",
-    "title": "A generator migration matrix for PD Model",
-    "section": "Key logic",
-    "text": "Key logic\nแนวคิดหลักคือการมอง Rating migration เป็น Continuous-time Markov chain แทนที่จะเป็น Chain ที่เปลี่ยนสถานะทีละปี ซึ่งในกรณีนี้สิ่งที่กำหนดการเปลี่ยน Rating คือ Generator matrix \\(Q\\) ที่เก็บ Intensity ของการย้ายจาก Rating หนึ่งไปอีก Rating หนึ่งต่อหน่วยเวลา และ Migration matrix ที่ Horizon ใด ๆ คำนวณได้จาก\n\\[P(t) = \\exp(tQ), \\qquad t \\ge 0\\]\nโดย \\(\\exp(\\cdot)\\) คือ Matrix exponential และ \\(t\\) เป็นค่าใดก็ได้ ทั้ง \\(1/12\\) หรือ \\(2.5\\) ซึ่ง \\(P(t)\\) จะเป็น Migration matrix ที่ถูกต้องเสมอ ถ้า \\(Q\\) เป็น Generator ที่ Valid คือต้องมีึคุณสมบัติ\n\nOff-diagonal ต้องไม่ติดลบ (\\(q_{ij} \\ge 0\\) สำหรับ \\(i \\ne j\\)) เพราะ Intensity ติดลบไม่มีความหมาย\nผลรวมของแต่ละ Row ต้องเท่ากับศูนย์ (\\(\\sum_j q_{ij} = 0\\))\n\n\n\n\n\n\n\nNoteKey idea\n\n\n\nโจทย์จึงเปลี่ยนจาก “หา \\(P^{2.5}\\)” เป็น “หา \\(Q\\) ที่ทำให้ \\(\\exp(Q) = P\\)” ซึ่งเมื่อได้ \\(Q\\) แล้ว PD ทุก Horizon จะมาจาก Model เดียวกัน"
-  },
-  {
-    "objectID": "posts/generator-matrix/index.html#log-series-generator",
-    "href": "posts/generator-matrix/index.html#log-series-generator",
-    "title": "A generator migration matrix for PD Model",
-    "section": "Log series generator",
-    "text": "Log series generator\nถ้า \\(\\exp(Q) = P\\) แล้ว \\(Q = \\mathrm{Log}(P)\\) แสดงว่าคำนวณได้จาก Log series\n\\[Q_e = \\sum_{k \\ge 1} \\frac{(-1)^{k+1} (P - I)^k}{k}\\]\nโดย \\(I\\) คือ Identity matrix และ Series นี้จะ Converge เมื่อ \\(S = \\max_\\lambda |\\lambda - 1|^2 &lt; 1\\) สำหรับทุก Eigenvalue \\(\\lambda\\) ของ \\(P\\) ซึ่งเงื่อนไขที่เช็กได้ง่ายกว่าคือ Diagonal ทุกตัว \\(p_{ii} &gt; 0.5\\) และ Rating matrix ส่วนใหญ่ผ่านเงื่อนไขนี้ เพราะลูกหนี้ส่วนใหญ่ยังคงอยู่ใน Rating เดิม\ndef log_series_generator(P, tol = 1e-12, max_terms = 1000):\n    n = P.shape[0]\n    a = P.values - np.eye(n)\n    power, q = np.eye(n), np.zeros((n, n))\n    for k in range(1, max_terms + 1):\n        power = power @ a\n        term = ((-1) ** (k + 1)) * power / k\n        q += term\n        if np.max(np.abs(term)) &lt; tol: #Stop when the latest term is negligible\n            break\n    return pd.DataFrame(q, index = P.index, columns = P.columns)\n\n\n\nUnadjusted generator\n\n\nสำหรับข้อมูลตัวอย่าง Series converge ภายใน 28 Terms และ \\(\\exp(Q_e)\\) ให้ \\(P\\) กลับมาแทบสมบูรณ์ด้วย L1 error ประมาณ \\(5.7 \\times 10^{-13}\\) แต่ \\(Q_e\\) มี Off-diagonal ติดลบหนึ่งตัว คือ Intensity จาก C ไป AAA ที่มีค่าประมาณ \\(-1.4 \\times 10^{-5}\\) ซึ่งถ้านำ \\(Q_e\\) ไปใช้ตรง ๆ ที่ \\(t\\) เวลาสั้น ๆ เช่น 1 เดือน จะได้ความน่าจะเป็นที่ติดลบ"
-  },
-  {
-    "objectID": "posts/generator-matrix/index.html#diagnostics",
-    "href": "posts/generator-matrix/index.html#diagnostics",
-    "title": "A generator migration matrix for PD Model",
-    "section": "Diagnostics",
-    "text": "Diagnostics\nก่อนแก้ค่าติดลบ คำถามที่ต้องตอบคือปัญหานี้หลีกเลี่ยงได้หรือไม่ มีทฤษฎีบทสำหรับตรวจสอบไว้ 2 เรื่อง\n\nExact generator มีอยู่จริงหรือไม่? ตาม Theorem 3(c) ถ้า Rating \\(j\\) ไปถึงได้จาก \\(i\\) ผ่าน Rating อื่น แต่ \\(p_{ij} = 0\\) จะไม่มี Valid generator ใดที่ให้ \\(P\\) ได้แบบ Exact เหตุผลคือใน Continuous time ถ้า C ไป B ได้ และ B ไป A ได้ ไปเรื่อย ๆ จนถึง AAA แล้ว ใน 1 ปีก็ต้องมีโอกาสที่ C ไปถึง AAA แม้จะน้อยมาก แต่ข้อมูลบันทึก \\(p_{\\text{C,AAA}} = 0\\) ข้อมูลจึงขัดกับสมมติฐานของ Continuous-time chain เอง ซึ่งเป็นเรื่องปกติของ Empirical rating matrix เพราะ Migration ที่ไกลมาก ๆ แทบไม่เกิดขึ้นจริงและถูกบันทึกเป็นศูนย์\n\\(\\mathrm{Log}(P)\\) เป็น Candidate เดียวหรือไม่? Matrix logarithm มีได้หลาย Branch ถ้ามี Branch อื่นที่ Valid การ Adjust \\(Q_e\\) จะทำให้ Fit แย่ลงโดยไม่จำเป็น ตาม Theorem 4(c) ถ้า Eigenvalue ของ \\(P\\) ต่างกันทั้งหมด และ \\(\\det P &gt; e^{-\\pi}\\) แล้ว \\(\\mathrm{Log}(P)\\) จะเป็น Candidate เดียว\n\n\n\n\n\n\n\n\n\nCheck\nResult\nStatus\n\n\n\n\nLog series converge (\\(S &lt; 1\\))\n\\(S = 0.1695\\)\nPASS\n\n\n\\(\\mathrm{Log}(P)\\) is the only candidate (Thm 4c)\n\\(\\det P = 0.2794 &gt; e^{-\\pi} = 0.0432\\)\nPASS\n\n\nExact generator exists (Thm 3c)\n\\(p_{\\text{C,AAA}} = 0\\) แต่ไปถึงได้\nAdjustment required\n\n\n\n\n\n\n\n\n\nCautionWhy diagnostics matter?\n\n\n\nเหตุผลที่ต้อง Adjust เพราะ Exact generator พิสูจน์ได้ว่าไม่มี และ \\(\\mathrm{Log}(P)\\) ไม่มี Branch อื่นให้เลือก การ Adjust จึงไม่ใช่ทางลัด แต่เป็นทางเดียวที่มี ซึ่งเป็นคำอธิบายที่ Model validator ต้องการเห็น"
-  },
-  {
-    "objectID": "posts/generator-matrix/index.html#adjust-negative-intensities",
-    "href": "posts/generator-matrix/index.html#adjust-negative-intensities",
-    "title": "A generator migration matrix for PD Model",
-    "section": "Adjust negative intensities",
-    "text": "Adjust negative intensities\nหลักการคือตั้ง Off-diagonal ที่ติดลบให้เป็นศูนย์ แล้วชดเชยส่วนต่างเพื่อให้ผลรวมของ Row ยังเป็นศูนย์ สามารถทำได้ 2 แบบที่ต่างกันตรงที่นำส่วนชดเชยไปไว้ที่ใด\n\nEq. (2): นำส่วนชดเชยทั้งหมดไปไว้ที่ Diagonal ซึ่งทำได้ง่าย แต่ถ้าค่าติดลบมีขนาดใหญ่ ความน่าจะเป็นที่จะอยู่ใน Rating เดิมจะเปลี่ยนไปอย่างชัดเจน\nEq. (20) (Blog เลือกใช้วิธีนี้): กระจายส่วนชดเชยไปทุก Entry ใน Row ตามสัดส่วนของขนาด ค่าที่ใหญ่รับมาก ค่าที่เล็กรับน้อย โครงสร้างของ Row จึงยังคงเดิม สูตรของ Eq. (20) สำหรับ Row \\(i\\) คือ\n\n\\[q_{ij} = q^e_{ij} - \\frac{B_i \\, |q^e_{ij}|}{G_i}\\]\nโดย \\(G_i = |q^e_{ii}| + \\sum_{j \\ne i} \\max(q^e_{ij}, 0)\\) คือผลรวมขนาดของ Entry ที่ไม่ติดลบ และ \\(B_i = \\sum_{j \\ne i} \\max(-q^e_{ij}, 0)\\) คือผลรวมของค่าที่ติดลบ ส่วน Entry ที่ติดลบจะถูกตั้งเป็นศูนย์\ndef adjust_generator_eq20(Q):\n    q = Q.values\n    n = q.shape[0]\n    off = ~np.eye(n, dtype = bool)\n    g = np.abs(np.diag(q)) + np.where(off, np.maximum(q, 0), 0).sum(axis = 1)\n    b = np.where(off, np.maximum(-q, 0), 0).sum(axis = 1)\n    ratio = np.divide(b, g, out = np.zeros(n), where = g &gt; 0)\n    adjusted = q - ratio[:, None] * np.abs(q)\n    adjusted[off & (q &lt; 0)] = 0\n    return pd.DataFrame(adjusted, index = Q.index, columns = Q.columns)"
-  },
-  {
-    "objectID": "posts/generator-matrix/index.html#pd-term-structure",
-    "href": "posts/generator-matrix/index.html#pd-term-structure",
-    "title": "A generator migration matrix for PD Model",
-    "section": "PD term structure",
-    "text": "PD term structure\nเมื่อได้ \\(Q\\) ที่ Valid แล้ว Cumulative PD ที่ Horizon \\(t\\) คือ Column ของ Default ใน \\(\\exp(tQ)\\) ซึ่งคำนวณด้วย scipy.linalg.expm ที่แม่นยำทุก Horizon\ndef cumulative_pd(Q, horizons):\n    data = {t: expm(t * Q.values)[:, -1] for t in horizons} #Default is the last state\n    return pd.DataFrame(data, index = Q.index)\n\ncum_pd = cumulative_pd(Q, [1 / 12, 1.0, 2.0, 2.5, 3.0])\n\n\n\nRating\n1M\n1Y\n2Y\n2.5Y\n3Y\n\n\n\n\nAAA\n0.0005%\n0.0100%\n0.0283%\n0.0409%\n0.0557%\n\n\nAA\n0.0007%\n0.0200%\n0.0646%\n0.0958%\n0.1326%\n\n\nA\n0.0037%\n0.0600%\n0.1577%\n0.2221%\n0.2973%\n\n\nBBB\n0.0082%\n0.1800%\n0.5189%\n0.7410%\n0.9952%\n\n\nBB\n0.0420%\n0.8000%\n2.1460%\n2.9778%\n3.8936%\n\n\nB\n0.2185%\n3.5000%\n8.1429%\n10.6288%\n13.1381%\n\n\nC\n2.5546%\n24.9996%\n40.9321%\n46.6768%\n51.3626%\n\n\n\n\n\n\nCumulative PD term structure\n\n\n\n\n\n\n\n\nCaution\\(\\exp(nQ)\\) vs \\(P^n\\)\n\n\n\nในทางทฤษฎี \\(\\exp(nQ) = \\exp(Q)^n\\) เสมอ แต่เพราะ \\(Q\\) ผ่านการ Adjust แล้ว \\(\\exp(Q)\\) จึงใกล้ \\(P\\) แต่ไม่เท่ากันพอดี ส่วนต่างที่ 1–3 ปีอยู่ประมาณ \\(10^{-5}\\) หรือ 0.001 Percentage point ซึ่งไม่มีนัยสำคัญต่อ ECL"
-  },
-  {
-    "objectID": "posts/generator-matrix/index.html#conclusion",
-    "href": "posts/generator-matrix/index.html#conclusion",
-    "title": "A generator migration matrix for PD Model",
-    "section": "Conclusion",
-    "text": "Conclusion\nGenerator matrix แก้ปัญหา PD ที่ Horizon ไม่ใช่จำนวนเต็มได้ภายใต้ Model เดียว โดยแลกกับ Fit ที่ปีจำนวนเต็มที่แตกต่างกันเพียงเล็กน้อย อาศัยหลักการ Time-homogeneous หมายความว่า Generator ตัวเดียวสมมติว่า Migration intensity คงที่ตลอดเวลา จึงเป็น Through-the-cycle term structure ที่ยังต้องปรับ Forward-looking เพิ่มเติมสำหรับ IFRS 9"
-  },
-  {
-    "objectID": "posts/generator-matrix/index.html#takeaways",
-    "href": "posts/generator-matrix/index.html#takeaways",
-    "title": "A generator migration matrix for PD Model",
-    "section": "Takeaways",
-    "text": "Takeaways\n\nJupyter notebook GitHub: Generator matrix"
-  },
-  {
-    "objectID": "blog.html",
-    "href": "blog.html",
-    "title": "Credit Risk Diary",
-    "section": "",
-    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  IFRS 9PDStatisticEADCredit Risk\n  \n\n\n\n\n\n  \n  8 min read\n  \n  \n    Sasiwut Chaiyadecha • 4 Dec 2026\n    A generator migration matrix for PD Model\n    การแปลง Annual migration matrix เป็น Horizon ไม่ใช่จำนวนเต็มปี\n    IFRS 9PD\n  \n\n\n\n  \n  7 min read\n  \n  \n    Sasiwut Chaiyadecha • 3 Dec 2026\n    การทดสอบ Normality ใน Linear regression model ด้วย Python\n    Histogram, Box plot, Q-Q plot, Shapiro-Wilk, Kolmogorov-Smirnov, Cramér-von Mises และ Anderson-Darling\n    Statistic\n  \n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 2 Dec 2026\n    การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ\n    แชร์วิธีทำ Expected Credit Loss (ECL) ของ Hybrid loan\n    IFRS 9EAD\n  \n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 1 Dec 2026\n    Credit scoring / Rating model evaluation metrics\n    AUC, GINI, KS, Odds analysis, IV Analysis, PSI and CSI\n    Credit Risk\n  \n\n\n\n  \n  13 min read\n  \n  \n    Sasiwut Chaiyadecha • 29 Nov 2026\n    Newey–West Estimator: HAC Correction in Python and Excel\n    แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient\n    Statistic\n  \n\n\n\nNo matching items"
-  },
-  {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
-    "section": "",
-    "text": "About\n\n\n GitHub  LinkedIn  Email\n\n\nI am a credit risk modeller and Former Consulting Manager in Financial Services Risk Management (FSRM) at EY Thailand (Ex-EY). I specialise in IFRS 9 / TFRS 9 Impairment modelling. For commercial/government banks and financial institutions across Thailand, I have developed and independently validated PD, LGD, EAD and SICR models, along with the ECL Frameworks they feed into.\nCredit scoring is also my core strength. I build scorecards with advanced machine learning to capture complex, non-linear risk patterns, and I keep them explainable and aligned with regulatory expectations.\nI combine rigorous statistics with strong programming to turn complex regulatory and business requirements into practical, audit-ready models.\n\n\n\n\n\n\nProbability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP\n\n\n\n\nArticles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise with complete, reproducible code for every example. All data used is public or synthetic.\nIf you are working on credit risk models, whether building, validating or simply exploring ideas, I am always happy to connect. Feel free to get in touch."
-  },
-  {
-    "objectID": "about.html#expertise",
-    "href": "about.html#expertise",
-    "title": "About",
-    "section": "",
-    "text": "Probability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP"
-  },
-  {
-    "objectID": "about.html#about-this-site",
-    "href": "about.html#about-this-site",
-    "title": "About",
-    "section": "",
-    "text": "Articles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise with complete, reproducible code for every example. All data used is public or synthetic.\nIf you are working on credit risk models, whether building, validating or simply exploring ideas, I am always happy to connect. Feel free to get in touch."
-  },
-  {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Credit risk models, explained from first principles",
-    "section": "",
-    "text": "My notes on credit risk modelling and many more\n\n\nI turn a niche discipline into knowledge anyone can use - IFRS 9 ECL models, Credit scoring models and beyond, explained in plain, intuitive terms with full end-to-end code.\n\nGitHub"
-  },
-  {
-    "objectID": "index.html#recent-blog-posts",
-    "href": "index.html#recent-blog-posts",
-    "title": "Credit risk models, explained from first principles",
-    "section": "Recent blog posts",
-    "text": "Recent blog posts"
-  },
-  {
-    "objectID": "index.html#all-blog-posts",
-    "href": "index.html#all-blog-posts",
-    "title": "Credit risk models, explained from first principles",
-    "section": "All blog posts",
-    "text": "All blog posts\nView all"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "",
-    "text": "TipTL;DR\n\n\n\nการประเมิน Credit scoring/rating model ต้องพิจารณาอย่างน้อย 3 ด้าน คือ 1) Model classification ability 2) Model risk driver accuracy 3) Model stability\n\n\nBlog ตอนนี้เป็นเรื่องการ Evaluate model สำหรับ Credit scoring/rating model ซึ่งเป็นขั้นตอนวัดประสิทธิภาพของโมเดลหลังจากพัฒนาเสร็จ หรือหลังจากใช้งานไปแล้วระยะหนึ่ง แม้ว่า Core model ของ Credit scoring/rating model จะเป็น Classification model แต่ Metric ที่ใช้ต่างจาก Classification model ทั่วไปที่ดู Accuracy หรือ F1 score เพราะการประเมินทำที่ระดับ Score band และระดับ Risk factor โดยหลักแล้วมี 3 Aspects ที่ต้องพิจารณา\n\n\n\n\n\n\n\n\nAspect\nคำถามที่ตอบ\nMetrics\n\n\n\n\nModel classification ability\nโมเดลแบ่งคนดีออกจากคนแย่ได้ดีแค่ไหน\nAUC, GINI, KS และ Visual checks\n\n\nModel risk driver accuracy\nRisk factor แต่ละตัวยังมี Predictive power หรือไม่\nWOE และ IV\n\n\nModel stability\nPopulation ที่ใช้งานจริงยังเหมือนตอนพัฒนาโมเดลหรือไม่\nPSI และ CSI\n\n\n\n\n\n\n\n\n\nWarningValidation thresholds\n\n\n\nแยกเป็นอีก 1 หัวข้อสุดท้าย สำหรับเกณฑ์การประเมินผลลัพธ์โมเดล"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#introduction",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#introduction",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "",
-    "text": "TipTL;DR\n\n\n\nการประเมิน Credit scoring/rating model ต้องพิจารณาอย่างน้อย 3 ด้าน คือ 1) Model classification ability 2) Model risk driver accuracy 3) Model stability\n\n\nBlog ตอนนี้เป็นเรื่องการ Evaluate model สำหรับ Credit scoring/rating model ซึ่งเป็นขั้นตอนวัดประสิทธิภาพของโมเดลหลังจากพัฒนาเสร็จ หรือหลังจากใช้งานไปแล้วระยะหนึ่ง แม้ว่า Core model ของ Credit scoring/rating model จะเป็น Classification model แต่ Metric ที่ใช้ต่างจาก Classification model ทั่วไปที่ดู Accuracy หรือ F1 score เพราะการประเมินทำที่ระดับ Score band และระดับ Risk factor โดยหลักแล้วมี 3 Aspects ที่ต้องพิจารณา\n\n\n\n\n\n\n\n\nAspect\nคำถามที่ตอบ\nMetrics\n\n\n\n\nModel classification ability\nโมเดลแบ่งคนดีออกจากคนแย่ได้ดีแค่ไหน\nAUC, GINI, KS และ Visual checks\n\n\nModel risk driver accuracy\nRisk factor แต่ละตัวยังมี Predictive power หรือไม่\nWOE และ IV\n\n\nModel stability\nPopulation ที่ใช้งานจริงยังเหมือนตอนพัฒนาโมเดลหรือไม่\nPSI และ CSI\n\n\n\n\n\n\n\n\n\nWarningValidation thresholds\n\n\n\nแยกเป็นอีก 1 หัวข้อสุดท้าย สำหรับเกณฑ์การประเมินผลลัพธ์โมเดล"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#model-classification-ability",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#model-classification-ability",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "Model classification ability",
-    "text": "Model classification ability\nไม่ว่าจะเป็น Credit scoring/rating model หรือไม่ Classification model ทุกตัวต้องถูกวัด Discriminatory power หรือความสามารถในการแบ่ง Events ออกจาก Non-events ในมุมของ Credit risk คือการแบ่งคนดีออกจากคนแย่\nข้อมูลตัวอย่างเป็น Summary ของ Scoring model ที่แบ่งออกเป็น 9 Score bands โดย B1 คือลูกหนี้ชั้นดีและ B9 คือลูกหนี้ที่ใกล้ Default ตารางเรียงจาก Band ที่แย่ที่สุดไปดีที่สุด เพราะการสะสมค่า Cumulative ต้องเริ่มจากกลุ่มที่เสี่ยงที่สุด\n\n\n\nBand\nN\nBad\nBad rate\n\n\n\n\nB9\n173,402\n5,782\n3.33%\n\n\nB8\n363,116\n4,366\n1.20%\n\n\nB7\n558,965\n3,110\n0.56%\n\n\nB6\n1,167,112\n2,212\n0.19%\n\n\nB5\n1,089,056\n876\n0.08%\n\n\nB4\n871,794\n326\n0.04%\n\n\nB3\n709,425\n137\n0.02%\n\n\nB2\n600,909\n87\n0.01%\n\n\nB1\n264,135\n18\n0.01%\n\n\n\nโค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว\n\n\nShow code\n\ndef modelClass(df):\n  table = df.copy()\n  table['Good'] = table['N'] - table['Bad']\n  table['badRate'] = table['Bad'] / table['N']\n  table['goodRate'] = table['Good'] / table['N']\n  table['%Bad'] = table['Bad'] / table['Bad'].sum()\n  table['%Good'] = table['Good'] / table['Good'].sum()\n  table['BGOdds'] = table['Bad'].cumsum() / table['Good'].cumsum()\n  table['GBOdds'] = table['Good'].cumsum() / table['Bad'].cumsum()\n  table['cumBad'] = table['Bad'].cumsum() / table['Bad'].sum()\n  table['cumGood'] = table['Good'].cumsum() / table['Good'].sum()\n  table['ROC'] = (table['cumGood'] - table['cumGood'].shift(1, fill_value = 0)) * \\\n                 (table['cumBad'] + table['cumBad'].shift(1, fill_value = 0)) * 0.5\n  table['KS'] = abs(table['cumGood'] - table['cumBad'])\n  return table\n\nclassDevResult = modelClass(scoreDev)\nAUC = classDevResult['ROC'].sum()\nGINI = AUC * 2 - 1\nKS = classDevResult['KS'].max()\n\n\nAUC: Area Under (ROC) Curve\nAUC คือพื้นที่ใต้ ROC curve ที่ Plot ระหว่าง %Cumulative good และ %Cumulative bad ค่าอยู่ระหว่าง 0.5 (Random model) ถึง 1 (Perfect model) เมื่อข้อมูลอยู่ในรูปของ Score band สามารถคำนวณ %Cumulative ได้จาก\n\\[\n\\text{\\%Cum good}_i = \\frac{\\text{Goods until Band } i}{\\text{Total goods}}, \\qquad\n\\text{\\%Cum bad}_i = \\frac{\\text{Bads until Band } i}{\\text{Total bads}}\n\\]\nจากนั้นคำนวณพื้นที่ของแต่ละ Band ด้วยรูปสี่เหลี่ยมคางหมู (Trapezoid)\n\\[\n\\text{AUC}_i = \\frac{1}{2} \\left( \\text{\\%Cum good}_i - \\text{\\%Cum good}_{i-1} \\right) \\left( \\text{\\%Cum bad}_i + \\text{\\%Cum bad}_{i-1} \\right)\n\\]\nและ AUC ของทั้ง Portfolio คือผลรวมของทุก Band\n\\[\n\\text{AUC} = \\sum_{i=1}^{n} \\text{AUC}_i\n\\]\n\n\nGINI: GINI Coefficient\nGINI คืออัตราส่วนของพื้นที่ระหว่างโมเดลกับ Random model เทียบกับพื้นที่ระหว่าง Perfect model กับ Random model ค่าอยู่ระหว่าง 0 (Random model) ถึง 1 (Perfect model) และคำนวณได้โดยตรงจาก AUC\n\\[\n\\text{GINI} = 2 \\times \\text{AUC} - 1\n\\]\n\n\n\nROC Curve\n\n\n\n\nKS: Kolmogorov–Smirnov statistic\nKS คือระยะห่างที่มากที่สุดระหว่าง %Cumulative good และ %Cumulative bad ยิ่งโมเดลแบ่งคนได้ดีเท่าไร ระยะห่างระหว่าง 2 กลุ่มยิ่งมากขึ้นเท่านั้น\n\\[\n\\text{KS} = \\max \\left| \\text{\\%Cum good}_i - \\text{\\%Cum bad}_i \\right|\n\\]\n\n\n\nKS Curve\n\n\n\n\nVisual checks\nนอกจาก Metric ข้างต้น ยังมี Plot ที่ใช้ดูคุณภาพของโมเดลอย่างง่ายได้อีก 3 แบบ\n\nDistribution plot: จำนวน Account ในแต่ละ Score band คู่กับ %Bad ใช้ดูว่า Default กระจุกอยู่ใน Band ที่แย่ และลดลงเมื่อ Band ดีขึ้น รวมถึงไม่มี Band ไหนที่ Account กระจุกตัวมากเกินไป\nOdds area: Cumulative bad/good odds และ Cumulative good/bad odds ตาม Score band ใช้ดูว่า Odds เปลี่ยนแปลงอย่างต่อเนื่องเมื่อ Band เปลี่ยน\nPercentage plot: Bad rate และ Good rate ในแต่ละ Band ใช้ดูว่า Bad rate เป็น Monotonic ตาม Score band\n\n\n\n\nVisual checks"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#model-risk-driver-accuracy",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#model-risk-driver-accuracy",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "Model risk driver accuracy",
-    "text": "Model risk driver accuracy\nCredit scoring/rating model ประกอบขึ้นจาก Risk factor หลายตัวที่ทำหน้าที่เป็น Features หัวข้อนี้เป็นการประเมินในระดับที่ลึกลงไป จากเดิมที่ Classification ability วิเคราะห์ที่ Score band level ส่วน Risk driver accuracy วัดประสิทธิภาพของ Risk factor แต่ละตัว\nข้อมูลตัวอย่างมี Risk factor 6 ตัว (A ถึง F) แต่ละตัวมีจำนวน Bin ไม่เท่ากันระหว่าง 3 ถึง 5 Bins\n\n\n\n\n\n\nWarningFactor binning\n\n\n\nผลรวมของ N ในทุก Factor ต้องเท่ากัน จากตัวอย่างนี้คือ 5,797,914 Accounts ถ้าไม่เท่ากันต้องหาสาเหตุ\n\n\n\n\n\nVariable\nBin\nN\nBad\n\n\n\n\nA\n1\n4,522,324\n7,681\n\n\nA\n2\n774,007\n2,941\n\n\nA\n3\n501,583\n6,292\n\n\nB\n1\n4,244,180\n4,968\n\n\nB\n2\n1,341,768\n6,658\n\n\n\nโค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว\n\n\nShow code\n\ndef oddsAnalysis(df):\n  table = df.copy()\n  table = table.sort_values(by = ['Variable', 'Bin'])\n  badRate = list(table['Bad'] / table['N'])\n  table['Good'] = table['N'] - table['Bad']\n  table = table.groupby(['Variable', 'Bin']).sum() / \\\n          table.groupby(['Variable']).sum().drop(['Bin'], axis = 1)\n  table['WOE'] = np.log(table['Good'] / table['Bad'])\n  table['IV'] = table['WOE'] * (table['Good'] - table['Bad'])\n  table['badRate'] = badRate\n  return table.reset_index()\n\ndef IV(df):\n  return df.groupby(['Variable'], as_index = False)['IV'].sum()\n\n\nLog-odds analysis (WOE)\nLog-odds analysis หรือ WOE analysis ใช้ดูแนวโน้มของ Predictive power ในแต่ละ Bin ของ Risk factor คนที่ทำงานสาย Credit risk ต้องคุ้นเคยกับ Weight of Evidence เป็นอย่างดี เพราะมักใช้แปลง Bin ของ Feature ให้เป็นตัวเลขก่อนใส่เข้าโมเดล\n\\[\n\\text{WOE}_i = \\ln \\left( \\frac{\\text{\\%Good}_i}{\\text{\\%Bad}_i} \\right)\n\\]\n\n\n\nLog-odds analysis\n\n\nสิ่งที่คาดหวังคือ WOE และ Bad rate เป็น Monotonic ตาม Bin เช่น Factor A ที่ WOE ลดลงจาก 0.54 ใน Bin 1 เป็น −1.47 ใน Bin 3 ขณะที่ Bad rate เพิ่มจาก 0.17% เป็น 1.25%\n\n\nIV: Information Value\nIV มักคำนวณคู่กับ WOE เสมอ และเป็น Process ที่ทำตั้งแต่ Model development เพราะบอกว่า Factor นั้นแบ่งคนดีและคนแย่ออกจากกันได้มากน้อยแค่ไหน IV ของ Factor คือผลรวม WOE ของทุก Bin\n\\[\n\\text{IV} = \\sum_{i=1}^{n} \\left( \\text{\\%Good}_i - \\text{\\%Bad}_i \\right) \\times \\text{WOE}_i\n\\]\n\n\n\nInformation Value"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#model-stability",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#model-stability",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "Model stability",
-    "text": "Model stability\nขั้นตอนปกติของ Model development มักแบ่งข้อมูลเป็น Development และ Validation การวัด Model stability คือการดูว่าโมเดลยังเสถียรเมื่อนำไปใช้กับข้อมูลที่ไม่ใช่ Development dataset หรือไม่ โดยเทียบ Distribution ของ Population ระหว่าง 2 ชุดข้อมูล (หรือช่วงเวลา) หรือในกรณีของการทำ Validation ข้อมูลที่สามารถนำมาใช้ทดสอบเทียบได้คือข้อมูลนอกช่วงเวลา หรือ Out-of-time\nข้อมูล Out-of-time ตัวอย่างเป็น Summary ของ Scoring model ที่แบ่ง Bands แบบเดิม แต่ข้อมูลภายในเปลี่ยนไป\n\n\n\nBand\nN\nBad\nBad rate\n\n\n\n\nB9\n102,115\n5,936\n5.81%\n\n\nB8\n255,195\n5,541\n2.17%\n\n\nB7\n397,493\n4,300\n1.08%\n\n\nB6\n818,480\n3,739\n0.46%\n\n\nB5\n829,249\n2,226\n0.27%\n\n\nB4\n584,136\n1,138\n0.19%\n\n\nB3\n406,596\n544\n0.13%\n\n\nB2\n396,638\n391\n0.10%\n\n\nB1\n168,201\n84\n0.05%\n\n\n\n\nPSI: Population Stability Index\nPSI ใช้ดูว่า Distribution ของ Score band ระหว่าง 2 ชุดข้อมูลต่างกันมากน้อยแค่ไหน\n\\[\n\\text{PSI} = \\sum_{i=1}^{n} \\left( \\text{\\%N}^{Val}_i - \\text{\\%N}^{Dev}_i \\right) \\times \\ln \\left( \\frac{\\text{\\%N}^{Val}_i}{\\text{\\%N}^{Dev}_i} \\right)\n\\]\ndef PSI(df1, df2):\n  valTime = df1['N'] / df1['N'].sum()\n  inTime = df2['N'] / df2['N'].sum()\n  result = (valTime - inTime) * np.log(valTime / inTime)\n  return np.sum(result)\n\n\n\nPopulation Stability Index\n\n\n\n\nCSI: Characteristic Stability Index\nCSI ใช้หลักการเดียวกับ PSI แต่เปลี่ยนจาก Population ของ Score band level เป็น Factor level โดยคำนวณแยกแต่ละ Risk factor\n\\[\n\\text{CSI}_{factor} = \\sum_{i=1}^{n} \\left( \\text{\\%N}^{Val}_{factor,i} - \\text{\\%N}^{Dev}_{factor,i} \\right) \\times \\ln \\left( \\frac{\\text{\\%N}^{Val}_{factor,i}}{\\text{\\%N}^{Dev}_{factor,i}} \\right)\n\\]\ndef CSI(df1, df2):\n  valTime = df1.copy()\n  inTime = df2.copy()\n  valTime = valTime.groupby(['Variable', 'Bin']).sum() / \\\n            valTime.groupby(['Variable']).sum().drop(['Bin'], axis = 1)\n  valTime = valTime['N'].rename('%Validation')\n  inTime = inTime.groupby(['Variable', 'Bin']).sum() / \\\n           inTime.groupby(['Variable']).sum().drop(['Bin'], axis = 1)\n  inTime = inTime['N'].rename('%Development')\n  result = pd.concat([valTime, inTime], axis = 1)\n  result['CSI'] = (result['%Validation'] - result['%Development']) * \\\n                  np.log(result['%Validation'] / result['%Development'])\n  return result.reset_index()\n\n\n\nCharacteristic Stability Index"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#validation-period",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#validation-period",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "Validation period",
-    "text": "Validation period\nเมื่อมีข้อมูลช่วง Validation แล้ว สามารถนำมาวัด Model classification ability และ Model risk driver accuracy ซ้ำ เพื่อเทียบกับผลลัพธ์ช่วง Development ถือเป็นการทำ Model validation หลังจากโมเดลเริ่มใช้งานอีกวิธีหนึ่ง โค้ดและ Logic ใช้แบบเดิมได้ทั้งหมด เปลี่ยนแปลงแค่ Input data\n\n\n\nModel classification ability comparison\n\n\n\nIV Changed\nสำหรับ Model risk driver accuracy นอกเหนือจากการทำซ้ำแล้ว ช่วง Validation สามารถความสามารถของโมเดลเพิ่มเติม ได้จาก IV Changed หรือการเปลี่ยนแปลงของ IV เมื่อเทียบกับช่วง Development\n\\[\n\\text{IV Changed} = \\frac{\\text{IV}^{Val}}{\\text{IV}^{Dev}} - 1\n\\]\n\n\n\nIV Changed\n\n\nIV ของ Factor ส่วนใหญ่ลดลงระหว่าง 23% ถึง 53% ยกเว้น Factor D ที่เพิ่มขึ้น แต่ค่า IV ของ D ยังต่ำมากทั้ง 2 ช่วงเวลา ส่วน Factor อื่นแม้ IV ลดลงแต่ยังมี Predictive power อยู่"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#validation-thresholds-1",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#validation-thresholds-1",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "Validation thresholds",
-    "text": "Validation thresholds\nถึงตรงนี้จะเห็นว่าการวัดประสิทธิภาพของ Credit scoring/rating model มี Metric ให้คำนวณค่อนข้างเยอะ ทั้ง AUC, GINI, KS, IV, PSI และ CSI แต่ตัวเลขเพียงอย่างเดียวยังตอบไม่ได้ว่าโมเดล “ดี” หรือ “ไม่ดี” ถ้าคำนวณออกมาครบทุกอย่างแต่ไม่มีเกณฑ์ตัดสิน ผลลัพธ์ที่ได้ก็นำไปใช้ตัดสินใจต่อไม่ได้\nดังนั้น Section นี้จึงรวบรวมเกณฑ์ (Thresholds) ของทุกการทดสอบไว้ในที่เดียว เพื่อให้แปลผลได้ทันทีว่าโมเดลยังใช้งานได้ ควรติดตามใกล้ชิด หรือควรพิจารณาพัฒนาใหม่ เกณฑ์เหล่านี้เป็นค่าที่ใช้กันทั่วไปในอุตสาหกรรม ในทางปฏิบัติแต่ละองค์กรอาจกำหนดเกณฑ์ของตัวเองให้เข้มงวดหรือผ่อนปรนกว่านี้ ขึ้นอยู่กับ Model risk appetite และประเภทของ Portfolio\n\nModel classification ability\n\n\n\n\n\n\n\n\n\n\nResult\nCriteria\nAUC\nGINI\nKS\n\n\n\n\nPass\n&gt;\n70%\n40%\n43%\n\n\nMonitor\nBetween\n60% – 70%\n20% – 40%\n34% – 43%\n\n\nFail\n≤\n60%\n20%\n34%\n\n\n\n\n\nModel risk driver accuracy and Model stability\n\n\n\n\n\n\n\n\n\nResult\nCriteria\nPSI / CSI\nIV Decreased\n\n\n\n\nInconclusive\nN less than\n30\n\n\n\nPass\n≤\n10%\n25%\n\n\nMonitor\nBetween\n10% – 25%\n25% – 50%\n\n\nFail\n&gt;\n25%\n50%"
-  },
-  {
-    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#takeaways",
-    "href": "posts/credit-scoring-evaluation-metrics/index.html#takeaways",
-    "title": "Credit scoring / Rating model evaluation metrics",
-    "section": "Takeaways",
-    "text": "Takeaways\n\nJupyter notebook GitHub: Credit scoring/rating model evaluation metrics"
-  },
-  {
     "objectID": "posts/ead-hybrid-loan/index.html",
     "href": "posts/ead-hybrid-loan/index.html",
     "title": "การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ",
@@ -334,6 +166,174 @@
     "title": "การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ",
     "section": "Takeaways",
     "text": "Takeaways\n\nJupyter notebook GitHub: EAD Hybird loan"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "",
+    "text": "TipTL;DR\n\n\n\nการประเมิน Credit scoring/rating model ต้องพิจารณาอย่างน้อย 3 ด้าน คือ 1) Model classification ability 2) Model risk driver accuracy 3) Model stability\n\n\nBlog ตอนนี้เป็นเรื่องการ Evaluate model สำหรับ Credit scoring/rating model ซึ่งเป็นขั้นตอนวัดประสิทธิภาพของโมเดลหลังจากพัฒนาเสร็จ หรือหลังจากใช้งานไปแล้วระยะหนึ่ง แม้ว่า Core model ของ Credit scoring/rating model จะเป็น Classification model แต่ Metric ที่ใช้ต่างจาก Classification model ทั่วไปที่ดู Accuracy หรือ F1 score เพราะการประเมินทำที่ระดับ Score band และระดับ Risk factor โดยหลักแล้วมี 3 Aspects ที่ต้องพิจารณา\n\n\n\n\n\n\n\n\nAspect\nคำถามที่ตอบ\nMetrics\n\n\n\n\nModel classification ability\nโมเดลแบ่งคนดีออกจากคนแย่ได้ดีแค่ไหน\nAUC, GINI, KS และ Visual checks\n\n\nModel risk driver accuracy\nRisk factor แต่ละตัวยังมี Predictive power หรือไม่\nWOE และ IV\n\n\nModel stability\nPopulation ที่ใช้งานจริงยังเหมือนตอนพัฒนาโมเดลหรือไม่\nPSI และ CSI\n\n\n\n\n\n\n\n\n\nWarningValidation thresholds\n\n\n\nแยกเป็นอีก 1 หัวข้อสุดท้าย สำหรับเกณฑ์การประเมินผลลัพธ์โมเดล"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#introduction",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#introduction",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "",
+    "text": "TipTL;DR\n\n\n\nการประเมิน Credit scoring/rating model ต้องพิจารณาอย่างน้อย 3 ด้าน คือ 1) Model classification ability 2) Model risk driver accuracy 3) Model stability\n\n\nBlog ตอนนี้เป็นเรื่องการ Evaluate model สำหรับ Credit scoring/rating model ซึ่งเป็นขั้นตอนวัดประสิทธิภาพของโมเดลหลังจากพัฒนาเสร็จ หรือหลังจากใช้งานไปแล้วระยะหนึ่ง แม้ว่า Core model ของ Credit scoring/rating model จะเป็น Classification model แต่ Metric ที่ใช้ต่างจาก Classification model ทั่วไปที่ดู Accuracy หรือ F1 score เพราะการประเมินทำที่ระดับ Score band และระดับ Risk factor โดยหลักแล้วมี 3 Aspects ที่ต้องพิจารณา\n\n\n\n\n\n\n\n\nAspect\nคำถามที่ตอบ\nMetrics\n\n\n\n\nModel classification ability\nโมเดลแบ่งคนดีออกจากคนแย่ได้ดีแค่ไหน\nAUC, GINI, KS และ Visual checks\n\n\nModel risk driver accuracy\nRisk factor แต่ละตัวยังมี Predictive power หรือไม่\nWOE และ IV\n\n\nModel stability\nPopulation ที่ใช้งานจริงยังเหมือนตอนพัฒนาโมเดลหรือไม่\nPSI และ CSI\n\n\n\n\n\n\n\n\n\nWarningValidation thresholds\n\n\n\nแยกเป็นอีก 1 หัวข้อสุดท้าย สำหรับเกณฑ์การประเมินผลลัพธ์โมเดล"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#model-classification-ability",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#model-classification-ability",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "Model classification ability",
+    "text": "Model classification ability\nไม่ว่าจะเป็น Credit scoring/rating model หรือไม่ Classification model ทุกตัวต้องถูกวัด Discriminatory power หรือความสามารถในการแบ่ง Events ออกจาก Non-events ในมุมของ Credit risk คือการแบ่งคนดีออกจากคนแย่\nข้อมูลตัวอย่างเป็น Summary ของ Scoring model ที่แบ่งออกเป็น 9 Score bands โดย B1 คือลูกหนี้ชั้นดีและ B9 คือลูกหนี้ที่ใกล้ Default ตารางเรียงจาก Band ที่แย่ที่สุดไปดีที่สุด เพราะการสะสมค่า Cumulative ต้องเริ่มจากกลุ่มที่เสี่ยงที่สุด\n\n\n\nBand\nN\nBad\nBad rate\n\n\n\n\nB9\n173,402\n5,782\n3.33%\n\n\nB8\n363,116\n4,366\n1.20%\n\n\nB7\n558,965\n3,110\n0.56%\n\n\nB6\n1,167,112\n2,212\n0.19%\n\n\nB5\n1,089,056\n876\n0.08%\n\n\nB4\n871,794\n326\n0.04%\n\n\nB3\n709,425\n137\n0.02%\n\n\nB2\n600,909\n87\n0.01%\n\n\nB1\n264,135\n18\n0.01%\n\n\n\nโค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว\n\n\nShow code\n\ndef modelClass(df):\n  table = df.copy()\n  table['Good'] = table['N'] - table['Bad']\n  table['badRate'] = table['Bad'] / table['N']\n  table['goodRate'] = table['Good'] / table['N']\n  table['%Bad'] = table['Bad'] / table['Bad'].sum()\n  table['%Good'] = table['Good'] / table['Good'].sum()\n  table['BGOdds'] = table['Bad'].cumsum() / table['Good'].cumsum()\n  table['GBOdds'] = table['Good'].cumsum() / table['Bad'].cumsum()\n  table['cumBad'] = table['Bad'].cumsum() / table['Bad'].sum()\n  table['cumGood'] = table['Good'].cumsum() / table['Good'].sum()\n  table['ROC'] = (table['cumGood'] - table['cumGood'].shift(1, fill_value = 0)) * \\\n                 (table['cumBad'] + table['cumBad'].shift(1, fill_value = 0)) * 0.5\n  table['KS'] = abs(table['cumGood'] - table['cumBad'])\n  return table\n\nclassDevResult = modelClass(scoreDev)\nAUC = classDevResult['ROC'].sum()\nGINI = AUC * 2 - 1\nKS = classDevResult['KS'].max()\n\n\nAUC: Area Under (ROC) Curve\nAUC คือพื้นที่ใต้ ROC curve ที่ Plot ระหว่าง %Cumulative good และ %Cumulative bad ค่าอยู่ระหว่าง 0.5 (Random model) ถึง 1 (Perfect model) เมื่อข้อมูลอยู่ในรูปของ Score band สามารถคำนวณ %Cumulative ได้จาก\n\\[\n\\text{\\%Cum good}_i = \\frac{\\text{Goods until Band } i}{\\text{Total goods}}, \\qquad\n\\text{\\%Cum bad}_i = \\frac{\\text{Bads until Band } i}{\\text{Total bads}}\n\\]\nจากนั้นคำนวณพื้นที่ของแต่ละ Band ด้วยรูปสี่เหลี่ยมคางหมู (Trapezoid)\n\\[\n\\text{AUC}_i = \\frac{1}{2} \\left( \\text{\\%Cum good}_i - \\text{\\%Cum good}_{i-1} \\right) \\left( \\text{\\%Cum bad}_i + \\text{\\%Cum bad}_{i-1} \\right)\n\\]\nและ AUC ของทั้ง Portfolio คือผลรวมของทุก Band\n\\[\n\\text{AUC} = \\sum_{i=1}^{n} \\text{AUC}_i\n\\]\n\n\nGINI: GINI Coefficient\nGINI คืออัตราส่วนของพื้นที่ระหว่างโมเดลกับ Random model เทียบกับพื้นที่ระหว่าง Perfect model กับ Random model ค่าอยู่ระหว่าง 0 (Random model) ถึง 1 (Perfect model) และคำนวณได้โดยตรงจาก AUC\n\\[\n\\text{GINI} = 2 \\times \\text{AUC} - 1\n\\]\n\n\n\nROC Curve\n\n\n\n\nKS: Kolmogorov–Smirnov statistic\nKS คือระยะห่างที่มากที่สุดระหว่าง %Cumulative good และ %Cumulative bad ยิ่งโมเดลแบ่งคนได้ดีเท่าไร ระยะห่างระหว่าง 2 กลุ่มยิ่งมากขึ้นเท่านั้น\n\\[\n\\text{KS} = \\max \\left| \\text{\\%Cum good}_i - \\text{\\%Cum bad}_i \\right|\n\\]\n\n\n\nKS Curve\n\n\n\n\nVisual checks\nนอกจาก Metric ข้างต้น ยังมี Plot ที่ใช้ดูคุณภาพของโมเดลอย่างง่ายได้อีก 3 แบบ\n\nDistribution plot: จำนวน Account ในแต่ละ Score band คู่กับ %Bad ใช้ดูว่า Default กระจุกอยู่ใน Band ที่แย่ และลดลงเมื่อ Band ดีขึ้น รวมถึงไม่มี Band ไหนที่ Account กระจุกตัวมากเกินไป\nOdds area: Cumulative bad/good odds และ Cumulative good/bad odds ตาม Score band ใช้ดูว่า Odds เปลี่ยนแปลงอย่างต่อเนื่องเมื่อ Band เปลี่ยน\nPercentage plot: Bad rate และ Good rate ในแต่ละ Band ใช้ดูว่า Bad rate เป็น Monotonic ตาม Score band\n\n\n\n\nVisual checks"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#model-risk-driver-accuracy",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#model-risk-driver-accuracy",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "Model risk driver accuracy",
+    "text": "Model risk driver accuracy\nCredit scoring/rating model ประกอบขึ้นจาก Risk factor หลายตัวที่ทำหน้าที่เป็น Features หัวข้อนี้เป็นการประเมินในระดับที่ลึกลงไป จากเดิมที่ Classification ability วิเคราะห์ที่ Score band level ส่วน Risk driver accuracy วัดประสิทธิภาพของ Risk factor แต่ละตัว\nข้อมูลตัวอย่างมี Risk factor 6 ตัว (A ถึง F) แต่ละตัวมีจำนวน Bin ไม่เท่ากันระหว่าง 3 ถึง 5 Bins\n\n\n\n\n\n\nWarningFactor binning\n\n\n\nผลรวมของ N ในทุก Factor ต้องเท่ากัน จากตัวอย่างนี้คือ 5,797,914 Accounts ถ้าไม่เท่ากันต้องหาสาเหตุ\n\n\n\n\n\nVariable\nBin\nN\nBad\n\n\n\n\nA\n1\n4,522,324\n7,681\n\n\nA\n2\n774,007\n2,941\n\n\nA\n3\n501,583\n6,292\n\n\nB\n1\n4,244,180\n4,968\n\n\nB\n2\n1,341,768\n6,658\n\n\n\nโค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว\n\n\nShow code\n\ndef oddsAnalysis(df):\n  table = df.copy()\n  table = table.sort_values(by = ['Variable', 'Bin'])\n  badRate = list(table['Bad'] / table['N'])\n  table['Good'] = table['N'] - table['Bad']\n  table = table.groupby(['Variable', 'Bin']).sum() / \\\n          table.groupby(['Variable']).sum().drop(['Bin'], axis = 1)\n  table['WOE'] = np.log(table['Good'] / table['Bad'])\n  table['IV'] = table['WOE'] * (table['Good'] - table['Bad'])\n  table['badRate'] = badRate\n  return table.reset_index()\n\ndef IV(df):\n  return df.groupby(['Variable'], as_index = False)['IV'].sum()\n\n\nLog-odds analysis (WOE)\nLog-odds analysis หรือ WOE analysis ใช้ดูแนวโน้มของ Predictive power ในแต่ละ Bin ของ Risk factor คนที่ทำงานสาย Credit risk ต้องคุ้นเคยกับ Weight of Evidence เป็นอย่างดี เพราะมักใช้แปลง Bin ของ Feature ให้เป็นตัวเลขก่อนใส่เข้าโมเดล\n\\[\n\\text{WOE}_i = \\ln \\left( \\frac{\\text{\\%Good}_i}{\\text{\\%Bad}_i} \\right)\n\\]\n\n\n\nLog-odds analysis\n\n\nสิ่งที่คาดหวังคือ WOE และ Bad rate เป็น Monotonic ตาม Bin เช่น Factor A ที่ WOE ลดลงจาก 0.54 ใน Bin 1 เป็น −1.47 ใน Bin 3 ขณะที่ Bad rate เพิ่มจาก 0.17% เป็น 1.25%\n\n\nIV: Information Value\nIV มักคำนวณคู่กับ WOE เสมอ และเป็น Process ที่ทำตั้งแต่ Model development เพราะบอกว่า Factor นั้นแบ่งคนดีและคนแย่ออกจากกันได้มากน้อยแค่ไหน IV ของ Factor คือผลรวม WOE ของทุก Bin\n\\[\n\\text{IV} = \\sum_{i=1}^{n} \\left( \\text{\\%Good}_i - \\text{\\%Bad}_i \\right) \\times \\text{WOE}_i\n\\]\n\n\n\nInformation Value"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#model-stability",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#model-stability",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "Model stability",
+    "text": "Model stability\nขั้นตอนปกติของ Model development มักแบ่งข้อมูลเป็น Development และ Validation การวัด Model stability คือการดูว่าโมเดลยังเสถียรเมื่อนำไปใช้กับข้อมูลที่ไม่ใช่ Development dataset หรือไม่ โดยเทียบ Distribution ของ Population ระหว่าง 2 ชุดข้อมูล (หรือช่วงเวลา) หรือในกรณีของการทำ Validation ข้อมูลที่สามารถนำมาใช้ทดสอบเทียบได้คือข้อมูลนอกช่วงเวลา หรือ Out-of-time\nข้อมูล Out-of-time ตัวอย่างเป็น Summary ของ Scoring model ที่แบ่ง Bands แบบเดิม แต่ข้อมูลภายในเปลี่ยนไป\n\n\n\nBand\nN\nBad\nBad rate\n\n\n\n\nB9\n102,115\n5,936\n5.81%\n\n\nB8\n255,195\n5,541\n2.17%\n\n\nB7\n397,493\n4,300\n1.08%\n\n\nB6\n818,480\n3,739\n0.46%\n\n\nB5\n829,249\n2,226\n0.27%\n\n\nB4\n584,136\n1,138\n0.19%\n\n\nB3\n406,596\n544\n0.13%\n\n\nB2\n396,638\n391\n0.10%\n\n\nB1\n168,201\n84\n0.05%\n\n\n\n\nPSI: Population Stability Index\nPSI ใช้ดูว่า Distribution ของ Score band ระหว่าง 2 ชุดข้อมูลต่างกันมากน้อยแค่ไหน\n\\[\n\\text{PSI} = \\sum_{i=1}^{n} \\left( \\text{\\%N}^{Val}_i - \\text{\\%N}^{Dev}_i \\right) \\times \\ln \\left( \\frac{\\text{\\%N}^{Val}_i}{\\text{\\%N}^{Dev}_i} \\right)\n\\]\ndef PSI(df1, df2):\n  valTime = df1['N'] / df1['N'].sum()\n  inTime = df2['N'] / df2['N'].sum()\n  result = (valTime - inTime) * np.log(valTime / inTime)\n  return np.sum(result)\n\n\n\nPopulation Stability Index\n\n\n\n\nCSI: Characteristic Stability Index\nCSI ใช้หลักการเดียวกับ PSI แต่เปลี่ยนจาก Population ของ Score band level เป็น Factor level โดยคำนวณแยกแต่ละ Risk factor\n\\[\n\\text{CSI}_{factor} = \\sum_{i=1}^{n} \\left( \\text{\\%N}^{Val}_{factor,i} - \\text{\\%N}^{Dev}_{factor,i} \\right) \\times \\ln \\left( \\frac{\\text{\\%N}^{Val}_{factor,i}}{\\text{\\%N}^{Dev}_{factor,i}} \\right)\n\\]\ndef CSI(df1, df2):\n  valTime = df1.copy()\n  inTime = df2.copy()\n  valTime = valTime.groupby(['Variable', 'Bin']).sum() / \\\n            valTime.groupby(['Variable']).sum().drop(['Bin'], axis = 1)\n  valTime = valTime['N'].rename('%Validation')\n  inTime = inTime.groupby(['Variable', 'Bin']).sum() / \\\n           inTime.groupby(['Variable']).sum().drop(['Bin'], axis = 1)\n  inTime = inTime['N'].rename('%Development')\n  result = pd.concat([valTime, inTime], axis = 1)\n  result['CSI'] = (result['%Validation'] - result['%Development']) * \\\n                  np.log(result['%Validation'] / result['%Development'])\n  return result.reset_index()\n\n\n\nCharacteristic Stability Index"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#validation-period",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#validation-period",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "Validation period",
+    "text": "Validation period\nเมื่อมีข้อมูลช่วง Validation แล้ว สามารถนำมาวัด Model classification ability และ Model risk driver accuracy ซ้ำ เพื่อเทียบกับผลลัพธ์ช่วง Development ถือเป็นการทำ Model validation หลังจากโมเดลเริ่มใช้งานอีกวิธีหนึ่ง โค้ดและ Logic ใช้แบบเดิมได้ทั้งหมด เปลี่ยนแปลงแค่ Input data\n\n\n\nModel classification ability comparison\n\n\n\nIV Changed\nสำหรับ Model risk driver accuracy นอกเหนือจากการทำซ้ำแล้ว ช่วง Validation สามารถความสามารถของโมเดลเพิ่มเติม ได้จาก IV Changed หรือการเปลี่ยนแปลงของ IV เมื่อเทียบกับช่วง Development\n\\[\n\\text{IV Changed} = \\frac{\\text{IV}^{Val}}{\\text{IV}^{Dev}} - 1\n\\]\n\n\n\nIV Changed\n\n\nIV ของ Factor ส่วนใหญ่ลดลงระหว่าง 23% ถึง 53% ยกเว้น Factor D ที่เพิ่มขึ้น แต่ค่า IV ของ D ยังต่ำมากทั้ง 2 ช่วงเวลา ส่วน Factor อื่นแม้ IV ลดลงแต่ยังมี Predictive power อยู่"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#validation-thresholds-1",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#validation-thresholds-1",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "Validation thresholds",
+    "text": "Validation thresholds\nถึงตรงนี้จะเห็นว่าการวัดประสิทธิภาพของ Credit scoring/rating model มี Metric ให้คำนวณค่อนข้างเยอะ ทั้ง AUC, GINI, KS, IV, PSI และ CSI แต่ตัวเลขเพียงอย่างเดียวยังตอบไม่ได้ว่าโมเดล “ดี” หรือ “ไม่ดี” ถ้าคำนวณออกมาครบทุกอย่างแต่ไม่มีเกณฑ์ตัดสิน ผลลัพธ์ที่ได้ก็นำไปใช้ตัดสินใจต่อไม่ได้\nดังนั้น Section นี้จึงรวบรวมเกณฑ์ (Thresholds) ของทุกการทดสอบไว้ในที่เดียว เพื่อให้แปลผลได้ทันทีว่าโมเดลยังใช้งานได้ ควรติดตามใกล้ชิด หรือควรพิจารณาพัฒนาใหม่ เกณฑ์เหล่านี้เป็นค่าที่ใช้กันทั่วไปในอุตสาหกรรม ในทางปฏิบัติแต่ละองค์กรอาจกำหนดเกณฑ์ของตัวเองให้เข้มงวดหรือผ่อนปรนกว่านี้ ขึ้นอยู่กับ Model risk appetite และประเภทของ Portfolio\n\nModel classification ability\n\n\n\n\n\n\n\n\n\n\nResult\nCriteria\nAUC\nGINI\nKS\n\n\n\n\nPass\n&gt;\n70%\n40%\n43%\n\n\nMonitor\nBetween\n60% – 70%\n20% – 40%\n34% – 43%\n\n\nFail\n≤\n60%\n20%\n34%\n\n\n\n\n\nModel risk driver accuracy and Model stability\n\n\n\n\n\n\n\n\n\nResult\nCriteria\nPSI / CSI\nIV Decreased\n\n\n\n\nInconclusive\nN less than\n30\n\n\n\nPass\n≤\n10%\n25%\n\n\nMonitor\nBetween\n10% – 25%\n25% – 50%\n\n\nFail\n&gt;\n25%\n50%"
+  },
+  {
+    "objectID": "posts/credit-scoring-evaluation-metrics/index.html#takeaways",
+    "href": "posts/credit-scoring-evaluation-metrics/index.html#takeaways",
+    "title": "Credit scoring / Rating model evaluation metrics",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nJupyter notebook GitHub: Credit scoring/rating model evaluation metrics"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Credit risk models, explained from first principles",
+    "section": "",
+    "text": "My notes on credit risk modelling and many more\n\n\nI turn a niche discipline into knowledge anyone can use - IFRS 9 ECL models, Credit scoring models and beyond, explained in plain, intuitive terms with full end-to-end code.\n\nGitHub"
+  },
+  {
+    "objectID": "index.html#recent-blog-posts",
+    "href": "index.html#recent-blog-posts",
+    "title": "Credit risk models, explained from first principles",
+    "section": "Recent blog posts",
+    "text": "Recent blog posts"
+  },
+  {
+    "objectID": "index.html#all-blog-posts",
+    "href": "index.html#all-blog-posts",
+    "title": "Credit risk models, explained from first principles",
+    "section": "All blog posts",
+    "text": "All blog posts\nView all"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About\n\n\n GitHub  LinkedIn  Email\n\n\nI am a credit risk modeller and Former Consulting Manager in Financial Services Risk Management (FSRM) at EY Thailand (Ex-EY). I specialise in IFRS 9 / TFRS 9 Impairment modelling. For commercial/government banks and financial institutions across Thailand, I have developed and independently validated PD, LGD, EAD and SICR models, along with the ECL Frameworks they feed into.\nCredit scoring is also my core strength. I build scorecards with advanced machine learning to capture complex, non-linear risk patterns, and I keep them explainable and aligned with regulatory expectations.\nI combine rigorous statistics with strong programming to turn complex regulatory and business requirements into practical, audit-ready models.\n\n\n\n\n\n\nProbability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP\n\n\n\n\nArticles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise with complete, reproducible code for every example. All data used is public or synthetic.\nIf you are working on credit risk models, whether building, validating or simply exploring ideas, I am always happy to connect. Feel free to get in touch."
+  },
+  {
+    "objectID": "about.html#expertise",
+    "href": "about.html#expertise",
+    "title": "About",
+    "section": "",
+    "text": "Probability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP"
+  },
+  {
+    "objectID": "about.html#about-this-site",
+    "href": "about.html#about-this-site",
+    "title": "About",
+    "section": "",
+    "text": "Articles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise with complete, reproducible code for every example. All data used is public or synthetic.\nIf you are working on credit risk models, whether building, validating or simply exploring ideas, I am always happy to connect. Feel free to get in touch."
+  },
+  {
+    "objectID": "blog.html",
+    "href": "blog.html",
+    "title": "Credit Risk Diary",
+    "section": "",
+    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  IFRS 9PDStatisticEADCredit Risk\n  \n\n\n\n\n\n  \n  8 min read\n  \n  \n    Sasiwut Chaiyadecha • 4 Dec 2026\n    A generator migration matrix for PD Model\n    การแปลง Annual migration matrix เป็น Horizon ไม่ใช่จำนวนเต็มปี\n    IFRS 9PD\n  \n\n\n\n  \n  7 min read\n  \n  \n    Sasiwut Chaiyadecha • 3 Dec 2026\n    การทดสอบ Normality ใน Linear regression model ด้วย Python\n    Histogram, Box plot, Q-Q plot, Shapiro-Wilk, Kolmogorov-Smirnov, Cramér-von Mises และ Anderson-Darling\n    Statistic\n  \n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 2 Dec 2026\n    การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ\n    แชร์วิธีทำ Expected Credit Loss (ECL) ของ Hybrid loan\n    IFRS 9EAD\n  \n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 1 Dec 2026\n    Credit scoring / Rating model evaluation metrics\n    AUC, GINI, KS, Odds analysis, IV Analysis, PSI and CSI\n    Credit Risk\n  \n\n\n\n  \n  13 min read\n  \n  \n    Sasiwut Chaiyadecha • 29 Nov 2026\n    Newey–West Estimator: HAC Correction in Python and Excel\n    แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient\n    Statistic\n  \n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html",
+    "href": "posts/generator-matrix/index.html",
+    "title": "A generator migration matrix for PD Model",
+    "section": "",
+    "text": "TipTL;DR\n\n\n\nFractional power ของ Migration matrix เช่น \\(P^{2.5}\\) ไม่รับประกันว่าจะเป็น Migration matrix ที่ถูกต้อง ทางออกคือหา Generator matrix ซึ่งให้คำนวณ PD ได้ทุก Horizon\n\n\nการหา Cumulative PD จาก Annual migration matrix ที่ Horizon เป็นจำนวนเต็มทำได้ตรงไปตรงมาด้วยการคูณ Matrix เช่น \\(P^2\\) หรือ \\(P^3\\) แล้วนำค่า Default rate เพื่อมาใช้คำนวณ ECL แต่ในการคำนวณ Lifetime ECL ของ IFRS 9 นั้น Horizon ที่ต้องใช้มักไม่ใช่จำนวนเต็ม ไม่ว่าจะเป็นสัญญาที่มี Remaining term 2.5 ปี หรือการคำนวณ ECL เป็นรายเดือนที่ต้องการ PD ที่ 1 เดือน นอกการจากปรับที่วิธีการ Amortization แล้ว ยังมีวิธีการปรับด้วย Model เอง เพื่อให้ค่า PD ตาม Horizon ที่ต้องการ\nปัญหาคือ \\(P^{2.5}\\) หรือ \\(P^{1/12}\\) โดยทั่วไปไม่ใช่ Migration matrix ที่ถูกต้อง เพราะ Fractional power ของ Matrix อาจให้ค่าความน่าจะเป็นที่ติดลบ หรือแม้กระทั่งเป็นจำนวนเชิงซ้อน เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ปัญหานี้ด้วย Generator matrix\nข้อมูลที่ใช้ใน Blog ตอนนี้คือ Annual migration matrix ของ 7 Rating และ Default (D) ซึ่งเป็น Absorbing state\n\n\n\nAnnual migration matrix"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#the-problem",
+    "href": "posts/generator-matrix/index.html#the-problem",
+    "title": "A generator migration matrix for PD Model",
+    "section": "",
+    "text": "TipTL;DR\n\n\n\nFractional power ของ Migration matrix เช่น \\(P^{2.5}\\) ไม่รับประกันว่าจะเป็น Migration matrix ที่ถูกต้อง ทางออกคือหา Generator matrix ซึ่งให้คำนวณ PD ได้ทุก Horizon\n\n\nการหา Cumulative PD จาก Annual migration matrix ที่ Horizon เป็นจำนวนเต็มทำได้ตรงไปตรงมาด้วยการคูณ Matrix เช่น \\(P^2\\) หรือ \\(P^3\\) แล้วนำค่า Default rate เพื่อมาใช้คำนวณ ECL แต่ในการคำนวณ Lifetime ECL ของ IFRS 9 นั้น Horizon ที่ต้องใช้มักไม่ใช่จำนวนเต็ม ไม่ว่าจะเป็นสัญญาที่มี Remaining term 2.5 ปี หรือการคำนวณ ECL เป็นรายเดือนที่ต้องการ PD ที่ 1 เดือน นอกการจากปรับที่วิธีการ Amortization แล้ว ยังมีวิธีการปรับด้วย Model เอง เพื่อให้ค่า PD ตาม Horizon ที่ต้องการ\nปัญหาคือ \\(P^{2.5}\\) หรือ \\(P^{1/12}\\) โดยทั่วไปไม่ใช่ Migration matrix ที่ถูกต้อง เพราะ Fractional power ของ Matrix อาจให้ค่าความน่าจะเป็นที่ติดลบ หรือแม้กระทั่งเป็นจำนวนเชิงซ้อน เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ปัญหานี้ด้วย Generator matrix\nข้อมูลที่ใช้ใน Blog ตอนนี้คือ Annual migration matrix ของ 7 Rating และ Default (D) ซึ่งเป็น Absorbing state\n\n\n\nAnnual migration matrix"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#key-logic",
+    "href": "posts/generator-matrix/index.html#key-logic",
+    "title": "A generator migration matrix for PD Model",
+    "section": "Key logic",
+    "text": "Key logic\nแนวคิดหลักคือการมอง Rating migration เป็น Continuous-time Markov chain แทนที่จะเป็น Chain ที่เปลี่ยนสถานะทีละปี ซึ่งในกรณีนี้สิ่งที่กำหนดการเปลี่ยน Rating คือ Generator matrix \\(Q\\) ที่เก็บ Intensity ของการย้ายจาก Rating หนึ่งไปอีก Rating หนึ่งต่อหน่วยเวลา และ Migration matrix ที่ Horizon ใด ๆ คำนวณได้จาก\n\\[P(t) = \\exp(tQ), \\qquad t \\ge 0\\]\nโดย \\(\\exp(\\cdot)\\) คือ Matrix exponential และ \\(t\\) เป็นค่าใดก็ได้ ทั้ง \\(1/12\\) หรือ \\(2.5\\) ซึ่ง \\(P(t)\\) จะเป็น Migration matrix ที่ถูกต้องเสมอ ถ้า \\(Q\\) เป็น Generator ที่ Valid คือต้องมีึคุณสมบัติ\n\nOff-diagonal ต้องไม่ติดลบ (\\(q_{ij} \\ge 0\\) สำหรับ \\(i \\ne j\\)) เพราะ Intensity ติดลบไม่มีความหมาย\nผลรวมของแต่ละ Row ต้องเท่ากับศูนย์ (\\(\\sum_j q_{ij} = 0\\))\n\n\n\n\n\n\n\nNoteKey idea\n\n\n\nโจทย์จึงเปลี่ยนจาก “หา \\(P^{2.5}\\)” เป็น “หา \\(Q\\) ที่ทำให้ \\(\\exp(Q) = P\\)” ซึ่งเมื่อได้ \\(Q\\) แล้ว PD ทุก Horizon จะมาจาก Model เดียวกัน"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#log-series-generator",
+    "href": "posts/generator-matrix/index.html#log-series-generator",
+    "title": "A generator migration matrix for PD Model",
+    "section": "Log series generator",
+    "text": "Log series generator\nถ้า \\(\\exp(Q) = P\\) แล้ว \\(Q = \\mathrm{Log}(P)\\) แสดงว่าคำนวณได้จาก Log series\n\\[Q_e = \\sum_{k \\ge 1} \\frac{(-1)^{k+1} (P - I)^k}{k}\\]\nโดย \\(I\\) คือ Identity matrix และ Series นี้จะ Converge เมื่อ \\(S = \\max_\\lambda |\\lambda - 1|^2 &lt; 1\\) สำหรับทุก Eigenvalue \\(\\lambda\\) ของ \\(P\\) ซึ่งเงื่อนไขที่เช็กได้ง่ายกว่าคือ Diagonal ทุกตัว \\(p_{ii} &gt; 0.5\\) และ Rating matrix ส่วนใหญ่ผ่านเงื่อนไขนี้ เพราะลูกหนี้ส่วนใหญ่ยังคงอยู่ใน Rating เดิม\ndef log_series_generator(P, tol = 1e-12, max_terms = 1000):\n    n = P.shape[0]\n    a = P.values - np.eye(n)\n    power, q = np.eye(n), np.zeros((n, n))\n    for k in range(1, max_terms + 1):\n        power = power @ a\n        term = ((-1) ** (k + 1)) * power / k\n        q += term\n        if np.max(np.abs(term)) &lt; tol: #Stop when the latest term is negligible\n            break\n    return pd.DataFrame(q, index = P.index, columns = P.columns)\n\n\n\nUnadjusted generator\n\n\nสำหรับข้อมูลตัวอย่าง Series converge ภายใน 28 Terms และ \\(\\exp(Q_e)\\) ให้ \\(P\\) กลับมาแทบสมบูรณ์ด้วย L1 error ประมาณ \\(5.7 \\times 10^{-13}\\) แต่ \\(Q_e\\) มี Off-diagonal ติดลบหนึ่งตัว คือ Intensity จาก C ไป AAA ที่มีค่าประมาณ \\(-1.4 \\times 10^{-5}\\) ซึ่งถ้านำ \\(Q_e\\) ไปใช้ตรง ๆ ที่ \\(t\\) เวลาสั้น ๆ เช่น 1 เดือน จะได้ความน่าจะเป็นที่ติดลบ"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#diagnostics",
+    "href": "posts/generator-matrix/index.html#diagnostics",
+    "title": "A generator migration matrix for PD Model",
+    "section": "Diagnostics",
+    "text": "Diagnostics\nก่อนแก้ค่าติดลบ คำถามที่ต้องตอบคือปัญหานี้หลีกเลี่ยงได้หรือไม่ มีทฤษฎีบทสำหรับตรวจสอบไว้ 2 เรื่อง\n\nExact generator มีอยู่จริงหรือไม่? ตาม Theorem 3(c) ถ้า Rating \\(j\\) ไปถึงได้จาก \\(i\\) ผ่าน Rating อื่น แต่ \\(p_{ij} = 0\\) จะไม่มี Valid generator ใดที่ให้ \\(P\\) ได้แบบ Exact เหตุผลคือใน Continuous time ถ้า C ไป B ได้ และ B ไป A ได้ ไปเรื่อย ๆ จนถึง AAA แล้ว ใน 1 ปีก็ต้องมีโอกาสที่ C ไปถึง AAA แม้จะน้อยมาก แต่ข้อมูลบันทึก \\(p_{\\text{C,AAA}} = 0\\) ข้อมูลจึงขัดกับสมมติฐานของ Continuous-time chain เอง ซึ่งเป็นเรื่องปกติของ Empirical rating matrix เพราะ Migration ที่ไกลมาก ๆ แทบไม่เกิดขึ้นจริงและถูกบันทึกเป็นศูนย์\n\\(\\mathrm{Log}(P)\\) เป็น Candidate เดียวหรือไม่? Matrix logarithm มีได้หลาย Branch ถ้ามี Branch อื่นที่ Valid การ Adjust \\(Q_e\\) จะทำให้ Fit แย่ลงโดยไม่จำเป็น ตาม Theorem 4(c) ถ้า Eigenvalue ของ \\(P\\) ต่างกันทั้งหมด และ \\(\\det P &gt; e^{-\\pi}\\) แล้ว \\(\\mathrm{Log}(P)\\) จะเป็น Candidate เดียว\n\n\n\n\n\n\n\n\n\nCheck\nResult\nStatus\n\n\n\n\nLog series converge (\\(S &lt; 1\\))\n\\(S = 0.1695\\)\nPASS\n\n\n\\(\\mathrm{Log}(P)\\) is the only candidate (Thm 4c)\n\\(\\det P = 0.2794 &gt; e^{-\\pi} = 0.0432\\)\nPASS\n\n\nExact generator exists (Thm 3c)\n\\(p_{\\text{C,AAA}} = 0\\) แต่ไปถึงได้\nAdjustment required\n\n\n\n\n\n\n\n\n\nCautionWhy diagnostics matter?\n\n\n\nเหตุผลที่ต้อง Adjust เพราะ Exact generator พิสูจน์ได้ว่าไม่มี และ \\(\\mathrm{Log}(P)\\) ไม่มี Branch อื่นให้เลือก การ Adjust จึงไม่ใช่ทางลัด แต่เป็นทางเดียวที่มี ซึ่งเป็นคำอธิบายที่ Model validator ต้องการเห็น"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#adjust-negative-intensities",
+    "href": "posts/generator-matrix/index.html#adjust-negative-intensities",
+    "title": "A generator migration matrix for PD Model",
+    "section": "Adjust negative intensities",
+    "text": "Adjust negative intensities\nหลักการคือตั้ง Off-diagonal ที่ติดลบให้เป็นศูนย์ แล้วชดเชยส่วนต่างเพื่อให้ผลรวมของ Row ยังเป็นศูนย์ สามารถทำได้ 2 แบบที่ต่างกันตรงที่นำส่วนชดเชยไปไว้ที่ใด\n\nEq. (2): นำส่วนชดเชยทั้งหมดไปไว้ที่ Diagonal ซึ่งทำได้ง่าย แต่ถ้าค่าติดลบมีขนาดใหญ่ ความน่าจะเป็นที่จะอยู่ใน Rating เดิมจะเปลี่ยนไปอย่างชัดเจน\nEq. (20) (Blog เลือกใช้วิธีนี้): กระจายส่วนชดเชยไปทุก Entry ใน Row ตามสัดส่วนของขนาด ค่าที่ใหญ่รับมาก ค่าที่เล็กรับน้อย โครงสร้างของ Row จึงยังคงเดิม สูตรของ Eq. (20) สำหรับ Row \\(i\\) คือ\n\n\\[q_{ij} = q^e_{ij} - \\frac{B_i \\, |q^e_{ij}|}{G_i}\\]\nโดย \\(G_i = |q^e_{ii}| + \\sum_{j \\ne i} \\max(q^e_{ij}, 0)\\) คือผลรวมขนาดของ Entry ที่ไม่ติดลบ และ \\(B_i = \\sum_{j \\ne i} \\max(-q^e_{ij}, 0)\\) คือผลรวมของค่าที่ติดลบ ส่วน Entry ที่ติดลบจะถูกตั้งเป็นศูนย์\ndef adjust_generator_eq20(Q):\n    q = Q.values\n    n = q.shape[0]\n    off = ~np.eye(n, dtype = bool)\n    g = np.abs(np.diag(q)) + np.where(off, np.maximum(q, 0), 0).sum(axis = 1)\n    b = np.where(off, np.maximum(-q, 0), 0).sum(axis = 1)\n    ratio = np.divide(b, g, out = np.zeros(n), where = g &gt; 0)\n    adjusted = q - ratio[:, None] * np.abs(q)\n    adjusted[off & (q &lt; 0)] = 0\n    return pd.DataFrame(adjusted, index = Q.index, columns = Q.columns)"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#pd-term-structure",
+    "href": "posts/generator-matrix/index.html#pd-term-structure",
+    "title": "A generator migration matrix for PD Model",
+    "section": "PD term structure",
+    "text": "PD term structure\nเมื่อได้ \\(Q\\) ที่ Valid แล้ว Cumulative PD ที่ Horizon \\(t\\) คือ Column ของ Default ใน \\(\\exp(tQ)\\) ซึ่งคำนวณด้วย scipy.linalg.expm ที่แม่นยำทุก Horizon\ndef cumulative_pd(Q, horizons):\n    data = {t: expm(t * Q.values)[:, -1] for t in horizons} #Default is the last state\n    return pd.DataFrame(data, index = Q.index)\n\ncum_pd = cumulative_pd(Q, [1 / 12, 1.0, 2.0, 2.5, 3.0])\n\n\n\nRating\n1M\n1Y\n2Y\n2.5Y\n3Y\n\n\n\n\nAAA\n0.0005%\n0.0100%\n0.0283%\n0.0409%\n0.0557%\n\n\nAA\n0.0007%\n0.0200%\n0.0646%\n0.0958%\n0.1326%\n\n\nA\n0.0037%\n0.0600%\n0.1577%\n0.2221%\n0.2973%\n\n\nBBB\n0.0082%\n0.1800%\n0.5189%\n0.7410%\n0.9952%\n\n\nBB\n0.0420%\n0.8000%\n2.1460%\n2.9778%\n3.8936%\n\n\nB\n0.2185%\n3.5000%\n8.1429%\n10.6288%\n13.1381%\n\n\nC\n2.5546%\n24.9996%\n40.9321%\n46.6768%\n51.3626%\n\n\n\n\n\n\nCumulative PD term structure\n\n\n\n\n\n\n\n\nCaution\\(\\exp(nQ)\\) vs \\(P^n\\)\n\n\n\nในทางทฤษฎี \\(\\exp(nQ) = \\exp(Q)^n\\) เสมอ แต่เพราะ \\(Q\\) ผ่านการ Adjust แล้ว \\(\\exp(Q)\\) จึงใกล้ \\(P\\) แต่ไม่เท่ากันพอดี ส่วนต่างที่ 1–3 ปีอยู่ประมาณ \\(10^{-5}\\) หรือ 0.001 Percentage point ซึ่งไม่มีนัยสำคัญต่อ ECL"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#conclusion",
+    "href": "posts/generator-matrix/index.html#conclusion",
+    "title": "A generator migration matrix for PD Model",
+    "section": "Conclusion",
+    "text": "Conclusion\nGenerator matrix แก้ปัญหา PD ที่ Horizon ไม่ใช่จำนวนเต็มได้ภายใต้ Model เดียว โดยแลกกับ Fit ที่ปีจำนวนเต็มที่แตกต่างกันเพียงเล็กน้อย อาศัยหลักการ Time-homogeneous หมายความว่า Generator ตัวเดียวสมมติว่า Migration intensity คงที่ตลอดเวลา จึงเป็น Through-the-cycle term structure ที่ยังต้องปรับ Forward-looking เพิ่มเติมสำหรับ IFRS 9"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#takeaways",
+    "href": "posts/generator-matrix/index.html#takeaways",
+    "title": "A generator migration matrix for PD Model",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nJupyter notebook GitHub: Generator matrix"
   },
   {
     "objectID": "posts/normality-test/index.html",
