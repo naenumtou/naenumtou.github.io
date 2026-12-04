@@ -17,6 +17,11 @@
   --brand-border: #e9d7fe; /* Border of brand-subtle elements. */
   --on-brand: #ffffff; /* Text on brand / brand-hover fills. */
   --focus: #9e77ed; /* Focus ring (4px, 3:1 against bg in both themes). */
+  --tag-orange-bg: #fef0c7; --tag-orange-ink: #b54708; /* Tag: IFRS 9 */
+  --tag-sky-bg: #e0f2fe; --tag-sky-ink: #0369a1; /* Tag: PD, LGD, EAD, SICR, ECL */
+  --tag-green-bg: #dcfae6; --tag-green-ink: #067647; /* Tag: Credit Risk */
+  --tag-slate-bg: #d0d5dd; --tag-slate-ink: #1d2939; /* Tag: Statistic */
+  --tag-lang-bg: #f2f4f7; --tag-lang-ink: #667085; /* EN language badge */
   --blue-bg: #eff8ff; /* Badge ground — topic: Modeling / PD. */
   --blue-ink: #175cd3; /* Badge text on blue-bg. */
   --pink-bg: #fdf2fa; /* Badge ground — topic: Validation. */
@@ -56,6 +61,11 @@ body.quarto-dark {
   --brand-border: #53389e;
   --on-brand: #ffffff;
   --focus: #9e77ed;
+  --tag-orange-bg: #4e2009; --tag-orange-ink: #fdb022;
+  --tag-sky-bg: #0b3550; --tag-sky-ink: #7dd3fc;
+  --tag-green-bg: #053321; --tag-green-ink: #75e0a7;
+  --tag-slate-bg: #475467; --tag-slate-ink: #f2f4f7;
+  --tag-lang-bg: #1f2533; --tag-lang-ink: #98a2b3;
   --blue-bg: #102a56;
   --blue-ink: #84caff;
   --pink-bg: #4e0d30;
