@@ -317,8 +317,24 @@
         io.unobserve(e.target);
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-    items.forEach((el) => { el.classList.add("bf"); io.observe(el); });
+    // Arriving through a page transition: the page already fades in as a
+    // whole, so what is on screen shows at once (two animations at the same
+    // time look jerky). Items further down still fade in on scroll.
+    const arriving = !!(window.__vt && window.__vt.arrival);
+    items.forEach((el) => {
+      el.classList.add("bf");
+      if (arriving && el.getBoundingClientRect().top < innerHeight) {
+        el.classList.add("bf-reset", "bf-in");
+        requestAnimationFrame(() => el.classList.remove("bf-reset"));
+      } else io.observe(el);
+    });
   }
+
+  // Blur-fade waits for "pagereveal" (just before the first paint) where the
+  // browser has it, so it knows whether a page transition is running. A tiny
+  // script in the page <head> records that event (see _quarto.yml).
+  let bfStarted = false;
+  const startBlurFade = () => { if (!bfStarted) { bfStarted = true; initBlurFade(); } };
 
   /* Page transitions: when a post card is clicked, name its cover
      "post-cover" so the browser grows it into the article's cover. */
@@ -326,19 +342,21 @@
     document.addEventListener("click", (ev) => {
       const link = ev.target.closest && ev.target.closest(".post-card a[href]");
       if (!link || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
-      document.querySelectorAll(".post-card .cover").forEach((c) => (c.style.viewTransitionName = ""));
-      const cover = link.closest(".post-card").querySelector(".cover");
+      document.querySelectorAll(".post-card .cover, .post-card .cover img").forEach((c) => (c.style.viewTransitionName = ""));
+      const card = link.closest(".post-card");
+      const cover = card.querySelector(".cover img") || card.querySelector(".cover");
       if (cover) cover.style.viewTransitionName = "post-cover";
     });
     // Coming back (browser Back), the restored page must not keep the name.
     window.addEventListener("pageshow", () => {
-      document.querySelectorAll(".post-card .cover").forEach((c) => (c.style.viewTransitionName = ""));
+      document.querySelectorAll(".post-card .cover, .post-card .cover img").forEach((c) => (c.style.viewTransitionName = ""));
     });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     initCoverMorph();
-    initBlurFade();
+    if (!("onpagereveal" in window) || !window.__vt || window.__vt.revealed) startBlurFade();
+    else window.__vt.cb = startBlurFade;
     initTableScroll();
     drawCovers(document);
     initDrawer();
