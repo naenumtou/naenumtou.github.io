@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="description" content="Stationary test, ACF/PACF, AIC/BIC, Diagnostic และ Forecast">
 
-<title>Article title – Credit Risk Diary</title>
+<title>เข้าใจ ARIMA Model แบบ Practical – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -86,9 +86,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-9036e5eeee8e0d2b00d55845e21dbab8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -116,10 +116,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<meta name="mermaid-theme" content="neutral">
-<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=650c72e3">
 <meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
 <meta name="quarto:status" content="draft">
@@ -156,23 +152,21 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=98d16642">
 <link rel="stylesheet" href="../../assets/site.css?v=59a92537">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:title" content="เข้าใจ ARIMA Model แบบ Practical – Credit Risk Diary">
+<meta property="og:description" content="Stationary test, ACF/PACF, AIC/BIC, Diagnostic และ Forecast">
+<meta property="og:image" content="https://naenumtou.github.io/posts/arima-model/thumbnail.png">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="941">
+<meta property="og:image:width" content="1672">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/arima-model/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/arima-model/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="article:published_time" content="2026-12-01T00:00:00+07:00">
+<meta property="article:published_time" content="2026-12-07T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
-<meta property="article:tag" content="PD">
-<meta property="article:tag" content="IFRS 9">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/arima-model/", "url": "https://naenumtou.github.io/posts/arima-model/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "en", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-01T00:00:00+07:00", "dateModified": "2026-12-01T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["PD", "IFRS 9"]}</script>
+<meta property="article:tag" content="Statistic">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "เข้าใจ ARIMA Model แบบ Practical", "mainEntityOfPage": "https://naenumtou.github.io/posts/arima-model/", "url": "https://naenumtou.github.io/posts/arima-model/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "Stationary test, ACF/PACF, AIC/BIC, Diagnostic และ Forecast", "datePublished": "2026-12-07T00:00:00+07:00", "dateModified": "2026-12-07T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/arima-model/thumbnail.png", "keywords": ["Statistic"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -416,11 +410,14 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
-  <li><a href="#the-model-in-one-picture" id="toc-the-model-in-one-picture" class="nav-link" data-scroll-target="#the-model-in-one-picture">The model in one picture</a></li>
-  <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
-  <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#what-is-the-arima" id="toc-what-is-the-arima" class="nav-link active" data-scroll-target="#what-is-the-arima">What is the ARIMA?</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  <li><a href="#integrated-d" id="toc-integrated-d" class="nav-link" data-scroll-target="#integrated-d">Integrated (d)</a></li>
+  <li><a href="#auto-regressive-p-and-moving-average-q" id="toc-auto-regressive-p-and-moving-average-q" class="nav-link" data-scroll-target="#auto-regressive-p-and-moving-average-q">Auto Regressive (p) and Moving Average (q)</a></li>
+  <li><a href="#order" id="toc-order" class="nav-link" data-scroll-target="#order">Order</a></li>
+  <li><a href="#diagnostic" id="toc-diagnostic" class="nav-link" data-scroll-target="#diagnostic">Diagnostic</a></li>
+  <li><a href="#forecast" id="toc-forecast" class="nav-link" data-scroll-target="#forecast">Forecast</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
@@ -435,181 +432,52 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>Statistic</b><span data-read-time="">Article</span></span>
+    <h1 class="title">เข้าใจ ARIMA Model แบบ Practical</h1>
+    <p class="lead">Stationary test, ACF/PACF, AIC/BIC, Diagnostic และ Forecast</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">7 Dec 2026</p>
       </div>
     </div>
   </div>
-  <div class="article-cover-wrap"><div class="article-cover cover" data-cover="lines" data-tone="blue"></div></div>
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
-<section id="the-problem" class="level2">
-<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?</p>
-</section>
-<section id="the-model-in-one-picture" class="level2">
-<h2 class="anchored" data-anchor-id="the-model-in-one-picture">The model in one picture</h2>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart LR
-  A[Input data] --&gt; B[Step 1]
-  B --&gt; C[Step 2]
-  C --&gt; D[Output]
-</pre>
+<section id="what-is-the-arima" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-the-arima">What is the ARIMA?</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
 </div>
-<p></p></figure><p></p>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
 </div>
 </div>
+<div class="callout-body-container callout-body">
+<p>ARIMA ต้องหา d จาก Stationary test ก่อน แล้วค่อยอ่าน p และ q จาก ACF/PACF ของข้อมูลที่ Difference แล้ว ยืนยันด้วย BIC และ Ljung-Box ก่อนวัดผลกับ Naive forecast</p>
 </div>
-</section>
-<section id="key-logic" class="level2">
-<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<section id="first-idea-worth-understanding" class="level3">
-<h3 class="anchored" data-anchor-id="first-idea-worth-understanding">1. First idea worth understanding</h3>
-<p>Explain the reasoning. Use an equation only if it carries the idea:</p>
+</div>
+<p>Time series คือข้อมูลที่แกน X เป็นเวลา จะเป็นรายวัน รายเดือน หรือรายปี เช่นราคาหุ้น ราคาน้ำมัน หรือตัวแปรเศรษฐกิจมหภาค หากต้องการโมเดลข้อมูลในลักษณะนี้ 1 ในตัวเลือกที่นิยมกันมากที่สุดคือ ARIMA Model</p>
+<p>ARIMA ย่อมาจาก <strong>A</strong>uto <strong>R</strong>egressive <strong>I</strong>ntegrated <strong>M</strong>oving <strong>A</strong>verage ประกอบด้วย 3 ส่วน</p>
+<ul>
+<li><strong>AR (p):</strong> ค่าปัจจุบันอธิบายได้ด้วยค่าของตัวเองในอดีต p ช่วงเวลา</li>
+<li><strong>I (d):</strong> จำนวนครั้งที่ต้อง Difference ข้อมูลเพื่อให้เป็น Stationary</li>
+<li><strong>MA (q):</strong> ค่าปัจจุบันอธิบายได้ด้วย Error ในอดีต q ช่วงเวลา</li>
+</ul>
+<p>ทั้ง 3 ค่ารวมกันเรียกว่า Order เขียนเป็น ARIMA(p, d, q) เมื่อ <span class="math inline">\(y'_t\)</span> คือข้อมูลที่ Difference แล้ว d ครั้ง โมเดลคือ</p>
 <p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
+y'_t = c + \phi_1 y'_{t-1} + \dots + \phi_p y'_{t-p} + \theta_1 \varepsilon_{t-1} + \dots + \theta_q \varepsilon_{t-q} + \varepsilon_t
 \]</span></p>
+<p>การหา Order ใช้ขั้นตอนของ Box-Jenkins คือหา d ก่อน แล้วหา p และ q ตามลำดับ จากนั้นตรวจดูผลของ Residual และวัดผลการ Forecast ซึ่งเป็นเรื่องของการใช้งาน</p>
 </section>
-<section id="second-idea" class="level3">
-<h3 class="anchored" data-anchor-id="second-idea">2. Second idea</h3>
-</section>
-<section id="third-idea" class="level3">
-<h3 class="anchored" data-anchor-id="third-idea">3. Third idea</h3>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>Blog ตอนนี้ใช้ข้อมูลจำลอง (Simulated data) แทนข้อมูลจริง เป็น Index รายเดือน 120 เดือน (10 ปี) (Jan-2013 ถึง Dec-2022) เพราะต้องการแสดงให้เห็นได้ชัดว่าแต่ละขั้นตอนจนถึง Order ที่ถูกหรือไม่ และเห็น Effect ของ p และ q ได้ตรง ๆ</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -620,49 +488,393 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The one or two sentences a reader should keep.</p>
+<p>Real-world data หาได้ยาก ไม่อย่างนั้นตอนนี้คงทำนายราคาหุ้นล่วงหน้ากันได้หมดแล้ว</p>
 </div>
 </div>
+<p>แบ่งข้อมูลตามเวลาเป็น 2 ช่วงเวลา</p>
+<ul>
+<li><strong>Training set:</strong> ม.ค. 2013 ถึง ธ.ค. 2020 (96 เดือน) ใช้หา Order และประมาณค่าโมเดล</li>
+<li><strong>Testing set:</strong> ม.ค. 2021 ถึง ธ.ค. 2022 (24 เดือน) ใช้วัดผลการ Forecast เท่านั้น</li>
+</ul>
+<p>ทุกขั้นตอนในการหา Order ใช้แค่ Training set เพื่อไม่ให้ข้อมูลอนาคตรั่วเข้าไปในโมเดล</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="index-series.webp" class="img-fluid figure-img" alt="กราฟ 2 ช่องของ Index จำลองรายเดือนปี 2013 ถึง 2022 ที่เคลื่อนขึ้นลงเป็นช่วงยาวโดยไม่มีค่าเฉลี่ยคงที่"></p>
+<figcaption>ข้อมูลจำลอง</figcaption>
+</figure>
+</div>
 </section>
+<section id="integrated-d" class="level2">
+<h2 class="anchored" data-anchor-id="integrated-d">Integrated (d)</h2>
+<p>ARIMA ต้องใช้ข้อมูลที่เป็น Stationary คือ Mean, Variance และ Autocorrelation ไม่เปลี่ยนไปตามเวลา Index ระดับเดิมเคลื่อนขึ้นลงเป็นช่วงยาวโดยไม่กลับมาที่ค่าเฉลี่ย จึงยังใช้ไม่ได้ ต้อง Difference ก่อน และจำนวนครั้งที่ Difference ก็คือ d</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="index-diff.webp" class="img-fluid figure-img" alt="First difference ที่แกว่งรอบศูนย์เป็นคลื่นต่อเนื่อง"></p>
+<figcaption>First difference ของข้อมูลจำลอง</figcaption>
+</figure>
+</div>
+<p>ทดสอบด้วย 2 Test ที่ตั้ง Hypothesis กลับข้างกัน</p>
+<ul>
+<li><strong>Augmented Dickey-Fuller (ADF):</strong> H0 คือมี Unit root (Non-stationary) ถ้า p-value ≤ 0.05 สรุปว่า Stationary</li>
+<li><strong>KPSS:</strong> H0 คือ Stationary ถ้า p-value ≤ 0.05 สรุปว่า Non-stationary</li>
+</ul>
+<p>ADF ทดสอบว่า <span class="math inline">\(\gamma = 0\)</span> ในสมการนี้หรือไม่</p>
+<p><span class="math display">\[
+\Delta y_t = \alpha + \gamma y_{t-1} + \sum_{i=1}^{k} \delta_i \Delta y_{t-i} + \varepsilon_t
+\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define stationary test function</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> stationaryTest(series):</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">"""Return ADF and KPSS statistics and p-values"""</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  adfStat, adfP <span class="op">=</span> adfuller(series, autolag <span class="op">=</span> <span class="st">"AIC"</span>)[:<span class="dv">2</span>]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  kpssStat, kpssP <span class="op">=</span> kpss(series, regression <span class="op">=</span> <span class="st">"c"</span>, nlags <span class="op">=</span> <span class="st">"auto"</span>)[:<span class="dv">2</span>]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> pd.Series({</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      <span class="st">"ADF statistic"</span>: adfStat,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>      <span class="st">"ADF p-value"</span>: adfP,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>      <span class="st">"KPSS statistic"</span>: kpssStat,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>      <span class="st">"KPSS p-value"</span>: kpssP</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Level and first difference (Training set only)</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  {</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Level"</span>: stationaryTest(train),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"First difference"</span>: stationaryTest(train.diff().dropna())</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>ผล Stationary test</caption>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Level</th>
+<th>First difference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ADF statistic</td>
+<td>−0.0366</td>
+<td>−4.1983</td>
+</tr>
+<tr class="even">
+<td>ADF p-value</td>
+<td>0.9554</td>
+<td>0.0007</td>
+</tr>
+<tr class="odd">
+<td>KPSS statistic</td>
+<td>1.3452</td>
+<td>0.2468</td>
+</tr>
+<tr class="even">
+<td>KPSS p-value</td>
+<td>0.0100</td>
+<td>0.1000</td>
+</tr>
+</tbody>
+</table>
+<p>ระดับเดิมไม่เป็น Stationary (Level) ทั้งสอง Test ส่วน First difference เป็น Stationary ทั้งสอง Test จึงได้ <strong>d = 1</strong> ตรงกับข้อมูลที่จำลองไว้ (p-value ของ KPSS ถูกจำกัดไว้ที่ 0.01 ถึง 0.10)</p>
 </section>
-<section id="pitfalls-a-validator-will-raise" class="level2">
-<h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
-<div class="callout callout-style-default callout-warning callout-titled">
+<section id="auto-regressive-p-and-moving-average-q" class="level2">
+<h2 class="anchored" data-anchor-id="auto-regressive-p-and-moving-average-q">Auto Regressive (p) and Moving Average (q)</h2>
+<p>หลังได้ d แล้ว ให้อ่าน p และ q จาก Autocorrelation ของข้อมูลที่ <strong>Difference แล้ว</strong> ไม่ใช่ข้อมูลระดับเดิม (Level) เพราะ ACF ของข้อมูลที่ยังมี Unit root จะค่อย ๆ ลดลงช้า ๆ เสมอ (ไม่เป็น Cycle) จนอ่านอะไรไม่ได้</p>
+<ul>
+<li><strong>ACF (Autocorrelation function):</strong> Correlation ระหว่างค่าวันนี้กับค่าเมื่อ k ช่วงเวลาก่อน</li>
+<li><strong>PACF (Partial autocorrelation function):</strong> Correlation ระหว่างค่าวันนี้กับค่าเมื่อ k ช่วงเวลาก่อน หลังตัดผลของ lag 1 ถึง k − 1 ออกแล้ว</li>
+</ul>
+<p>Lag ที่มีนัยสำคัญคือ lag ที่ค่าสัมบูรณ์เกินขอบเขต <span class="math inline">\(\pm 1.96 / \sqrt{n}\)</span> การอ่าน Order ดูจากรูปแบบ 2 แบบ</p>
+<ul>
+<li><strong>Cut off (ตัด):</strong> มีนัยสำคัญถึง lag หนึ่ง แล้วหลังจากนั้นทุก lag อยู่ในขอบเขตทันที</li>
+<li><strong>Tail off (ค่อย ๆ ลด):</strong> ค่อย ๆ ลดลงเข้าหาศูนย์ทีละน้อย (อาจสลับเครื่องหมาย) ไม่มี lag ไหนที่หยุดชัดเจน</li>
+</ul>
+<table class="caption-top table">
+<caption>รูปแบบ ACF และ PACF ของแต่ละโมเดล</caption>
+<colgroup>
+<col style="width: 7%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 70%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>ACF</th>
+<th>PACF</th>
+<th>เหตุผล</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AR(p)</td>
+<td>Tail off</td>
+<td>Cut off หลัง lag p</td>
+<td>ค่าวันนี้ขึ้นกับเมื่อวาน ซึ่งขึ้นกับวันก่อนหน้าต่อกันไปเรื่อย ๆ ACF จึงค่อย ๆ ลด แต่ผลโดยตรงมีแค่ p lag เมื่อ PACF ตัดผลทางอ้อมออกแล้ว จึงเหลือแค่ p lag</td>
+</tr>
+<tr class="even">
+<td>MA(q)</td>
+<td>Cut off หลัง lag q</td>
+<td>Tail off</td>
+<td>Shock หนึ่งครั้งส่งผลแค่ q ช่วงเวลา Correlation หลัง lag q จึงเป็นศูนย์ แต่ MA เขียนเป็น AR ที่มี lag ไม่สิ้นสุดได้ PACF จึงค่อย ๆ ลด</td>
+</tr>
+<tr class="odd">
+<td>ARMA(p, q)</td>
+<td>Tail off</td>
+<td>Tail off</td>
+<td>มีทั้งสองส่วน จึงไม่มีฝั่งไหนตัดชัด ต้องใช้ขั้นตอนถัดไปช่วยหา Order</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Common pitfall
+<span class="screen-reader-only">Tip</span>TL;DR
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Describe the mistake and how to avoid it.</p>
+<p>สรุปสั้น ๆ คือ PACF ตัดที่ไหนบอก p, ACF ตัดที่ไหนบอก q และถ้าไม่มีฝั่งไหนตัดเลยคือ ARMA (0,0)</p>
 </div>
 </div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define significant lag function</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> significantLags(values, n, z <span class="op">=</span> <span class="fl">1.96</span>):</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">"""Return lags with absolute correlation above the 95% bound"""</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  bound <span class="op">=</span> z <span class="op">/</span> np.sqrt(n)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> [lag <span class="cf">for</span> lag <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(values)) <span class="cf">if</span> <span class="bu">abs</span>(values[lag]) <span class="op">&gt;</span> bound], bound</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>diffTrain <span class="op">=</span> train.diff().dropna()</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>acfLags, bound <span class="op">=</span> significantLags(acf(diffTrain, nlags <span class="op">=</span> <span class="dv">12</span>), <span class="bu">len</span>(diffTrain))</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>pacfLags, _ <span class="op">=</span> significantLags(pacf(diffTrain, nlags <span class="op">=</span> <span class="dv">12</span>, method <span class="op">=</span> <span class="st">'ywm'</span>), <span class="bu">len</span>(diffTrain))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>95% bound: ±0.201
+Significant ACF lags: [1, 2, 3]
+Significant PACF lags: [1, 2, 4]</code></pre>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="acf-pacf.webp" class="img-fluid figure-img" alt="กราฟ ACF ที่ค่อย ๆ ลดจาก 0.82 ที่ lag 1 จนเข้าขอบเขตหลัง lag 3 และ PACF ที่ lag 1 เป็นบวกสูง lag 2 เป็นลบ แล้วค่อย ๆ ลดลง"></p>
+<figcaption>ACF และ PACF ของ First difference</figcaption>
+</figure>
+</div>
+<p>ทั้ง ACF และ PACF ไม่ได้ตัดชัดที่ lag ใด จึงเป็นรูปแบบของ <strong>ARMA</strong> ที่มีทั้ง p และ q กรณีนี้อ่าน Order จากจุดตัดตรง ๆ ไม่ได้ แต่ยังอ่านต่อได้อีก 2 จุด (ไฮไลท์สีัม่วง)</p>
+<section id="acf-autocorrelation-function" class="level3">
+<h3 class="anchored" data-anchor-id="acf-autocorrelation-function">ACF: Autocorrelation Function</h3>
+<p>ACF ดูมีอัตราการลดตั้งแต่ lag 2 ARMA(1, 1) มีคุณสมบัติว่าตั้งแต่ lag 2 เป็นต้นไป ACF ลดลงด้วยสัดส่วนคงที่เท่ากับ φ (เลยต้องเทียบที่ Lag 3 ด้วย)</p>
+<p><span class="math display">\[
+\rho_k = \phi \, \rho_{k-1} \quad \text{for } k \ge 2
+\]</span></p>
+<table class="caption-top table">
+<caption>อัตราการลดของ ACF</caption>
+<thead>
+<tr class="header">
+<th>Lag</th>
+<th>ACF</th>
+<th>อัตราส่วนกับ lag ก่อนหน้า</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.821</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>0.546</td>
+<td>0.67</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0.313</td>
+<td>0.57</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li>Pitfall 1</li>
-<li>Pitfall 2</li>
+<li><strong>หา p:</strong> ACF แต่ละ lag เหลือประมาณ 0.6 ถึง 0.7 เท่าของ lag ก่อนหน้า (0.821 → 0.546 → 0.313) การลดลงด้วยสัดส่วนคงที่แบบนี้คือลักษณะของ AR ที่มีพจน์เดียว เพราะแต่ละเดือนส่งต่อผลไปเดือนถัดไปเป็นสัดส่วนเท่าเดิม จึงได้ <strong>p = 1</strong> และสัดส่วนนี้ก็คือค่าประมาณคร่าว ๆ ของ φ</li>
+<li><strong>หา q:</strong> ถ้าเป็น AR(1) ล้วน ACF ที่ lag 1 จะเท่ากับสัดส่วนการลดพอดี คือราว 0.6 ถึง 0.7 แต่ค่าที่ได้คือ 0.821 ซึ่งสูงกว่าสัดส่วนการลด ส่วนที่เกินมาเกิดจาก MA(1) เพราะ Error ของเดือนก่อนส่งผลตรงมาที่เดือนนี้อีกทาง ทำให้ ACF สูงขึ้นเฉพาะ lag 1 จึงได้ <strong>q = 1</strong></li>
 </ul>
 </section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="pacf-partial-autocorrelation-function" class="level3">
+<h3 class="anchored" data-anchor-id="pacf-partial-autocorrelation-function">PACF: Partial Autocorrelation Function</h3>
+<p>PACF ต้องดูว่าตัดหลัง lag 1 หรือไม่</p>
+<ul>
+<li>ถ้าเป็น AR(1) ล้วน PACF จะมีนัยสำคัญแค่ lag 1 แล้วตัดทันที</li>
+<li>แต่ PACF ที่ lag 2 ยังมีนัยสำคัญ (−0.392) และค่อย ๆ ลดลงสลับเครื่องหมาย (หลุดขอบเขตอีกครั้งที่ lag 4 ที่ −0.213) แปลว่ามี MA ปนอยู่ Order ที่น้อยที่สุดคือ <strong>q = 1</strong> จึงยืนยันได้ในระดับนึง</li>
+</ul>
+<p>จากกราฟจึงได้ ARIMA(1, 1, 1) เป็น Order ตั้งต้น และมีอีกตัวเลือกหนึ่งคือ ARIMA(2, 1, 0) เพราะ PACF มีนัยสำคัญที่ lag 1 และ 2 แล้วหายไปที่ lag 3 (0.042) ส่วน lag 4 เกินขอบเขต (±0.201) มาเพียงเล็กน้อย เมื่อดู 12 lag ที่ระดับ 5% บังเอิญหลุดได้ราว 1 lag อยู่แล้วแม้ไม่มีโครงสร้างจริง ถ้ามอง lag 4 เป็น Noise PACF จะดูเหมือนตัดหลัง lag 2 ซึ่งคือรูปแบบของ AR(2)</p>
+<p>ทั้งสองตัวเลือกอธิบายรูปแบบช่วง lag สั้น ๆ ได้ใกล้เคียงกัน เพราะ ARMA(1, 1) เขียนเป็น AR ที่มี lag ไม่สิ้นสุดได้ โดยน้ำหนักของแต่ละ lag ลดลงเร็ว AR(2) จึงเป็นการประมาณ ARMA(1, 1) ด้วย 2 พจน์แรก</p>
+<p>ส่วน Order ที่ใหญ่กว่านี้ เช่น ARIMA(3, 1, 1) ไม่มีหลักฐานจากกราฟรองรับ PACF ที่ lag 3 เกือบเป็นศูนย์ จึงไม่มีเหตุผลให้ใส่ AR พจน์ที่ 3 หลักการคือเลือก Order ที่เล็กที่สุดที่อธิบาย lag ที่มีนัยสำคัญได้ (Parsimony) เพราะทุก Parameter ที่เพิ่มต้องประมาณจากข้อมูลชุดเดิม ทำให้ค่าที่ประมาณได้คลาดเคลื่อนมากขึ้น ขั้นตอนถัดไปจะใช้ Information criterion ตัดสินระหว่างตัวเลือกเหล่านี้</p>
+</section>
+</section>
+<section id="order" class="level2">
+<h2 class="anchored" data-anchor-id="order">Order</h2>
+<p>ยืนยัน Order ด้วย Grid search ที่ Fit ทุก Order แล้วเทียบ Information criterion ค่ายิ่งต่ำยิ่งดี</p>
+<p><span class="math display">\[
+AIC = 2k - 2\ln(L), \qquad BIC = k\ln(n) - 2\ln(L)
+\]</span></p>
+<p>โดย <span class="math inline">\(k\)</span> คือจำนวน Parameters และ <span class="math inline">\(L\)</span> คือ Likelihood ของโมเดล BIC ลงโทษจำนวน Parameters หนักกว่า AIC จึงเลือกโมเดลที่เรียบง่ายกว่า</p>
+<p>จุดสำคัญคือต้อง <strong>ยึง d ไว้ที่ค่าจาก Stationary test</strong> แล้วค้นหาแค่ p และ q เพราะ Likelihood ของโมเดลที่ d ต่างกันคำนวณบนข้อมูลคนละชุด AIC จึงเทียบข้าม d ไม่ได้</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define order search function</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> orderSearch(series, d, maxOrder <span class="op">=</span> MAX_ORDER):</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">"""Fit ARIMA(p, d, q) for all p, q up to maxOrder and return AIC and BIC"""</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  rows <span class="op">=</span> []</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> p, q <span class="kw">in</span> itertools.product(<span class="bu">range</span>(maxOrder <span class="op">+</span> <span class="dv">1</span>), repeat <span class="op">=</span> <span class="dv">2</span>):</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> ARIMA(series, order <span class="op">=</span> (p, d, q)).fit()</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">'Order'</span>: (p, d, q), <span class="st">'AIC'</span>: result.aic, <span class="st">'BIC'</span>: result.bic})</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> pd.DataFrame(rows)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Order search with d = 1 (fixed from stationary test)</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>orders <span class="op">=</span> orderSearch(train, d <span class="op">=</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>Order ที่ BIC ต่ำที่สุด 5 อันดับแรก</caption>
+<thead>
+<tr class="header">
+<th>Order</th>
+<th>AIC</th>
+<th>BIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(1, 1, 1)</td>
+<td><strong>33.15</strong></td>
+<td><strong>40.81</strong></td>
+</tr>
+<tr class="even">
+<td>(2, 1, 0)</td>
+<td>34.84</td>
+<td>42.51</td>
+</tr>
+<tr class="odd">
+<td>(2, 1, 1)</td>
+<td>35.00</td>
+<td>45.22</td>
+</tr>
+<tr class="even">
+<td>(1, 1, 2)</td>
+<td>35.03</td>
+<td>45.24</td>
+</tr>
+<tr class="odd">
+<td>(3, 1, 0)</td>
+<td>36.31</td>
+<td>46.52</td>
+</tr>
+</tbody>
+</table>
+<p>ทั้ง AIC และ BIC เลือก <strong>ARIMA(1, 1, 1)</strong> ตรงกับ Order ที่ใช้จำลองข้อมูล ส่วน ARIMA(2, 1, 0) ที่ได้จากการอ่าน PACF เป็นอันดับ 2 ทั้งสองโมเดลมีจำนวน Parameters เท่ากัน BIC จึงต่างกันแค่ที่ Likelihood และ ARIMA(1, 1, 1) อธิบายข้อมูลได้ดีกว่า (40.81 เทียบกับ 42.51)</p>
+<p>Order ที่ใหญ่กว่ายืนยันว่าไม่จำเป็น ARIMA(3, 1, 1) ได้ BIC 49.60 สูงกว่ามาก และ AR พจน์ที่ 2 กับ 3 ที่เพิ่มเข้ามาไม่มีนัยสำคัญ (p-value 0.914 และ 0.804)</p>
+</section>
+<section id="diagnostic" class="level2">
+<h2 class="anchored" data-anchor-id="diagnostic">Diagnostic</h2>
+<p>ถ้าโมเดลจับโครงสร้างของข้อมูลได้ครบ Residual ต้องเป็น White noise คือไม่มี Autocorrelation เหลืออยู่ ตรวจด้วย Ljung-Box test ที่มี H0 คือ Residual ไม่มี Autocorrelation ถึง lag h</p>
+<p><span class="math display">\[
+Q = n(n+2) \sum_{k=1}^{h} \frac{\hat{\rho}_k^2}{n-k} \sim \chi^2_{h}
+\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define Ljung-Box function</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ljungBox(result, lags <span class="op">=</span> [<span class="dv">6</span>, <span class="dv">12</span>]):</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">"""Return Ljung-Box statistic and p-value of residuals"""</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> acorr_ljungbox(result.resid.iloc[<span class="dv">1</span>:], lags <span class="op">=</span> lags) <span class="co">#Drop first residual (diffuse initialization)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>เทียบ ARIMA(1, 1, 1) กับโมเดลที่ตัด p หรือ q ออก (เกิด 4 Combinations) เพื่อดูว่าแต่ละส่วนมีผลอย่างไร</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="residual-acf.webp" class="img-fluid figure-img" alt="กราฟ ACF ของ Residual 4 ช่อง Random walk เกินขอบเขตที่ lag 1 ถึง 3 ARIMA(1,1,0) เกินที่ lag 1 และ 5 ARIMA(0,1,1) เกินที่ lag 1 และ 2 ส่วน ARIMA(1,1,1) อยู่ในขอบเขตทุก lag"></p>
+<figcaption>Residual ACF ของ 4 โมเดล</figcaption>
+</figure>
+</div>
+<p>Effect ของ p และ q ที่เห็นได้ชัดที่สุด</p>
+<ul>
+<li><strong>ARIMA(0, 1, 0):</strong> Random walk ยังเหลือ Autocorrelation สูงมาก (0.82 ที่ lag 1)</li>
+<li><strong>ARIMA(1, 1, 0):</strong> มีแค่ AR(1) ลด Autocorrelation ได้มาก แต่ยังเหลือที่ lag 1 ที่ MA(1) ควรจับไว้</li>
+<li><strong>ARIMA(0, 1, 1):</strong> มีแค่ MA(1) ยังเหลือ Autocorrelation ที่ lag 1 และ 2 เพราะขาดหน่วยความจำยาวของ AR(1)</li>
+<li><strong>ARIMA(1, 1, 1):</strong> มีทั้ง AR(1) และ MA(1) Residual จึงผ่าน Ljung-Box</li>
+</ul>
+</section>
+<section id="forecast" class="level2">
+<h2 class="anchored" data-anchor-id="forecast">Forecast</h2>
+<section id="one-step-ahead" class="level3">
+<h3 class="anchored" data-anchor-id="one-step-ahead">One-step-ahead</h3>
+<p>ทดสอบบน Testing set โดยใช้ Parameters จาก Training set ทำนายทีละเดือน (เมื่อรู้ค่าจริงของเดือนก่อนแล้ว) และเทียบกับ Naive forecast คือทำนายว่าเดือนหน้าเท่ากับเดือนนี้ ถ้าโมเดลไม่ชนะ Naive แปลว่าโมเดลไม่ได้ช่วยอะไรเพิ่ม</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define one-step-ahead forecast function</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> oneStepForecast(result, series, start):</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">"""Apply fitted parameters to the full series and return one-step-ahead forecast from start"""</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> result.<span class="bu">apply</span>(series).predict(start <span class="op">=</span> start, end <span class="op">=</span> <span class="bu">len</span>(series) <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Define accuracy function</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> accuracy(actual, predicted):</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">"""Return RMSE and MAE"""</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  error <span class="op">=</span> predicted <span class="op">-</span> actual</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> pd.Series({<span class="st">'RMSE'</span>: np.sqrt((error <span class="op">**</span> <span class="dv">2</span>).mean()), <span class="st">'MAE'</span>: error.<span class="bu">abs</span>().mean()})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="test-forecast.webp" class="img-fluid figure-img" alt="กราฟเส้นค่าจริงเทียบกับ Naive และ ARIMA(1,1,1) ปี 2021 ถึง 2022 ที่ ARIMA เกาะค่าจริงใกล้กว่า ส่วน Naive ช้ากว่าค่าจริงหนึ่งเดือนตลอด"></p>
+<figcaption>One-step-ahead forecast บน Testing set</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>ความแม่นยำของ One-step-ahead forecast บน Testing set</caption>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>RMSE</th>
+<th>MAE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Naive(0, 1, 0)</td>
+<td>0.4707</td>
+<td>0.4026</td>
+</tr>
+<tr class="even">
+<td>ARIMA(1, 1, 0)</td>
+<td>0.3299</td>
+<td>0.2797</td>
+</tr>
+<tr class="odd">
+<td>ARIMA(0, 1, 1)</td>
+<td>0.2950</td>
+<td>0.2526</td>
+</tr>
+<tr class="even">
+<td>ARIMA(1, 1, 1)</td>
+<td><strong>0.2715</strong></td>
+<td><strong>0.2307</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Naive:</strong> ทำนายว่าเดือนหน้าเท่ากับเดือนนี้ คือทำนายว่าการเปลี่ยนแปลงเป็นศูนย์เสมอ Naive ก็คือ ARIMA(0, 1, 0) แต่ข้อมูลชุดนี้เปลี่ยนแปลงเป็นช่วงต่อเนื่อง เดือนที่ขึ้นมักตามด้วยเดือนที่ขึ้นอีก Naive จึงตามหลังค่าจริงหนึ่งเดือนตลอด ขาขึ้นทายต่ำไป ขาลงทายสูงไป</li>
+<li><strong>ARIMA(1, 1, 1):</strong> ทำนายการเปลี่ยนแปลงจากข้อมูลล่าสุด 2 ส่วน คือการเปลี่ยนแปลงของเดือนก่อน (AR) และส่วนที่เดือนก่อนต่างจากที่ทำนายไว้ (Error, MA)</li>
+</ul>
+</section>
+<section id="multi-step" class="level3">
+<h3 class="anchored" data-anchor-id="multi-step">Multi-step</h3>
+<p>บางการ Forecast ไปข้างหน้า อาต้องทำหลายช่วงเวลาโดยไม่รู้ค่าจริงระหว่างทาง สำหรับ ARIMA(1, 1, 1) ผลของแต่ละส่วนต่างกัน</p>
+<p><span class="math display">\[
+\Delta \hat{y}_{T+1} = \phi \, \Delta y_T + \theta \, \hat{\varepsilon}_T, \qquad \Delta \hat{y}_{T+h} = \phi \, \Delta \hat{y}_{T+h-1} \quad \text{for } h \ge 2
+\]</span></p>
+<ul>
+<li><strong>MA (θ):</strong> มีผลแค่เดือนแรก เพราะหลังจากนั้น Error ในอนาคตทุกตัวมีค่าคาดหมายเป็น 0</li>
+<li><strong>AR (φ):</strong> ส่งต่อการเปลี่ยนแปลงไปเรื่อย ๆ โดยการเปลี่ยนแปลงที่ทำนายของแต่ละเดือนเท่ากับ φ คูณเดือนก่อนหน้า φ ที่ประมาณได้ในหัวข้อ Order selection คือ 0.7192 การเปลี่ยนแปลงจึงลดลงเหลือราว 0.72 เท่าทุกเดือน เช่นเดือนแรกทำนายว่าขึ้น 0.358 เดือนที่สองจึงขึ้น 0.72 × 0.358 = 0.257 เป็นต้น</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="multistep-forecast.webp" class="img-fluid figure-img" alt="กราฟ Forecast ของ ARIMA(1,1,1) จากเดือนธันวาคม 2020 ที่โค้งขึ้นช่วงแรกแล้วแบนลงราว 86 พร้อมช่วงความเชื่อมั่น 95% ที่กว้างขึ้นเรื่อย ๆ และค่าจริงที่อยู่ในช่วงตลอด 24 เดือน"></p>
+<figcaption>Multi-step forecast ของ ARIMA(1,1,1)</figcaption>
+</figure>
+</div>
+<p>ยิ่ง Forecast ไกล ค่าทำนายยิ่งเข้าใกล้เส้นตรง ข้อมูลที่ใช้ได้จริงเมื่อ Forecast ไกล ๆ คือช่วงความเชื่อมั่นที่บอกว่าความไม่แน่นอนกว้างแค่ไหน</p>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
 <li>Point 1</li>
-<li>Point 2</li>
 </ul>
-<p><em>All data in this article is synthetic.</em></p>
 
 
 </section>

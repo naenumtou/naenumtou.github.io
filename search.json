@@ -70,11 +70,74 @@
     "text": "Takeaways\n\nJupyter notebook GitHub: HAC Adjustment"
   },
   {
+    "objectID": "posts/generator-matrix/index.html",
+    "href": "posts/generator-matrix/index.html",
+    "title": "A generator migration matrix for PD Model",
+    "section": "",
+    "text": "TipTL;DR\n\n\n\nFractional power ของ Migration matrix เช่น \\(P^{2.5}\\) ไม่รับประกันว่าจะเป็น Migration matrix ที่ถูกต้อง ทางออกคือหา Generator matrix ซึ่งให้คำนวณ PD ได้ทุก Horizon\n\n\nการหา Cumulative PD จาก Annual migration matrix ที่ Horizon เป็นจำนวนเต็มทำได้ตรงไปตรงมาด้วยการคูณ Matrix เช่น \\(P^2\\) หรือ \\(P^3\\) แล้วนำค่า Default rate เพื่อมาใช้คำนวณ ECL แต่ในการคำนวณ Lifetime ECL ของ IFRS 9 นั้น Horizon ที่ต้องใช้มักไม่ใช่จำนวนเต็ม ไม่ว่าจะเป็นสัญญาที่มี Remaining term 2.5 ปี หรือการคำนวณ ECL เป็นรายเดือนที่ต้องการ PD ที่ 1 เดือน นอกการจากปรับที่วิธีการ Amortization แล้ว ยังมีวิธีการปรับด้วย Model เอง เพื่อให้ค่า PD ตาม Horizon ที่ต้องการ\nปัญหาคือ \\(P^{2.5}\\) หรือ \\(P^{1/12}\\) โดยทั่วไปไม่ใช่ Migration matrix ที่ถูกต้อง เพราะ Fractional power ของ Matrix อาจให้ค่าความน่าจะเป็นที่ติดลบ หรือแม้กระทั่งเป็นจำนวนเชิงซ้อน เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ปัญหานี้ด้วย Generator matrix\nข้อมูลที่ใช้ใน Blog ตอนนี้คือ Annual migration matrix ของ 7 Rating และ Default (D) ซึ่งเป็น Absorbing state\n\n\n\nAnnual migration matrix"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#the-problem",
+    "href": "posts/generator-matrix/index.html#the-problem",
+    "title": "A generator migration matrix for PD Model",
+    "section": "",
+    "text": "TipTL;DR\n\n\n\nFractional power ของ Migration matrix เช่น \\(P^{2.5}\\) ไม่รับประกันว่าจะเป็น Migration matrix ที่ถูกต้อง ทางออกคือหา Generator matrix ซึ่งให้คำนวณ PD ได้ทุก Horizon\n\n\nการหา Cumulative PD จาก Annual migration matrix ที่ Horizon เป็นจำนวนเต็มทำได้ตรงไปตรงมาด้วยการคูณ Matrix เช่น \\(P^2\\) หรือ \\(P^3\\) แล้วนำค่า Default rate เพื่อมาใช้คำนวณ ECL แต่ในการคำนวณ Lifetime ECL ของ IFRS 9 นั้น Horizon ที่ต้องใช้มักไม่ใช่จำนวนเต็ม ไม่ว่าจะเป็นสัญญาที่มี Remaining term 2.5 ปี หรือการคำนวณ ECL เป็นรายเดือนที่ต้องการ PD ที่ 1 เดือน นอกการจากปรับที่วิธีการ Amortization แล้ว ยังมีวิธีการปรับด้วย Model เอง เพื่อให้ค่า PD ตาม Horizon ที่ต้องการ\nปัญหาคือ \\(P^{2.5}\\) หรือ \\(P^{1/12}\\) โดยทั่วไปไม่ใช่ Migration matrix ที่ถูกต้อง เพราะ Fractional power ของ Matrix อาจให้ค่าความน่าจะเป็นที่ติดลบ หรือแม้กระทั่งเป็นจำนวนเชิงซ้อน เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ปัญหานี้ด้วย Generator matrix\nข้อมูลที่ใช้ใน Blog ตอนนี้คือ Annual migration matrix ของ 7 Rating และ Default (D) ซึ่งเป็น Absorbing state\n\n\n\nAnnual migration matrix"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#key-logic",
+    "href": "posts/generator-matrix/index.html#key-logic",
+    "title": "A generator migration matrix for PD Model",
+    "section": "Key logic",
+    "text": "Key logic\nแนวคิดหลักคือการมอง Rating migration เป็น Continuous-time Markov chain แทนที่จะเป็น Chain ที่เปลี่ยนสถานะทีละปี ซึ่งในกรณีนี้สิ่งที่กำหนดการเปลี่ยน Rating คือ Generator matrix \\(Q\\) ที่เก็บ Intensity ของการย้ายจาก Rating หนึ่งไปอีก Rating หนึ่งต่อหน่วยเวลา และ Migration matrix ที่ Horizon ใด ๆ คำนวณได้จาก\n\\[P(t) = \\exp(tQ), \\qquad t \\ge 0\\]\nโดย \\(\\exp(\\cdot)\\) คือ Matrix exponential และ \\(t\\) เป็นค่าใดก็ได้ ทั้ง \\(1/12\\) หรือ \\(2.5\\) ซึ่ง \\(P(t)\\) จะเป็น Migration matrix ที่ถูกต้องเสมอ ถ้า \\(Q\\) เป็น Generator ที่ Valid คือต้องมีึคุณสมบัติ\n\nOff-diagonal ต้องไม่ติดลบ (\\(q_{ij} \\ge 0\\) สำหรับ \\(i \\ne j\\)) เพราะ Intensity ติดลบไม่มีความหมาย\nผลรวมของแต่ละ Row ต้องเท่ากับศูนย์ (\\(\\sum_j q_{ij} = 0\\))\n\n\n\n\n\n\n\nNoteKey idea\n\n\n\nโจทย์จึงเปลี่ยนจาก “หา \\(P^{2.5}\\)” เป็น “หา \\(Q\\) ที่ทำให้ \\(\\exp(Q) = P\\)” ซึ่งเมื่อได้ \\(Q\\) แล้ว PD ทุก Horizon จะมาจาก Model เดียวกัน"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#log-series-generator",
+    "href": "posts/generator-matrix/index.html#log-series-generator",
+    "title": "A generator migration matrix for PD Model",
+    "section": "Log series generator",
+    "text": "Log series generator\nถ้า \\(\\exp(Q) = P\\) แล้ว \\(Q = \\mathrm{Log}(P)\\) แสดงว่าคำนวณได้จาก Log series\n\\[Q_e = \\sum_{k \\ge 1} \\frac{(-1)^{k+1} (P - I)^k}{k}\\]\nโดย \\(I\\) คือ Identity matrix และ Series นี้จะ Converge เมื่อ \\(S = \\max_\\lambda |\\lambda - 1|^2 &lt; 1\\) สำหรับทุก Eigenvalue \\(\\lambda\\) ของ \\(P\\) ซึ่งเงื่อนไขที่เช็กได้ง่ายกว่าคือ Diagonal ทุกตัว \\(p_{ii} &gt; 0.5\\) และ Rating matrix ส่วนใหญ่ผ่านเงื่อนไขนี้ เพราะลูกหนี้ส่วนใหญ่ยังคงอยู่ใน Rating เดิม\ndef log_series_generator(P, tol = 1e-12, max_terms = 1000):\n    n = P.shape[0]\n    a = P.values - np.eye(n)\n    power, q = np.eye(n), np.zeros((n, n))\n    for k in range(1, max_terms + 1):\n        power = power @ a\n        term = ((-1) ** (k + 1)) * power / k\n        q += term\n        if np.max(np.abs(term)) &lt; tol: #Stop when the latest term is negligible\n            break\n    return pd.DataFrame(q, index = P.index, columns = P.columns)\n\n\n\nUnadjusted generator\n\n\nสำหรับข้อมูลตัวอย่าง Series converge ภายใน 28 Terms และ \\(\\exp(Q_e)\\) ให้ \\(P\\) กลับมาแทบสมบูรณ์ด้วย L1 error ประมาณ \\(5.7 \\times 10^{-13}\\) แต่ \\(Q_e\\) มี Off-diagonal ติดลบหนึ่งตัว คือ Intensity จาก C ไป AAA ที่มีค่าประมาณ \\(-1.4 \\times 10^{-5}\\) ซึ่งถ้านำ \\(Q_e\\) ไปใช้ตรง ๆ ที่ \\(t\\) เวลาสั้น ๆ เช่น 1 เดือน จะได้ความน่าจะเป็นที่ติดลบ"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#diagnostics",
+    "href": "posts/generator-matrix/index.html#diagnostics",
+    "title": "A generator migration matrix for PD Model",
+    "section": "Diagnostics",
+    "text": "Diagnostics\nก่อนแก้ค่าติดลบ คำถามที่ต้องตอบคือปัญหานี้หลีกเลี่ยงได้หรือไม่ มีทฤษฎีบทสำหรับตรวจสอบไว้ 2 เรื่อง\n\nExact generator มีอยู่จริงหรือไม่? ตาม Theorem 3(c) ถ้า Rating \\(j\\) ไปถึงได้จาก \\(i\\) ผ่าน Rating อื่น แต่ \\(p_{ij} = 0\\) จะไม่มี Valid generator ใดที่ให้ \\(P\\) ได้แบบ Exact เหตุผลคือใน Continuous time ถ้า C ไป B ได้ และ B ไป A ได้ ไปเรื่อย ๆ จนถึง AAA แล้ว ใน 1 ปีก็ต้องมีโอกาสที่ C ไปถึง AAA แม้จะน้อยมาก แต่ข้อมูลบันทึก \\(p_{\\text{C,AAA}} = 0\\) ข้อมูลจึงขัดกับสมมติฐานของ Continuous-time chain เอง ซึ่งเป็นเรื่องปกติของ Empirical rating matrix เพราะ Migration ที่ไกลมาก ๆ แทบไม่เกิดขึ้นจริงและถูกบันทึกเป็นศูนย์\n\\(\\mathrm{Log}(P)\\) เป็น Candidate เดียวหรือไม่? Matrix logarithm มีได้หลาย Branch ถ้ามี Branch อื่นที่ Valid การ Adjust \\(Q_e\\) จะทำให้ Fit แย่ลงโดยไม่จำเป็น ตาม Theorem 4(c) ถ้า Eigenvalue ของ \\(P\\) ต่างกันทั้งหมด และ \\(\\det P &gt; e^{-\\pi}\\) แล้ว \\(\\mathrm{Log}(P)\\) จะเป็น Candidate เดียว\n\n\n\n\n\n\n\n\n\nCheck\nResult\nStatus\n\n\n\n\nLog series converge (\\(S &lt; 1\\))\n\\(S = 0.1695\\)\nPASS\n\n\n\\(\\mathrm{Log}(P)\\) is the only candidate (Thm 4c)\n\\(\\det P = 0.2794 &gt; e^{-\\pi} = 0.0432\\)\nPASS\n\n\nExact generator exists (Thm 3c)\n\\(p_{\\text{C,AAA}} = 0\\) แต่ไปถึงได้\nAdjustment required\n\n\n\n\n\n\n\n\n\nCautionWhy diagnostics matter?\n\n\n\nเหตุผลที่ต้อง Adjust เพราะ Exact generator พิสูจน์ได้ว่าไม่มี และ \\(\\mathrm{Log}(P)\\) ไม่มี Branch อื่นให้เลือก การ Adjust จึงไม่ใช่ทางลัด แต่เป็นทางเดียวที่มี ซึ่งเป็นคำอธิบายที่ Model validator ต้องการเห็น"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#adjust-negative-intensities",
+    "href": "posts/generator-matrix/index.html#adjust-negative-intensities",
+    "title": "A generator migration matrix for PD Model",
+    "section": "Adjust negative intensities",
+    "text": "Adjust negative intensities\nหลักการคือตั้ง Off-diagonal ที่ติดลบให้เป็นศูนย์ แล้วชดเชยส่วนต่างเพื่อให้ผลรวมของ Row ยังเป็นศูนย์ สามารถทำได้ 2 แบบที่ต่างกันตรงที่นำส่วนชดเชยไปไว้ที่ใด\n\nEq. (2): นำส่วนชดเชยทั้งหมดไปไว้ที่ Diagonal ซึ่งทำได้ง่าย แต่ถ้าค่าติดลบมีขนาดใหญ่ ความน่าจะเป็นที่จะอยู่ใน Rating เดิมจะเปลี่ยนไปอย่างชัดเจน\nEq. (20) (Blog เลือกใช้วิธีนี้): กระจายส่วนชดเชยไปทุก Entry ใน Row ตามสัดส่วนของขนาด ค่าที่ใหญ่รับมาก ค่าที่เล็กรับน้อย โครงสร้างของ Row จึงยังคงเดิม สูตรของ Eq. (20) สำหรับ Row \\(i\\) คือ\n\n\\[q_{ij} = q^e_{ij} - \\frac{B_i \\, |q^e_{ij}|}{G_i}\\]\nโดย \\(G_i = |q^e_{ii}| + \\sum_{j \\ne i} \\max(q^e_{ij}, 0)\\) คือผลรวมขนาดของ Entry ที่ไม่ติดลบ และ \\(B_i = \\sum_{j \\ne i} \\max(-q^e_{ij}, 0)\\) คือผลรวมของค่าที่ติดลบ ส่วน Entry ที่ติดลบจะถูกตั้งเป็นศูนย์\ndef adjust_generator_eq20(Q):\n    q = Q.values\n    n = q.shape[0]\n    off = ~np.eye(n, dtype = bool)\n    g = np.abs(np.diag(q)) + np.where(off, np.maximum(q, 0), 0).sum(axis = 1)\n    b = np.where(off, np.maximum(-q, 0), 0).sum(axis = 1)\n    ratio = np.divide(b, g, out = np.zeros(n), where = g &gt; 0)\n    adjusted = q - ratio[:, None] * np.abs(q)\n    adjusted[off & (q &lt; 0)] = 0\n    return pd.DataFrame(adjusted, index = Q.index, columns = Q.columns)"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#pd-term-structure",
+    "href": "posts/generator-matrix/index.html#pd-term-structure",
+    "title": "A generator migration matrix for PD Model",
+    "section": "PD term structure",
+    "text": "PD term structure\nเมื่อได้ \\(Q\\) ที่ Valid แล้ว Cumulative PD ที่ Horizon \\(t\\) คือ Column ของ Default ใน \\(\\exp(tQ)\\) ซึ่งคำนวณด้วย scipy.linalg.expm ที่แม่นยำทุก Horizon\ndef cumulative_pd(Q, horizons):\n    data = {t: expm(t * Q.values)[:, -1] for t in horizons} #Default is the last state\n    return pd.DataFrame(data, index = Q.index)\n\ncum_pd = cumulative_pd(Q, [1 / 12, 1.0, 2.0, 2.5, 3.0])\n\n\n\nRating\n1M\n1Y\n2Y\n2.5Y\n3Y\n\n\n\n\nAAA\n0.0005%\n0.0100%\n0.0283%\n0.0409%\n0.0557%\n\n\nAA\n0.0007%\n0.0200%\n0.0646%\n0.0958%\n0.1326%\n\n\nA\n0.0037%\n0.0600%\n0.1577%\n0.2221%\n0.2973%\n\n\nBBB\n0.0082%\n0.1800%\n0.5189%\n0.7410%\n0.9952%\n\n\nBB\n0.0420%\n0.8000%\n2.1460%\n2.9778%\n3.8936%\n\n\nB\n0.2185%\n3.5000%\n8.1429%\n10.6288%\n13.1381%\n\n\nC\n2.5546%\n24.9996%\n40.9321%\n46.6768%\n51.3626%\n\n\n\n\n\n\nCumulative PD term structure\n\n\n\n\n\n\n\n\nCaution\\(\\exp(nQ)\\) vs \\(P^n\\)\n\n\n\nในทางทฤษฎี \\(\\exp(nQ) = \\exp(Q)^n\\) เสมอ แต่เพราะ \\(Q\\) ผ่านการ Adjust แล้ว \\(\\exp(Q)\\) จึงใกล้ \\(P\\) แต่ไม่เท่ากันพอดี ส่วนต่างที่ 1–3 ปีอยู่ประมาณ \\(10^{-5}\\) หรือ 0.001 Percentage point ซึ่งไม่มีนัยสำคัญต่อ ECL"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#conclusion",
+    "href": "posts/generator-matrix/index.html#conclusion",
+    "title": "A generator migration matrix for PD Model",
+    "section": "Conclusion",
+    "text": "Conclusion\nGenerator matrix แก้ปัญหา PD ที่ Horizon ไม่ใช่จำนวนเต็มได้ภายใต้ Model เดียว โดยแลกกับ Fit ที่ปีจำนวนเต็มที่แตกต่างกันเพียงเล็กน้อย อาศัยหลักการ Time-homogeneous หมายความว่า Generator ตัวเดียวสมมติว่า Migration intensity คงที่ตลอดเวลา จึงเป็น Through-the-cycle term structure ที่ยังต้องปรับ Forward-looking เพิ่มเติมสำหรับ IFRS 9"
+  },
+  {
+    "objectID": "posts/generator-matrix/index.html#takeaways",
+    "href": "posts/generator-matrix/index.html#takeaways",
+    "title": "A generator migration matrix for PD Model",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nJupyter notebook GitHub: Generator matrix"
+  },
+  {
     "objectID": "blog.html",
     "href": "blog.html",
     "title": "Credit Risk Diary",
     "section": "",
-    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  StatisticIFRS 9EADCredit Risk\n  \n\n\n\n\n\n  \n  7 min read\n  \n  \n    Sasiwut Chaiyadecha • 3 Dec 2026\n    การทดสอบ Normality ใน Linear regression model ด้วย Python\n    Histogram, Box plot, Q-Q plot, Shapiro-Wilk, Kolmogorov-Smirnov, Cramér-von Mises และ Anderson-Darling\n    Statistic\n  \n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 2 Dec 2026\n    การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ\n    แชร์วิธีทำ Expected Credit Loss (ECL) ของ Hybrid loan\n    IFRS 9EAD\n  \n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 1 Dec 2026\n    Credit scoring / Rating model evaluation metrics\n    AUC, GINI, KS, Odds analysis, IV Analysis, PSI and CSI\n    Credit Risk\n  \n\n\n\n  \n  13 min read\n  \n  \n    Sasiwut Chaiyadecha • 29 Nov 2026\n    Newey–West Estimator: HAC Correction in Python and Excel\n    แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient\n    Statistic\n  \n\n\n\nNo matching items"
+    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  IFRS 9PDStatisticEADCredit Risk\n  \n\n\n\n\n\n  \n  8 min read\n  \n  \n    Sasiwut Chaiyadecha • 4 Dec 2026\n    A generator migration matrix for PD Model\n    การแปลง Annual migration matrix เป็น Horizon ไม่ใช่จำนวนเต็มปี\n    IFRS 9PD\n  \n\n\n\n  \n  7 min read\n  \n  \n    Sasiwut Chaiyadecha • 3 Dec 2026\n    การทดสอบ Normality ใน Linear regression model ด้วย Python\n    Histogram, Box plot, Q-Q plot, Shapiro-Wilk, Kolmogorov-Smirnov, Cramér-von Mises และ Anderson-Darling\n    Statistic\n  \n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 2 Dec 2026\n    การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ\n    แชร์วิธีทำ Expected Credit Loss (ECL) ของ Hybrid loan\n    IFRS 9EAD\n  \n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 1 Dec 2026\n    Credit scoring / Rating model evaluation metrics\n    AUC, GINI, KS, Odds analysis, IV Analysis, PSI and CSI\n    Credit Risk\n  \n\n\n\n  \n  13 min read\n  \n  \n    Sasiwut Chaiyadecha • 29 Nov 2026\n    Newey–West Estimator: HAC Correction in Python and Excel\n    แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient\n    Statistic\n  \n\n\n\nNo matching items"
   },
   {
     "objectID": "about.html",
