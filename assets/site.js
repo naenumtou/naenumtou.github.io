@@ -113,36 +113,75 @@
     });
   }
 
+  /* Post grids: tag filter tabs, plus "Load more" paging where the listing
+     sits inside an element with data-page-size (the home page: 6 at a time).
+     Cards that appear fade in with the same blur-fade as on scroll. */
+  function fadeIn(cards, target) {
+    if (!cards.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // jump (no transition) back to the hidden state first
+    cards.forEach((card) => { card.classList.add("bf", "bf-reset"); card.classList.remove("bf-in"); });
+    void target.offsetWidth;
+    cards.forEach((card) => card.classList.remove("bf-reset"));
+    // wait two frames so the hidden state is painted, then fade in one after another
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      cards.forEach((card, i) => {
+        card.style.setProperty("--bf-delay", `${Math.min(i, 8) * 60}ms`);
+        card.classList.add("bf-in");
+      });
+    }));
+  }
+
   function initTabs() {
     document.querySelectorAll("[data-filter-tabs]").forEach((tabs) => {
       const target = document.getElementById(tabs.dataset.filterTabs);
       if (!target) return;
+      const cards = [...target.querySelectorAll(".post-card")];
+      const host = target.closest("[data-page-size]");
+      const size = host ? Math.max(1, parseInt(host.dataset.pageSize, 10) || 6) : Infinity;
+      let key = "all";
+      let limit = size;
+
+      let more = null;
+      if (Number.isFinite(size)) {
+        more = document.createElement("div");
+        more.className = "load-more-row";
+        more.innerHTML = '<button type="button" class="btn btn-secondary btn-sm">Load more</button>';
+        target.after(more);
+      }
+
+      // Show cards that match the tag, up to the current limit; return the ones newly shown.
+      const apply = (all) => {
+        let matched = 0;
+        const appeared = [];
+        cards.forEach((card) => {
+          const tags = (card.dataset.tags || "").split("|");
+          const match = key === "all" || tags.includes(key);
+          const show = match && matched < limit;
+          if (match) matched += 1;
+          if (show && (all || card.hidden)) appeared.push(card);
+          card.hidden = !show;
+        });
+        if (more) more.hidden = matched <= limit;
+        return appeared;
+      };
+
+      apply(false);
+
       tabs.addEventListener("click", (e) => {
         const btn = e.target.closest(".tab");
         if (!btn) return;
         tabs.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
-        const key = btn.dataset.tag;
-        const shown = [];
-        target.querySelectorAll(".post-card").forEach((card) => {
-          const tags = (card.dataset.tags || "").split("|");
-          card.hidden = key !== "all" && !tags.includes(key);
-          if (!card.hidden) shown.push(card);
-        });
-        // Replay the blur-fade on the cards that remain, one after another.
-        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          // jump (no transition) back to the hidden state first
-          shown.forEach((card) => { card.classList.add("bf", "bf-reset"); card.classList.remove("bf-in"); });
-          void target.offsetWidth;
-          shown.forEach((card) => card.classList.remove("bf-reset"));
-          // wait two frames so the hidden state is painted, then fade back in
-          requestAnimationFrame(() => requestAnimationFrame(() => {
-            shown.forEach((card, i) => {
-              card.style.setProperty("--bf-delay", `${Math.min(i, 8) * 60}ms`);
-              card.classList.add("bf-in");
-            });
-          }));
-        }
+        key = btn.dataset.tag;
+        limit = size;
+        fadeIn(apply(true), target);
       });
+
+      if (more) {
+        more.querySelector("button").addEventListener("click", () => {
+          limit += size;
+          fadeIn(apply(false), target);
+        });
+      }
     });
   }
 

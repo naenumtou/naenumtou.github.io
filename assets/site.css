@@ -659,3 +659,7 @@ div.sourceCode pre code > span { white-space: pre !important; }
 }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* "Load more" under the home page post grid (same look as the View all button) */
+.load-more-row { display: flex; justify-content: center; margin-top: 32px; }
+.load-more-row[hidden] { display: none; }
