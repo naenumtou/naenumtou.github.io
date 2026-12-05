@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/heteroscedasticity-test/index.html",
       "/posts/generator-matrix/index.html",
       "/posts/normality-test/index.html",
       "/posts/ead-hybrid-loan/index.html",
@@ -12,6 +13,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/heteroscedasticity-test/index.html",
       "/posts/generator-matrix/index.html",
       "/posts/normality-test/index.html",
       "/posts/ead-hybrid-loan/index.html",

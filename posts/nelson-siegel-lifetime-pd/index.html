@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="description" content="Extrapolate marginal PD ด้วย Nelson-Siegel ใน Python">
 
-<title>Article title – Credit Risk Diary</title>
+<title>Nelson-Siegel fitting curve สำหรับ Lifetime PD – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -115,10 +115,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<meta name="mermaid-theme" content="neutral">
-<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=650c72e3">
 <script>window.__vt={revealed:false,arrival:false};addEventListener("pagereveal",function(e){__vt.revealed=true;__vt.arrival=!!e.viewTransition;if(__vt.cb)__vt.cb();});</script>
 <meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
@@ -156,8 +152,8 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=a7b265b1">
 <link rel="stylesheet" href="../../assets/site.css?v=150c033f">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
+<meta property="og:title" content="Nelson-Siegel fitting curve สำหรับ Lifetime PD – Credit Risk Diary">
+<meta property="og:description" content="Extrapolate marginal PD ด้วย Nelson-Siegel ใน Python">
 <meta property="og:image" content="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
 <meta property="og:image:height" content="1280">
@@ -173,7 +169,7 @@ window.Quarto = {
 <meta property="article:author" content="Sasiwut Chaiyadecha">
 <meta property="article:tag" content="IFRS 9">
 <meta property="article:tag" content="PD">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/", "url": "https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-08T00:00:00+07:00", "dateModified": "2026-12-08T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/thumbnail.jpg", "keywords": ["IFRS 9", "PD"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Nelson-Siegel fitting curve สำหรับ Lifetime PD", "mainEntityOfPage": "https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/", "url": "https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "Extrapolate marginal PD ด้วย Nelson-Siegel ใน Python", "datePublished": "2026-12-08T00:00:00+07:00", "dateModified": "2026-12-08T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/thumbnail.jpg", "keywords": ["IFRS 9", "PD"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -417,11 +413,13 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
-  <li><a href="#the-model-in-one-picture" id="toc-the-model-in-one-picture" class="nav-link" data-scroll-target="#the-model-in-one-picture">The model in one picture</a></li>
-  <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
-  <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#nelson-siegel-model" id="toc-nelson-siegel-model" class="nav-link" data-scroll-target="#nelson-siegel-model">Nelson-Siegel model</a></li>
+  <li><a href="#lifetime-pd" id="toc-lifetime-pd" class="nav-link" data-scroll-target="#lifetime-pd">Lifetime PD</a></li>
+  <li><a href="#fitting" id="toc-fitting" class="nav-link" data-scroll-target="#fitting">Fitting</a></li>
+  <li><a href="#extrapolation" id="toc-extrapolation" class="nav-link" data-scroll-target="#extrapolation">Extrapolation</a></li>
+  <li><a href="#other-curves-extrapolation" id="toc-other-curves-extrapolation" class="nav-link" data-scroll-target="#other-curves-extrapolation">Other curves extrapolation</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
@@ -437,8 +435,8 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
     <span class="crumbs"><b>IFRS 9 · PD</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <h1 class="title">Nelson-Siegel fitting curve สำหรับ Lifetime PD</h1>
+    <p class="lead">Extrapolate marginal PD ด้วย Nelson-Siegel ใน Python</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
@@ -451,166 +449,313 @@ window.Quarto = {
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
-<section id="the-problem" class="level2">
-<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?</p>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Nelson-Siegel ใช้ Extrapolate Marginal PD ได้ทั้ง Curve ที่เป็น Humped และ Curve ขาลง โดยหา β ด้วย OLS ที่ τ แต่ละค่า แต่ต้องตรวจส่วนที่ Extrapolate เสมอ เพราะ Curve จะลู่เข้าหา β0</p>
+</div>
+</div>
+<p>ภายใต้ IFRS 9 ลูกหนี้ใน Stage 2 ต้องตั้ง ECL แบบ Lifetime คือคำนวณ PD ตลอดอายุคงเหลือของสัญญา แต่ข้อมูลที่ใช้สร้าง Lifetime PD มักมีจำกัด เช่นมีประวัติเพียง 10 ปี ในขณะที่สินเชื่อบางประเภทอย่างสินเชื่อบ้านมีอายุสัญญา 20 ถึง 30 ปี PD ของปีที่ไกลกว่าข้อมูลที่มีจึงต้องได้จากการ Extrapolate Blog ตอนนี้ขอเขียนวิธี Extrapolate lifetime PD ด้วย Nelson-Siegel model</p>
 </section>
-<section id="the-model-in-one-picture" class="level2">
-<h2 class="anchored" data-anchor-id="the-model-in-one-picture">The model in one picture</h2>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart LR
-  A[Input data] --&gt; B[Step 1]
-  B --&gt; C[Step 2]
-  C --&gt; D[Output]
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
-</section>
-<section id="key-logic" class="level2">
-<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<section id="first-idea-worth-understanding" class="level3">
-<h3 class="anchored" data-anchor-id="first-idea-worth-understanding">1. First idea worth understanding</h3>
-<p>Explain the reasoning. Use an equation only if it carries the idea:</p>
+<section id="nelson-siegel-model" class="level2">
+<h2 class="anchored" data-anchor-id="nelson-siegel-model">Nelson-Siegel model</h2>
+<p>Nelson-Siegel ถูกเสนอโดย Charles Nelson และ Andrew Siegel ในปี 1987 เพื่อ Fit Yield curve ของพันธบัตร จุดเด่นคือใช้ Parameters เพียง 4 ตัว (Parsimonious) แต่สร้าง Curve ได้หลายรูปแบบ ทั้งขาขึ้น ขาลง และแบบที่มี Hump ต่อมา Svensson (1994) เพิ่มพจน์ที่ 5 และ 6 ให้ Curve มี Hump ได้ 2 ตำแหน่ง เรียกว่า Nelson-Siegel-Svensson ทั้งสองแบบใช้กันแพร่หลายในธนาคารกลาง ธนาคารกลางส่วนใหญ่ที่ส่งข้อมูล Yield curve ให้ BIS ใช้ Nelson-Siegel หรือ Svensson</p>
+<p>ในงาน Lifetime PD นำรูปร่างของสมการมาใช้ Extrapolate Marginal PD เพราะ Marginal PD มักมีรูปร่างคล้าย Yield curve คือขึ้นในช่วงแรกแล้วค่อย ๆ ลดลงเข้าหาระดับระยะยาว ไม่ได้เกี่ยวกับ Yield โดยตรง ส่วนมากพบการใช้ Nelson-Siegel มากกว่า Svensson เพราะ Marginal PD มี Hump เดียว Parameters ที่เพิ่มมาจึงไม่จำเป็น</p>
 <p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
+y(t) = \beta_0 + \beta_1 \left[\frac{1 - e^{-t/\tau}}{t/\tau}\right] + \beta_2 \left[\frac{1 - e^{-t/\tau}}{t/\tau} - e^{-t/\tau}\right]
 \]</span></p>
+<p>โดย <span class="math inline">\(t\)</span> คือปี (1, 2, …, n) และพจน์ในวงเล็บแต่ละตัวเรียกว่า Factor loading</p>
+<ul>
+<li><strong>β0 (Level):</strong> Loading เป็น 1 ตลอด เมื่อ t มากขึ้น Loading ของ β1 และ β2 ลดลงเข้าหาศูนย์ Curve จึงลู่เข้าหา β0 ดังนั้น β0 จึงเป็นระดับของ Marginal PD ในระยะยาว</li>
+<li><strong>β1 (Slope):</strong> Loading เริ่มที่ 1 แล้วลดลงเข้าหาศูนย์ กำหนดความต่างระหว่างช่วงแรกกับระยะยาว</li>
+<li><strong>β2 (Curvature):</strong> Loading เริ่มที่ 0 ขึ้นไปจุดสูงสุดแล้วลดลง ทำให้ Curve มี Hump</li>
+<li><strong>τ (Decay):</strong> กำหนดว่า Loading ของ β1 และ β2 ลดลงเร็วแค่ไหน τ น้อย Loading ลดลงเร็ว</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="ns-loadings.webp" class="img-fluid figure-img" alt="กราฟ Factor loading 3 เส้นที่ τ เท่ากับ 0.4353 โดย Level คงที่ที่ 1 Slope ลดจาก 1 เข้าหาศูนย์ และ Curvature ขึ้นไปสูงสุดราว 0.3 ในปีแรกแล้วลดลง"></p>
+<figcaption>Factor loading ของ Nelson-Siegel</figcaption>
+</figure>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> nelson_siegel_loadings(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    t: np.ndarray,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    tau: <span class="bu">float</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> np.ndarray:</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> t <span class="op">/</span> tau</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    slope <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> np.exp(<span class="op">-</span>x)) <span class="op">/</span> x</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.column_stack([np.ones_like(t, dtype <span class="op">=</span> <span class="bu">float</span>), slope, slope <span class="op">-</span> np.exp(<span class="op">-</span>x)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>ระวังลำดับการหารใน Code
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>พจน์ <span class="math inline">\(\frac{1 - e^{-t/\tau}}{t/\tau}\)</span> ต้องเขียนเป็น <code>(1 - np.exp(-t / tau)) / (t / tau)</code> ถ้าเขียน <code>(1 - np.exp(-t / tau)) / t / tau</code> จะกลายเป็นหารด้วย <span class="math inline">\(t \times \tau\)</span> และใน β2 ต้องให้ <span class="math inline">\(e^{-t/\tau}\)</span> อยู่ในวงเล็บที่คูณกับ β2 ด้วย สมการที่ผิดยังสามารถ Fit ข้อมูล 10 จุดได้ใกล้เคียง เพราะมี Parameters ถึง 4 ตัว แต่ค่าที่ได้จะไม่ใช่ Parameters ของ Nelson-Siegel</p>
+</div>
+</div>
 </section>
-<section id="second-idea" class="level3">
-<h3 class="anchored" data-anchor-id="second-idea">2. Second idea</h3>
+<section id="lifetime-pd" class="level2">
+<h2 class="anchored" data-anchor-id="lifetime-pd">Lifetime PD</h2>
+<p>ข้อมูลตัวอย่างเป็น Cumulative PD 10 ปีของกลุ่ม Aging 1 (1 ถึง 30 DPD) เป็นปลายสุดของ Stage 1 ที่กำลังจะเป็น Stage 2 ความเสี่ยงในลักษณะนี้ จะให้ Curve ที่เป็น Hump มากที่สุด</p>
+<p><span class="math display">\[
+PD^{mar}_t = PD^{cum}_t - PD^{cum}_{t-1}, \qquad PD^{cum}_0 = 0
+\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="lifetime-pd.webp" class="img-fluid figure-img" alt="กราฟเส้น 2 เส้นของ Cumulative PD ที่เพิ่มจาก 3.83% เป็น 25.26% ในปีที่ 10 และ Marginal PD ที่ขึ้นสูงสุด 4.29% ในปีที่ 2 แล้วค่อย ๆ ลดลงเหลือ 1.58%"></p>
+<figcaption>Cumulative PD และ Marginal PD</figcaption>
+</figure>
+</div>
+<p>Marginal PD ขึ้นสูงสุดในปีที่ 2 แล้วค่อย ๆ ลดลง ลักษณะนี้เรียกว่า Humped curve ซึ่งคล้ายกับ Yield curve ที่ Nelson-Siegel ถูกสร้างขึ้นมาเพื่อ Fit</p>
 </section>
-<section id="third-idea" class="level3">
-<h3 class="anchored" data-anchor-id="third-idea">3. Third idea</h3>
+<section id="fitting" class="level2">
+<h2 class="anchored" data-anchor-id="fitting">Fitting</h2>
+<p>วิธีตรงไปตรงมาคือ Optimise ทั้ง 4 Parameters พร้อมกันให้ Sum of Squared Error (SSE) ต่ำที่สุด แต่วิธีนี้ไวต่อจุดเริ่มต้นมาก จุดเริ่มต้นบางค่าทำให้ Optimiser วิ่งไปที่ค่าหลักพันหรือหลักล้าน ดังนั้น วิธีที่เสถียรกว่าคือใช้คุณสมบัติที่ว่า เมื่อกำหนด τ ไว้คงที่ สมการเป็น Linear ใน β ทั้งสามตัว จึงหา β ได้ตรง ๆ ด้วย OLS</p>
+<p><span class="math display">\[
+\hat{\boldsymbol{\beta}}(\tau) = (X_\tau^\top X_\tau)^{-1} X_\tau^\top \mathbf{y}
+\]</span></p>
+<p>โดย <span class="math inline">\(X_\tau\)</span> คือ Matrix ของ Factor loading ที่ τ นั้น จากนั้นค้นหา τ ที่ทำให้ SSE ต่ำที่สุด ซึ่งเป็นการค้นหาตัวแปรเดียว ไล่ τ บน Grid ก่อนแล้วค้นหาละเอียดรอบค่าที่ดีที่สุด</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_nelson_siegel(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    t: np.ndarray,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    y: np.ndarray,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    tau_grid: np.ndarray</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="bu">dict</span>:</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> sse_at(tau):</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        x_mat <span class="op">=</span> nelson_siegel_loadings(t, tau)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        betas <span class="op">=</span> np.linalg.lstsq(x_mat, y, rcond <span class="op">=</span> <span class="va">None</span>)[<span class="dv">0</span>]</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">float</span>(np.<span class="bu">sum</span>((x_mat <span class="op">@</span> betas <span class="op">-</span> y) <span class="op">**</span> <span class="dv">2</span>)), betas</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    grid_sse <span class="op">=</span> [sse_at(tau)[<span class="dv">0</span>] <span class="cf">for</span> tau <span class="kw">in</span> tau_grid]</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    step <span class="op">=</span> tau_grid[<span class="dv">1</span>] <span class="op">-</span> tau_grid[<span class="dv">0</span>]</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    tau_start <span class="op">=</span> tau_grid[<span class="bu">int</span>(np.argmin(grid_sse))]</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> minimize_scalar(</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        <span class="kw">lambda</span> tau: sse_at(tau)[<span class="dv">0</span>],</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        bounds <span class="op">=</span> (<span class="bu">max</span>(tau_start <span class="op">-</span> step, <span class="fl">1e-3</span>), tau_start <span class="op">+</span> step),</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>        method <span class="op">=</span> <span class="st">"bounded"</span>,</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        options <span class="op">=</span> {<span class="st">"xatol"</span>: <span class="fl">1e-8</span>}</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    sse, betas <span class="op">=</span> sse_at(result.x)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        <span class="st">"beta0"</span>: <span class="bu">float</span>(betas[<span class="dv">0</span>]),</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>        <span class="st">"beta1"</span>: <span class="bu">float</span>(betas[<span class="dv">1</span>]),</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        <span class="st">"beta2"</span>: <span class="bu">float</span>(betas[<span class="dv">2</span>]),</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        <span class="st">"tau"</span>: <span class="bu">float</span>(result.x),</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        <span class="st">"sse"</span>: sse</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>Parameters ของ Nelson-Siegel (Aging 1, 1-30 DPD)</caption>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>β0</td>
+<td>0.0069</td>
+</tr>
+<tr class="even">
+<td>β1</td>
+<td>−0.2302</td>
+</tr>
+<tr class="odd">
+<td>β2</td>
+<td>0.4176</td>
+</tr>
+<tr class="even">
+<td>τ</td>
+<td>0.4353</td>
+</tr>
+<tr class="odd">
+<td>SSE</td>
+<td>2.61 × 10⁻⁶</td>
+</tr>
+</tbody>
+</table>
+<p>β0 เท่ากับ 0.69% หมายความว่า Marginal PD จะค่อย ๆ ลดลงเข้าหา 0.69% ต่อปีในระยะยาว ส่วน β1 และ β2 มีเครื่องหมายตรงข้ามกันและทำงานร่วมกันเพื่อสร้าง Hump ในช่วงต้น ค่าแต่ละตัวจึงไม่ได้มีความหมายตรง ๆ เมื่อดูแยกกัน Fitted value ต่างจากค่าจริงไม่เกิน 0.08 Percentage point ในทุกปี</p>
+</section>
+<section id="extrapolation" class="level2">
+<h2 class="anchored" data-anchor-id="extrapolation">Extrapolation</h2>
+<p>ใช้ Parameters ชุดเดิมคำนวณ Marginal PD ของปีที่ 11 ถึง 20 แล้วสะสมต่อจาก Cumulative PD ของปีที่ 10</p>
+<p><span class="math display">\[
+PD^{cum}_t = PD^{cum}_{10} + \sum_{k=11}^{t} \hat{y}(k), \qquad t = 11, \dots, 20
+\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> extend_lifetime_pd(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    cumulative: pd.Series,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    params: <span class="bu">dict</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    n_extend: <span class="bu">int</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> pd.DataFrame:</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    n_obs <span class="op">=</span> <span class="bu">len</span>(cumulative)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    years <span class="op">=</span> np.arange(<span class="dv">1</span>, n_obs <span class="op">+</span> n_extend <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    fitted <span class="op">=</span> nelson_siegel_loadings(years.astype(<span class="bu">float</span>), params[<span class="st">"tau"</span>]) <span class="op">@</span> np.array(</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        [params[<span class="st">"beta0"</span>], params[<span class="st">"beta1"</span>], params[<span class="st">"beta2"</span>]]</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    actual_marginal <span class="op">=</span> cumulative.diff().fillna(cumulative.iloc[<span class="dv">0</span>]).to_numpy()</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    extended_cumulative <span class="op">=</span> np.concatenate([</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        cumulative.to_numpy(),</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        cumulative.iloc[<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> np.cumsum(fitted[n_obs:])</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    ])</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>      {</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>        <span class="st">"actual_marginal"</span>: np.concatenate([actual_marginal, np.full(n_extend, np.nan)]),</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        <span class="st">"fitted_marginal"</span>: fitted,</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        <span class="st">"cumulative_pd"</span>: extended_cumulative,</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>        <span class="st">"extrapolated"</span>: years <span class="op">&gt;</span> n_obs</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>      },</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>      index <span class="op">=</span> pd.Index(years, name <span class="op">=</span> <span class="st">"year"</span>)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="ns-fit.webp" class="img-fluid figure-img" alt="กราฟ Marginal PD จริงปีที่ 1 ถึง 10 กับเส้น Nelson-Siegel ที่เกาะค่าจริง แล้วต่อเป็นเส้นประในปีที่ 11 ถึง 20 ที่ค่อย ๆ ลดจาก 1.43% เหลือ 1.10%"></p>
+<figcaption>Marginal PD ที่ Fit และ Extrapolate</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>ผลการ Extrapolate (Aging 1, 1-30 DPD)</caption>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th>Marginal PD</th>
+<th>Cumulative PD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>11</td>
+<td>1.43%</td>
+<td>26.69%</td>
+</tr>
+<tr class="even">
+<td>15</td>
+<td>1.23%</td>
+<td>31.88%</td>
+</tr>
+<tr class="odd">
+<td>20</td>
+<td>1.10%</td>
+<td>37.61%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="cumulative-extended.webp" class="img-fluid figure-img" alt="กราฟ Cumulative PD ปีที่ 1 ถึง 10 จากข้อมูลจริงต่อด้วยเส้นประปีที่ 11 ถึง 20 ที่ Extrapolate จนถึง 37.61% ในปีที่ 20"></p>
+<figcaption>Cumulative PD 20 ปี</figcaption>
+</figure>
+</div>
+<p>Marginal PD ที่ Extrapolate ค่อย ๆ ลดลงต่อจากแนวโน้มเดิมเข้าหา β0 ทำให้ Cumulative PD เพิ่มขึ้นในอัตราที่ช้าลงเรื่อย ๆ จนถึง 37.61% ในปีที่ 20</p>
+</section>
+<section id="other-curves-extrapolation" class="level2">
+<h2 class="anchored" data-anchor-id="other-curves-extrapolation">Other curves extrapolation</h2>
+<p>Nelson-Siegel มักถูกอธิบายว่าใช้ได้เฉพาะ Marginal PD ที่เป็น Humped curve เท่านั้น Blog ตอนนี้จึงลองนำวิธีเดียวกันไป Fit ทุกกลุ่ม Aging ตั้งแต่ลูกหนี้ชั้นดี Stage 1 DPD = 0 จนไปถึงลูกหนี้เกือบเสีย Stage 2 61-90 DPD</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="aging-groups.webp" class="img-fluid figure-img" alt="กราฟ 4 ช่องของ Marginal PD กลุ่ม Aging 0 ถึง 3 ที่ Nelson-Siegel เกาะค่าจริงได้ทุกกลุ่ม Aging 0 และ 1 เป็น Humped ส่วน Aging 2 และ 3 ลดลงตลอด และส่วนที่ Extrapolate ของ Aging 2 กลับเพิ่มขึ้น"></p>
+<figcaption>Marginal PD ของแต่ละกลุ่ม Aging</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>ผลการ Fit และ Extrapolate ของแต่ละกลุ่ม Aging</caption>
+<colgroup>
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 9%">
+<col style="width: 12%">
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aging</th>
+<th>β0</th>
+<th>τ</th>
+<th>Max error</th>
+<th>Marginal PD Y10</th>
+<th>Marginal PD Y20</th>
+<th>Cumulative PD Y20</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>1.09%</td>
+<td>2.4605</td>
+<td>0.01 pp</td>
+<td>1.75%</td>
+<td>1.46%</td>
+<td>31.39%</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>0.69%</td>
+<td>0.4353</td>
+<td>0.08 pp</td>
+<td>1.58%</td>
+<td>1.10%</td>
+<td>37.61%</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>3.71%</td>
+<td>2.6545</td>
+<td>0.32 pp</td>
+<td>1.40%</td>
+<td>2.33%</td>
+<td>53.96%</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>0.04%</td>
+<td>0.4963</td>
+<td>0.13 pp</td>
+<td>0.92%</td>
+<td>0.43%</td>
+<td>62.76%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Aging 0 และ 1:</strong> เป็น Humped curve และ Extrapolate ได้สมเหตุสมผล</li>
+<li><strong>Aging 3:</strong> Marginal PD ลดลงตลอดโดยไม่มี Hump แต่ Nelson-Siegel ยัง Fit ได้ดี เพราะ β1 และ β2 ปรับตัวให้ Curve ลดลงอย่างเดียวได้ และส่วนที่ Extrapolate ยังลดลงต่ออย่างสมเหตุสมผล</li>
+<li><strong>Aging 2:</strong> Fit ช่วงข้อมูลจริงได้ แต่ส่วนที่ Extrapolate กลับเพิ่มขึ้นจาก 1.40% ในปีที่ 10 เป็น 2.33% ในปีที่ 20 เพราะ β0 ที่ได้คือ 3.71% สูงกว่าระดับปัจจุบัน Curve จึงวิ่งกลับขึ้นไปหา β0</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>ข้อจำกัด
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Nelson-Siegel ไม่ได้อยู่ที่ Curve ต้องเป็น Humped แต่อยู่ที่ส่วน Extrapolate ถูกกำหนดด้วย β0 ซึ่งประมาณจากข้อมูลช่วงต้นเท่านั้น ถ้า β0 ไม่สมเหตุสมผล Extrapolation จะไม่สมเหตุสมผลตามไปด้วย</p>
+</div>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -621,49 +766,22 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The one or two sentences a reader should keep.</p>
+<p>Nelson-Siegel Fit Marginal PD ได้ใกล้ค่าจริงทั้ง Curve ที่เป็น Humped และ Curve ขาลง สิ่งที่ต้องตรวจคือ β0 และส่วนที่ Extrapolate ว่ายังสมเหตุสมผลหรือไม่</p>
 </div>
 </div>
-</section>
-</section>
-<section id="pitfalls-a-validator-will-raise" class="level2">
-<h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Common pitfall
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Describe the mistake and how to avoid it.</p>
-</div>
-</div>
-<ul>
-<li>Pitfall 1</li>
-<li>Pitfall 2</li>
-</ul>
-</section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ขั้นตอนสรุปได้เป็น 4 ขั้น</p>
+<ol type="1">
+<li>แปลง Cumulative PD เป็น Marginal PD</li>
+<li>Fit Nelson-Siegel ด้วย OLS สำหรับ β ที่ τ แต่ละค่า แล้วค้นหา τ ที่ SSE ต่ำที่สุด ซึ่งเสถียรกว่าการ Optimise ทั้ง 4 Parameters พร้อมกัน</li>
+<li>Extrapolate Marginal PD แล้วสะสมต่อจาก Cumulative PD ของปีสุดท้าย</li>
+<li>ตรวจ β0 และรูปร่างของส่วนที่ Extrapolate ว่ายังลดลงหรือคงที่อย่างสมเหตุสมผล ไม่วิ่งกลับขึ้น</li>
+</ol>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Point 1</li>
-<li>Point 2</li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/NelsonSiegelCurve.ipynb">GitHub: Nelson-Siegel Curve</a></li>
 </ul>
-<p><em>All data in this article is synthetic.</em></p>
 
 
 </section>
