@@ -2,42 +2,46 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://naenumtou.github.io/projects.html</loc>
-    <lastmod>2026-12-05T11:57:27.882Z</lastmod>
-  </url>
-  <url>
-    <loc>https://naenumtou.github.io/posts/newey-west-hac/index.html</loc>
-    <lastmod>2026-12-05T11:57:27.879Z</lastmod>
-  </url>
-  <url>
-    <loc>https://naenumtou.github.io/posts/heteroscedasticity-test/index.html</loc>
-    <lastmod>2026-12-05T11:57:27.872Z</lastmod>
-  </url>
-  <url>
-    <loc>https://naenumtou.github.io/posts/ead-hybrid-loan/index.html</loc>
-    <lastmod>2026-12-05T11:57:27.865Z</lastmod>
-  </url>
-  <url>
-    <loc>https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/index.html</loc>
-    <lastmod>2026-12-05T11:57:27.818Z</lastmod>
-  </url>
-  <url>
-    <loc>https://naenumtou.github.io/index.html</loc>
-    <lastmod>2026-12-05T11:57:27.813Z</lastmod>
-  </url>
-  <url>
-    <loc>https://naenumtou.github.io/about.html</loc>
-    <lastmod>2026-12-05T11:57:27.813Z</lastmod>
-  </url>
-  <url>
-    <loc>https://naenumtou.github.io/blog.html</loc>
-    <lastmod>2026-12-05T11:57:27.813Z</lastmod>
-  </url>
-  <url>
-    <loc>https://naenumtou.github.io/posts/generator-matrix/index.html</loc>
-    <lastmod>2026-12-05T11:57:27.871Z</lastmod>
+    <lastmod>2026-12-06T13:59:24.325Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/normality-test/index.html</loc>
-    <lastmod>2026-12-05T11:57:27.880Z</lastmod>
+    <lastmod>2026-12-06T13:59:24.320Z</lastmod>
+  </url>
+  <url>
+    <loc>https://naenumtou.github.io/posts/generator-matrix/index.html</loc>
+    <lastmod>2026-12-06T13:59:24.311Z</lastmod>
+  </url>
+  <url>
+    <loc>https://naenumtou.github.io/posts/credit-scoring-random-sampling/index.html</loc>
+    <lastmod>2026-12-06T13:59:24.264Z</lastmod>
+  </url>
+  <url>
+    <loc>https://naenumtou.github.io/blog.html</loc>
+    <lastmod>2026-12-06T13:59:24.253Z</lastmod>
+  </url>
+  <url>
+    <loc>https://naenumtou.github.io/about.html</loc>
+    <lastmod>2026-12-06T13:59:24.253Z</lastmod>
+  </url>
+  <url>
+    <loc>https://naenumtou.github.io/index.html</loc>
+    <lastmod>2026-12-06T13:59:24.253Z</lastmod>
+  </url>
+  <url>
+    <loc>https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/index.html</loc>
+    <lastmod>2026-12-06T13:59:24.259Z</lastmod>
+  </url>
+  <url>
+    <loc>https://naenumtou.github.io/posts/ead-hybrid-loan/index.html</loc>
+    <lastmod>2026-12-06T13:59:24.306Z</lastmod>
+  </url>
+  <url>
+    <loc>https://naenumtou.github.io/posts/heteroscedasticity-test/index.html</loc>
+    <lastmod>2026-12-06T13:59:24.313Z</lastmod>
+  </url>
+  <url>
+    <loc>https://naenumtou.github.io/posts/newey-west-hac/index.html</loc>
+    <lastmod>2026-12-06T13:59:24.319Z</lastmod>
   </url>
 </urlset>
