@@ -185,6 +185,35 @@
     });
   }
 
+  /* Projects page: show the first cards, then "Load more" adds the next batch
+     (page size from data-page-size on the grid, 6 on the Projects page). */
+  function initProjectPaging() {
+    document.querySelectorAll(".project-grid[data-page-size]").forEach((grid) => {
+      const size = Math.max(1, parseInt(grid.dataset.pageSize, 10) || 6);
+      const cards = [...grid.querySelectorAll(":scope > .project-card")];
+      let limit = size;
+      const more = document.createElement("div");
+      more.className = "load-more-row";
+      more.innerHTML = '<button type="button" class="btn btn-secondary btn-sm">Load more</button>';
+      grid.after(more);
+      const apply = () => {
+        const appeared = [];
+        cards.forEach((card, i) => {
+          const show = i < limit;
+          if (show && card.hidden) appeared.push(card);
+          card.hidden = !show;
+        });
+        more.hidden = cards.length <= limit;
+        return appeared;
+      };
+      apply();
+      more.querySelector("button").addEventListener("click", () => {
+        limit += size;
+        fadeIn(apply(), grid);
+      });
+    });
+  }
+
   function initArticle() {
     if (!document.body.classList.contains("post-page")) return;
     const content = document.querySelector("main.content");
@@ -384,6 +413,7 @@
     initPlainCopy();
     initRelated();
     initTabs();
+    initProjectPaging();
     initArticle();
   });
 })();

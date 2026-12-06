@@ -668,6 +668,7 @@ div.sourceCode pre code > span { white-space: pre !important; }
 /* "Load more" under the home page post grid (same look as the View all button) */
 .load-more-row { display: flex; justify-content: center; margin-top: 32px; }
 .load-more-row[hidden] { display: none; }
+.project-card[hidden] { display: none !important; }
 
 /* Phones: the glass header is a bit more solid, so text scrolling under the
    narrow menu bar does not crowd the logo and title */
