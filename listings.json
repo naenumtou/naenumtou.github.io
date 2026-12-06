@@ -1,6 +1,6 @@
 [
   {
-    "listing": "/blog.html",
+    "listing": "/index.html",
     "items": [
       "/posts/credit-scoring-random-sampling/index.html",
       "/posts/heteroscedasticity-test/index.html",
@@ -12,7 +12,7 @@
     ]
   },
   {
-    "listing": "/index.html",
+    "listing": "/blog.html",
     "items": [
       "/posts/credit-scoring-random-sampling/index.html",
       "/posts/heteroscedasticity-test/index.html",
