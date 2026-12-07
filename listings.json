@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/arima-model/index.html",
       "/posts/credit-scoring-random-sampling/index.html",
       "/posts/heteroscedasticity-test/index.html",
       "/posts/generator-matrix/index.html",
@@ -14,6 +15,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/arima-model/index.html",
       "/posts/credit-scoring-random-sampling/index.html",
       "/posts/heteroscedasticity-test/index.html",
       "/posts/generator-matrix/index.html",
