@@ -7,9 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="dcterms.date" content="2026-12-10">
+<meta name="description" content="Extrapolate cumulative PD with chain ladder and reference curves">
 
-<title>Article title – Credit Risk Diary</title>
+<title>แนะนำการต่อเส้น PD Curves ที่มี Observation จำกัดด้วย Reference curves – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -115,10 +116,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<meta name="mermaid-theme" content="neutral">
-<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=650c72e3">
 <script>window.__vt={revealed:false,arrival:false};addEventListener("pagereveal",function(e){__vt.revealed=true;__vt.arrival=!!e.viewTransition;if(__vt.cb)__vt.cb();});</script>
 <meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
@@ -156,13 +153,10 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=a6b43d0f">
 <link rel="stylesheet" href="../../assets/site.css?v=4bbb84d8">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:title" content="แนะนำการต่อเส้น PD Curves ที่มี Observation จำกัดด้วย Reference curves – Credit Risk Diary">
+<meta property="og:description" content="Extrapolate cumulative PD with chain ladder and reference curves">
+<meta property="og:image" content="https://naenumtou.github.io/posts/reference-lifetime-curve/cover.png">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/reference-lifetime-curve/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/reference-lifetime-curve/">
@@ -170,11 +164,11 @@ window.Quarto = {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:locale" content="th_TH">
-<meta property="article:published_time" content="2026-12-01T00:00:00+07:00">
+<meta property="article:published_time" content="2026-12-10T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
-<meta property="article:tag" content="PD">
 <meta property="article:tag" content="IFRS 9">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/reference-lifetime-curve/", "url": "https://naenumtou.github.io/posts/reference-lifetime-curve/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-01T00:00:00+07:00", "dateModified": "2026-12-01T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["PD", "IFRS 9"]}</script>
+<meta property="article:tag" content="PD">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "แนะนำการต่อเส้น PD Curves ที่มี Observation จำกัดด้วย Reference curves", "mainEntityOfPage": "https://naenumtou.github.io/posts/reference-lifetime-curve/", "url": "https://naenumtou.github.io/posts/reference-lifetime-curve/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "Extrapolate cumulative PD with chain ladder and reference curves", "datePublished": "2026-12-10T00:00:00+07:00", "dateModified": "2026-12-10T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/reference-lifetime-curve/cover.png", "keywords": ["IFRS 9", "PD"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -419,10 +413,8 @@ window.Quarto = {
    
   <ul class="collapse">
   <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
-  <li><a href="#the-model-in-one-picture" id="toc-the-model-in-one-picture" class="nav-link" data-scroll-target="#the-model-in-one-picture">The model in one picture</a></li>
-  <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
-  <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#solution" id="toc-solution" class="nav-link" data-scroll-target="#solution">Solution</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
@@ -437,234 +429,390 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>IFRS 9 · PD</b><span data-read-time="">Article</span></span>
+    <h1 class="title">แนะนำการต่อเส้น PD Curves ที่มี Observation จำกัดด้วย Reference curves</h1>
+    <p class="lead">Extrapolate cumulative PD with chain ladder and reference curves</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">10 Dec 2026</p>
       </div>
     </div>
   </div>
-  <div class="article-cover-wrap"><div class="article-cover cover" data-cover="lines" data-tone="blue"></div></div>
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="cover.png" alt=""></div></div>
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
 <section id="the-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?</p>
-</section>
-<section id="the-model-in-one-picture" class="level2">
-<h2 class="anchored" data-anchor-id="the-model-in-one-picture">The model in one picture</h2>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart LR
-  A[Input data] --&gt; B[Step 1]
-  B --&gt; C[Step 2]
-  C --&gt; D[Output]
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
-</section>
-<section id="key-logic" class="level2">
-<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<section id="first-idea-worth-understanding" class="level3">
-<h3 class="anchored" data-anchor-id="first-idea-worth-understanding">1. First idea worth understanding</h3>
-<p>Explain the reasoning. Use an equation only if it carries the idea:</p>
-<p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
-\]</span></p>
-</section>
-<section id="second-idea" class="level3">
-<h3 class="anchored" data-anchor-id="second-idea">2. Second idea</h3>
-</section>
-<section id="third-idea" class="level3">
-<h3 class="anchored" data-anchor-id="third-idea">3. Third idea</h3>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
+<span class="screen-reader-only">Note</span>TL;DR
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The one or two sentences a reader should keep.</p>
+<p>เมื่อข้อมูลมีแค่ 1 ถึง 2 ปี ให้รวมเป็นเส้นเฉลี่ย 1 เส้น ต่อปีที่สั้นด้วย Chain ladder แล้ว Extrapolate ต่อด้วย Reference curve ผ่าน Central tendency ก่อนกระจายกลับลงแต่ละ Risk grade</p>
 </div>
 </div>
-</section>
-</section>
-<section id="pitfalls-a-validator-will-raise" class="level2">
-<h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
+<p>การสร้าง PD Curves ด้วย Cohort analysis มักเจอปัญหา Data limitation คือข้อมูลที่ใช้ได้สั้นเกินกว่าจะสร้าง Curve ที่ยาวพอ สมมติให้ข้อมูลมีตั้งแต่ปี 2014 ถึง 2019 แต่ Risk pattern ตั้งแต่ปี 2017 เปลี่ยนไป ข้อมูลก่อนปี 2017 จึงไม่ควรนำมารวมใน Segment เดียวกัน ข้อมูลที่เหลือใช้ได้มี Observation year เพียง 2 ปี</p>
+<table class="caption-top table">
+<caption>ความยาวของ Curve ตาม Cohort year</caption>
+<thead>
+<tr class="header">
+<th>Cohort year</th>
+<th>เดือนที่ Observe ได้</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2017</td>
+<td>24</td>
+</tr>
+<tr class="even">
+<td>2018</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Common pitfall
+<span class="screen-reader-only">Warning</span>Cohort year limitation
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Describe the mistake and how to avoid it.</p>
+<p>ปี 2019 ไม่ได้ใช้เป็น Observation year เพราะยังมีข้อมูลไม่ครบ 12 เดือน</p>
 </div>
 </div>
-<ul>
-<li>Pitfall 1</li>
-<li>Pitfall 2</li>
-</ul>
+<p>ข้อมูลตัวอย่างเป็น Cumulative PD รายเดือนของ 2 Segment แบ่งตาม Risk grade (Aging 0 ถึง 3) ซึ่งข้อมูลตั้งแต่ปี 2017 มีความแตกต่างกันในแง่ของ Policy ในการรับและบริหารลูกหนี้ จึงไม่สามารถนำมารวมกันได้ และทิศทางการบริหารลูกหนี้หลังจากนี้ จะเป็นไปในทางจากข้อมูลตั้งแต่ 2017 เป็นต้น หรือพูดอีกนัยคือ ข้อมูลที่เก่ากว่านี้อาจใช้งานไม่ได้ เพราะไม่สอดคล้องกับการทำงานปัจจุบันมากพอ</p>
+<p>Blog ตอนนี้ขอนำเสนอวิธีหนึ่งที่ใช้แก้ปัญหานี้ ที่นอกเหนือจากการใช้ Curve fitting คือการใช้ Reference curve ที่มีความน่าเชื่อถือ</p>
 </section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="solution" class="level2">
+<h2 class="anchored" data-anchor-id="solution">Solution</h2>
+<p>ขั้นตอนโดยสรุป มีประมาณ 5 ขั้นตอนดังนี้</p>
+<ol type="1">
+<li><strong>Pool risk grades:</strong> รวม Aging เป็นเส้นเดียวต่อ Segment และ Cohort year ด้วย Weighted average เพื่อให้ Curve Stable ขึ้นเมื่อ Sample มีน้อย</li>
+<li><strong>Chain ladder:</strong> ต่อ Curve ของปี 2018 จาก 12 เดือนให้ยาว 24 เดือนเท่ากับปี 2017</li>
+<li><strong>Weighted average:</strong> รวม 2 ปีเป็น Curve เดียวต่อ Segment</li>
+<li><strong>Reference curve:</strong> ต่อหางจาก 24 เดือนเป็น 72 เดือนตามรูปทรงของ Reference curve ด้วย Central tendency</li>
+<li><strong>Calibrate:</strong> กระจาย Curve ที่ต่อแล้วกลับลงแต่ละ Aging ด้วย Central tendency</li>
+</ol>
+<section id="pool-risk-grades" class="level3">
+<h3 class="anchored" data-anchor-id="pool-risk-grades">1. Pool risk grades</h3>
+<p>รวม Aging (0-3) ของแต่ละปีแยกกัน ยังรวมข้าม Cohort year ไม่ได้ เพราะปี 2018 สั้นกว่าปี 2017 ถ้าเฉลี่ยตอนนี้ เดือนที่ 13 ถึง 24 จะมีแค่ข้อมูลปี 2017 (Unequal weights)</p>
+<p><span class="math display">\[
+PD_{s,y}(t) = \frac{\sum_{a} N_{s,a,y} \, PD_{s,a,y}(t)}{\sum_{a} N_{s,a,y}}
+\]</span></p>
+<p>โดย <span class="math inline">\(N_{s,a,y}\)</span> คือจำนวนลูกหนี้ของ Segment <span class="math inline">\(s\)</span> Aging <span class="math inline">\(a\)</span> ใน Observation year <span class="math inline">\(y\)</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Weighted average across aging by segment and year</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> pd_curves[<span class="st">"N"</span>]</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>pooled <span class="op">=</span> (</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    pd_curves[months].mul(weights, axis <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    .groupby([pd_curves[<span class="st">"Segment"</span>], pd_curves[<span class="st">"Year"</span>]]).<span class="bu">sum</span>(min_count <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    .div(pd_curves.groupby([<span class="st">"Segment"</span>, <span class="st">"Year"</span>])[<span class="st">"N"</span>].<span class="bu">sum</span>(), axis <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>pooled_n <span class="op">=</span> pd_curves.groupby([<span class="st">"Segment"</span>, <span class="st">"Year"</span>])[<span class="st">"N"</span>].<span class="bu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="chain-ladder" class="level3">
+<h3 class="anchored" data-anchor-id="chain-ladder">2. Chain ladder</h3>
+<p>Development factor จากเดือน <span class="math inline">\(t\)</span> ไป <span class="math inline">\(t + 1\)</span> คือสัดส่วนถ่วงด้วยจำนวนลูกหนี้ของปีที่มีข้อมูลทั้ง 2 เดือน จากนั้นเติมเดือนที่ขาดทีละเดือนจากเดือนล่าสุดที่มี</p>
+<p><span class="math display">\[
+f_t = \frac{\sum_{y} N_y \, PD_y(t + 1)}{\sum_{y} N_y \, PD_y(t)}, \qquad \widehat{PD}_y(t + 1) = \widehat{PD}_y(t) \, f_t
+\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> chain_ladder(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    curves: pd.DataFrame,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    n: pd.Series</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> pd.DataFrame:</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    completed <span class="op">=</span> curves.copy()</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, curves.shape[<span class="dv">1</span>]):</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        observed <span class="op">=</span> curves.iloc[:, t].notna()</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        factor <span class="op">=</span> (n[observed] <span class="op">*</span> curves.loc[observed].iloc[:, t]).<span class="bu">sum</span>() <span class="op">/</span> (n[observed] <span class="op">*</span> curves.loc[observed].iloc[:, t <span class="op">-</span> <span class="dv">1</span>]).<span class="bu">sum</span>()</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        missing <span class="op">=</span> completed.iloc[:, t].isna()</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        completed.loc[missing, completed.columns[t]] <span class="op">=</span> completed.loc[missing].iloc[:, t <span class="op">-</span> <span class="dv">1</span>] <span class="op">*</span> factor</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> completed</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><a href="images/pooled-curves.png" data-fig-alt="กราฟ 2 ช่องของ Segment CU และ HU แสดง Cumulative PD ที่รวม Aging แล้วของปี 2017 ยาว 24 เดือน และปี 2018 ที่ Observe ได้ 12 เดือน ต่อด้วยเส้นประจาก Chain ladder ถึงเดือนที่ 24 เส้นปี 2018 สูงกว่าปี 2017 เล็กน้อยทั้งสอง Segment">Pooled PD ตาม Observation year</a></p>
+<p>ข้อมูลมีแค่ 2 ปี Development factor ของเดือนที่ 13 ถึง 24 จึงมาจากปี 2017 ปีเดียว ปี 2018 ที่ต่อแล้วจึงมี Shape เดียวกับปี 2017 แต่เริ่มจากระดับของตัวเอง</p>
+<p>เมื่อทั้ง 2 ปียาวเท่ากันแล้ว รวมเป็น Curve เดียวต่อ Segment ด้วย Weighted average ตามจำนวนลูกหนี้ของแต่ละปี</p>
+<table class="caption-top table">
+<caption>Pooled PD ตาม Cohort year และ Segment</caption>
+<colgroup>
+<col style="width: 13%">
+<col style="width: 26%">
+<col style="width: 16%">
+<col style="width: 11%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Segment</th>
+<th>Cohort year</th>
+<th>N</th>
+<th>12M PD</th>
+<th>24M PD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CU</td>
+<td>2017</td>
+<td>381,587</td>
+<td>4.46%</td>
+<td>7.20%</td>
+</tr>
+<tr class="even">
+<td>CU</td>
+<td>2018</td>
+<td>382,949</td>
+<td>4.68%</td>
+<td>7.55% (Chain ladder)</td>
+</tr>
+<tr class="odd">
+<td>CU</td>
+<td>Weighted average</td>
+<td>764,536</td>
+<td>4.57%</td>
+<td>7.38%</td>
+</tr>
+<tr class="even">
+<td>HU</td>
+<td>2017</td>
+<td>1,005,953</td>
+<td>2.83%</td>
+<td>4.55%</td>
+</tr>
+<tr class="odd">
+<td>HU</td>
+<td>2018</td>
+<td>883,185</td>
+<td>3.18%</td>
+<td>5.10% (Chain ladder)</td>
+</tr>
+<tr class="even">
+<td>HU</td>
+<td>Weighted average</td>
+<td>1,889,138</td>
+<td>2.99%</td>
+<td>4.80%</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="central-tendency" class="level3">
+<h3 class="anchored" data-anchor-id="central-tendency">3. Central tendency</h3>
+<p>ทั้งการต่อหางและการ Calibrate กลับลง Aging ใช้หลักการเดียวกันคือ Central tendency ซึ่งปรับ Odds ของทั้ง Curve ด้วยสัดส่วนเดียวกัน ให้ Curve ผ่านค่า Target ที่จุด Anchor แต่ยังคง Shape เดิม (ใน Odds)</p>
+<p><span class="math display">\[
+\frac{PD^{*}(t)}{1 - PD^{*}(t)} = \frac{PD_{target}}{1 - PD_{target}} \times \frac{PD(t) \, / \, (1 - PD(t))}{PD(t_{anchor}) \, / \, (1 - PD(t_{anchor}))}
+\]</span></p>
+<table class="caption-top table">
+<caption>การใช้ Central tendency 2 ครั้ง</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 27%">
+<col style="width: 13%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ขั้นตอน</th>
+<th>Curve Shape</th>
+<th>Anchor</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ต่อหาง</td>
+<td>Reference curve</td>
+<td>เดือนที่ 24</td>
+<td>PD จริงเดือนที่ 24 ของ Segment</td>
+</tr>
+<tr class="even">
+<td>Calibrate กลับ</td>
+<td>Extrapolated curve</td>
+<td>เดือนที่ 12</td>
+<td>12-month ODR ของแต่ละ Aging</td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> central_tendency(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    curve: np.ndarray,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    anchor: <span class="bu">int</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    target: <span class="bu">float</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> np.ndarray:</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    odds <span class="op">=</span> curve <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> curve)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    scaled_odds <span class="op">=</span> odds <span class="op">*</span> (target <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> target)) <span class="op">/</span> odds[anchor]</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> scaled_odds <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> scaled_odds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="reference-curve" class="level3">
+<h3 class="anchored" data-anchor-id="reference-curve">4. Reference curve</h3>
+<p>Reference curve เลือกได้หลายแบบ เช่น Curve ของ Portfolio อื่นที่มี Risk characteristics คล้ายกัน หรือ Curve จากภายนอกที่มี Shape คล้ายกัน Blog ตอนนี้ใช้ Cumulative PD ของ Moody’s rating B3 กับ Segment CU และ B2 กับ Segment HU ยาว 72 เดือน (ค่ารายเดือนเป็น Linear interpolation ระหว่างค่ารายปี)</p>
+<p>Reference curve ไม่จำเป็นต้องมีระดับ PD เท่ากับข้อมูลจริง เพราะ Central tendency ใช้แค่ Shape ของ Reference ส่วนระดับมาจากข้อมูลจริงที่เดือนที่ 24 ในตัวอย่างนี้ระดับต่างกันพอสมควร</p>
+<table class="caption-top table">
+<caption>ข้อมูลจริงเทียบกับ Reference curve</caption>
+<thead>
+<tr class="header">
+<th>PD</th>
+<th>CU</th>
+<th>B3</th>
+<th>HU</th>
+<th>B2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>12M PD</td>
+<td>4.57%</td>
+<td>5.50%</td>
+<td>2.99%</td>
+<td>3.41%</td>
+</tr>
+<tr class="even">
+<td>24M PD</td>
+<td>7.38%</td>
+<td>12.07%</td>
+<td>4.80%</td>
+<td>8.63%</td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Extrapolate each segment to the length of its reference curve</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>n_observed <span class="op">=</span> <span class="bu">len</span>(months)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>extrapolated <span class="op">=</span> {}</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> segment, rating <span class="kw">in</span> REFERENCE.items():</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    observed <span class="op">=</span> segment_curve.loc[segment].to_numpy()</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    tail <span class="op">=</span> central_tendency(reference.loc[rating].to_numpy(), n_observed <span class="op">-</span> <span class="dv">1</span>, observed[<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    extrapolated[segment] <span class="op">=</span> np.concatenate([observed, tail[n_observed:]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="extrapolated.webp" class="img-fluid figure-img" alt="กราฟ 2 ช่องของ Segment CU และ HU เส้นข้อมูลจริงยาว 24 เดือนต่อด้วยเส้นที่ Extrapolate ถึงเดือนที่ 72 ได้ 22.97% สำหรับ CU และ 16.37% สำหรับ HU ต่ำกว่า Reference curve ที่ 33.96% และ 26.81% ตามลำดับ"></p>
+<figcaption>Curve ที่ต่อหางเทียบกับ Reference curve</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>PD Jump
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Marginal PD กระโดดที่รอยต่อเดือนที่ 24 กับ 25 เพราะส่วนที่ต่อหางใช้ Shape ของ Reference curve ซึ่งมี Marginal PD สูงกว่าข้อมูลจริงที่กำลังลดลง ควรตรวจรอยต่อทุกครั้งก่อนนำไปใช้</p>
+</div>
+</div>
+</section>
+<section id="calibration" class="level3">
+<h3 class="anchored" data-anchor-id="calibration">5. Calibration</h3>
+<p>ขั้นตอนสุดท้ายกระจาย Curve ของแต่ละ Segment กลับลงแต่ละ Aging ด้วย Central tendency ตัวเดิม โดยใช้ 12-month ODR ของแต่ละ Aging (ถ่วงด้วยจำนวนลูกหนี้ของทั้ง 2 ปี) เป็น Target ที่เดือนที่ 12 แต่ละ Segment ใช้ Curve ของตัวเอง</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calibrate the extrapolated curve of each segment to its own aging</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>calibrated <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    [central_tendency(extrapolated.loc[segment].to_numpy(), CALIBRATION_MONTH <span class="op">-</span> <span class="dv">1</span>, odr[(segment, aging)]) <span class="cf">for</span> segment, aging <span class="kw">in</span> odr.index],</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    index <span class="op">=</span> odr.index,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    columns <span class="op">=</span> extrapolated.columns</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="calibrated.webp" class="img-fluid figure-img" alt="กราฟ 2 ช่องของ Segment CU และ HU มี Cumulative PD 4 เส้นตาม Aging 0 ถึง 3 ยาว 72 เดือน Aging 3 ขึ้นเร็วถึงราว 95% ส่วน Aging 0 ค่อย ๆ เพิ่มถึงราว 10% สำหรับ CU และ 6% สำหรับ HU"></p>
+<figcaption>Cumulative PD แยกตาม Aging หลัง Calibrate</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>Cumulative PD แยกตาม Aging</caption>
+<thead>
+<tr class="header">
+<th>Segment</th>
+<th>Aging</th>
+<th>12M PD</th>
+<th>24M PD</th>
+<th>72M PD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CU</td>
+<td>0</td>
+<td>1.68%</td>
+<td>2.76%</td>
+<td>9.61%</td>
+</tr>
+<tr class="even">
+<td>CU</td>
+<td>1</td>
+<td>13.53%</td>
+<td>20.64%</td>
+<td>49.34%</td>
+</tr>
+<tr class="odd">
+<td>CU</td>
+<td>2</td>
+<td>30.64%</td>
+<td>42.34%</td>
+<td>73.33%</td>
+</tr>
+<tr class="even">
+<td>CU</td>
+<td>3</td>
+<td>75.11%</td>
+<td>83.38%</td>
+<td>94.95%</td>
+</tr>
+<tr class="odd">
+<td>HU</td>
+<td>0</td>
+<td>1.06%</td>
+<td>1.72%</td>
+<td>6.36%</td>
+</tr>
+<tr class="even">
+<td>HU</td>
+<td>1</td>
+<td>9.83%</td>
+<td>15.14%</td>
+<td>40.89%</td>
+</tr>
+<tr class="odd">
+<td>HU</td>
+<td>2</td>
+<td>24.65%</td>
+<td>34.85%</td>
+<td>67.48%</td>
+</tr>
+<tr class="even">
+<td>HU</td>
+<td>3</td>
+<td>68.88%</td>
+<td>78.35%</td>
+<td>93.35%</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<ul>
+<li><strong>ข้อดี:</strong> ใช้ข้อมูลจริงให้มากที่สุด ส่วนที่ไม่มีข้อมูลใช้แค่ Shape ของ Reference และยังได้ PD ครบทุก Risk grade</li>
+<li><strong>ข้อจำกัด:</strong> Chain ladder ที่มีข้อมูลปีเดียวให้ Factor มาจากปีนั้นปีเดียว ส่วนหางทั้งหมดขึ้นกับ Shape ของ Reference curve ที่เลือก และ Marginal PD อาจกระโดดที่รอยต่อ</li>
+</ul>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Point 1</li>
-<li>Point 2</li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/limitPDCurves.ipynb">GitHub: Reference lifetime curve</a></li>
 </ul>
-<p><em>All data in this article is synthetic.</em></p>
 
 
 </section>

@@ -280,55 +280,6 @@
     "text": "Takeaways\n\nJupyter notebook GitHub: Credit scoring/rating model evaluation metrics"
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Credit risk models, explained from first principles",
-    "section": "",
-    "text": "My notes on credit risk modelling and many more\n\n\nI turn a niche discipline into knowledge anyone can use - IFRS 9 ECL models, Credit scoring models and beyond, explained in plain, intuitive terms with full end-to-end code.\n\nGitHub"
-  },
-  {
-    "objectID": "index.html#recent-blog-posts",
-    "href": "index.html#recent-blog-posts",
-    "title": "Credit risk models, explained from first principles",
-    "section": "Recent blog posts",
-    "text": "Recent blog posts"
-  },
-  {
-    "objectID": "index.html#all-blog-posts",
-    "href": "index.html#all-blog-posts",
-    "title": "Credit risk models, explained from first principles",
-    "section": "All blog posts",
-    "text": "All blog posts\nView all"
-  },
-  {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
-    "section": "",
-    "text": "About\n\n\n GitHub  LinkedIn  Email\n\n\nI am a credit risk modeller and Former Consulting Manager in Financial Services Risk Management (FSRM) at EY Thailand (Ex-EY). I specialise in IFRS 9 / TFRS 9 Impairment modelling. For commercial/government banks and financial institutions across Thailand, I have developed and independently validated PD, LGD, EAD and SICR models, along with the ECL Frameworks they feed into.\nCredit scoring is also my core strength. I build scorecards with advanced machine learning to capture complex, non-linear risk patterns, and I keep them explainable and aligned with regulatory expectations.\nI combine rigorous statistics with strong programming to turn complex regulatory and business requirements into practical, audit-ready models.\n\n\n\n\n\n\nProbability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP\n\n\n\n\nArticles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise with complete, reproducible code for every example. All data used is public or synthetic.\nIf you are working on credit risk models, whether building, validating or simply exploring ideas, I am always happy to connect. Feel free to get in touch."
-  },
-  {
-    "objectID": "about.html#expertise",
-    "href": "about.html#expertise",
-    "title": "About",
-    "section": "",
-    "text": "Probability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP"
-  },
-  {
-    "objectID": "about.html#about-this-site",
-    "href": "about.html#about-this-site",
-    "title": "About",
-    "section": "",
-    "text": "Articles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise with complete, reproducible code for every example. All data used is public or synthetic.\nIf you are working on credit risk models, whether building, validating or simply exploring ideas, I am always happy to connect. Feel free to get in touch."
-  },
-  {
-    "objectID": "blog.html",
-    "href": "blog.html",
-    "title": "Credit Risk Diary",
-    "section": "",
-    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  StatisticCredit RiskIFRS 9PDEAD\n  \n\n\n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 7 Dec 2026\n    เข้าใจ ARIMA Model แบบ Practical\n    Stationary test, ACF/PACF, AIC/BIC, Diagnostic และ Forecast\n    Statistic\n  \n\n\n\n  \n  10 min read\n  \n  \n    Sasiwut Chaiyadecha • 6 Dec 2026\n    แชร์วิธี Random sampling สำหรับ Credit scoring model\n    Simple random sampling, Account-level split และ B-Score\n    Credit Risk\n  \n\n\n\n  \n  9 min read\n  \n  \n    Sasiwut Chaiyadecha • 5 Dec 2026\n    การทดสอบ Heteroscedasticity ใน Linear regression model ด้วย Python\n    Residual vs Fitted, Breusch-Pagan, White และ Goldfeld-Quandt\n    Statistic\n  \n\n\n\n  \n  8 min read\n  \n  \n    Sasiwut Chaiyadecha • 4 Dec 2026\n    A generator migration matrix for PD Model\n    การแปลง Annual migration matrix เป็น Horizon ไม่ใช่จำนวนเต็มปี\n    IFRS 9PD\n  \n\n\n\n  \n  7 min read\n  \n  \n    Sasiwut Chaiyadecha • 3 Dec 2026\n    การทดสอบ Normality ใน Linear regression model ด้วย Python\n    Histogram, Box plot, Q-Q plot, Shapiro-Wilk, Kolmogorov-Smirnov, Cramér-von Mises และ Anderson-Darling\n    Statistic\n  \n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 2 Dec 2026\n    การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ\n    แชร์วิธีทำ Expected Credit Loss (ECL) ของ Hybrid loan\n    IFRS 9EAD\n  \n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 1 Dec 2026\n    Credit scoring / Rating model evaluation metrics\n    AUC, GINI, KS, Odds analysis, IV Analysis, PSI and CSI\n    Credit Risk\n  \n\n\n\n  \n  13 min read\n  \n  \n    Sasiwut Chaiyadecha • 29 Nov 2026\n    Newey–West Estimator: HAC Correction in Python and Excel\n    แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient\n    Statistic\n  \n\n\n\nNo matching items"
-  },
-  {
     "objectID": "posts/arima-model/index.html",
     "href": "posts/arima-model/index.html",
     "title": "เข้าใจ ARIMA Model แบบ Practical",
@@ -397,6 +348,55 @@
     "title": "เข้าใจ ARIMA Model แบบ Practical",
     "section": "Takeaways",
     "text": "Takeaways\n\nJupyter notebook GitHub: ARIMA Model"
+  },
+  {
+    "objectID": "blog.html",
+    "href": "blog.html",
+    "title": "Credit Risk Diary",
+    "section": "",
+    "text": "Blog\nPractical notes on credit risk modelling: the concept first, then the full working code, written for practitioners who want both the intuition and the implementation.\n\n\n\n\n  View all\n  StatisticCredit RiskIFRS 9PDEAD\n  \n\n\n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 7 Dec 2026\n    เข้าใจ ARIMA Model แบบ Practical\n    Stationary test, ACF/PACF, AIC/BIC, Diagnostic และ Forecast\n    Statistic\n  \n\n\n\n  \n  10 min read\n  \n  \n    Sasiwut Chaiyadecha • 6 Dec 2026\n    แชร์วิธี Random sampling สำหรับ Credit scoring model\n    Simple random sampling, Account-level split และ B-Score\n    Credit Risk\n  \n\n\n\n  \n  9 min read\n  \n  \n    Sasiwut Chaiyadecha • 5 Dec 2026\n    การทดสอบ Heteroscedasticity ใน Linear regression model ด้วย Python\n    Residual vs Fitted, Breusch-Pagan, White และ Goldfeld-Quandt\n    Statistic\n  \n\n\n\n  \n  8 min read\n  \n  \n    Sasiwut Chaiyadecha • 4 Dec 2026\n    A generator migration matrix for PD Model\n    การแปลง Annual migration matrix เป็น Horizon ไม่ใช่จำนวนเต็มปี\n    IFRS 9PD\n  \n\n\n\n  \n  7 min read\n  \n  \n    Sasiwut Chaiyadecha • 3 Dec 2026\n    การทดสอบ Normality ใน Linear regression model ด้วย Python\n    Histogram, Box plot, Q-Q plot, Shapiro-Wilk, Kolmogorov-Smirnov, Cramér-von Mises และ Anderson-Darling\n    Statistic\n  \n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 2 Dec 2026\n    การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ\n    แชร์วิธีทำ Expected Credit Loss (ECL) ของ Hybrid loan\n    IFRS 9EAD\n  \n\n\n\n  \n  11 min read\n  \n  \n    Sasiwut Chaiyadecha • 1 Dec 2026\n    Credit scoring / Rating model evaluation metrics\n    AUC, GINI, KS, Odds analysis, IV Analysis, PSI and CSI\n    Credit Risk\n  \n\n\n\n  \n  13 min read\n  \n  \n    Sasiwut Chaiyadecha • 29 Nov 2026\n    Newey–West Estimator: HAC Correction in Python and Excel\n    แก้ไข Standard error ของ Regression model ที่มีปัญหา Autocorrelation โดยไม่เปลี่ยนค่า Coefficient\n    Statistic\n  \n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About\n\n\n GitHub  LinkedIn  Email\n\n\nI am a credit risk modeller and Former Consulting Manager in Financial Services Risk Management (FSRM) at EY Thailand (Ex-EY). I specialise in IFRS 9 / TFRS 9 Impairment modelling. For commercial/government banks and financial institutions across Thailand, I have developed and independently validated PD, LGD, EAD and SICR models, along with the ECL Frameworks they feed into.\nCredit scoring is also my core strength. I build scorecards with advanced machine learning to capture complex, non-linear risk patterns, and I keep them explainable and aligned with regulatory expectations.\nI combine rigorous statistics with strong programming to turn complex regulatory and business requirements into practical, audit-ready models.\n\n\n\n\n\n\nProbability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP\n\n\n\n\nArticles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise with complete, reproducible code for every example. All data used is public or synthetic.\nIf you are working on credit risk models, whether building, validating or simply exploring ideas, I am always happy to connect. Feel free to get in touch."
+  },
+  {
+    "objectID": "about.html#expertise",
+    "href": "about.html#expertise",
+    "title": "About",
+    "section": "",
+    "text": "Probability of Default (PD), Loss Given Default (LGD) and Exposure at Default (EAD) modelling\nExpected Credit Loss (ECL) Frameworks, staging (SICR)\nCredit scoring model (A Score, B Score)\nIndependent model validation (IFRS 9 Models, Scoring models)\nBehavioural models for IRRBB / ILAAP"
+  },
+  {
+    "objectID": "about.html#about-this-site",
+    "href": "about.html#about-this-site",
+    "title": "About",
+    "section": "",
+    "text": "Articles here explain the reasoning behind each model — the assumptions, the key logic and the pitfalls a validator would raise with complete, reproducible code for every example. All data used is public or synthetic.\nIf you are working on credit risk models, whether building, validating or simply exploring ideas, I am always happy to connect. Feel free to get in touch."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Credit risk models, explained from first principles",
+    "section": "",
+    "text": "My notes on credit risk modelling and many more\n\n\nI turn a niche discipline into knowledge anyone can use - IFRS 9 ECL models, Credit scoring models and beyond, explained in plain, intuitive terms with full end-to-end code.\n\nGitHub"
+  },
+  {
+    "objectID": "index.html#recent-blog-posts",
+    "href": "index.html#recent-blog-posts",
+    "title": "Credit risk models, explained from first principles",
+    "section": "Recent blog posts",
+    "text": "Recent blog posts"
+  },
+  {
+    "objectID": "index.html#all-blog-posts",
+    "href": "index.html#all-blog-posts",
+    "title": "Credit risk models, explained from first principles",
+    "section": "All blog posts",
+    "text": "All blog posts\nView all"
   },
   {
     "objectID": "posts/credit-scoring-random-sampling/index.html",
