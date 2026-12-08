@@ -1,6 +1,6 @@
 [
   {
-    "listing": "/blog.html",
+    "listing": "/index.html",
     "items": [
       "/posts/nelson-siegel-lifetime-pd/index.html",
       "/posts/arima-model/index.html",
@@ -14,7 +14,7 @@
     ]
   },
   {
-    "listing": "/index.html",
+    "listing": "/blog.html",
     "items": [
       "/posts/nelson-siegel-lifetime-pd/index.html",
       "/posts/arima-model/index.html",
