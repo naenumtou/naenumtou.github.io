@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="dcterms.date" content="2026-12-15">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="dcterms.date" content="2026-12-11">
+<meta name="description" content="ACF, PACF, Durbin-Watson, Ljung-Box and Breusch-Godfrey">
 
-<title>Article title – Credit Risk Diary</title>
+<title>การทดสอบ Autocorrelation ใน Linear regression model ด้วย Python – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -116,10 +116,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<meta name="mermaid-theme" content="neutral">
-<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=650c72e3">
 <script>window.__vt={revealed:false,arrival:false};addEventListener("pagereveal",function(e){__vt.revealed=true;__vt.arrival=!!e.viewTransition;if(__vt.cb)__vt.cb();});</script>
 <meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
@@ -157,13 +153,12 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=a6b43d0f">
 <link rel="stylesheet" href="../../assets/site.css?v=4bbb84d8">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:title" content="การทดสอบ Autocorrelation ใน Linear regression model ด้วย Python – Credit Risk Diary">
+<meta property="og:description" content="ACF, PACF, Durbin-Watson, Ljung-Box and Breusch-Godfrey">
+<meta property="og:image" content="https://naenumtou.github.io/posts/autocorrelation-test/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="1152">
+<meta property="og:image:width" content="2048">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/autocorrelation-test/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/autocorrelation-test/">
@@ -171,11 +166,10 @@ window.Quarto = {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:locale" content="th_TH">
-<meta property="article:published_time" content="2026-12-15T00:00:00+07:00">
+<meta property="article:published_time" content="2026-12-11T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
-<meta property="article:tag" content="PD">
-<meta property="article:tag" content="IFRS 9">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/autocorrelation-test/", "url": "https://naenumtou.github.io/posts/autocorrelation-test/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-15T00:00:00+07:00", "dateModified": "2026-12-15T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["PD", "IFRS 9"]}</script>
+<meta property="article:tag" content="Statistic">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "การทดสอบ Autocorrelation ใน Linear regression model ด้วย Python", "mainEntityOfPage": "https://naenumtou.github.io/posts/autocorrelation-test/", "url": "https://naenumtou.github.io/posts/autocorrelation-test/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "ACF, PACF, Durbin-Watson, Ljung-Box and Breusch-Godfrey", "datePublished": "2026-12-11T00:00:00+07:00", "dateModified": "2026-12-11T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/autocorrelation-test/thumbnail.jpg", "keywords": ["Statistic"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -419,11 +413,13 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
-  <li><a href="#the-model-in-one-picture" id="toc-the-model-in-one-picture" class="nav-link" data-scroll-target="#the-model-in-one-picture">The model in one picture</a></li>
-  <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
-  <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#autocorrelation" id="toc-autocorrelation" class="nav-link" data-scroll-target="#autocorrelation">Autocorrelation</a></li>
+  <li><a href="#model" id="toc-model" class="nav-link" data-scroll-target="#model">Model</a></li>
+  <li><a href="#graphical-method" id="toc-graphical-method" class="nav-link" data-scroll-target="#graphical-method">Graphical method</a></li>
+  <li><a href="#statistical-method" id="toc-statistical-method" class="nav-link" data-scroll-target="#statistical-method">Statistical method</a></li>
+  <li><a href="#จำนวน-lag-ทใชทดสอบ" id="toc-จำนวน-lag-ทใชทดสอบ" class="nav-link" data-scroll-target="#จำนวน-lag-ทใชทดสอบ">จำนวน Lag ที่ใช้ทดสอบ</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
@@ -438,181 +434,162 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>Statistic</b><span data-read-time="">Article</span></span>
+    <h1 class="title">การทดสอบ Autocorrelation ใน Linear regression model ด้วย Python</h1>
+    <p class="lead">ACF, PACF, Durbin-Watson, Ljung-Box and Breusch-Godfrey</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">15 Dec 2026</p>
+        <p class="sub">11 Dec 2026</p>
       </div>
     </div>
   </div>
-  <div class="article-cover-wrap"><div class="article-cover cover" data-cover="lines" data-tone="blue"></div></div>
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
-<section id="the-problem" class="level2">
-<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?</p>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ทดสอบ Autocorrelation ของ Residual ด้วย ACF และ PACF แล้วใช้ Breusch-Godfrey เป็น Test หลัก โดยมี Durbin-Watson และ Ljung-Box ประกอบ</p>
+</div>
+</div>
+<p>ขอทบทวน Linear regression model ที่มีสมมติฐานที่ต้องผ่าน 5 ข้อ</p>
+<ol type="1">
+<li><strong>Linear relationship:</strong> ความสัมพันธ์ระหว่าง X และ Y เป็นเส้นตรง</li>
+<li><strong>No or little multicollinearity:</strong> ตัวแปร X ไม่สัมพันธ์กันเองมากเกินไป (ยังไม่ได้เขียนถึง)</li>
+<li><strong><a href="https://naenumtou.github.io/posts/normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
+<li><strong><a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
+<li><strong>No autocorrelation:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า (Blog ตอนนี้)</li>
+</ol>
+<p>Blog ตอนนี้เป็นเรื่องของข้อ 5 ซึ่งอาจเป็นข้อที่ผ่านยากที่สุด โดยเฉพาะโมเดลที่ใช้ข้อมูล Time series</p>
 </section>
-<section id="the-model-in-one-picture" class="level2">
-<h2 class="anchored" data-anchor-id="the-model-in-one-picture">The model in one picture</h2>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart LR
-  A[Input data] --&gt; B[Step 1]
-  B --&gt; C[Step 2]
-  C --&gt; D[Output]
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
+<section id="autocorrelation" class="level2">
+<h2 class="anchored" data-anchor-id="autocorrelation">Autocorrelation</h2>
+<p>Autocorrelation หรือ Serial correlation คือความสัมพันธ์ของ Series กับตัวเองในช่วงเวลาก่อนหน้า (Lag) ใน Linear regression คือ Residual ของเดือนนี้สัมพันธ์กับ Residual ของเดือนก่อน ๆ</p>
+<p>ผลของ Autocorrelation ต่อโมเดล</p>
+<ul>
+<li><strong>Coefficient:</strong> ยังไม่ Bias แต่ไม่ใช่ตัวที่ดีที่สุด (โมเดลไม่เป็น BLUE: Best Linear Unbiased Estimator)</li>
+<li><strong>Standard error และ p-value:</strong> เชื่อไม่ได้ ถ้าเป็น Positive autocorrelation Standard error มักต่ำกว่าจริง ตัวแปรจึงดูมีนัยสำคัญง่ายเกินไป</li>
+</ul>
 </section>
-<section id="key-logic" class="level2">
-<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<section id="first-idea-worth-understanding" class="level3">
-<h3 class="anchored" data-anchor-id="first-idea-worth-understanding">1. First idea worth understanding</h3>
-<p>Explain the reasoning. Use an equation only if it carries the idea:</p>
+<section id="model" class="level2">
+<h2 class="anchored" data-anchor-id="model">Model</h2>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Forward-looking model
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง <a href="https://naenumtou.github.io/posts/normality-test/">Normality</a> และ Blog เรื่อง <a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a> ได้ (Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code>)</p>
+</div>
+</div>
+<p>การทดสอบ Autocorrelation แบ่งได้เป็น 2 วิธีเหมือน <a href="https://naenumtou.github.io/posts/normality-test/">Normality test</a> และ <a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a></p>
+<ul>
+<li><strong>Graphical method:</strong> ใช้กราฟดูความสัมพันธ์ของ Residual กับตัวเองในช่วงเวลาก่อนหน้า ทำได้ง่ายและเห็นรูปแบบของ Autocorrelation แต่ขึ้นกับสายตาของแต่ละคน จึงเหมาะกับการดูข้อมูลเบื้องต้น ได้แก่ <strong>Lagged scatter plot</strong> และ <strong>ACF/PACF plot</strong></li>
+<li><strong>Statistical method:</strong> ใช้ Hypothesis testing ที่ให้ข้อสรุปชัดเจน ได้แก่ <strong>Durbin-Watson, Ljung-Box</strong> และ <strong>Breusch-Godfrey</strong></li>
+</ul>
+</section>
+<section id="graphical-method" class="level2">
+<h2 class="anchored" data-anchor-id="graphical-method">Graphical method</h2>
+<section id="lagged-scatter-plot" class="level3">
+<h3 class="anchored" data-anchor-id="lagged-scatter-plot">Lagged scatter plot</h3>
+<p>วิธีที่ง่ายที่สุดคือ Plot Residual เทียบกับ Residual ของตัวเองที่ Lag ต่าง ๆ</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Lagged scatter plot</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">3</span>, figsize <span class="op">=</span> (<span class="dv">15</span>, <span class="dv">9</span>), sharex <span class="op">=</span> <span class="va">True</span>, sharey <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> lag, ax <span class="kw">in</span> <span class="bu">zip</span>(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">7</span>), axes.ravel()):</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    correlation <span class="op">=</span> residual.corr(residual.shift(lag))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    ax.scatter(residual.shift(lag), residual)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="ss">f"Lag </span><span class="sc">{</span>lag<span class="sc">}</span><span class="ss">: correlation </span><span class="sc">{</span>correlation<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="autocorrelation-test-lag-scatter.webp" class="img-fluid figure-img" alt="Scatter plot 6 ช่องของ Residual เทียบกับ Residual ที่ Lag 1 ถึง 6 ที่ Lag 1 จุดเรียงเป็นแนวทแยงขึ้นชัดเจน Correlation 0.819 แล้วแนวค่อย ๆ จางลงจน Lag 6 จุดกระจายทั่ว Correlation 0.164"></p>
+<figcaption>Residual เทียบกับ Residual ของตัวเองที่ Lag 1 ถึง 6</figcaption>
+</figure>
+</div>
+<p>โดยมีวิธีอ่านกราฟ ดังนี้</p>
+<ul>
+<li><strong>จุดเรียงเป็นแนวทแยงขึ้น:</strong> Residual เดือนนี้สูงเมื่อเดือนก่อนสูง คือ Positive autocorrelation</li>
+<li><strong>จุดเรียงเป็นแนวทแยงลง:</strong> Negative autocorrelation</li>
+<li><strong>จุดกระจายทั่วไม่มีแนว:</strong> ไม่มี Autocorrelation ที่ Lag นั้น</li>
+</ul>
+<p>Lag 1 มีแนวทแยงขึ้นชัดเจน (Correlation 0.819) แล้วค่อย ๆ จางลงเมื่อ Lag เพิ่มขึ้น ข้อจำกัดของวิธีนี้คือดูได้ทีละไม่กี่ Lag และตัดสินด้วยสายตา</p>
+</section>
+<section id="acf-autocorrelation-function-และ-pacf-partial-autocorrelation-function" class="level3">
+<h3 class="anchored" data-anchor-id="acf-autocorrelation-function-และ-pacf-partial-autocorrelation-function">ACF: Autocorrelation Function และ PACF: Partial Autocorrelation Function</h3>
+<p>ACF และ PACF แสดงทุก Lag ในรูปเดียวพร้อมขอบเขต 95% Confidence</p>
+<ul>
+<li><strong>ACF (Autocorrelation function):</strong> Correlation ระหว่าง Residual กับ Lag k</li>
+<li><strong>PACF (Partial autocorrelation function):</strong> Correlation ระหว่าง Residual กับ Lag k หลังตัดผลของ Lag 1 ถึง k − 1 ออกแล้ว จึงเห็นว่า Lag ไหนมีผลโดยตรง</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ACF and PACF plots</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize <span class="op">=</span> (<span class="dv">10</span>, <span class="dv">8</span>), sharex <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>plot_acf(residual, lags <span class="op">=</span> PLOT_LAGS, ax <span class="op">=</span> axes[<span class="dv">0</span>], title <span class="op">=</span> <span class="st">"Residual ACF"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>plot_pacf(residual, lags <span class="op">=</span> PLOT_LAGS, ax <span class="op">=</span> axes[<span class="dv">1</span>], method <span class="op">=</span> <span class="st">"ywm"</span>, title <span class="op">=</span> <span class="st">"Residual PACF"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="autocorrelation-test-acf-pacf.webp" class="img-fluid figure-img" alt="กราฟ ACF และ PACF ของ Residual ถึง Lag 24 ACF ที่ Lag 1 และ 2 เท่ากับ 0.723 และ 0.537 อยู่นอกขอบเขต แล้วค่อย ๆ ลดลง ส่วน PACF มีเพียง Lag 1 ที่ 0.723 อยู่นอกขอบเขต Lag อื่นอยู่ในขอบเขตทั้งหมด"></p>
+<figcaption>ACF และ PACF ของ Residual ถึง Lag 24</figcaption>
+</figure>
+</div>
+<p>โดยมีวิธีอ่านกราฟ ดังนี้</p>
+<ul>
+<li><strong>แท่งที่ออกนอกแถบสีเทา:</strong> Correlation ที่ Lag นั้นมีนัยสำคัญ</li>
+<li><strong>แถบของ ACF กว้างขึ้นเรื่อย ๆ:</strong> เพราะคิดผลของ Lag ก่อนหน้ารวมไว้ด้วย (Bartlett’s formula) ส่วนแถบของ PACF คงที่ที่ ±0.255 (1.96/√59)</li>
+<li><strong>ACF:</strong> Lag 1 (0.723) และ Lag 2 (0.537) อยู่นอกแถบ แล้วค่อย ๆ ลดลง</li>
+<li><strong>PACF:</strong> มีแค่ Lag 1 (0.723) ที่อยู่นอกแถบ แล้วตัดลงเกือบเป็นศูนย์</li>
+</ul>
+<p>ACF ที่ค่อย ๆ ลดลงคู่กับ PACF ที่ตัดหลัง Lag 1 คือรูปแบบของ AR(1) แปลว่า Residual เดือนนี้ขึ้นกับเดือนก่อนหน้าโดยตรง ส่วน Lag 2 ที่ ACF สูงเป็นผลต่อเนื่องจาก Lag 1</p>
+<p>Correlation ใน Scatter plot (0.819) สูงกว่า ACF (0.723) เพราะ ACF ใช้ค่าเฉลี่ยและความแปรปรวนของทั้ง Series ในการคำนวณ ไม่ได้คำนวณแยกทีละคู่</p>
+</section>
+</section>
+<section id="statistical-method" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-method">Statistical method</h2>
+<p>ปัญหาเดิมของการตัดสินด้วยกราฟ คือ Human bias จึงแนะนำให้ใช้ Statistic test เป็นการตัดสินเรื่องของผลลัพธ์จะดีกว่า</p>
+<section id="durbin-watson-test" class="level3">
+<h3 class="anchored" data-anchor-id="durbin-watson-test">Durbin-Watson test</h3>
+<p>Durbin-Watson เป็น Statistical test ที่ใช้กันมากที่สุด คำนวณจากผลต่างของ Residual ที่อยู่ติดกัน</p>
 <p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
+DW = \frac{\sum_{t=2}^{n} (e_t - e_{t-1})^2}{\sum_{t=1}^{n} e_t^2}
 \]</span></p>
-</section>
-<section id="second-idea" class="level3">
-<h3 class="anchored" data-anchor-id="second-idea">2. Second idea</h3>
-</section>
-<section id="third-idea" class="level3">
-<h3 class="anchored" data-anchor-id="third-idea">3. Third idea</h3>
+<p>DW มีค่าระหว่าง 0 ถึง 4 และมีค่าประมาณ <span class="math inline">\(2(1 - \hat{\rho}_1)\)</span> โดย <span class="math inline">\(\hat{\rho}_1\)</span> คือ Autocorrelation ที่ Lag 1</p>
+<table class="caption-top table">
+<caption>การอ่านค่า Durbin-Watson</caption>
+<thead>
+<tr class="header">
+<th>DW Statistic</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ใกล้ 0</td>
+<td>Positive autocorrelation</td>
+</tr>
+<tr class="even">
+<td>ใกล้ 2</td>
+<td>ไม่มี Autocorrelation</td>
+</tr>
+<tr class="odd">
+<td>ใกล้ 4</td>
+<td>Negative autocorrelation</td>
+</tr>
+</tbody>
+</table>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -623,49 +600,194 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The one or two sentences a reader should keep.</p>
+<p>ค่าที่ได้จริงแทบไม่มีทางเท่ากับ 2 พอดี จึงใช้เป็นช่วง ในที่นี้ใช้ 1.5 ถึง 2.5 หรือ 1-3 หากต้องการ Relax assumption ว่าไม่มี Autocorrelation</p>
 </div>
 </div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Durbin-Watson test</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>dw <span class="op">=</span> durbin_watson(residual)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>lower, upper <span class="op">=</span> <span class="fl">1.5</span>, <span class="fl">2.5</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"DW statistic : </span><span class="sc">{</span>dw<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>DW เท่ากับ 0.3237 ต่ำกว่า 1.5 มาก สรุปว่ามี Positive autocorrelation</p>
+<p>ข้อจำกัดของ Durbin-Watson</p>
+<ul>
+<li><strong>ทดสอบได้แค่ Lag 1:</strong> ถ้า Autocorrelation อยู่ที่ Lag อื่น เช่น Lag 12 ของข้อมูลรายเดือน DW จะมองไม่เห็น</li>
+<li><strong>ไม่ให้ p-value:</strong> ต้องเทียบกับเกณฑ์หรือตาราง Critical value</li>
+<li><strong>ใช้ไม่ได้เมื่อโมเดลมี Lagged dependent variable:</strong> DW จะเอนเข้าหา 2</li>
+</ul>
 </section>
-</section>
-<section id="pitfalls-a-validator-will-raise" class="level2">
-<h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
+<section id="ljung-box-test" class="level3">
+<h3 class="anchored" data-anchor-id="ljung-box-test">Ljung-Box test</h3>
+<p>Ljung-Box แก้ข้อจำกัดแรกของ DW เพราะทดสอบ Autocorrelation ได้หลาย Lag พร้อมกัน และให้ p-value</p>
+<p><span class="math display">\[
+Q = n(n + 2) \sum_{k=1}^{h} \frac{\hat{\rho}_k^2}{n - k} \sim \chi^2_h
+\]</span></p>
+<ul>
+<li><strong>H0:</strong> ไม่มี Autocorrelation ถึง Lag <span class="math inline">\(h\)</span></li>
+<li><strong>H1:</strong> มี Autocorrelation อย่างน้อย 1 Lag ถึง Lag <span class="math inline">\(h\)</span></li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-value ≤ 0.05: Reject H0 สรุปว่ามี Autocorrelation ถ้า p-value &gt; 5% (α) คือ เข้าเงื่อนไข No autocorrelation</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ljung-Box test</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>ljung_box <span class="op">=</span> acorr_ljungbox(residual, lags <span class="op">=</span> [TEST_LAG])</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>lb_pvalue <span class="op">=</span> ljung_box.loc[TEST_LAG, <span class="st">"lb_pvalue"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ทดสอบที่ Lag 12 ได้ Q = 79.19 และ p-value 5.9e-12 จึง Reject H0 สรุปว่ามี Autocorrelation</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Common pitfall
+<span class="screen-reader-only">Warning</span>Ljung-Box p-value
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Describe the mistake and how to avoid it.</p>
+<p><code>acorr_ljungbox()</code> ใน statsmodels เวอร์ชันปัจจุบันคืนค่าเป็น DataFrame ที่มีคอลัมน์ <code>lb_stat</code> และ <code>lb_pvalue</code> ให้เลือก p-value จากคอลัมน์ <code>lb_pvalue</code> ตาม Lag ที่ทดสอบ</p>
 </div>
 </div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Ljung-Box limitation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Ljung-Box คือออกแบบมาสำหรับ Series ดิบหรือ Residual ของ ARIMA เมื่อใช้กับ Residual ของ Linear regression การกระจายของ Q ไม่ได้คิดผลของตัวแปร X ที่ใช้ประมาณ Residual p-value จึงเป็นแค่ค่าประมาณ</p>
+</div>
+</div>
+</section>
+<section id="breusch-godfrey-test" class="level3">
+<h3 class="anchored" data-anchor-id="breusch-godfrey-test">Breusch-Godfrey test</h3>
+<p>Breusch-Godfrey แก้ข้อจำกัดของทั้ง Durbin-Watson และ Ljung-Box</p>
 <ul>
-<li>Pitfall 1</li>
-<li>Pitfall 2</li>
+<li><strong>สร้างมาเพื่อ Residual ของ Regression:</strong> รวมตัวแปร X ไว้ในการทดสอบด้วย</li>
+<li><strong>ทดสอบได้หลาย Lag:</strong> และให้ p-value</li>
+<li><strong>ใช้ได้เมื่อโมเดลมี Lagged dependent variable</strong></li>
+</ul>
+<p>หลักการคือ Regress residual กับตัวแปร X เดิมและ Residual ของตัวเองที่ Lag 1 ถึง <span class="math inline">\(p\)</span> (Auxiliary regression) ถ้า Lag ของ Residual อธิบาย Residual ได้ แปลว่ามี Autocorrelation</p>
+<p><span class="math display">\[
+e_t = \alpha + \beta X_t + \rho_1 e_{t-1} + \dots + \rho_p e_{t-p} + u_t
+\]</span></p>
+<p><span class="math display">\[
+LM = n R^2 \sim \chi^2_p
+\]</span></p>
+<p>โดย <span class="math inline">\(R^2\)</span> มาจาก Auxiliary regression</p>
+<ul>
+<li><strong>H0:</strong> <span class="math inline">\(\rho_1 = \dots = \rho_p = 0\)</span> (ไม่มี Autocorrelation ถึง Lag <span class="math inline">\(p\)</span>)</li>
+<li><strong>H1:</strong> มี <span class="math inline">\(\rho_k \neq 0\)</span> อย่างน้อย 1 ตัว</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-value ≤ 0.05: Reject H0 สรุปว่ามี Autocorrelation ถ้า p-value &gt; 5% (α) คือ เข้าเงื่อนไข No autocorrelation</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Breusch-Godfrey test</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>bg_results <span class="op">=</span> {}</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> lag <span class="kw">in</span> [<span class="dv">1</span>, TEST_LAG]:</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    bg <span class="op">=</span> acorr_breusch_godfrey(result, nlags <span class="op">=</span> lag, result_object <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    bg_results[lag] <span class="op">=</span> {<span class="st">"lm_stat"</span>: bg.lm, <span class="st">"p_value"</span>: bg.lmpval}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ทดสอบที่ Lag 1 เพื่อเทียบกับ Durbin-Watson และที่ Lag 12 ซึ่งเป็น Lag หลัก ทั้งสอง Lag Reject H0</p>
+</section>
+</section>
+<section id="จำนวน-lag-ทใชทดสอบ" class="level2">
+<h2 class="anchored" data-anchor-id="จำนวน-lag-ทใชทดสอบ">จำนวน Lag ที่ใช้ทดสอบ</h2>
+<p>ทั้ง Ljung-Box และ Breusch-Godfrey ต้องเลือก Lag ก่อนทดสอบ แล้วแปลผลที่ Lag นั้น ไม่ควรทดสอบทุก Lag แล้วเลือกเฉพาะ Lag ที่ผ่าน</p>
+<ul>
+<li><strong>Lag สูงเกินไป:</strong> เช่น Lag 58 จากข้อมูล 59 เดือน ที่ Lag สูงมีคู่ข้อมูลน้อย ผลไม่น่าเชื่อถือ และ Test มี Power ต่ำ</li>
+<li><strong>ข้อมูลรายเดือน:</strong> ใช้ Lag 12 ให้ครอบคลุม 1 ปี ซึ่งตรงกับกฎ min(2m, n/5) ของข้อมูลที่มี Seasonal (m = 12) ได้ min(24, 11.8) ≈ 12</li>
 </ul>
 </section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>แม้ว่า Graphical method ช่วยให้เห็นภาพเบื้องต้น แต่การสรุปผลต้องใช้ Statistical test และต้องเลือก Test ที่ Assumption ตรงกับโมเดล Residual ของ Linear regression ควรใช้ Breusch-Godfrey เป็นหลัก เพราะสร้างมาสำหรับ Regression โดยตรง ทดสอบได้หลาย Lag และใช้ได้แม้โมเดลมี Lagged dependent variable ซึ่ง Durbin-Watson ใช้ไม่ได้ ส่วน Ljung-Box ออกแบบมาสำหรับ Residual ของ ARIMA และต้องรู้ด้วยว่า Library ที่ใช้คำนวณแบบไหน</p>
+<ul>
+<li><strong>ดูกราฟก่อน:</strong> ACF และ PACF บอกได้ทั้งว่ามี Autocorrelation และมีรูปแบบอย่างไร</li>
+<li><strong>Test หลัก:</strong> Breusch-Godfrey ที่ Lag ที่เลือกไว้ล่วงหน้า (12 สำหรับข้อมูลรายเดือน)</li>
+<li><strong>Durbin-Watson และ Ljung-Box:</strong> ใช้ประกอบ โดยรู้ข้อจำกัดของแต่ละตัว</li>
+</ul>
+<table class="caption-top table">
+<caption>ผลการทดสอบ Autocorrelation</caption>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Lag</th>
+<th>Statistic</th>
+<th>p-value</th>
+<th>ผล</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Durbin-Watson</td>
+<td>1</td>
+<td>0.3237</td>
+<td>N/A</td>
+<td>มี Autocorrelation</td>
+</tr>
+<tr class="even">
+<td>Ljung-Box</td>
+<td>12</td>
+<td>79.19</td>
+<td>5.9e-12</td>
+<td>มี Autocorrelation</td>
+</tr>
+<tr class="odd">
+<td>Breusch-Godfrey</td>
+<td>1</td>
+<td>38.45</td>
+<td>5.6e-10</td>
+<td>มี Autocorrelation</td>
+</tr>
+<tr class="even">
+<td>Breusch-Godfrey</td>
+<td>12</td>
+<td>42.98</td>
+<td>2.3e-05</td>
+<td>มี Autocorrelation</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ODR ในข้อมูลนี้เป็น Bad rate แบบ 12 เดือนที่วัดทุกเดือน เดือนที่ติดกันใช้ Performance window ซ้อนกัน 11 ใน 12 เดือน Residual จึงมี Autocorrelation จากวิธีสร้างข้อมูลเองอยู่แล้ว ไม่ว่าจะเลือกตัวแปรเศรษฐกิจดีแค่ไหน การ Reject H0 กับข้อมูลแบบนี้จึงเป็นเรื่องที่คาดได้</p>
+</div>
+</div>
+<p>เมื่อพบ Autocorrelation ไม่จำเป็นต้องทิ้งโมเดล Coefficient ยังใช้ได้ แต่ต้องปรับ Standard error และ p-value ด้วย HAC Adjustment ได้ ซึ่งอธิบายเนื้อหาไว้ที่ <a href="https://naenumtou.github.io/posts/newey-west-hac/">Blog ตอนนี้</a> แล้ว</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Point 1</li>
-<li>Point 2</li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/autoCorrTest.ipynb">GitHub: Residual autocorrelation tests</a></li>
 </ul>
-<p><em>All data in this article is synthetic.</em></p>
 
 
 </section>

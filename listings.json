@@ -2,6 +2,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/nelson-siegel-lifetime-pd/index.html",
       "/posts/arima-model/index.html",
       "/posts/credit-scoring-random-sampling/index.html",
       "/posts/heteroscedasticity-test/index.html",
@@ -15,6 +16,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/nelson-siegel-lifetime-pd/index.html",
       "/posts/arima-model/index.html",
       "/posts/credit-scoring-random-sampling/index.html",
       "/posts/heteroscedasticity-test/index.html",
