@@ -111,6 +111,7 @@ a { text-decoration: none; }
 .badge-tag-slate { background: var(--tag-slate-bg); color: var(--tag-slate-ink); }
 .badge-tag-red { background: var(--tag-red-bg); color: var(--tag-red-ink); }
 .badge-tag-brown { background: var(--tag-brown-bg); color: var(--tag-brown-ink); }
+.badge-tag-yellow { background: var(--tag-yellow-bg); color: var(--tag-yellow-ink); }
 /* Thai needs a little more line height than Latin */
 html[lang="th"] body { line-height: 1.65; }
 html[lang="th"] .hero h1, html[lang="th"] .article-hero h1.title { line-height: 1.3; }
