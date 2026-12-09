@@ -676,3 +676,16 @@ div.sourceCode pre code > span { white-space: pre !important; }
 @media (max-width: 860px) {
   #quarto-header { background: color-mix(in srgb, var(--bg) 60%, transparent) !important; }
 }
+
+/* Articles keep every picture, table and block inside the text column.
+   Quarto's wide-layout classes (.column-page, .column-screen, ...) would
+   otherwise stretch an item across the page and over the "On this page"
+   sidebar, so they are neutralised here. */
+.post-page main.content :is(.column-page, .column-page-inset, .column-page-left, .column-page-right,
+  .column-page-inset-left, .column-page-inset-right, .column-screen, .column-screen-inset,
+  .column-screen-left, .column-screen-right, .column-screen-inset-left, .column-screen-inset-right,
+  .column-screen-inset-shaded, .column-body-outset, .column-body-outset-left, .column-body-outset-right) {
+  grid-column: body-content-start / body-content-end !important;
+  width: auto !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important;
+}
+.post-page main.content :is(figure, .quarto-figure) img { max-width: 100%; height: auto; }
