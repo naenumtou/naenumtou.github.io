@@ -8,9 +8,9 @@
 
 <meta name="author" content="Sasiwut Chaiyadecha">
 <meta name="dcterms.date" content="2026-12-13">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="description" content="Simulation-based probability weighting of forward-looking scenarios">
 
-<title>Article title – Credit Risk Diary</title>
+<title>IFRS 9 Scenario weights ด้วย Simulation – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -153,13 +153,12 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
 <link rel="stylesheet" href="../../assets/site.css?v=27bf29bf">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:title" content="IFRS 9 Scenario weights ด้วย Simulation – Credit Risk Diary">
+<meta property="og:description" content="Simulation-based probability weighting of forward-looking scenarios">
+<meta property="og:image" content="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="756">
+<meta property="og:image:width" content="1344">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/">
@@ -169,9 +168,9 @@ window.Quarto = {
 <meta property="og:locale" content="th_TH">
 <meta property="article:published_time" content="2026-12-13T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
-<meta property="article:tag" content="PD">
 <meta property="article:tag" content="IFRS 9">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/", "url": "https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-13T00:00:00+07:00", "dateModified": "2026-12-13T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["PD", "IFRS 9"]}</script>
+<meta property="article:tag" content="ECL">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "IFRS 9 Scenario weights ด้วย Simulation", "mainEntityOfPage": "https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/", "url": "https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "Simulation-based probability weighting of forward-looking scenarios", "datePublished": "2026-12-13T00:00:00+07:00", "dateModified": "2026-12-13T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/thumbnail.jpg", "keywords": ["IFRS 9", "ECL"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -415,12 +414,17 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">Section</a></li>
-  <li><a href="#callout-boxes" id="toc-callout-boxes" class="nav-link" data-scroll-target="#callout-boxes">Callout Boxes</a></li>
-  <li><a href="#equation" id="toc-equation" class="nav-link" data-scroll-target="#equation">Equation</a></li>
-  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
-  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">Image</a></li>
-  <li><a href="#link" id="toc-link" class="nav-link" data-scroll-target="#link">Link</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#overview" id="toc-overview" class="nav-link" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#data-preparation" id="toc-data-preparation" class="nav-link" data-scroll-target="#data-preparation">Data preparation</a></li>
+  <li><a href="#autoregressive-model" id="toc-autoregressive-model" class="nav-link" data-scroll-target="#autoregressive-model">Autoregressive model</a></li>
+  <li><a href="#simulation" id="toc-simulation" class="nav-link" data-scroll-target="#simulation">Simulation</a></li>
+  <li><a href="#anchoring" id="toc-anchoring" class="nav-link" data-scroll-target="#anchoring">Anchoring</a></li>
+  <li><a href="#severity-axis" id="toc-severity-axis" class="nav-link" data-scroll-target="#severity-axis">Severity axis</a></li>
+  <li><a href="#quarterly-weights" id="toc-quarterly-weights" class="nav-link" data-scroll-target="#quarterly-weights">Quarterly weights</a></li>
+  <li><a href="#final-weights" id="toc-final-weights" class="nav-link" data-scroll-target="#final-weights">Final weights</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
 </nav>
@@ -429,14 +433,14 @@ window.Quarto = {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
 
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>IFRS 9 · ECL</b><span data-read-time="">Article</span></span>
+    <h1 class="title">IFRS 9 Scenario weights ด้วย Simulation</h1>
+    <p class="lead">Simulation-based probability weighting of forward-looking scenarios</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
@@ -445,141 +449,16 @@ window.Quarto = {
       </div>
     </div>
   </div>
-  
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">Section</h2>
-<section id="sub-section" class="level3">
-<h3 class="anchored" data-anchor-id="sub-section">Sub-section</h3>
-</section>
-</section>
-<section id="callout-boxes" class="level2">
-<h2 class="anchored" data-anchor-id="callout-boxes">Callout Boxes</h2>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>IFRS 9 กำหนดให้ Expected credit loss (ECL) เป็นค่าที่ไม่ Bias และถ่วงน้ำหนักด้วยความน่าจะเป็นจากผลลัพธ์ที่เป็นไปได้หลายแบบ ในทางปฏิบัติ ธนาคารหรือกิจการจึงควรคำนวณ ECL จากหลาย Scenario ของตัวแปรเศรษฐกิจ (MEV) แล้วหาค่าถ่วงน้ำหนักรวมกัน</p>
+<p><span class="math display">\[
+ECL = \sum_{k} W_k \, ECL_k
+\]</span></p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -590,9 +469,741 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ใส่เฉพาะ Key idea ทั่ว ๆ ไป</p>
+<p><strong>IFRS 9 ย่อหน้า 5.5.17(a):</strong> An entity shall measure expected credit losses of a financial instrument in a way that reflects (a) an unbiased and probability-weighted amount that is determined by evaluating a range of possible outcomes</p>
+<p><strong>TFRS 9 ย่อหน้า 5.5.17.1:</strong> กิจการต้องวัดมูลค่าผลขาดทุนด้านเครดิตที่คาดว่าจะเกิดขึ้นของเครื่องมือทางการเงิน โดยวิธีการที่สะท้อนถึง จำนวนเงินที่คำนึงถึงความน่าจะเป็นถ่วงน้ำหนักและปราศจากอคติซึ่งพิจารณาจากการประเมินช่วงของผลลัพธ์ที่เป็นไปได้</p>
 </div>
 </div>
+<p>จากการมาตรฐาน Weighted scenarios มีหลากหลายชื่อเรียก Scenario weights บ้าง หรือ probability-weighted บ้าง แต่ส่วนใหญ่ตัวเลขค่าทำนายเหล่านี้ มาจากทีมเศรษฐศาสตร์ ส่วน Weight <span class="math inline">\(W_k\)</span> มักกำหนดด้วย Judgement ของ Business Unit เป็นส่วนใหญ่ เช่น 20%/60%/20% (รวมกันต้องไม่เกิน 100%) แน่นอนว่าอธิบายได้ยากว่าทำไมเป็นตัวเลขนี้</p>
+<p>Blog ตอนนี้ขอเสนอวิธีหา Weights จาก Simulation โดยรับ Forecasting scenario ที่ได้มา แล้วจำลองว่า ถ้าเศรษฐกิจผันผวนตามที่เคยเป็นในอดีต ผลลัพธ์จะตกใกล้ Scenario ไหนบ่อยและบ่อยแค่ไหน</p>
+</section>
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="ifrs9-scenario-weights-flow.webp" class="img-fluid figure-img" alt="แผนภาพขั้นตอน 7 ขั้น แถวบนคือการสร้างการกระจายของเศรษฐกิจ ได้แก่ 1 Data preparation, 2 Autoregressive model, 3 Simulation, 4 Anchoring แถวล่างคือการแปลงการกระจายเป็น Weight ได้แก่ 5 Severity axis, 6 Quarterly weights, 7 Final weights"></p>
+<figcaption>ขั้นตอนการหา Scenario weight</figcaption>
+</figure>
+</div>
+<p>ขั้นตอนแบ่งได้เป็น 2 ส่วน ส่วนแรก (ขั้นที่ 1 ถึง 4) สร้างการกระจายของเศรษฐกิจในอนาคต ส่วนที่สอง (ขั้นที่ 5 ถึง 7) แปลงการกระจายนั้นเป็น Weight ของแต่ละ Scenario</p>
+<ol type="1">
+<li><strong>Data preparation:</strong> แปลง MEV เป็นรายไตรมาสและ Year-on-year growth</li>
+<li><strong>Autoregressive model:</strong> สร้าง AR model แยกรายตัวแปร</li>
+<li><strong>Simulation:</strong> จำลอง 10,000 Paths ด้วย Shock แบบ Student-t ที่มี Correlation ข้ามตัวแปร</li>
+<li><strong>Anchoring:</strong> เลื่อนการกระจายของ Simulation ให้มีค่าเฉลี่ยเท่ากับ Base scenario</li>
+<li><strong>Severity axis:</strong> แปลง 3 ตัวแปรเป็นแกนเดียวที่วัดความรุนแรงของเศรษฐกิจ</li>
+<li><strong>Quarterly weights:</strong> Weight คือสัดส่วนของ Path ที่ตกใกล้แต่ละ Scenario มากที่สุด</li>
+<li><strong>Final weights:</strong> เฉลี่ย Weight ของทุกไตรมาส</li>
+</ol>
+</section>
+<section id="data-preparation" class="level2">
+<h2 class="anchored" data-anchor-id="data-preparation">Data preparation</h2>
+<p>ข้อมูลที่ต้องใช้คิดข้อมูล Final macroeconomics (MEV) ที่อยู่ใน Forward-looking model โดยส่วนมากจะมาจาก PD Model ซึ่งมี 2 ชุดคือ ข้อมูลช่วงพัฒนาแบบจำลอง (Historical) และข้อมูลนอกช่วงพัฒนาแบบจำลอง (Forecasting) ใน Blog ตอนนี้ใช้ข้อมูลแต่ละช่วงดังนี้</p>
+<table class="caption-top table">
+<caption>ข้อมูล</caption>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 54%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ข้อมูล</th>
+<th>ตัวแปร</th>
+<th>ช่วงเวลา</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Historical</td>
+<td>GDP, HCPI, HPI รายเดือน</td>
+<td>Jan-2013 ถึง Dec-2021</td>
+</tr>
+<tr class="even">
+<td>Forecasting</td>
+<td>GDP, HCPI, HPI รายเดือน 3 Scenario (Worst, Base, Best)</td>
+<td>Jan-2022 ถึง Dec-2023 (8 ไตรมาส)</td>
+</tr>
+</tbody>
+</table>
+<p>ตัวแปรเศรษฐกิจที่ใช้มี 3 ตัว</p>
+<ul>
+<li><strong>GDP:</strong> Real Gross Domestic Product</li>
+<li><strong>HCPI:</strong> Headline Consumer Price Index ดัชนีราคาผู้บริโภคทั่วไป Growth แบบ Year-on-year ของ HCPI คืออัตราเงินเฟ้อทั่วไป (Headline inflation) ใน Blog ตอนนี้จึงเรียก HCPI growth ว่า Inflation</li>
+<li><strong>HPI:</strong> House Price Index ดัชนีราคาที่อยู่อาศัย</li>
+</ul>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>MEV Formation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ใช้ข้อมูลที่เป็น Raw formation ไม่ได้ผ่านการเปลี่ยนแปลง เช่น Moving average หรือ Lag มาก่อน</p>
+</div>
+</div>
+<p>การเตรียมข้อมูลมี 2 ขั้น</p>
+<ul>
+<li><strong>แปลงเป็นรายไตรมาส:</strong> GDP รายเดือนในไฟล์เป็น Linear interpolation ของค่ารายไตรมาส จึงใช้ค่า ณ สิ้นไตรมาสซึ่งเป็นค่าจริง ส่วน HCPI และ HPI ใช้ค่าเฉลี่ยในไตรมาส</li>
+<li><strong>Year-on-year log growth:</strong> ใช้ Growth เทียบกับไตรมาสเดียวกันของปีก่อน เพื่อตัด Seasonality ของ GDP ที่ไม่ได้ปรับฤดูกาล</li>
+</ul>
+<p><span class="math display">\[
+g_t = 100 \left( \ln X_t - \ln X_{t-4} \right)
+\]</span></p>
+<p>Forecasting ถูกแปลงแบบเดียวกัน โดยต่อค่า Forecasting เข้ากับข้อมูลจริงก่อน Growth ของปี 2022 จึงเทียบกับข้อมูลจริงปี 2021 ข้อมูลที่ใช้สร้างโมเดลมี 32 ไตรมาส (2014Q1 ถึง 2021Q4)</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="ifrs9-scenario-weights-scenarios.webp" class="img-fluid figure-img" alt="กราฟ 3 ช่องของ YoY growth ของ GDP, Headline CPI และ House Price Index ตั้งแต่ปี 2014 ต่อด้วย Scenario Worst, Base, Best ปี 2022 ถึง 2023 GDP ร่วงถึง −13% ในปี 2020 ส่วน Headline CPI ของทุก Scenario ในปี 2022 อยู่ที่ 3.7% ถึง 5.9% สูงกว่าค่าสูงสุดในอดีต"></p>
+<figcaption>ข้อมูลจริงและ Forecasting แต่ละ Scenario</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>YoY growth (%) ของแต่ละ Scenario</caption>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>ตัวแปร</th>
+<th>2022</th>
+<th>2023</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Worst</td>
+<td>GDP</td>
+<td>1.30</td>
+<td>2.78</td>
+</tr>
+<tr class="even">
+<td>Worst</td>
+<td>HCPI</td>
+<td>5.94</td>
+<td>1.93</td>
+</tr>
+<tr class="odd">
+<td>Worst</td>
+<td>HPI</td>
+<td>1.95</td>
+<td>0.86</td>
+</tr>
+<tr class="even">
+<td>Base</td>
+<td>GDP</td>
+<td>2.47</td>
+<td>3.31</td>
+</tr>
+<tr class="odd">
+<td>Base</td>
+<td>HCPI</td>
+<td>4.40</td>
+<td>1.39</td>
+</tr>
+<tr class="even">
+<td>Base</td>
+<td>HPI</td>
+<td>2.34</td>
+<td>2.05</td>
+</tr>
+<tr class="odd">
+<td>Best</td>
+<td>GDP</td>
+<td>2.82</td>
+<td>4.44</td>
+</tr>
+<tr class="even">
+<td>Best</td>
+<td>HCPI</td>
+<td>3.73</td>
+<td>1.39</td>
+</tr>
+<tr class="odd">
+<td>Best</td>
+<td>HPI</td>
+<td>3.12</td>
+<td>2.64</td>
+</tr>
+</tbody>
+</table>
+<p>วิเคราะห์จาก Scenario</p>
+<ul>
+<li><strong>Inflation shock ปี 2022:</strong> HCPI ของทุก Scenario อยู่ที่ 3.73% ถึง 5.94% สูงกว่าค่าสูงสุดในอดีตที่ 2.44%</li>
+<li><strong>Worst:</strong> GDP และ HPI โตต่ำที่สุด พร้อมกับ Inflation สูงที่สุด</li>
+<li><strong>Growth คงที่ทั้งปี:</strong> แต่ละ Scenario ใช้ Growth เดียวกันทุกไตรมาสในปีเดียวกัน Weight รายไตรมาสภายในปีจึงใกล้เคียงกัน</li>
+</ul>
+</section>
+<section id="autoregressive-model" class="level2">
+<h2 class="anchored" data-anchor-id="autoregressive-model">Autoregressive model</h2>
+<p>Autoregressive (AR) model คือโมเดลที่ใช้ค่าในอดีตของตัวแปรเองอธิบายค่าปัจจุบัน แนวคิดคือเศรษฐกิจมีความต่อเนื่อง ถ้าไตรมาสนี้ GDP โตสูง ไตรมาสหน้ามีแนวโน้มโตสูงต่อ แต่จะค่อย ๆ กลับเข้าหาค่าเฉลี่ยระยะยาว ตัวอย่างที่ง่ายที่สุดคือ AR(1) ที่ใช้ค่าย้อนหลัง 1 ช่วงเวลา</p>
+<p><span class="math display">\[
+y_t = c + \phi \, y_{t-1} + u_t
+\]</span></p>
+<ul>
+<li><strong><span class="math inline">\(\phi\)</span>:</strong> สัดส่วนของค่าเมื่อไตรมาสก่อนที่ส่งต่อมาถึงไตรมาสนี้ ถ้า <span class="math inline">\(\phi = 0.6\)</span> ส่วนที่เบี่ยงจากค่าเฉลี่ยจะเหลือ 60% ในไตรมาสถัดไป</li>
+<li><strong><span class="math inline">\(c\)</span>:</strong> ค่าคงที่ ค่าเฉลี่ยระยะยาวของตัวแปรเท่ากับ <span class="math inline">\(c / (1 - \phi)\)</span></li>
+<li><strong><span class="math inline">\(u_t\)</span>:</strong> Shock หรือส่วนที่ค่าในอดีตอธิบายไม่ได้ ซึ่งเป็นส่วนที่ Simulation จะสุ่มขึ้นมาในขั้นถัดไป</li>
+<li><strong>Stationary:</strong> ถ้า <span class="math inline">\(|\phi| &lt; 1\)</span> ผลของ Shock จะค่อย ๆ หายไป และตัวแปรกลับเข้าหาค่าเฉลี่ย</li>
+</ul>
+<p>AR(p) คือการใช้ค่าย้อนหลัง <span class="math inline">\(p\)</span> ช่วงเวลา จำนวน <span class="math inline">\(p\)</span> เลือกด้วย BIC (Bayesian information criterion) ซึ่งให้คะแนนโมเดลที่อธิบายข้อมูลได้ดีแต่หักคะแนนเมื่อมี Parameter มาก จึงไม่เลือก Lag มากเกินจำเป็น</p>
+<p>ในโมเดลนี้ แต่ละตัวแปรใช้ AR model ของตัวเอง และเลือกจำนวน Lag ด้วย BIC (สูงสุด 4 Lag)</p>
+<p><span class="math display">\[
+y_{i,t} = c_i + \sum_{j=1}^{p_i} \phi_{ij} \, y_{i,t-j} + u_{i,t}
+\]</span></p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Autoregressive vs Vector Autoregressive
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ทำไมใช้ AR แยกรายตัวแปร ไม่ใช้ VAR: ข้อมูลมีแค่ 32 ไตรมาส VAR ที่มี 3 ตัวแปรต้องประมาณ Coefficient จำนวนมาก ส่วน AR แยกรายตัวมี Parameter น้อยกว่ามาก ความสัมพันธ์ระหว่างตัวแปรจะใส่ผ่าน Correlation ของ Shock ในขั้นถัดไปแทน</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>ผลของ AR model</caption>
+<colgroup>
+<col style="width: 7%">
+<col style="width: 11%">
+<col style="width: 19%">
+<col style="width: 20%">
+<col style="width: 22%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ตัวแปร</th>
+<th>Lag (BIC)</th>
+<th>Max inverse root</th>
+<th>Ljung-Box p-value</th>
+<th>Jarque-Bera p-value</th>
+<th>Excess kurtosis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP</td>
+<td>1</td>
+<td>0.6198</td>
+<td>0.2600</td>
+<td>&lt; 0.0001</td>
+<td>8.23</td>
+</tr>
+<tr class="even">
+<td>HCPI</td>
+<td>4</td>
+<td>0.9300</td>
+<td>0.7830</td>
+<td>&lt; 0.0001</td>
+<td>4.52</td>
+</tr>
+<tr class="odd">
+<td>HPI</td>
+<td>2</td>
+<td>0.6861</td>
+<td>0.0448</td>
+<td>0.6632</td>
+<td>−0.58</td>
+</tr>
+</tbody>
+</table>
+<p>วิเคราะห์จากการอ่านตาราง</p>
+<ul>
+<li><strong>Max inverse root:</strong> น้อยกว่า 1 ทุกตัว โมเดลจึง Stationary และ Simulation จะสมเหตุสมผล</li>
+<li><strong>Ljung-Box (4 Lag):</strong> GDP และ HCPI ไม่มี Autocorrelation เหลือใน Residual ส่วน HPI อยู่ใกล้เกณฑ์ (p-value 0.0448 เกือบจะไม่มี)</li>
+<li><strong>Jarque-Bera และ Excess kurtosis:</strong> Residual ของ GDP และ HCPI ไม่เป็น Normal และปลายเส้นหนา มาจากไตรมาสช่วง COVID-19 ปี 2020 จึงต้องใช้ Shock แบบ Student-t แทน Normal distribution</li>
+</ul>
+</section>
+<section id="simulation" class="level2">
+<h2 class="anchored" data-anchor-id="simulation">Simulation</h2>
+<section id="correlated-shocks" class="level3">
+<h3 class="anchored" data-anchor-id="correlated-shocks">Correlated shocks</h3>
+<p>Scenario คือผลลัพธ์ร่วมของ GDP, HCPI และ HPI ความน่าจะเป็นของ Scenario จึงขึ้นกับว่าตัวแปรเคลื่อนไหวไปด้วยกันแค่ไหน Simulation ใส่ความสัมพันธ์นี้ผ่าน Covariance matrix (<span class="math inline">\(\Sigma\)</span>) ของ Residual</p>
+<table class="caption-top table">
+<caption>Correlation ของ Residual</caption>
+<thead>
+<tr class="header">
+<th>Correlation</th>
+<th>GDP</th>
+<th>HCPI</th>
+<th>HPI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP</td>
+<td>1.0000</td>
+<td>0.6277</td>
+<td>−0.0551</td>
+</tr>
+<tr class="even">
+<td>HCPI</td>
+<td>0.6277</td>
+<td>1.0000</td>
+<td>−0.1478</td>
+</tr>
+<tr class="odd">
+<td>HPI</td>
+<td>−0.0551</td>
+<td>−0.1478</td>
+<td>1.0000</td>
+</tr>
+</tbody>
+</table>
+<p>GDP และ HCPI มี Correlation 0.63 คือในอดีตเศรษฐกิจโตพร้อมกับ Inflation ที่สูงขึ้น</p>
+<p>การสร้าง Shock ที่มี Correlation ตาม <span class="math inline">\(\Sigma\)</span> ใช้ Cholesky decomposition คือการแยก Matrix ที่สมมาตรและ Positive definite เช่น Covariance matrix ออกเป็นผลคูณของ Lower-triangular matrix <span class="math inline">\(L\)</span> (ค่าเหนือเส้นทแยงมุมเป็นศูนย์ทั้งหมด) กับ Transpose ของตัวเอง เปรียบได้กับการถอดรากที่สองของ Matrix</p>
+<p><span class="math display">\[
+\Sigma = L L^{\top}
+\]</span></p>
+<p>ประโยชน์ของ <span class="math inline">\(L\)</span> คือ ถ้าสุ่มตัวเลข <span class="math inline">\(z\)</span> ที่เป็นอิสระต่อกันและมี Variance เท่ากับ 1 แล้วคูณด้วย <span class="math inline">\(L\)</span> ผลลัพธ์ <span class="math inline">\(Lz\)</span> จะมี Covariance เท่ากับ <span class="math inline">\(L L^{\top} = \Sigma\)</span> พอดี ตัวอย่างกรณี 2 ตัวแปรที่มีส่วนเบี่ยงเบนมาตรฐาน <span class="math inline">\(\sigma_1, \sigma_2\)</span> และ Correlation <span class="math inline">\(\rho\)</span></p>
+<p><span class="math display">\[
+L = \begin{bmatrix} \sigma_1 &amp; 0 \\ \rho \, \sigma_2 &amp; \sigma_2 \sqrt{1 - \rho^2} \end{bmatrix}, \qquad L z = \begin{bmatrix} \sigma_1 z_1 \\ \sigma_2 \left( \rho \, z_1 + \sqrt{1 - \rho^2} \, z_2 \right) \end{bmatrix}
+\]</span></p>
+<p>ตัวแปรที่ 2 รับ <span class="math inline">\(z_1\)</span> ของตัวแปรที่ 1 มาด้วยสัดส่วน <span class="math inline">\(\rho\)</span> ทั้งสองจึงเคลื่อนไหวไปด้วยกันตาม Correlation ที่ต้องการ ในโมเดลนี้ใช้ <code>np.linalg.cholesky()</code> กับ Covariance matrix ของ Residual ทั้ง 3 ตัวแปร</p>
+<table class="caption-top table">
+<caption>Cholesky decomposition ของ Correlation</caption>
+<thead>
+<tr class="header">
+<th>Cholesky</th>
+<th><span class="math inline">\(z_1\)</span></th>
+<th><span class="math inline">\(z_2\)</span></th>
+<th><span class="math inline">\(z_3\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP</td>
+<td>1.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>HCPI</td>
+<td>0.6277</td>
+<td>0.7785</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>HPI</td>
+<td>−0.0551</td>
+<td>−0.1454</td>
+<td>0.9878</td>
+</tr>
+</tbody>
+</table>
+<p>วิเคราะห์จากการอ่านตาราง</p>
+<ul>
+<li><strong>GDP:</strong> ใช้ตัวเลขสุ่มของตัวเองตัวเดียว (<span class="math inline">\(z_1\)</span>)</li>
+<li><strong>HCPI:</strong> รับ <span class="math inline">\(z_1\)</span> ของ GDP มาด้วยสัดส่วน 0.6277 ซึ่งเท่ากับ Correlation ระหว่าง GDP และ HCPI พอดี HCPI จึงเคลื่อนไหวไปทางเดียวกับ GDP</li>
+<li><strong>HPI:</strong> เกือบทั้งหมดมาจาก <span class="math inline">\(z_3\)</span> ของตัวเอง (0.9878) เพราะ HPI แทบไม่สัมพันธ์กับอีก 2 ตัวแปร</li>
+</ul>
+</section>
+<section id="student-t-shocks" class="level3">
+<h3 class="anchored" data-anchor-id="student-t-shocks">Student-t shocks</h3>
+<p>Student-t คือ Normal ที่ถูกขยายด้วยตัวแปรสุ่มตัวเดียวกันทั้ง 3 ตัวแปร บางไตรมาสทุกตัวแปรจึงช็อกแรงพร้อมกัน ซึ่งตรงกับลักษณะของวิกฤติ</p>
+<p><span class="math display">\[
+u_t = L z_t \sqrt{\frac{\nu - 2}{w_t}}, \quad z_t \sim N(0, I), \quad w_t \sim \chi^2_{\nu}
+\]</span></p>
+<ul>
+<li><strong><span class="math inline">\(z_t\)</span>:</strong> ตัวเลขสุ่ม Normal อิสระ คูณ <span class="math inline">\(L\)</span> แล้วได้ Correlation ตาม <span class="math inline">\(\Sigma\)</span></li>
+<li><strong><span class="math inline">\(w_t\)</span>:</strong> ตัวแปร Chi-square ที่ใช้ร่วมกันทุกตัวแปร ค่าน้อยทำให้ Shock แรงพร้อมกัน</li>
+<li><strong><span class="math inline">\(\sqrt{(\nu - 2)/w_t}\)</span>:</strong> ปรับขนาดให้ Covariance ของ Shock ยังเท่ากับ <span class="math inline">\(\Sigma\)</span></li>
+<li><strong><span class="math inline">\(\nu\)</span> (Degrees of freedom):</strong> ยิ่งน้อยยิ่งหางหนา ประมาณด้วย Maximum likelihood จาก Residual ได้ <span class="math inline">\(\nu = 9.4\)</span></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Student-t shocks: u = L z sqrt((nu - 2) / w), z ~ N(0, I), w ~ chi2(nu), so Cov(u) = Sigma</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(SEED)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>nu <span class="op">=</span> shock_fit[<span class="st">"nu"</span>]</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> rng.standard_normal((N_PATHS, HORIZON, <span class="bu">len</span>(MEV_COLS))) <span class="op">@</span> shock_fit[<span class="st">"chol"</span>].T</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> rng.chisquare(nu, size <span class="op">=</span> (N_PATHS, HORIZON, <span class="dv">1</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>shocks <span class="op">=</span> z <span class="op">*</span> np.sqrt((nu <span class="op">-</span> <span class="dv">2</span>) <span class="op">/</span> w)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulate AR paths with the joint shocks</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>paths <span class="op">=</span> simulate_ar_paths(ar_fit[<span class="st">"models"</span>], hist_growth, shocks)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Shock ถูกส่งเข้า AR model ของแต่ละตัวแปรทีละไตรมาส เริ่มจากค่าล่าสุดของข้อมูลจริง ได้ 10,000 Paths × 8 ไตรมาส × 3 ตัวแปร</p>
+<table class="caption-top table">
+<caption>เทียบ Shock ที่จำลองกับ Residual</caption>
+<colgroup>
+<col style="width: 7%">
+<col style="width: 17%">
+<col style="width: 14%">
+<col style="width: 31%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ตัวแปร</th>
+<th>SD ของ Residual</th>
+<th>SD ของ Shock</th>
+<th>Excess kurtosis ของ Residual</th>
+<th>Excess kurtosis ของ Shock</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP</td>
+<td>3.2437</td>
+<td>3.2601</td>
+<td>7.14</td>
+<td>1.14</td>
+</tr>
+<tr class="even">
+<td>HCPI</td>
+<td>0.7177</td>
+<td>0.7173</td>
+<td>4.52</td>
+<td>0.95</td>
+</tr>
+<tr class="odd">
+<td>HPI</td>
+<td>1.0020</td>
+<td>1.0034</td>
+<td>−0.45</td>
+<td>1.35</td>
+</tr>
+</tbody>
+</table>
+<p>ความผันผวนของ Shock ตรงกับ Residual ทุกตัว ส่วน Kurtosis ต่างกัน เพราะใช้ <span class="math inline">\(\nu\)</span> ตัวเดียวทั้ง 3 ตัวแปร Kurtosis ของ Student-t ขึ้นกับ <span class="math inline">\(\nu\)</span> เท่านั้น (<span class="math inline">\(6/(\nu - 4) = 1.11\)</span> ที่ <span class="math inline">\(\nu = 9.4\)</span>) ผลจึงเป็นค่ากลาง คือต่ำกว่า GDP และ HCPI แต่สูงกว่า HPI</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="ifrs9-scenario-weights-fan-before.webp" class="img-fluid figure-img" alt="Fan chart 3 ช่องของ GDP, Headline CPI และ HPI ปี 2022 ถึง 2023 แถบ 5 ถึง 95 Percentile ของ Simulation เทียบกับ 3 Scenario Headline CPI ของทุก Scenario ในปี 2022 อยู่เหนือแถบทั้งหมด เพราะโมเดลคาดว่า Inflation จะกลับไปอยู่ในช่วงเดิม"></p>
+<figcaption>การกระจายของ Simulation ก่อน Anchoring</figcaption>
+</figure>
+</div>
+<p>AR model ที่สร้างจากข้อมูลก่อนปี 2022 คาดว่า Inflation จะกลับไปอยู่ในช่วงเดิม Scenario ทั้ง 3 ของ HCPI ในปี 2022 จึงอยู่เหนือ Percentile ที่ 95 ทั้งหมด</p>
+</section>
+</section>
+<section id="anchoring" class="level2">
+<h2 class="anchored" data-anchor-id="anchoring">Anchoring</h2>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Anchoring
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ถ้าใช้การกระจายนี้ตรง ๆ ทุก Scenario จะอยู่ที่ปลายเส้นของการกระจาย และ Weight จะขึ้นกับว่า Scenario ไหนอยู่ใกล้ค่าเฉลี่ยของโมเดลมากกว่า ไม่ใช่ความเห็นของทีมเศรษฐศาสตร์</p>
+</div>
+</div>
+<p>Anchoring จึงกำหนดบทบาทของ Scenario และโมเดลแยกจากกัน ดังนี้</p>
+<ul>
+<li><strong>Base scenario กำหนดตำแหน่ง:</strong> เลื่อนการกระจายของแต่ละไตรมาสให้ค่าเฉลี่ยเท่ากับ Base</li>
+<li><strong>โมเดลกำหนดความผันผวนและ Correlation:</strong> ความกว้างและรูปทรงของการกระจายยังมาจาก Simulation</li>
+</ul>
+<p><span class="math display">\[
+x^{\ast}_{n,t} = x_{n,t} - \bar{x}_t + x^{\text{Base}}_t
+\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Re-centre the simulated distribution on the Base scenario</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>paths_anchored <span class="op">=</span> paths <span class="op">-</span> paths.mean(axis <span class="op">=</span> <span class="dv">0</span>, keepdims <span class="op">=</span> <span class="va">True</span>) <span class="op">+</span> scen_growth[<span class="st">"BASE"</span>].values[<span class="va">None</span>, :, :]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="ifrs9-scenario-weights-fan-after.webp" class="img-fluid figure-img" alt="Fan chart 3 ช่องหลังเลื่อนการกระจายให้ค่าเฉลี่ยเท่ากับ Base scenario ทุก Scenario อยู่ในแถบ 5 ถึง 95 Percentile ยกเว้น Headline CPI ของ Worst ในปี 2022 ที่อยู่เหนือขอบบนเล็กน้อย"></p>
+<figcaption>การกระจายของ Simulation หลัง Anchoring</figcaption>
+</figure>
+</div>
+<p>หลัง Anchoring เกือบทุก Scenario อยู่ในแถบ 5 ถึง 95 Percentile มีเพียง HCPI ของ Worst ปี 2022 (5.94%) ที่อยู่เหนือขอบบน (5.57% ถึง 5.75%) เล็กน้อย ระยะห่างจาก Base บอกได้ว่า Scenario นั้นรุนแรงแค่ไหนเมื่อเทียบกับความผันผวนปกติของเศรษฐกิจ</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Base scenario
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Anchoring สมมติว่า Base scenario คือมุมมองกลาง ซึ่งเป็น Modelling judgement ที่ใช้โดยทั่วไป</p>
+</div>
+</div>
+</section>
+<section id="severity-axis" class="level2">
+<h2 class="anchored" data-anchor-id="severity-axis">Severity axis</h2>
+<p>Severity axis คือแกนตัวเลขแกนเดียวที่สรุปสภาพเศรษฐกิจจากหลายตัวแปรให้เป็นค่าความรุนแรงค่าเดียว ค่าติดลบมากหมายถึงเศรษฐกิจแย่ ค่าบวกมากหมายถึงเศรษฐกิจดี และวัดเป็นจำนวน SD จากค่ากลาง</p>
+<p>เมื่อทุก Path และทุก Scenario อยู่บนแกนเดียวกัน ก็ตอบได้ว่าผลลัพธ์แต่ละ Path อยู่ใกล้ Scenario ไหนมากที่สุด ซึ่งเป็นพื้นฐานของการคำนวณ Weight ในขั้นถัดไป โดยแต่ละ Path มี 3 ตัวแปร แต่ Weight ต้องตัดสินจากแกนเดียวว่าเศรษฐกิจดีหรือแย่ ขั้นนี้จึงหาทิศทางที่แยก Worst ออกจาก Best ได้ชัดที่สุดเมื่อเทียบกับความผันผวนของ Simulation</p>
+<p><span class="math display">\[
+a_t = \frac{\Sigma_t^{-1} d_t}{\sqrt{d_t^{\top} \Sigma_t^{-1} d_t}}, \quad d_t = x^{\text{Best}}_t - x^{\text{Worst}}_t
+\]</span></p>
+<ul>
+<li><strong><span class="math inline">\(d_t\)</span>:</strong> ผลต่างระหว่าง Best และ Worst ในไตรมาส <span class="math inline">\(t\)</span> บอกว่า Scenario ต่างกันในตัวแปรไหน</li>
+<li><strong><span class="math inline">\(\Sigma_t^{-1}\)</span>:</strong> ให้น้ำหนักกับตัวแปรที่ผันผวนน้อย ผลต่างเล็กน้อยของตัวแปร ที่ปกตินิ่งมีความหมายมากกว่า ผลต่างเท่ากันของตัวแปรที่ผันผวนมาก</li>
+<li><strong>ตัวหาร:</strong> ทำให้ Score ของ Simulation มี Variance เท่ากับ 1 ตำแหน่งของ Scenario จึงอ่านเป็นจำนวน SD จากค่ากลางได้</li>
+</ul>
+<p>โดย Severity score ของแต่ละ Path คือ</p>
+<p><span class="math display">\[
+s_{n,t} = \left( x^{\ast}_{n,t} - \bar{x}^{\ast}_t \right)^{\top} a_t
+\]</span></p>
+<p>Worst อยู่ฝั่งลบและ Best อยู่ฝั่งบวกเสมอ เพราะแกนถูกกำหนดจาก Scenario เอง</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>PCA
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>เหตุที่ไม่ใช่ PCA เพราะ PCA ใช้ทิศทางที่ข้อมูลในอดีตผันผวนมากที่สุด ซึ่ง GDP และ Inflation เคลื่อนไหวไปด้วยกัน แต่ Worst scenario คือ GDP ต่ำพร้อม Inflation สูง ซึ่งเป็นทิศทางตรงข้ามกับ PCA</p>
+</div>
+</div>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> project_severity(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    paths: np.ndarray,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    scen_growth: <span class="bu">dict</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    quarters: pd.PeriodIndex</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="bu">dict</span>:</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co">    Project simulated paths and scenarios onto the severity axis per quarter.</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co">    Description:</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co">        For quarter t, with Sigma_t the covariance of the simulated paths:</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co">            a_t = Sigma_t^-1 d_t / sqrt(d_t' Sigma_t^-1 d_t),  d_t = Best_t - Worst_t.</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co">        Scores are (x - mean_t) @ a_t. The projected simulated scores have</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co">        unit variance, so scenario positions read as standard deviations,</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co">        and score(Worst) &lt; score(Best) holds by construction.</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="co">    Args:</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="co">        paths (np.ndarray)          : Simulated paths (n_paths, horizon, k).</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="co">        scen_growth (dict)          : Scenario -&gt; growth DataFrame (horizon, k).</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="co">        quarters (pd.PeriodIndex)   : Forecast quarters.</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns:</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="co">        dict: {</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="co">            "scores"     : np.ndarray   — simulated scores (n_paths, horizon),</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="co">            "positions"  : pd.DataFrame — scenario scores (quarter x scenario),</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="co">            "directions" : pd.DataFrame — axis direction per quarter (quarter x variable)</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="co">        }</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Loop over quarters</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    n_paths, horizon, k <span class="op">=</span> paths.shape</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">=</span> np.zeros((n_paths, horizon))</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    pos_rows, dir_rows <span class="op">=</span> [], []</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(horizon):</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> paths[:, t]</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>        mean <span class="op">=</span> x.mean(axis <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>        cov_inv <span class="op">=</span> np.linalg.inv(np.cov(x.T))</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>        d <span class="op">=</span> scen_growth[<span class="st">"BEST"</span>].values[t] <span class="op">-</span> scen_growth[<span class="st">"WORST"</span>].values[t]</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>        a <span class="op">=</span> cov_inv <span class="op">@</span> d <span class="op">/</span> np.sqrt(d <span class="op">@</span> cov_inv <span class="op">@</span> d)</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>        scores[:, t] <span class="op">=</span> (x <span class="op">-</span> mean) <span class="op">@</span> a</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>        pos_rows.append({s: <span class="bu">float</span>((g.values[t] <span class="op">-</span> mean) <span class="op">@</span> a) <span class="cf">for</span> s, g <span class="kw">in</span> scen_growth.items()})</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>        dir_rows.append(a)</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>        <span class="st">"scores"</span>: scores,</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>        <span class="st">"positions"</span>: pd.DataFrame(pos_rows, index <span class="op">=</span> quarters),</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>        <span class="st">"directions"</span>: pd.DataFrame(dir_rows, index <span class="op">=</span> quarters, columns <span class="op">=</span> MEV_COLS)</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>    }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<table class="caption-top table">
+<caption>ตำแหน่งของ Scenario (SD) และทิศทางของแกน Severity</caption>
+<thead>
+<tr class="header">
+<th>ไตรมาส</th>
+<th>Worst</th>
+<th>Base</th>
+<th>Best</th>
+<th>ทิศทาง GDP</th>
+<th>ทิศทาง HCPI</th>
+<th>ทิศทาง HPI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2022Q1</td>
+<td>−3.02</td>
+<td>0.00</td>
+<td>1.36</td>
+<td>0.27</td>
+<td>−1.72</td>
+<td>0.15</td>
+</tr>
+<tr class="even">
+<td>2022Q2</td>
+<td>−2.83</td>
+<td>0.00</td>
+<td>1.23</td>
+<td>0.22</td>
+<td>−1.66</td>
+<td>0.05</td>
+</tr>
+<tr class="odd">
+<td>2022Q3</td>
+<td>−2.64</td>
+<td>0.00</td>
+<td>1.13</td>
+<td>0.21</td>
+<td>−1.54</td>
+<td>0.03</td>
+</tr>
+<tr class="even">
+<td>2022Q4</td>
+<td>−2.56</td>
+<td>0.00</td>
+<td>1.09</td>
+<td>0.21</td>
+<td>−1.50</td>
+<td>0.02</td>
+</tr>
+<tr class="odd">
+<td>2023Q1</td>
+<td>−0.92</td>
+<td>0.00</td>
+<td>0.37</td>
+<td>0.19</td>
+<td>−0.92</td>
+<td>0.27</td>
+</tr>
+<tr class="even">
+<td>2023Q2</td>
+<td>−0.93</td>
+<td>0.00</td>
+<td>0.36</td>
+<td>0.19</td>
+<td>−0.93</td>
+<td>0.27</td>
+</tr>
+<tr class="odd">
+<td>2023Q3</td>
+<td>−0.86</td>
+<td>0.00</td>
+<td>0.37</td>
+<td>0.18</td>
+<td>−0.79</td>
+<td>0.28</td>
+</tr>
+<tr class="even">
+<td>2023Q4</td>
+<td>−0.83</td>
+<td>0.00</td>
+<td>0.36</td>
+<td>0.17</td>
+<td>−0.71</td>
+<td>0.30</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>ตำแหน่ง:</strong> ปี 2022 Worst อยู่ห่างจาก Base 2.6 ถึง 3.0 SD ปี 2023 ทั้ง 3 Scenario อยู่ห่างกันไม่ถึง 1 SD</li>
+<li><strong>ทิศทาง:</strong> HCPI มีน้ำหนักมากที่สุดและติดลบ (Inflation สูงคือแย่) GDP และ HPI มีน้ำหนักเป็นบวก (โตมากคือดี)</li>
+</ul>
+</section>
+<section id="quarterly-weights" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="quarterly-weights">Quarterly weights</h2>
+<p>เมื่อทุก Path อยู่บนแกนเดียว ก็แบ่งแกนออกเป็น 3 ช่วงที่จุดกึ่งกลางระหว่าง Scenario ที่ติดกัน</p>
+<p><span class="math display">\[
+c^{L}_t = \tfrac{1}{2} \left( s^{\text{Worst}}_t + s^{\text{Base}}_t \right), \quad c^{U}_t = \tfrac{1}{2} \left( s^{\text{Base}}_t + s^{\text{Best}}_t \right)
+\]</span></p>
+<p>Weight ของแต่ละ Scenario คือสัดส่วนของ Path ที่ตกในช่วงของตัวเอง หรือความน่าจะเป็นที่ผลลัพธ์จริงจะใกล้ Scenario นั้นมากกว่า Scenario อื่น</p>
+<p><span class="math display">\[
+w^{\text{Worst}}_t = \frac{1}{N} \sum_{n=1}^{N} \mathbf{1} \left( s_{n,t} &lt; c^{L}_t \right), \quad w^{\text{Base}}_t = \frac{1}{N} \sum_{n=1}^{N} \mathbf{1} \left( c^{L}_t \le s_{n,t} &lt; c^{U}_t \right), \quad w^{\text{Best}}_t = \frac{1}{N} \sum_{n=1}^{N} \mathbf{1} \left( s_{n,t} \ge c^{U}_t \right)
+\]</span></p>
+<p>Weight รวมกันได้ 1 เสมอ เพราะทุก Path ตกในช่วงใดช่วงหนึ่ง</p>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> compute_region_weights(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    scores: np.ndarray,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    positions: pd.DataFrame</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="bu">dict</span>:</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co">    Compute scenario weights as probability mass of mid-point regions.</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co">    Description:</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co">        In each quarter the severity axis is split at the mid-points</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co">        between adjacent scenarios (Worst | Base | Best). The weight of a</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co">        scenario is the share of simulated paths in its region, i.e. the</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co">        probability that the outcome is closer to that scenario than to</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co">        any other. The final weight is the average over the horizon.</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="co">    Args:</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="co">        scores (np.ndarray)         : Simulated scores (n_paths, horizon).</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="co">        positions (pd.DataFrame)    : Scenario scores (quarter x scenario).</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns:</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="co">        dict: {</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="co">            "weights"    : pd.DataFrame — quarterly weights (quarter x scenario),</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="co">            "boundaries" : pd.DataFrame — region cut-offs per quarter,</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="co">            "final"      : pd.Series    — horizon-average weights</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="co">        }</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Region shares per quarter</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    rows, cut_rows <span class="op">=</span> [], []</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> t, (q, pos) <span class="kw">in</span> <span class="bu">enumerate</span>(positions.iterrows()):</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>        order <span class="op">=</span> pos.sort_values()</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>        cuts <span class="op">=</span> (order.values[:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> order.values[<span class="dv">1</span>:]) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>        region <span class="op">=</span> np.searchsorted(cuts, scores[:, t])</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>        share <span class="op">=</span> np.bincount(region, minlength <span class="op">=</span> <span class="bu">len</span>(order)) <span class="op">/</span> scores.shape[<span class="dv">0</span>]</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>        rows.append(<span class="bu">dict</span>(<span class="bu">zip</span>(order.index, share)))</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>        cut_rows.append({<span class="st">"lower_cut"</span>: cuts[<span class="dv">0</span>], <span class="st">"upper_cut"</span>: cuts[<span class="dv">1</span>]})</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>    weights <span class="op">=</span> pd.DataFrame(rows, index <span class="op">=</span> positions.index)[positions.columns]</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>        <span class="st">"weights"</span>: weights,</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>        <span class="st">"boundaries"</span>: pd.DataFrame(cut_rows, index <span class="op">=</span> positions.index),</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>        <span class="st">"final"</span>: weights.mean()</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>    }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p class="page-columns page-full"><img loading="lazy" decoding="async" src="ifrs9-scenario-weights-severity-regions.webp" class="img-fluid figure-img column-page" alt="Histogram 8 ช่องของ Severity score ไตรมาส 2022Q1 ถึง 2023Q4 แบ่งสีตามช่วงของ Worst, Base, Best ปี 2022 Worst อยู่ไกลที่ −2.6 ถึง −3.0 SD ช่วงของ Base กว้างและได้ 62% ถึง 71% ปี 2023 ทั้ง 3 Scenario อยู่ใกล้กันภายใน 1 SD ช่วงของ Base แคบและได้ 24% ถึง 26%"></p>
+<figcaption>การกระจายของ Severity score และช่วงของแต่ละ Scenario ทั้ง 8 ไตรมาส</figcaption>
+</figure>
+</div>
+<p>พื้นที่สีของแต่ละช่วงเท่ากับ Weight ของ Scenario นั้น</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="ifrs9-scenario-weights-quarterly-weights.webp" class="img-fluid figure-img" alt="Grouped bar chart ของ Weight รายไตรมาส ปี 2022 Base ได้ 62% ถึง 71% และ Worst ได้ต่ำกว่า 10% ปี 2023 Best ได้ราว 43% Worst ราว 32% และ Base ลดลงเหลือราว 25%"></p>
+<figcaption>Weight รายไตรมาส</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>ปี 2022:</strong> Worst อยู่ไกลถึง 2.6 ถึง 3.0 SD จึงได้ Weight น้อย และ Base ได้ Weight มากที่สุด</li>
+<li><strong>ปี 2023:</strong> ทั้ง 3 Scenario อยู่ห่างกันไม่ถึง 1 SD ช่วงของ Base แคบ (−0.42 ถึง 0.18) ขณะที่ Worst และ Best ได้หางของการกระจายทั้งหมดไป Base จึงได้ Weight น้อยที่สุด</li>
+</ul>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Forcasting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Base ที่ได้ Weight ต่ำในปี 2023 ไม่ได้แปลว่า Base เป็นไปได้น้อย แต่มาจากค่า Forcasted อยู่ใกล้กันมาก ผลลัพธ์ส่วนใหญ่จึงใกล้ Worst หรือ Best มากกว่า Base</p>
+</div>
+</div>
+</section>
+<section id="final-weights" class="level2">
+<h2 class="anchored" data-anchor-id="final-weights">Final weights</h2>
+<p>Weight สุดท้ายคือค่าเฉลี่ยของ Weight รายไตรมาสตลอด 8 ไตรมาส</p>
+<p><span class="math display">\[
+W_k = \frac{1}{8} \sum_{t=1}^{8} w^{k}_t
+\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="ifrs9-scenario-weights-final-weights.webp" class="img-fluid figure-img" alt="Density curve ของ Severity score ที่รวมทั้ง 8 ไตรมาส แบ่งเป็น 3 ช่วงด้วยเส้นประที่ −0.80 และ 0.38 พื้นที่สีแดง Worst 20.15% สีน้ำเงิน Base 45.38% และสีเขียว Best 34.48%"></p>
+<figcaption>Final weights บนการกระจายของ Severity score</figcaption>
+</figure>
+</div>
+<p>กราฟนี้รวม Severity score ของทั้ง 8 ไตรมาส แล้วแบ่งที่จุดที่ทำให้พื้นที่ใต้กราฟเท่ากับ Final weight เป็นภาพสรุปเท่านั้น การคำนวณจริงใช้ Cut-off ของแต่ละไตรมาสตามตารางก่อนหน้า</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -603,87 +1214,29 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ใส่เฉพาะสรุป</p>
+<p>Scenario ชุดนี้ได้ Weight เป็น Worst 20.15%, Base 45.38% และ Best 34.48% โดยปี 2022 Base ได้ Weight สูงสุดเพราะ Worst รุนแรงเกือบ 3 SD ส่วนปี 2023 ที่ทั้ง 3 Scenario อยู่ห่างกันไม่ถึง 1 SD Weight จึงกระจายไปที่ Worst และ Best</p>
 </div>
 </div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือผิด</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือต้องมี Assumption</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง และสามารถถกเถียงกันได้</p>
-</div>
-</div>
+<ul>
+<li><strong>ข้อดี:</strong>
+<ul>
+<li>Weight อธิบายได้ว่ามาจากความผันผวนและ Correlation ของเศรษฐกิจในอดีต</li>
+<li>รวมกันได้ 1 เสมอ และลำดับ Worst &lt; Base &lt; Best ถูกเสมอ</li>
+<li>Weight เปลี่ยนตามความรุนแรงของ Scenario เอง Scenario ที่รุนแรงมากได้ Weight น้อย</li>
+</ul></li>
+<li><strong>ข้อควรระวัง:</strong>
+<ul>
+<li>Anchoring บน Base เป็น Judgement ที่ต้องพิจารณา</li>
+<li><span class="math inline">\(\nu\)</span> ประมาณจาก Residual เพียง 28 ไตรมาสที่รวมช่วง COVID-19 และโมเดลใช้ข้อมูล 32 ไตรมาส ควรประมาณใหม่ทุกครั้งที่ Recalibrate</li>
+<li>แกน Severity ในตัวอย่างนี้ขับด้วย Inflation ในการใช้งานจริงควรปรับให้สอดคล้องกับ MEV ของโมเดล</li>
+</ul></li>
+</ul>
 </section>
-<section id="equation" class="level2">
-<h2 class="anchored" data-anchor-id="equation">Equation</h2>
-<p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
-\]</span></p>
-</section>
-<section id="code" class="level2">
-<h2 class="anchored" data-anchor-id="code">Code</h2>
-<section id="show" class="level3">
-<h3 class="anchored" data-anchor-id="show">Show</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="hide" class="level3">
-<h3 class="anchored" data-anchor-id="hide">Hide</h3>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</section>
-</section>
-<section id="image" class="level2">
-<h2 class="anchored" data-anchor-id="image">Image</h2>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img loading="lazy" decoding="async" src="image.png" class="img-fluid figure-img" alt="alt-text"></p>
-<figcaption>Caption</figcaption>
-</figure>
-</div>
-</section>
-<section id="link" class="level2">
-<h2 class="anchored" data-anchor-id="link">Link</h2>
-<p><a href="https://www.statsmodels.org">text</a></p>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/ECL/Scenario_Weights.ipynb">GitHub: IFRS 9 Weighted Scenarios</a></li>
+</ul>
 
 
 </section>
