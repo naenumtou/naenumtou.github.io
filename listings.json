@@ -1,6 +1,6 @@
 [
   {
-    "listing": "/index.html",
+    "listing": "/blog.html",
     "items": [
       "/posts/simplified-cci/index.html",
       "/posts/nelson-siegel-lifetime-pd/index.html",
@@ -15,7 +15,7 @@
     ]
   },
   {
-    "listing": "/blog.html",
+    "listing": "/index.html",
     "items": [
       "/posts/simplified-cci/index.html",
       "/posts/nelson-siegel-lifetime-pd/index.html",
