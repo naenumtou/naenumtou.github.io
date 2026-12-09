@@ -8,9 +8,9 @@
 
 <meta name="author" content="Sasiwut Chaiyadecha">
 <meta name="dcterms.date" content="2026-12-12">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="description" content="Simulate an epidemic with differential equations in Python">
 
-<title>Article title – Credit Risk Diary</title>
+<title>SIR และ SEIR Model แบบจำลองการแพร่ระบาดของ COVID-19 – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -153,10 +153,12 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
 <link rel="stylesheet" href="../../assets/site.css?v=27bf29bf">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/posts/sir-seir-model/thumbnail.pngg">
+<meta property="og:title" content="SIR และ SEIR Model แบบจำลองการแพร่ระบาดของ COVID-19 – Credit Risk Diary">
+<meta property="og:description" content="Simulate an epidemic with differential equations in Python">
+<meta property="og:image" content="https://naenumtou.github.io/posts/sir-seir-model/thumbnail.png">
 <meta property="og:site_name" content="Credit Risk Diary">
+<meta property="og:image:height" content="405">
+<meta property="og:image:width" content="720">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/sir-seir-model/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/sir-seir-model/">
@@ -167,7 +169,7 @@ window.Quarto = {
 <meta property="article:published_time" content="2026-12-12T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
 <meta property="article:tag" content="Data Analytics">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/sir-seir-model/", "url": "https://naenumtou.github.io/posts/sir-seir-model/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-12T00:00:00+07:00", "dateModified": "2026-12-12T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/sir-seir-model/thumbnail.pngg", "keywords": ["Data Analytics"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SIR และ SEIR Model แบบจำลองการแพร่ระบาดของ COVID-19", "mainEntityOfPage": "https://naenumtou.github.io/posts/sir-seir-model/", "url": "https://naenumtou.github.io/posts/sir-seir-model/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "Simulate an epidemic with differential equations in Python", "datePublished": "2026-12-12T00:00:00+07:00", "dateModified": "2026-12-12T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/sir-seir-model/thumbnail.png", "keywords": ["Data Analytics"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -411,11 +413,11 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
-  <li><a href="#the-model-in-one-picture" id="toc-the-model-in-one-picture" class="nav-link" data-scroll-target="#the-model-in-one-picture">The model in one picture</a></li>
-  <li><a href="#key-logic" id="toc-key-logic" class="nav-link" data-scroll-target="#key-logic">Key logic</a></li>
-  <li><a href="#pitfalls-a-validator-will-raise" id="toc-pitfalls-a-validator-will-raise" class="nav-link" data-scroll-target="#pitfalls-a-validator-will-raise">Pitfalls a validator will raise</a></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#sir-model" id="toc-sir-model" class="nav-link" data-scroll-target="#sir-model">SIR Model</a></li>
+  <li><a href="#seir-model" id="toc-seir-model" class="nav-link" data-scroll-target="#seir-model">SEIR Model</a></li>
+  <li><a href="#simulation" id="toc-simulation" class="nav-link" data-scroll-target="#simulation">Simulation</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
@@ -431,8 +433,8 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
     <span class="crumbs"><b>Data Analytics</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <h1 class="title">SIR และ SEIR Model แบบจำลองการแพร่ระบาดของ COVID-19</h1>
+    <p class="lead">Simulate an epidemic with differential equations in Python</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
@@ -445,27 +447,115 @@ window.Quarto = {
 </header>
 
 
-<section id="the-problem" class="level2">
-<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>What question does this model answer, and why does it matter under IFRS 9 / TFRS 9?</p>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>SIR แบ่งประชากรเป็น 3 กลุ่มและใช้ Rate 2 ตัว ส่วน SEIR เพิ่มกลุ่ม Exposed ทำให้การระบาดถึงจุดสูงสุดช้าลงและต่ำลง แต่จำนวนคนที่ติดเชื้อรวมเท่าเดิมเมื่อ R₀ เท่ากัน</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>COVID-19
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>COVID-19 ไม่ได้กลับมาระบาดอีกรอบ</p>
+</div>
+</div>
+<p>COVID-19 ไม่ได้กลับมาระบาดอีกรอบ และไม่มีการ Lock down และ Work from home อะไรทั้งนั้น แต่ว่าอยากเขียนเนื้อหาเกี่ยวกับการทำ Simulation การแพร่ระบาดด้วยแบบจำลองทางคณิตศาสตร์ที่ง่ายที่สุด 2 แบบคือ SIR และ SEIR Model</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="sir-seir-model-diagram.webp" class="img-fluid figure-img" alt="แผนภาพ 2 แถว แถวบนคือ SIR มีกล่อง S, I, R เชื่อมด้วยลูกศร β และ γ แถวล่างคือ SEIR มีกล่อง S, E, I, R เชื่อมด้วยลูกศร β, σ และ γ"></p>
+<figcaption>แผนภาพการย้ายกลุ่มของประชากรใน SIR และ SEIR Model</figcaption>
+</figure>
+</div>
 </section>
-<section id="the-model-in-one-picture" class="level2">
-<h2 class="anchored" data-anchor-id="the-model-in-one-picture">The model in one picture</h2>
-</section>
-<section id="key-logic" class="level2">
-<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<section id="first-idea-worth-understanding" class="level3">
-<h3 class="anchored" data-anchor-id="first-idea-worth-understanding">1. First idea worth understanding</h3>
-<p>Explain the reasoning. Use an equation only if it carries the idea:</p>
+<section id="sir-model" class="level2">
+<h2 class="anchored" data-anchor-id="sir-model">SIR Model</h2>
+<p>แนวคิดการใช้คณิตศาสตร์อธิบายการระบาดเริ่มต้นจากแพทย์ด้านสาธารณสุข ใช้สมการอธิบายเสนอว่า จำนวนผู้ติดเชื้อใหม่ขึ้นกับจำนวนคนที่ยังติดเชื้อได้คูณกับจำนวนคนที่แพร่เชื้อได้ ซึ่งเป็นที่มาของพจน์ <span class="math inline">\(\beta S I / N\)</span> ที่ใช้มาจนถึงปัจจุบัน SIR Model ในปัจจุบันคือกรณีพิเศษที่อัตราทั้งสองคงที่ ซึ่งทำให้เหลือสมการเพียง 3 สมการ</p>
+<p>SIR Model แบ่งประชากรออกเป็น 3 กลุ่ม และคนย้ายกลุ่มได้ทางเดียวจาก S ไป I ไป R</p>
+<ul>
+<li><strong>Susceptible (S):</strong> คนที่ยังไม่ติดเชื้อและติดเชื้อได้</li>
+<li><strong>Infectious (I):</strong> คนที่ติดเชื้อและแพร่เชื้อได้</li>
+<li><strong>Recovered (R):</strong> คนที่หายแล้วและไม่กลับมาติดซ้ำ (มีภูมิคุ้มกัน)</li>
+</ul>
 <p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
+\frac{dS}{dt} = -\beta \frac{S I}{N}, \qquad \frac{dI}{dt} = \beta \frac{S I}{N} - \gamma I, \qquad \frac{dR}{dt} = \gamma I
 \]</span></p>
+<ul>
+<li><strong><span class="math inline">\(\beta \frac{S I}{N}\)</span>:</strong> จำนวนคนติดเชื้อใหม่ต่อวัน คนติดเชื้อ <span class="math inline">\(I\)</span> คนสัมผัสคนอื่นแล้วแพร่เชื้อสำเร็จ <span class="math inline">\(\beta\)</span> ครั้งต่อวัน แต่มีแค่สัดส่วน <span class="math inline">\(S / N\)</span> ของคนที่สัมผัสที่ยังติดเชื้อได้ การหารด้วย <span class="math inline">\(N\)</span> จึงเป็นการแปลง <span class="math inline">\(S\)</span> เป็นสัดส่วน ผลที่ได้ยังเป็นจำนวนคน</li>
+<li><strong><span class="math inline">\(\gamma I\)</span>:</strong> จำนวนคนที่หายต่อวัน</li>
+<li><strong>ผลรวม:</strong> <span class="math inline">\(S + I + R = N\)</span> ตลอดเวลา เพราะคนแค่ย้ายกลุ่ม</li>
+</ul>
+<p><span class="math inline">\(\beta\)</span> และ <span class="math inline">\(\gamma\)</span> เป็น Rate ต่อวัน ไม่ใช่จำนวนวัน แต่ละ Rate คือ 1 หารด้วยระยะเวลาเฉลี่ยที่เกี่ยวข้อง</p>
+<ul>
+<li><strong><span class="math inline">\(\gamma\)</span> (Recovery rate):</strong> 1 หารด้วยระยะเวลาที่แพร่เชื้อได้ ถ้าแพร่เชื้อได้เฉลี่ย 2.9 วัน <span class="math inline">\(\gamma = 1/2.9 = 0.345\)</span> ต่อวัน แปลว่าแต่ละวันคนติดเชื้อราว 34.5% หายและย้ายไปกลุ่ม R</li>
+<li><strong><span class="math inline">\(\beta\)</span> (Transmission rate):</strong> จำนวนครั้งที่คนติดเชื้อ 1 คนแพร่เชื้อสำเร็จต่อวัน (ถ้าทุกคนรอบตัวยังติดเชื้อได้) ถ้าเฉลี่ยแพร่เชื้อได้ 1 คนทุก 1.3 วัน <span class="math inline">\(\beta = 1/1.3 \approx 0.76\)</span> ต่อวัน</li>
+</ul>
+<p>ค่าที่บอกความรุนแรงของการระบาดคือ Basic reproduction number (<span class="math inline">\(R_0\)</span>) จำนวนคนที่คนติดเชื้อ 1 คนแพร่เชื้อต่อตลอดช่วงที่แพร่เชื้อได้ ในประชากรที่ยังไม่มีใครมีภูมิคุ้มกัน</p>
+<p><span class="math display">\[
+R_0 = \frac{\beta}{\gamma}
+\]</span></p>
+<p><span class="math inline">\(R_0\)</span> มากกว่า 1 การระบาดขยายตัว น้อยกว่า 1 การระบาดหยุดเอง ในทางปฏิบัตินิยมกำหนด <span class="math inline">\(R_0\)</span> และระยะเวลาก่อน แล้วคำนวณ <span class="math inline">\(\beta = R_0 \gamma\)</span></p>
+<table class="caption-top table">
+<caption>Parameter ของ SIR Model</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 26%">
+<col style="width: 54%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>ค่าที่ใช้</th>
+<th>ที่มา</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(R_0\)</span></td>
+<td>2.2</td>
+<td>ค่าประมาณช่วงต้นของการระบาดที่ Wuhan (Li et al., 2020)</td>
+</tr>
+<tr class="even">
+<td>ระยะเวลาที่แพร่เชื้อได้</td>
+<td>2.9 วัน (<span class="math inline">\(\gamma = 0.345\)</span>)</td>
+<td>ค่าที่ใช้ในแบบจำลองช่วงต้นของการระบาด (Kucharski et al., 2020)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\beta\)</span></td>
+<td><span class="math inline">\(2.2 \times 0.345 = 0.759\)</span></td>
+<td>คำนวณจาก <span class="math inline">\(R_0\)</span> และ <span class="math inline">\(\gamma\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>ค่าเหล่านี้เป็นค่าประมาณจากช่วงต้นของการระบาด ใช้เพื่อดูพฤติกรรมของโมเดล ไม่ได้ใช้คาดการณ์สถานการณ์จริง</p>
 </section>
-<section id="second-idea" class="level3">
-<h3 class="anchored" data-anchor-id="second-idea">2. Second idea</h3>
-</section>
-<section id="third-idea" class="level3">
-<h3 class="anchored" data-anchor-id="third-idea">3. Third idea</h3>
+<section id="seir-model" class="level2">
+<h2 class="anchored" data-anchor-id="seir-model">SEIR Model</h2>
+<p>COVID-19 มีช่วงที่ติดเชื้อแล้วแต่ยังแพร่เชื้อไม่ได้ SIR Model ที่ย้ายคนจาก S ไป I ทันทีจึงทำให้การระบาดเร็วเกินจริง SEIR Model เพิ่มกลุ่ม Exposed เข้ามาคั่นระหว่าง S และ I</p>
+<ul>
+<li><strong>Exposed (E):</strong> คนที่ติดเชื้อแล้วแต่ยังแพร่เชื้อไม่ได้ ช่วงนี้เรียกว่า Latent period เมื่อเริ่มแพร่เชื้อได้จะย้ายไปกลุ่ม I</li>
+</ul>
+<p><span class="math display">\[
+\frac{dS}{dt} = -\beta \frac{S I}{N}, \qquad \frac{dE}{dt} = \beta \frac{S I}{N} - \sigma E, \qquad \frac{dI}{dt} = \sigma E - \gamma I, \qquad \frac{dR}{dt} = \gamma I
+\]</span></p>
+<ul>
+<li><strong><span class="math inline">\(\sigma\)</span>:</strong> Rate ต่อวันที่คนในกลุ่ม E เริ่มแพร่เชื้อได้ เท่ากับ 1 หารด้วย Latent period</li>
+</ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -476,49 +566,136 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The one or two sentences a reader should keep.</p>
+<p>Latent period (ติดเชื้อจนแพร่เชื้อได้) กับ Incubation period (ติดเชื้อจนมีอาการ) เป็นคนละช่วงกัน COVID-19 แพร่เชื้อได้ก่อนมีอาการ Latent period จึงสั้นกว่า Incubation period แต่ข้อมูลของ Latent period หาได้ยาก แบบจำลองช่วงต้นจึงมักสมมติให้เท่ากับ Incubation period</p>
 </div>
 </div>
+<p>Incubation period มีค่ากลาง 5.1 วัน และ 97.5% ของผู้ที่มีอาการจะมีอาการภายใน 11.5 วัน (Lauer et al., 2020) ระยะกักตัว 14 วันจึงเป็นขอบบนที่ครอบคลุมคนเกือบทั้งหมด ไม่ใช่ค่าเฉลี่ย ถ้าใช้ 14 วันเป็น Latent period โมเดลจะช้ากว่าจริงมาก โมเดลนี้ใช้ Latent period 5.1 วัน (<span class="math inline">\(\sigma = 1/5.1 = 0.196\)</span> ต่อวัน) ส่วน <span class="math inline">\(\beta\)</span> และ <span class="math inline">\(\gamma\)</span> ใช้ค่าเดียวกับ SIR</p>
 </section>
+<section id="simulation" class="level2">
+<h2 class="anchored" data-anchor-id="simulation">Simulation</h2>
+<p>สมการทั้งหมดเป็น Differential equation ที่บอกว่าแต่ละกลุ่มเปลี่ยนเท่าไรต่อวัน แก้ได้ด้วย <code>odeint</code> จาก SciPy ซึ่งรับค่า 4 อย่าง</p>
+<ol type="1">
+<li>Function ที่คืนค่า Derivative ของแต่ละกลุ่ม</li>
+<li>ค่าเริ่มต้นของแต่ละกลุ่ม</li>
+<li>ช่วงเวลาที่ต้องการ Simulate</li>
+<li>Parameter อื่นของ Function (<code>args</code>)</li>
+</ol>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> seir_model(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    y: <span class="bu">tuple</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    t: <span class="bu">float</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    n: <span class="bu">int</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    beta: <span class="bu">float</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    gamma: <span class="bu">float</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    sigma: <span class="bu">float</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="bu">tuple</span>:</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">    Derivatives of the SEIR model.</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">    Description:</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">        New infections enter the exposed group first. Exposed people are infected</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">        but not yet infectious, and become infectious at rate sigma. Infectious</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co">        people recover at rate gamma.</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co">    Args:</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co">        y (tuple)       : Current number of susceptible, exposed, infectious and recovered.</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co">        t (float)       : Time (not used, required by odeint).</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co">        n (int)         : Population size.</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="co">        beta (float)    : Transmission rate per day.</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co">        gamma (float)   : Recovery rate per day.</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co">        sigma (float)   : Rate per day of becoming infectious.</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns:</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co">        tuple: Derivatives (dS/dt, dE/dt, dI/dt, dR/dt).</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    s, e, i, r <span class="op">=</span> y</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    new_infections <span class="op">=</span> beta <span class="op">*</span> s <span class="op">*</span> i <span class="op">/</span> n</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    new_infectious <span class="op">=</span> sigma <span class="op">*</span> e</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    recoveries <span class="op">=</span> gamma <span class="op">*</span> i</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>new_infections, new_infections <span class="op">-</span> new_infectious, new_infectious <span class="op">-</span> recoveries, recoveries</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulate SEIR (start with 1 exposed person)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>seir <span class="op">=</span> odeint(seir_model, (N <span class="op">-</span> <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), t, args <span class="op">=</span> (N, beta, gamma, sigma))</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>seir <span class="op">=</span> pd.DataFrame(seir, columns <span class="op">=</span> [<span class="st">"susceptible"</span>, <span class="st">"exposed"</span>, <span class="st">"infectious"</span>, <span class="st">"recovered"</span>]).<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>SIR Model เขียนแบบเดียวกัน ตัดกลุ่ม E และ <span class="math inline">\(\sigma\)</span> ออก ทั้งสองโมเดลใช้ประชากร 1,000 คน เริ่มจากคนติดเชื้อ 1 คน และ Simulate 150 วัน</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="sir-seir-model-sir.webp" class="img-fluid figure-img" alt="กราฟ SIR Model 150 วัน Susceptible ลดลงเร็วจาก 1,000 เหลือราว 156 คน Infectious ขึ้นถึงจุดสูงสุด 187.5 คนในวันที่ 17 แล้วลดลงจนเหลือไม่ถึง 3 คนในวันที่ 40 Recovered เพิ่มขึ้นถึงราว 844 คน"></p>
+<figcaption>SIR Model</figcaption>
+</figure>
+</div>
+<p>ใน SIR Model ผู้ติดเชื้อเพิ่มขึ้นเร็วและถึงจุดสูงสุดในวันที่ 17 จุดสูงสุดเกิดเมื่อ <span class="math inline">\(S/N\)</span> ลดลงเหลือ <span class="math inline">\(1/R_0\)</span> (ราว 455 คน) เพราะหลังจากนั้นคนติดเชื้อ 1 คนแพร่เชื้อได้ไม่ถึง 1 คน จำนวนผู้ติดเชื้อจึงเริ่มลดลง</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="sir-seir-model-seir.webp" class="img-fluid figure-img" alt="กราฟ SEIR Model 150 วัน Susceptible ลดลงช้ากว่า SIR Exposed ขึ้นถึงราว 120 คนก่อน Infectious ซึ่งขึ้นถึงจุดสูงสุด 67.3 คนในวันที่ 58 Recovered เพิ่มขึ้นถึงราว 844 คนเท่ากับ SIR"></p>
+<figcaption>SEIR Model</figcaption>
+</figure>
+</div>
 </section>
-<section id="pitfalls-a-validator-will-raise" class="level2">
-<h2 class="anchored" data-anchor-id="pitfalls-a-validator-will-raise">Pitfalls a validator will raise</h2>
-<div class="callout callout-style-default callout-warning callout-titled">
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Common pitfall
+<span class="screen-reader-only">Tip</span>TL;DR
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Describe the mistake and how to avoid it.</p>
+<p>ที่ R₀ = 2.2 ช่วง Latent 5.1 วันทำให้ผู้ติดเชื้อสูงสุดพร้อมกันลดจาก 187.5 เหลือ 67.3 คนและเลื่อนจุดสูงสุดจากวันที่ 17 เป็นวันที่ 58 แต่ผู้ที่เคยติดเชื้อรวมยังอยู่ที่ราว 844 คนเท่ากันทั้งสองโมเดล</p>
 </div>
 </div>
+<table class="caption-top table">
+<caption>เปรียบเทียบ SIR และ SEIR Model</caption>
+<thead>
+<tr class="header">
+<th>ผลลัพธ์</th>
+<th>SIR</th>
+<th>SEIR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ผู้ติดเชื้อสูงสุดพร้อมกัน (คน)</td>
+<td>187.5</td>
+<td>67.3</td>
+</tr>
+<tr class="even">
+<td>วันที่ถึงจุดสูงสุด</td>
+<td>17</td>
+<td>58</td>
+</tr>
+<tr class="odd">
+<td>ผู้ที่เคยติดเชื้อรวม (คน)</td>
+<td>844.0</td>
+<td>843.9</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li>Pitfall 1</li>
-<li>Pitfall 2</li>
+<li><strong>จุดสูงสุดช้าลงและต่ำลง:</strong> ช่วง Latent ทำให้คนติดเชื้อใหม่ยังไม่แพร่เชื้อทันที การระบาดจึงขยายช้ากว่าและกระจายไปในช่วงเวลาที่ยาวกว่า</li>
+<li><strong>ผู้ติดเชื้อรวมเท่ากัน:</strong> จำนวนคนที่ติดเชื้อรวมขึ้นกับ <span class="math inline">\(R_0\)</span> เป็นหลัก เมื่อ <span class="math inline">\(R_0\)</span> เท่ากัน ทั้งสองโมเดลจึงจบที่ราว 84% ของประชากร กลุ่ม E เปลี่ยนแค่จังหวะเวลา ไม่ได้เปลี่ยนขนาดของการระบาด</li>
 </ul>
-</section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>Add charts as images: <code>![Caption](chart.png)</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ทั้งสองแบบจำลองเป็นแบบที่ไม่ซับซ้อน ในความเป็นจริงมีปัจจัยอื่นอีกมากที่มีผลต่อการระบาด</p>
+<ul>
+<li><strong>มาตรการ:</strong> Lock down และ Social distancing ลด <span class="math inline">\(\beta\)</span> ระหว่างทาง โมเดลนี้ใช้ <span class="math inline">\(\beta\)</span> คงที่</li>
+<li><strong>ประชากรปิด:</strong> ไม่มีการเกิด การตาย หรือการเดินทางเข้าออก</li>
+<li><strong>ภูมิคุ้มกันถาวร:</strong> คนที่หายแล้วไม่กลับมาติดซ้ำ</li>
+</ul>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Point 1</li>
-<li>Point 2</li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/sir_seir_model.ipynb">GitHub: SIR and SEIR Models</a></li>
 </ul>
-<p><em>All data in this article is synthetic.</em></p>
 
 
 </section>
