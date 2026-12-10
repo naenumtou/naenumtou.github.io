@@ -2,6 +2,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/reference-lifetime-curve/index.html",
       "/posts/simplified-cci/index.html",
       "/posts/nelson-siegel-lifetime-pd/index.html",
       "/posts/arima-model/index.html",
@@ -17,6 +18,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/reference-lifetime-curve/index.html",
       "/posts/simplified-cci/index.html",
       "/posts/nelson-siegel-lifetime-pd/index.html",
       "/posts/arima-model/index.html",
