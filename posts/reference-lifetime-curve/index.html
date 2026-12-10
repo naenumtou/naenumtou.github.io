@@ -542,7 +542,12 @@ f_t = \frac{\sum_{y} N_y \, PD_y(t + 1)}{\sum_{y} N_y \, PD_y(t)}, \qquad \wideh
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        completed.loc[missing, completed.columns[t]] <span class="op">=</span> completed.loc[missing].iloc[:, t <span class="op">-</span> <span class="dv">1</span>] <span class="op">*</span> factor</span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> completed</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><a href="images/pooled-curves.png" data-fig-alt="กราฟ 2 ช่องของ Segment CU และ HU แสดง Cumulative PD ที่รวม Aging แล้วของปี 2017 ยาว 24 เดือน และปี 2018 ที่ Observe ได้ 12 เดือน ต่อด้วยเส้นประจาก Chain ladder ถึงเดือนที่ 24 เส้นปี 2018 สูงกว่าปี 2017 เล็กน้อยทั้งสอง Segment">Pooled PD ตาม Observation year</a></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="pooled-curves.webp" class="img-fluid figure-img" alt="กราฟ 2 ช่องของ Segment CU และ HU แสดง Cumulative PD ที่รวม Aging แล้วของปี 2017 ยาว 24 เดือน และปี 2018 ที่ Observe ได้ 12 เดือน ต่อด้วยเส้นประจาก Chain ladder ถึงเดือนที่ 24 เส้นปี 2018 สูงกว่าปี 2017 เล็กน้อยทั้งสอง Segment"></p>
+<figcaption>Pooled PD ตาม Observation year</figcaption>
+</figure>
+</div>
 <p>ข้อมูลมีแค่ 2 ปี Development factor ของเดือนที่ 13 ถึง 24 จึงมาจากปี 2017 ปีเดียว ปี 2018 ที่ต่อแล้วจึงมี Shape เดียวกับปี 2017 แต่เริ่มจากระดับของตัวเอง</p>
 <p>เมื่อทั้ง 2 ปียาวเท่ากันแล้ว รวมเป็น Curve เดียวต่อ Segment ด้วย Weighted average ตามจำนวนลูกหนี้ของแต่ละปี</p>
 <table class="caption-top table">
