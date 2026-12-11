@@ -725,3 +725,8 @@ div.sourceCode pre code > span { white-space: pre !important; }
 .share-btn svg { width: 20px; height: 20px; }
 .post-page main.content a.share-btn:hover, .share-btn:hover { color: var(--ink) !important; background: var(--bg-subtle) !important; }
 @media (max-width: 480px) { .share-block .share-btn svg { width: 19px; height: 19px; } }
+/* Related posts: each card shares the grid's rows, so dates, titles, excerpts and tags line up across cards */
+.related-grid .post-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 8px; align-content: start; }
+.related-grid .post-card > .post-body { display: contents; }
+.related-grid .post-card > .cover { margin-bottom: 6px; }
+.related-grid .post-card .badges { align-self: start; }
