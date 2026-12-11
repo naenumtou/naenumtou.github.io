@@ -252,6 +252,7 @@
 
   /* Share buttons: plain links (no third-party scripts or tracking).
      Facebook, X, LinkedIn, LINE, Copy link; on phones also the device's own share sheet. */
+  let shareId = 0; // keeps the X icon's mask id unique when the buttons appear twice
   function shareButtons() {
     const canon = document.querySelector('link[rel="canonical"]');
     const url = canon ? canon.href : location.href.split("#")[0];
@@ -260,11 +261,15 @@
     const u = encodeURIComponent(url), t = encodeURIComponent(title);
     const svg = (d, fill) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}>${d}</svg>`;
     const icons = {
-      linkedin: svg('<path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/>', true),
+      // LinkedIn: solid round badge with "in" cut out, to match the others
+      linkedin: svg(`<defs><mask id="in-cut-${++shareId}"><rect width="24" height="24" fill="#fff"/><path transform="translate(4.8 4.8) scale(.6)" fill="#000" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></mask></defs><circle cx="12" cy="12" r="12" mask="url(#in-cut-${shareId})"/>`, true),
       facebook: svg('<path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07z"/>', true),
-      line: svg('<path d="M12 3C6.48 3 2 6.6 2 11.04c0 3.98 3.55 7.31 8.34 7.94.33.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.04.25-.2.99.86.54 1.07-.45 5.75-3.39 7.85-5.8C21.27 14.4 22 12.8 22 11.04 22 6.6 17.52 3 12 3zM8.1 13.4H6.12a.53.53 0 0 1-.53-.52V8.9a.53.53 0 0 1 1.05 0v3.45H8.1a.53.53 0 0 1 0 1.05zm2.05-.52a.53.53 0 0 1-1.05 0V8.9a.53.53 0 0 1 1.05 0v3.98zm4.78 0a.53.53 0 0 1-.95.31l-2.03-2.76v2.45a.53.53 0 0 1-1.05 0V8.9a.53.53 0 0 1 .95-.31l2.03 2.76V8.9a.53.53 0 0 1 1.05 0v3.98zm3.2-2.52a.53.53 0 0 1 0 1.05h-1.45v.94h1.45a.53.53 0 0 1 0 1.05h-1.98a.53.53 0 0 1-.52-.52V8.9c0-.29.23-.53.52-.53h1.98a.53.53 0 0 1 0 1.05h-1.45v.94h1.45z"/>', true),
-      x: svg('<path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3zm-1.08 16.17h1.7L7.4 4.73H5.58l11.09 14.44z"/>', true),
-      link: svg('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
+      // LINE: solid round badge with the speech bubble cut out, to match the others
+      line: svg(`<defs><mask id="line-cut-${++shareId}"><rect width="24" height="24" fill="#fff"/><path transform="translate(4.2 4.2) scale(.65)" fill="#000" d="M12 3C6.48 3 2 6.6 2 11.04c0 3.98 3.55 7.31 8.34 7.94.33.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.04.25-.2.99.86.54 1.07-.45 5.75-3.39 7.85-5.8C21.27 14.4 22 12.8 22 11.04 22 6.6 17.52 3 12 3zM8.1 13.4H6.12a.53.53 0 0 1-.53-.52V8.9a.53.53 0 0 1 1.05 0v3.45H8.1a.53.53 0 0 1 0 1.05zm2.05-.52a.53.53 0 0 1-1.05 0V8.9a.53.53 0 0 1 1.05 0v3.98zm4.78 0a.53.53 0 0 1-.95.31l-2.03-2.76v2.45a.53.53 0 0 1-1.05 0V8.9a.53.53 0 0 1 .95-.31l2.03 2.76V8.9a.53.53 0 0 1 1.05 0v3.98zm3.2-2.52a.53.53 0 0 1 0 1.05h-1.45v.94h1.45a.53.53 0 0 1 0 1.05h-1.98a.53.53 0 0 1-.52-.52V8.9c0-.29.23-.53.52-.53h1.98a.53.53 0 0 1 0 1.05h-1.45v.94h1.45z"/></mask></defs><circle cx="12" cy="12" r="12" mask="url(#line-cut-${shareId})"/>`, true),
+      // X: solid round badge with the X mark cut out, to match Facebook and LINE
+      x: svg(`<defs><mask id="x-cut-${++shareId}"><rect width="24" height="24" fill="#fff"/><path transform="translate(4.56 4.56) scale(.62)" fill="#000" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3zm-1.08 16.17h1.7L7.4 4.73H5.58l11.09 14.44z"/></mask></defs><circle cx="12" cy="12" r="12" mask="url(#x-cut-${shareId})"/>`, true),
+      // Copy link: solid round badge with the link mark cut out, to match the others
+      link: svg(`<defs><mask id="link-cut-${++shareId}"><rect width="24" height="24" fill="#fff"/><g transform="translate(5.4 5.4) scale(.55)" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></mask></defs><circle cx="12" cy="12" r="12" mask="url(#link-cut-${shareId})"/>`, true),
       share: svg('<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>'),
     };
     const box = document.createElement("div");
