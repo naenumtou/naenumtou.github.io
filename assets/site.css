@@ -689,3 +689,34 @@ div.sourceCode pre code > span { white-space: pre !important; }
   width: auto !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important;
 }
 .post-page main.content :is(figure, .quarto-figure) img { max-width: 100%; height: auto; }
+
+/* ---- Share buttons at the end of an article (built by site.js) ---- */
+.share-block { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  margin: 48px 0 0; padding: 16px 0; border-top: 1px solid var(--border); }
+.share-block + .related-posts { margin-top: 0; } /* its top line closes the share row */
+.share-label { font-size: 14px; font-weight: 600; color: var(--ink-secondary); }
+.share-buttons { display: flex; gap: 8px; }
+.share-btn { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  border-radius: var(--radius-full); border: 1px solid var(--border-strong); background: var(--surface);
+  color: var(--ink-secondary); box-shadow: var(--shadow-xs); cursor: pointer; text-decoration: none !important;
+  transition: background .15s, color .15s, border-color .15s; }
+.post-page main.content a.share-btn, .share-btn { color: var(--ink-secondary) !important; }
+.post-page main.content a.share-btn:hover, .share-btn:hover { color: var(--ink) !important; background: var(--bg-subtle); }
+.share-btn.is-copied { color: var(--brand) !important; border-color: var(--brand); }
+.share-copied { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  font-size: 12px; font-weight: 600; white-space: nowrap; color: #fff; background: var(--ink); border-radius: 6px;
+  padding: 2px 8px; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.share-btn.is-copied .share-copied { opacity: 1; }
+.share-block-top { margin: 24px 0 0; border-bottom: 1px solid var(--border); }
+/* Phones: one row — the label shortens to "Share" and the buttons get a little smaller */
+@media (max-width: 480px) {
+  .share-block { flex-wrap: nowrap; gap: 12px; }
+  .share-block .share-label-rest { display: none; }
+  .share-block .share-buttons { gap: 6px; }
+  .share-block .share-btn { width: 36px; height: 36px; }
+  .share-block .share-btn svg { width: 16px; height: 16px; }
+}
+@media (max-width: 360px) {
+  .share-block .share-buttons { gap: 4px; }
+  .share-block .share-btn { width: 32px; height: 32px; }
+}
