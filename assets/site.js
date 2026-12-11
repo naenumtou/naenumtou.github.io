@@ -276,10 +276,11 @@
       ["LINE", icons.line, `https://social-plugins.line.me/lineit/share?url=${u}`],
     ];
     box.innerHTML = "" +
-      (navigator.share && matchMedia("(pointer: coarse)").matches
-        ? `<button type="button" class="share-btn share-native" aria-label="Share">${icons.share}</button>` : "") +
       links.map(([name, icon, href]) => `<a class="share-btn" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="Share on ${name}" title="Share on ${name}">${icon}</a>`).join("") +
-      `<button type="button" class="share-btn share-copy" aria-label="Copy link" title="Copy link">${icons.link}<span class="share-copied" role="status"></span></button>`;
+      `<button type="button" class="share-btn share-copy" aria-label="Copy link" title="Copy link">${icons.link}<span class="share-copied" role="status"></span></button>` +
+      // phones: the device's own share sheet, last in the row
+      (navigator.share && matchMedia("(pointer: coarse)").matches
+        ? `<button type="button" class="share-btn share-native" aria-label="Share" title="Share">${icons.share}</button>` : "");
     const native = box.querySelector(".share-native");
     if (native) native.addEventListener("click", () => navigator.share({ title, url }).catch(() => {}));
     const copy = box.querySelector(".share-copy");
