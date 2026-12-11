@@ -10,7 +10,508 @@
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Thu, 10 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Fri, 11 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>การทดสอบ Autocorrelation ใน Linear regression model ด้วย Python</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/autocorrelation-test/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ทดสอบ Autocorrelation ของ Residual ด้วย ACF และ PACF แล้วใช้ Breusch-Godfrey เป็น Test หลัก โดยมี Durbin-Watson และ Ljung-Box ประกอบ</p>
+</div>
+</div>
+<p>ขอทบทวน Linear regression model ที่มีสมมติฐานที่ต้องผ่าน 5 ข้อ</p>
+<ol type="1">
+<li><strong>Linear relationship:</strong> ความสัมพันธ์ระหว่าง X และ Y เป็นเส้นตรง</li>
+<li><strong>No or little multicollinearity:</strong> ตัวแปร X ไม่สัมพันธ์กันเองมากเกินไป (ยังไม่ได้เขียนถึง)</li>
+<li><strong><a href="https://naenumtou.github.io/posts/normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
+<li><strong><a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
+<li><strong>No autocorrelation:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า (Blog ตอนนี้)</li>
+</ol>
+<p>Blog ตอนนี้เป็นเรื่องของข้อ 5 ซึ่งอาจเป็นข้อที่ผ่านยากที่สุด โดยเฉพาะโมเดลที่ใช้ข้อมูล Time series</p>
+</section>
+<section id="autocorrelation" class="level2">
+<h2 class="anchored" data-anchor-id="autocorrelation">Autocorrelation</h2>
+<p>Autocorrelation หรือ Serial correlation คือความสัมพันธ์ของ Series กับตัวเองในช่วงเวลาก่อนหน้า (Lag) ใน Linear regression คือ Residual ของเดือนนี้สัมพันธ์กับ Residual ของเดือนก่อน ๆ</p>
+<p>ผลของ Autocorrelation ต่อโมเดล</p>
+<ul>
+<li><strong>Coefficient:</strong> ยังไม่ Bias แต่ไม่ใช่ตัวที่ดีที่สุด (โมเดลไม่เป็น BLUE: Best Linear Unbiased Estimator)</li>
+<li><strong>Standard error และ p-value:</strong> เชื่อไม่ได้ ถ้าเป็น Positive autocorrelation Standard error มักต่ำกว่าจริง ตัวแปรจึงดูมีนัยสำคัญง่ายเกินไป</li>
+</ul>
+</section>
+<section id="model" class="level2">
+<h2 class="anchored" data-anchor-id="model">Model</h2>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Forward-looking model
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง <a href="https://naenumtou.github.io/posts/normality-test/">Normality</a> และ Blog เรื่อง <a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a> ได้ (Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code>)</p>
+</div>
+</div>
+<p>การทดสอบ Autocorrelation แบ่งได้เป็น 2 วิธีเหมือน <a href="https://naenumtou.github.io/posts/normality-test/">Normality test</a> และ <a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a></p>
+<ul>
+<li><strong>Graphical method:</strong> ใช้กราฟดูความสัมพันธ์ของ Residual กับตัวเองในช่วงเวลาก่อนหน้า ทำได้ง่ายและเห็นรูปแบบของ Autocorrelation แต่ขึ้นกับสายตาของแต่ละคน จึงเหมาะกับการดูข้อมูลเบื้องต้น ได้แก่ <strong>Lagged scatter plot</strong> และ <strong>ACF/PACF plot</strong></li>
+<li><strong>Statistical method:</strong> ใช้ Hypothesis testing ที่ให้ข้อสรุปชัดเจน ได้แก่ <strong>Durbin-Watson, Ljung-Box</strong> และ <strong>Breusch-Godfrey</strong></li>
+</ul>
+</section>
+<section id="graphical-method" class="level2">
+<h2 class="anchored" data-anchor-id="graphical-method">Graphical method</h2>
+<section id="lagged-scatter-plot" class="level3">
+<h3 class="anchored" data-anchor-id="lagged-scatter-plot">Lagged scatter plot</h3>
+<p>วิธีที่ง่ายที่สุดคือ Plot Residual เทียบกับ Residual ของตัวเองที่ Lag ต่าง ๆ</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Lagged scatter plot</span></span>
+<span id="cb1-2">fig, axes <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> plt.subplots(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>, figsize <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">9</span>), sharex <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>, sharey <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span>
+<span id="cb1-3"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> lag, ax <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">zip</span>(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">7</span>), axes.ravel()):</span>
+<span id="cb1-4">    correlation <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> residual.corr(residual.shift(lag))</span>
+<span id="cb1-5">    ax.scatter(residual.shift(lag), residual)</span>
+<span id="cb1-6">    ax.set_title(<span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"Lag </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>lag<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">: correlation </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>correlation<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.3f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/autocorrelation-test/autocorrelation-test-lag-scatter.png" class="img-fluid figure-img" alt="Scatter plot 6 ช่องของ Residual เทียบกับ Residual ที่ Lag 1 ถึง 6 ที่ Lag 1 จุดเรียงเป็นแนวทแยงขึ้นชัดเจน Correlation 0.819 แล้วแนวค่อย ๆ จางลงจน Lag 6 จุดกระจายทั่ว Correlation 0.164"></p>
+<figcaption>Residual เทียบกับ Residual ของตัวเองที่ Lag 1 ถึง 6</figcaption>
+</figure>
+</div>
+<p>โดยมีวิธีอ่านกราฟ ดังนี้</p>
+<ul>
+<li><strong>จุดเรียงเป็นแนวทแยงขึ้น:</strong> Residual เดือนนี้สูงเมื่อเดือนก่อนสูง คือ Positive autocorrelation</li>
+<li><strong>จุดเรียงเป็นแนวทแยงลง:</strong> Negative autocorrelation</li>
+<li><strong>จุดกระจายทั่วไม่มีแนว:</strong> ไม่มี Autocorrelation ที่ Lag นั้น</li>
+</ul>
+<p>Lag 1 มีแนวทแยงขึ้นชัดเจน (Correlation 0.819) แล้วค่อย ๆ จางลงเมื่อ Lag เพิ่มขึ้น ข้อจำกัดของวิธีนี้คือดูได้ทีละไม่กี่ Lag และตัดสินด้วยสายตา</p>
+</section>
+<section id="acf-autocorrelation-function-และ-pacf-partial-autocorrelation-function" class="level3">
+<h3 class="anchored" data-anchor-id="acf-autocorrelation-function-และ-pacf-partial-autocorrelation-function">ACF: Autocorrelation Function และ PACF: Partial Autocorrelation Function</h3>
+<p>ACF และ PACF แสดงทุก Lag ในรูปเดียวพร้อมขอบเขต 95% Confidence</p>
+<ul>
+<li><strong>ACF (Autocorrelation function):</strong> Correlation ระหว่าง Residual กับ Lag k</li>
+<li><strong>PACF (Partial autocorrelation function):</strong> Correlation ระหว่าง Residual กับ Lag k หลังตัดผลของ Lag 1 ถึง k − 1 ออกแล้ว จึงเห็นว่า Lag ไหนมีผลโดยตรง</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ACF and PACF plots</span></span>
+<span id="cb2-2">fig, axes <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> plt.subplots(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, figsize <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>), sharex <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span>
+<span id="cb2-3">plot_acf(residual, lags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PLOT_LAGS, ax <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>], title <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Residual ACF"</span>)</span>
+<span id="cb2-4">plot_pacf(residual, lags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PLOT_LAGS, ax <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>], method <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ywm"</span>, title <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Residual PACF"</span>)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/autocorrelation-test/autocorrelation-test-acf-pacf.png" class="img-fluid figure-img" alt="กราฟ ACF และ PACF ของ Residual ถึง Lag 24 ACF ที่ Lag 1 และ 2 เท่ากับ 0.723 และ 0.537 อยู่นอกขอบเขต แล้วค่อย ๆ ลดลง ส่วน PACF มีเพียง Lag 1 ที่ 0.723 อยู่นอกขอบเขต Lag อื่นอยู่ในขอบเขตทั้งหมด"></p>
+<figcaption>ACF และ PACF ของ Residual ถึง Lag 24</figcaption>
+</figure>
+</div>
+<p>โดยมีวิธีอ่านกราฟ ดังนี้</p>
+<ul>
+<li><strong>แท่งที่ออกนอกแถบสีเทา:</strong> Correlation ที่ Lag นั้นมีนัยสำคัญ</li>
+<li><strong>แถบของ ACF กว้างขึ้นเรื่อย ๆ:</strong> เพราะคิดผลของ Lag ก่อนหน้ารวมไว้ด้วย (Bartlett’s formula) ส่วนแถบของ PACF คงที่ที่ ±0.255 (1.96/√59)</li>
+<li><strong>ACF:</strong> Lag 1 (0.723) และ Lag 2 (0.537) อยู่นอกแถบ แล้วค่อย ๆ ลดลง</li>
+<li><strong>PACF:</strong> มีแค่ Lag 1 (0.723) ที่อยู่นอกแถบ แล้วตัดลงเกือบเป็นศูนย์</li>
+</ul>
+<p>ACF ที่ค่อย ๆ ลดลงคู่กับ PACF ที่ตัดหลัง Lag 1 คือรูปแบบของ AR(1) แปลว่า Residual เดือนนี้ขึ้นกับเดือนก่อนหน้าโดยตรง ส่วน Lag 2 ที่ ACF สูงเป็นผลต่อเนื่องจาก Lag 1</p>
+<p>Correlation ใน Scatter plot (0.819) สูงกว่า ACF (0.723) เพราะ ACF ใช้ค่าเฉลี่ยและความแปรปรวนของทั้ง Series ในการคำนวณ ไม่ได้คำนวณแยกทีละคู่</p>
+</section>
+</section>
+<section id="statistical-method" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-method">Statistical method</h2>
+<p>ปัญหาเดิมของการตัดสินด้วยกราฟ คือ Human bias จึงแนะนำให้ใช้ Statistic test เป็นการตัดสินเรื่องของผลลัพธ์จะดีกว่า</p>
+<section id="durbin-watson-test" class="level3">
+<h3 class="anchored" data-anchor-id="durbin-watson-test">Durbin-Watson test</h3>
+<p>Durbin-Watson เป็น Statistical test ที่ใช้กันมากที่สุด คำนวณจากผลต่างของ Residual ที่อยู่ติดกัน</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ADW%20=%20%5Cfrac%7B%5Csum_%7Bt=2%7D%5E%7Bn%7D%20(e_t%20-%20e_%7Bt-1%7D)%5E2%7D%7B%5Csum_%7Bt=1%7D%5E%7Bn%7D%20e_t%5E2%7D%0A"></p>
+<p>DW มีค่าระหว่าง 0 ถึง 4 และมีค่าประมาณ <img src="https://latex.codecogs.com/png.latex?2(1%20-%20%5Chat%7B%5Crho%7D_1)"> โดย <img src="https://latex.codecogs.com/png.latex?%5Chat%7B%5Crho%7D_1"> คือ Autocorrelation ที่ Lag 1</p>
+<table class="caption-top table">
+<caption>การอ่านค่า Durbin-Watson</caption>
+<thead>
+<tr class="header">
+<th>DW Statistic</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ใกล้ 0</td>
+<td>Positive autocorrelation</td>
+</tr>
+<tr class="even">
+<td>ใกล้ 2</td>
+<td>ไม่มี Autocorrelation</td>
+</tr>
+<tr class="odd">
+<td>ใกล้ 4</td>
+<td>Negative autocorrelation</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ค่าที่ได้จริงแทบไม่มีทางเท่ากับ 2 พอดี จึงใช้เป็นช่วง ในที่นี้ใช้ 1.5 ถึง 2.5 หรือ 1-3 หากต้องการ Relax assumption ว่าไม่มี Autocorrelation</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Durbin-Watson test</span></span>
+<span id="cb3-2">dw <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> durbin_watson(residual)</span>
+<span id="cb3-3">lower, upper <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.5</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span></span>
+<span id="cb3-4"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(<span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"DW statistic : </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>dw<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.4f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>)</span></code></pre></div></div>
+<p>DW เท่ากับ 0.3237 ต่ำกว่า 1.5 มาก สรุปว่ามี Positive autocorrelation</p>
+<p>ข้อจำกัดของ Durbin-Watson</p>
+<ul>
+<li><strong>ทดสอบได้แค่ Lag 1:</strong> ถ้า Autocorrelation อยู่ที่ Lag อื่น เช่น Lag 12 ของข้อมูลรายเดือน DW จะมองไม่เห็น</li>
+<li><strong>ไม่ให้ p-value:</strong> ต้องเทียบกับเกณฑ์หรือตาราง Critical value</li>
+<li><strong>ใช้ไม่ได้เมื่อโมเดลมี Lagged dependent variable:</strong> DW จะเอนเข้าหา 2</li>
+</ul>
+</section>
+<section id="ljung-box-test" class="level3">
+<h3 class="anchored" data-anchor-id="ljung-box-test">Ljung-Box test</h3>
+<p>Ljung-Box แก้ข้อจำกัดแรกของ DW เพราะทดสอบ Autocorrelation ได้หลาย Lag พร้อมกัน และให้ p-value</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AQ%20=%20n(n%20+%202)%20%5Csum_%7Bk=1%7D%5E%7Bh%7D%20%5Cfrac%7B%5Chat%7B%5Crho%7D_k%5E2%7D%7Bn%20-%20k%7D%20%5Csim%20%5Cchi%5E2_h%0A"></p>
+<ul>
+<li><strong>H0:</strong> ไม่มี Autocorrelation ถึง Lag <img src="https://latex.codecogs.com/png.latex?h"></li>
+<li><strong>H1:</strong> มี Autocorrelation อย่างน้อย 1 Lag ถึง Lag <img src="https://latex.codecogs.com/png.latex?h"></li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-value ≤ 0.05: Reject H0 สรุปว่ามี Autocorrelation ถ้า p-value &gt; 5% (α) คือ เข้าเงื่อนไข No autocorrelation</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Ljung-Box test</span></span>
+<span id="cb4-2">ljung_box <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> acorr_ljungbox(residual, lags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [TEST_LAG])</span>
+<span id="cb4-3">lb_pvalue <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ljung_box.loc[TEST_LAG, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lb_pvalue"</span>]</span></code></pre></div></div>
+<p>ทดสอบที่ Lag 12 ได้ Q = 79.19 และ p-value 5.9e-12 จึง Reject H0 สรุปว่ามี Autocorrelation</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Ljung-Box p-value
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>acorr_ljungbox()</code> ใน statsmodels เวอร์ชันปัจจุบันคืนค่าเป็น DataFrame ที่มีคอลัมน์ <code>lb_stat</code> และ <code>lb_pvalue</code> ให้เลือก p-value จากคอลัมน์ <code>lb_pvalue</code> ตาม Lag ที่ทดสอบ</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Ljung-Box limitation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Ljung-Box คือออกแบบมาสำหรับ Series ดิบหรือ Residual ของ ARIMA เมื่อใช้กับ Residual ของ Linear regression การกระจายของ Q ไม่ได้คิดผลของตัวแปร X ที่ใช้ประมาณ Residual p-value จึงเป็นแค่ค่าประมาณ</p>
+</div>
+</div>
+</section>
+<section id="breusch-godfrey-test" class="level3">
+<h3 class="anchored" data-anchor-id="breusch-godfrey-test">Breusch-Godfrey test</h3>
+<p>Breusch-Godfrey แก้ข้อจำกัดของทั้ง Durbin-Watson และ Ljung-Box</p>
+<ul>
+<li><strong>สร้างมาเพื่อ Residual ของ Regression:</strong> รวมตัวแปร X ไว้ในการทดสอบด้วย</li>
+<li><strong>ทดสอบได้หลาย Lag:</strong> และให้ p-value</li>
+<li><strong>ใช้ได้เมื่อโมเดลมี Lagged dependent variable</strong></li>
+</ul>
+<p>หลักการคือ Regress residual กับตัวแปร X เดิมและ Residual ของตัวเองที่ Lag 1 ถึง <img src="https://latex.codecogs.com/png.latex?p"> (Auxiliary regression) ถ้า Lag ของ Residual อธิบาย Residual ได้ แปลว่ามี Autocorrelation</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ae_t%20=%20%5Calpha%20+%20%5Cbeta%20X_t%20+%20%5Crho_1%20e_%7Bt-1%7D%20+%20%5Cdots%20+%20%5Crho_p%20e_%7Bt-p%7D%20+%20u_t%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ALM%20=%20n%20R%5E2%20%5Csim%20%5Cchi%5E2_p%0A"></p>
+<p>โดย <img src="https://latex.codecogs.com/png.latex?R%5E2"> มาจาก Auxiliary regression</p>
+<ul>
+<li><strong>H0:</strong> <img src="https://latex.codecogs.com/png.latex?%5Crho_1%20=%20%5Cdots%20=%20%5Crho_p%20=%200"> (ไม่มี Autocorrelation ถึง Lag <img src="https://latex.codecogs.com/png.latex?p">)</li>
+<li><strong>H1:</strong> มี <img src="https://latex.codecogs.com/png.latex?%5Crho_k%20%5Cneq%200"> อย่างน้อย 1 ตัว</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-value ≤ 0.05: Reject H0 สรุปว่ามี Autocorrelation ถ้า p-value &gt; 5% (α) คือ เข้าเงื่อนไข No autocorrelation</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Breusch-Godfrey test</span></span>
+<span id="cb5-2">bg_results <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {}</span>
+<span id="cb5-3"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> lag <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, TEST_LAG]:</span>
+<span id="cb5-4">    bg <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> acorr_breusch_godfrey(result, nlags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> lag, result_object <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span>
+<span id="cb5-5">    bg_results[lag] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lm_stat"</span>: bg.lm, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"p_value"</span>: bg.lmpval}</span></code></pre></div></div>
+<p>ทดสอบที่ Lag 1 เพื่อเทียบกับ Durbin-Watson และที่ Lag 12 ซึ่งเป็น Lag หลัก ทั้งสอง Lag Reject H0</p>
+</section>
+</section>
+<section id="จำนวน-lag-ทใชทดสอบ" class="level2">
+<h2 class="anchored" data-anchor-id="จำนวน-lag-ทใชทดสอบ">จำนวน Lag ที่ใช้ทดสอบ</h2>
+<p>ทั้ง Ljung-Box และ Breusch-Godfrey ต้องเลือก Lag ก่อนทดสอบ แล้วแปลผลที่ Lag นั้น ไม่ควรทดสอบทุก Lag แล้วเลือกเฉพาะ Lag ที่ผ่าน</p>
+<ul>
+<li><strong>Lag สูงเกินไป:</strong> เช่น Lag 58 จากข้อมูล 59 เดือน ที่ Lag สูงมีคู่ข้อมูลน้อย ผลไม่น่าเชื่อถือ และ Test มี Power ต่ำ</li>
+<li><strong>ข้อมูลรายเดือน:</strong> ใช้ Lag 12 ให้ครอบคลุม 1 ปี ซึ่งตรงกับกฎ min(2m, n/5) ของข้อมูลที่มี Seasonal (m = 12) ได้ min(24, 11.8) ≈ 12</li>
+</ul>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>แม้ว่า Graphical method ช่วยให้เห็นภาพเบื้องต้น แต่การสรุปผลต้องใช้ Statistical test และต้องเลือก Test ที่ Assumption ตรงกับโมเดล Residual ของ Linear regression ควรใช้ Breusch-Godfrey เป็นหลัก เพราะสร้างมาสำหรับ Regression โดยตรง ทดสอบได้หลาย Lag และใช้ได้แม้โมเดลมี Lagged dependent variable ซึ่ง Durbin-Watson ใช้ไม่ได้ ส่วน Ljung-Box ออกแบบมาสำหรับ Residual ของ ARIMA และต้องรู้ด้วยว่า Library ที่ใช้คำนวณแบบไหน</p>
+<ul>
+<li><strong>ดูกราฟก่อน:</strong> ACF และ PACF บอกได้ทั้งว่ามี Autocorrelation และมีรูปแบบอย่างไร</li>
+<li><strong>Test หลัก:</strong> Breusch-Godfrey ที่ Lag ที่เลือกไว้ล่วงหน้า (12 สำหรับข้อมูลรายเดือน)</li>
+<li><strong>Durbin-Watson และ Ljung-Box:</strong> ใช้ประกอบ โดยรู้ข้อจำกัดของแต่ละตัว</li>
+</ul>
+<table class="caption-top table">
+<caption>ผลการทดสอบ Autocorrelation</caption>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Lag</th>
+<th>Statistic</th>
+<th>p-value</th>
+<th>ผล</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Durbin-Watson</td>
+<td>1</td>
+<td>0.3237</td>
+<td>N/A</td>
+<td>มี Autocorrelation</td>
+</tr>
+<tr class="even">
+<td>Ljung-Box</td>
+<td>12</td>
+<td>79.19</td>
+<td>5.9e-12</td>
+<td>มี Autocorrelation</td>
+</tr>
+<tr class="odd">
+<td>Breusch-Godfrey</td>
+<td>1</td>
+<td>38.45</td>
+<td>5.6e-10</td>
+<td>มี Autocorrelation</td>
+</tr>
+<tr class="even">
+<td>Breusch-Godfrey</td>
+<td>12</td>
+<td>42.98</td>
+<td>2.3e-05</td>
+<td>มี Autocorrelation</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ODR ในข้อมูลนี้เป็น Bad rate แบบ 12 เดือนที่วัดทุกเดือน เดือนที่ติดกันใช้ Performance window ซ้อนกัน 11 ใน 12 เดือน Residual จึงมี Autocorrelation จากวิธีสร้างข้อมูลเองอยู่แล้ว ไม่ว่าจะเลือกตัวแปรเศรษฐกิจดีแค่ไหน การ Reject H0 กับข้อมูลแบบนี้จึงเป็นเรื่องที่คาดได้</p>
+</div>
+</div>
+<p>เมื่อพบ Autocorrelation ไม่จำเป็นต้องทิ้งโมเดล Coefficient ยังใช้ได้ แต่ต้องปรับ Standard error และ p-value ด้วย HAC Adjustment ได้ ซึ่งอธิบายเนื้อหาไว้ที่ <a href="https://naenumtou.github.io/posts/newey-west-hac/">Blog ตอนนี้</a> แล้ว</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/autoCorrTest.ipynb">GitHub: Residual autocorrelation tests</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/posts/autocorrelation-test/</guid>
+  <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/autocorrelation-test/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>แนะนำการต่อเส้น PD Curves ที่มี Observation จำกัดด้วย Reference curves</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>

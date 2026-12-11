@@ -2,6 +2,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/autocorrelation-test/index.html",
       "/posts/reference-lifetime-curve/index.html",
       "/posts/simplified-cci/index.html",
       "/posts/nelson-siegel-lifetime-pd/index.html",
@@ -18,6 +19,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/autocorrelation-test/index.html",
       "/posts/reference-lifetime-curve/index.html",
       "/posts/simplified-cci/index.html",
       "/posts/nelson-siegel-lifetime-pd/index.html",
