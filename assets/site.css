@@ -720,3 +720,9 @@ div.sourceCode pre code > span { white-space: pre !important; }
   .share-block .share-buttons { gap: 4px; }
   .share-block .share-btn { width: 32px; height: 32px; }
 }
+/* Share icons: the solid round badge is the button itself (no ring) */
+.share-btn { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+.share-btn svg { width: 40px; height: 40px; }
+.post-page main.content a.share-btn:hover, .share-btn:hover { color: var(--ink) !important; background: transparent !important; }
+@media (max-width: 480px) { .share-block .share-btn svg { width: 36px; height: 36px; } }
+@media (max-width: 360px) { .share-block .share-btn svg { width: 32px; height: 32px; } }

@@ -270,7 +270,8 @@
       x: svg(`<defs><mask id="x-cut-${++shareId}"><rect width="24" height="24" fill="#fff"/><path transform="translate(4.56 4.56) scale(.62)" fill="#000" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3zm-1.08 16.17h1.7L7.4 4.73H5.58l11.09 14.44z"/></mask></defs><circle cx="12" cy="12" r="12" mask="url(#x-cut-${shareId})"/>`, true),
       // Copy link: solid round badge with the link mark cut out, to match the others
       link: svg(`<defs><mask id="link-cut-${++shareId}"><rect width="24" height="24" fill="#fff"/><g transform="translate(5.4 5.4) scale(.55)" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></mask></defs><circle cx="12" cy="12" r="12" mask="url(#link-cut-${shareId})"/>`, true),
-      share: svg('<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>'),
+      // Native share: solid round badge with the share mark cut out, to match the others
+      share: svg(`<defs><mask id="share-cut-${++shareId}"><rect width="24" height="24" fill="#fff"/><g transform="translate(5.4 5.4) scale(.55)" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></g></mask></defs><circle cx="12" cy="12" r="12" mask="url(#share-cut-${shareId})"/>`, true),
     };
     const box = document.createElement("div");
     box.className = "share-buttons";
