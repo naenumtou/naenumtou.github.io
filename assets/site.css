@@ -743,5 +743,5 @@ div.sourceCode pre code > span { white-space: pre !important; }
 .back-to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
 .back-to-top:hover { color: var(--ink); background: var(--bg-subtle); }
 .back-to-top:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-@media (max-width: 480px) { .back-to-top { right: 16px; bottom: 16px; } }
+@media (max-width: 480px) { .back-to-top { right: 16px; bottom: calc(40px + env(safe-area-inset-bottom, 0px)); } }
 @media print { .back-to-top { display: none; } }
