@@ -10,7 +10,380 @@
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Fri, 11 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sat, 12 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>SIR และ SEIR Model แบบจำลองการแพร่ระบาดของ COVID-19</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/sir-seir-model/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>SIR แบ่งประชากรเป็น 3 กลุ่มและใช้ Rate 2 ตัว ส่วน SEIR เพิ่มกลุ่ม Exposed ทำให้การระบาดถึงจุดสูงสุดช้าลงและต่ำลง แต่จำนวนคนที่ติดเชื้อรวมเท่าเดิมเมื่อ R₀ เท่ากัน</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>COVID-19
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>COVID-19 ไม่ได้กลับมาระบาดอีกรอบ</p>
+</div>
+</div>
+<p>COVID-19 ไม่ได้กลับมาระบาดอีกรอบ และไม่มีการ Lock down และ Work from home อะไรทั้งนั้น แต่ว่าอยากเขียนเนื้อหาเกี่ยวกับการทำ Simulation การแพร่ระบาดด้วยแบบจำลองทางคณิตศาสตร์ที่ง่ายที่สุด 2 แบบคือ SIR และ SEIR Model</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/sir-seir-model/sir-seir-model-diagram.png" class="img-fluid figure-img" alt="แผนภาพ 2 แถว แถวบนคือ SIR มีกล่อง S, I, R เชื่อมด้วยลูกศร β และ γ แถวล่างคือ SEIR มีกล่อง S, E, I, R เชื่อมด้วยลูกศร β, σ และ γ"></p>
+<figcaption>แผนภาพการย้ายกลุ่มของประชากรใน SIR และ SEIR Model</figcaption>
+</figure>
+</div>
+</section>
+<section id="sir-model" class="level2">
+<h2 class="anchored" data-anchor-id="sir-model">SIR Model</h2>
+<p>แนวคิดการใช้คณิตศาสตร์อธิบายการระบาดเริ่มต้นจากแพทย์ด้านสาธารณสุข ใช้สมการอธิบายเสนอว่า จำนวนผู้ติดเชื้อใหม่ขึ้นกับจำนวนคนที่ยังติดเชื้อได้คูณกับจำนวนคนที่แพร่เชื้อได้ ซึ่งเป็นที่มาของพจน์ <img src="https://latex.codecogs.com/png.latex?%5Cbeta%20S%20I%20/%20N"> ที่ใช้มาจนถึงปัจจุบัน SIR Model ในปัจจุบันคือกรณีพิเศษที่อัตราทั้งสองคงที่ ซึ่งทำให้เหลือสมการเพียง 3 สมการ</p>
+<p>SIR Model แบ่งประชากรออกเป็น 3 กลุ่ม และคนย้ายกลุ่มได้ทางเดียวจาก S ไป I ไป R</p>
+<ul>
+<li><strong>Susceptible (S):</strong> คนที่ยังไม่ติดเชื้อและติดเชื้อได้</li>
+<li><strong>Infectious (I):</strong> คนที่ติดเชื้อและแพร่เชื้อได้</li>
+<li><strong>Recovered (R):</strong> คนที่หายแล้วและไม่กลับมาติดซ้ำ (มีภูมิคุ้มกัน)</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7BdS%7D%7Bdt%7D%20=%20-%5Cbeta%20%5Cfrac%7BS%20I%7D%7BN%7D,%20%5Cqquad%20%5Cfrac%7BdI%7D%7Bdt%7D%20=%20%5Cbeta%20%5Cfrac%7BS%20I%7D%7BN%7D%20-%20%5Cgamma%20I,%20%5Cqquad%20%5Cfrac%7BdR%7D%7Bdt%7D%20=%20%5Cgamma%20I%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cbeta%20%5Cfrac%7BS%20I%7D%7BN%7D">:</strong> จำนวนคนติดเชื้อใหม่ต่อวัน คนติดเชื้อ <img src="https://latex.codecogs.com/png.latex?I"> คนสัมผัสคนอื่นแล้วแพร่เชื้อสำเร็จ <img src="https://latex.codecogs.com/png.latex?%5Cbeta"> ครั้งต่อวัน แต่มีแค่สัดส่วน <img src="https://latex.codecogs.com/png.latex?S%20/%20N"> ของคนที่สัมผัสที่ยังติดเชื้อได้ การหารด้วย <img src="https://latex.codecogs.com/png.latex?N"> จึงเป็นการแปลง <img src="https://latex.codecogs.com/png.latex?S"> เป็นสัดส่วน ผลที่ได้ยังเป็นจำนวนคน</li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cgamma%20I">:</strong> จำนวนคนที่หายต่อวัน</li>
+<li><strong>ผลรวม:</strong> <img src="https://latex.codecogs.com/png.latex?S%20+%20I%20+%20R%20=%20N"> ตลอดเวลา เพราะคนแค่ย้ายกลุ่ม</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%5Cbeta"> และ <img src="https://latex.codecogs.com/png.latex?%5Cgamma"> เป็น Rate ต่อวัน ไม่ใช่จำนวนวัน แต่ละ Rate คือ 1 หารด้วยระยะเวลาเฉลี่ยที่เกี่ยวข้อง</p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cgamma"> (Recovery rate):</strong> 1 หารด้วยระยะเวลาที่แพร่เชื้อได้ ถ้าแพร่เชื้อได้เฉลี่ย 2.9 วัน <img src="https://latex.codecogs.com/png.latex?%5Cgamma%20=%201/2.9%20=%200.345"> ต่อวัน แปลว่าแต่ละวันคนติดเชื้อราว 34.5% หายและย้ายไปกลุ่ม R</li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cbeta"> (Transmission rate):</strong> จำนวนครั้งที่คนติดเชื้อ 1 คนแพร่เชื้อสำเร็จต่อวัน (ถ้าทุกคนรอบตัวยังติดเชื้อได้) ถ้าเฉลี่ยแพร่เชื้อได้ 1 คนทุก 1.3 วัน <img src="https://latex.codecogs.com/png.latex?%5Cbeta%20=%201/1.3%20%5Capprox%200.76"> ต่อวัน</li>
+</ul>
+<p>ค่าที่บอกความรุนแรงของการระบาดคือ Basic reproduction number (<img src="https://latex.codecogs.com/png.latex?R_0">) จำนวนคนที่คนติดเชื้อ 1 คนแพร่เชื้อต่อตลอดช่วงที่แพร่เชื้อได้ ในประชากรที่ยังไม่มีใครมีภูมิคุ้มกัน</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AR_0%20=%20%5Cfrac%7B%5Cbeta%7D%7B%5Cgamma%7D%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?R_0"> มากกว่า 1 การระบาดขยายตัว น้อยกว่า 1 การระบาดหยุดเอง ในทางปฏิบัตินิยมกำหนด <img src="https://latex.codecogs.com/png.latex?R_0"> และระยะเวลาก่อน แล้วคำนวณ <img src="https://latex.codecogs.com/png.latex?%5Cbeta%20=%20R_0%20%5Cgamma"></p>
+<table class="caption-top table">
+<caption>Parameter ของ SIR Model</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 26%">
+<col style="width: 54%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>ค่าที่ใช้</th>
+<th>ที่มา</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><img src="https://latex.codecogs.com/png.latex?R_0"></td>
+<td>2.2</td>
+<td>ค่าประมาณช่วงต้นของการระบาดที่ Wuhan (Li et al., 2020)</td>
+</tr>
+<tr class="even">
+<td>ระยะเวลาที่แพร่เชื้อได้</td>
+<td>2.9 วัน (<img src="https://latex.codecogs.com/png.latex?%5Cgamma%20=%200.345">)</td>
+<td>ค่าที่ใช้ในแบบจำลองช่วงต้นของการระบาด (Kucharski et al., 2020)</td>
+</tr>
+<tr class="odd">
+<td><img src="https://latex.codecogs.com/png.latex?%5Cbeta"></td>
+<td><img src="https://latex.codecogs.com/png.latex?2.2%20%5Ctimes%200.345%20=%200.759"></td>
+<td>คำนวณจาก <img src="https://latex.codecogs.com/png.latex?R_0"> และ <img src="https://latex.codecogs.com/png.latex?%5Cgamma"></td>
+</tr>
+</tbody>
+</table>
+<p>ค่าเหล่านี้เป็นค่าประมาณจากช่วงต้นของการระบาด ใช้เพื่อดูพฤติกรรมของโมเดล ไม่ได้ใช้คาดการณ์สถานการณ์จริง</p>
+</section>
+<section id="seir-model" class="level2">
+<h2 class="anchored" data-anchor-id="seir-model">SEIR Model</h2>
+<p>COVID-19 มีช่วงที่ติดเชื้อแล้วแต่ยังแพร่เชื้อไม่ได้ SIR Model ที่ย้ายคนจาก S ไป I ทันทีจึงทำให้การระบาดเร็วเกินจริง SEIR Model เพิ่มกลุ่ม Exposed เข้ามาคั่นระหว่าง S และ I</p>
+<ul>
+<li><strong>Exposed (E):</strong> คนที่ติดเชื้อแล้วแต่ยังแพร่เชื้อไม่ได้ ช่วงนี้เรียกว่า Latent period เมื่อเริ่มแพร่เชื้อได้จะย้ายไปกลุ่ม I</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7BdS%7D%7Bdt%7D%20=%20-%5Cbeta%20%5Cfrac%7BS%20I%7D%7BN%7D,%20%5Cqquad%20%5Cfrac%7BdE%7D%7Bdt%7D%20=%20%5Cbeta%20%5Cfrac%7BS%20I%7D%7BN%7D%20-%20%5Csigma%20E,%20%5Cqquad%20%5Cfrac%7BdI%7D%7Bdt%7D%20=%20%5Csigma%20E%20-%20%5Cgamma%20I,%20%5Cqquad%20%5Cfrac%7BdR%7D%7Bdt%7D%20=%20%5Cgamma%20I%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Csigma">:</strong> Rate ต่อวันที่คนในกลุ่ม E เริ่มแพร่เชื้อได้ เท่ากับ 1 หารด้วย Latent period</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Latent period (ติดเชื้อจนแพร่เชื้อได้) กับ Incubation period (ติดเชื้อจนมีอาการ) เป็นคนละช่วงกัน COVID-19 แพร่เชื้อได้ก่อนมีอาการ Latent period จึงสั้นกว่า Incubation period แต่ข้อมูลของ Latent period หาได้ยาก แบบจำลองช่วงต้นจึงมักสมมติให้เท่ากับ Incubation period</p>
+</div>
+</div>
+<p>Incubation period มีค่ากลาง 5.1 วัน และ 97.5% ของผู้ที่มีอาการจะมีอาการภายใน 11.5 วัน (Lauer et al., 2020) ระยะกักตัว 14 วันจึงเป็นขอบบนที่ครอบคลุมคนเกือบทั้งหมด ไม่ใช่ค่าเฉลี่ย ถ้าใช้ 14 วันเป็น Latent period โมเดลจะช้ากว่าจริงมาก โมเดลนี้ใช้ Latent period 5.1 วัน (<img src="https://latex.codecogs.com/png.latex?%5Csigma%20=%201/5.1%20=%200.196"> ต่อวัน) ส่วน <img src="https://latex.codecogs.com/png.latex?%5Cbeta"> และ <img src="https://latex.codecogs.com/png.latex?%5Cgamma"> ใช้ค่าเดียวกับ SIR</p>
+</section>
+<section id="simulation" class="level2">
+<h2 class="anchored" data-anchor-id="simulation">Simulation</h2>
+<p>สมการทั้งหมดเป็น Differential equation ที่บอกว่าแต่ละกลุ่มเปลี่ยนเท่าไรต่อวัน แก้ได้ด้วย <code>odeint</code> จาก SciPy ซึ่งรับค่า 4 อย่าง</p>
+<ol type="1">
+<li>Function ที่คืนค่า Derivative ของแต่ละกลุ่ม</li>
+<li>ค่าเริ่มต้นของแต่ละกลุ่ม</li>
+<li>ช่วงเวลาที่ต้องการ Simulate</li>
+<li>Parameter อื่นของ Function (<code>args</code>)</li>
+</ol>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> seir_model(</span>
+<span id="cb1-2">    y: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">tuple</span>,</span>
+<span id="cb1-3">    t: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>,</span>
+<span id="cb1-4">    n: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>,</span>
+<span id="cb1-5">    beta: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>,</span>
+<span id="cb1-6">    gamma: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>,</span>
+<span id="cb1-7">    sigma: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span></span>
+<span id="cb1-8">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">tuple</span>:</span>
+<span id="cb1-9"></span>
+<span id="cb1-10">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">"""</span></span>
+<span id="cb1-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Derivatives of the SEIR model.</span></span>
+<span id="cb1-12"></span>
+<span id="cb1-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Description:</span></span>
+<span id="cb1-14"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        New infections enter the exposed group first. Exposed people are infected</span></span>
+<span id="cb1-15"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        but not yet infectious, and become infectious at rate sigma. Infectious</span></span>
+<span id="cb1-16"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        people recover at rate gamma.</span></span>
+<span id="cb1-17"></span>
+<span id="cb1-18"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Args:</span></span>
+<span id="cb1-19"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        y (tuple)       : Current number of susceptible, exposed, infectious and recovered.</span></span>
+<span id="cb1-20"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        t (float)       : Time (not used, required by odeint).</span></span>
+<span id="cb1-21"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        n (int)         : Population size.</span></span>
+<span id="cb1-22"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        beta (float)    : Transmission rate per day.</span></span>
+<span id="cb1-23"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        gamma (float)   : Recovery rate per day.</span></span>
+<span id="cb1-24"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        sigma (float)   : Rate per day of becoming infectious.</span></span>
+<span id="cb1-25"></span>
+<span id="cb1-26"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Returns:</span></span>
+<span id="cb1-27"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        tuple: Derivatives (dS/dt, dE/dt, dI/dt, dR/dt).</span></span>
+<span id="cb1-28"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    """</span></span>
+<span id="cb1-29"></span>
+<span id="cb1-30">    s, e, i, r <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> y</span>
+<span id="cb1-31">    new_infections <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> beta <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> s <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> i <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> n</span>
+<span id="cb1-32">    new_infectious <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sigma <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> e</span>
+<span id="cb1-33">    recoveries <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> gamma <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> i</span>
+<span id="cb1-34"></span>
+<span id="cb1-35">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>new_infections, new_infections <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> new_infectious, new_infectious <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> recoveries, recoveries</span></code></pre></div></div>
+</details>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Simulate SEIR (start with 1 exposed person)</span></span>
+<span id="cb2-2">seir <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> odeint(seir_model, (N <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>), t, args <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (N, beta, gamma, sigma))</span>
+<span id="cb2-3">seir <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(seir, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"susceptible"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"exposed"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"infectious"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"recovered"</span>]).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">round</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span></code></pre></div></div>
+<p>SIR Model เขียนแบบเดียวกัน ตัดกลุ่ม E และ <img src="https://latex.codecogs.com/png.latex?%5Csigma"> ออก ทั้งสองโมเดลใช้ประชากร 1,000 คน เริ่มจากคนติดเชื้อ 1 คน และ Simulate 150 วัน</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/sir-seir-model/sir-seir-model-sir.png" class="img-fluid figure-img" alt="กราฟ SIR Model 150 วัน Susceptible ลดลงเร็วจาก 1,000 เหลือราว 156 คน Infectious ขึ้นถึงจุดสูงสุด 187.5 คนในวันที่ 17 แล้วลดลงจนเหลือไม่ถึง 3 คนในวันที่ 40 Recovered เพิ่มขึ้นถึงราว 844 คน"></p>
+<figcaption>SIR Model</figcaption>
+</figure>
+</div>
+<p>ใน SIR Model ผู้ติดเชื้อเพิ่มขึ้นเร็วและถึงจุดสูงสุดในวันที่ 17 จุดสูงสุดเกิดเมื่อ <img src="https://latex.codecogs.com/png.latex?S/N"> ลดลงเหลือ <img src="https://latex.codecogs.com/png.latex?1/R_0"> (ราว 455 คน) เพราะหลังจากนั้นคนติดเชื้อ 1 คนแพร่เชื้อได้ไม่ถึง 1 คน จำนวนผู้ติดเชื้อจึงเริ่มลดลง</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/sir-seir-model/sir-seir-model-seir.png" class="img-fluid figure-img" alt="กราฟ SEIR Model 150 วัน Susceptible ลดลงช้ากว่า SIR Exposed ขึ้นถึงราว 120 คนก่อน Infectious ซึ่งขึ้นถึงจุดสูงสุด 67.3 คนในวันที่ 58 Recovered เพิ่มขึ้นถึงราว 844 คนเท่ากับ SIR"></p>
+<figcaption>SEIR Model</figcaption>
+</figure>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ที่ R₀ = 2.2 ช่วง Latent 5.1 วันทำให้ผู้ติดเชื้อสูงสุดพร้อมกันลดจาก 187.5 เหลือ 67.3 คนและเลื่อนจุดสูงสุดจากวันที่ 17 เป็นวันที่ 58 แต่ผู้ที่เคยติดเชื้อรวมยังอยู่ที่ราว 844 คนเท่ากันทั้งสองโมเดล</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>เปรียบเทียบ SIR และ SEIR Model</caption>
+<thead>
+<tr class="header">
+<th>ผลลัพธ์</th>
+<th>SIR</th>
+<th>SEIR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ผู้ติดเชื้อสูงสุดพร้อมกัน (คน)</td>
+<td>187.5</td>
+<td>67.3</td>
+</tr>
+<tr class="even">
+<td>วันที่ถึงจุดสูงสุด</td>
+<td>17</td>
+<td>58</td>
+</tr>
+<tr class="odd">
+<td>ผู้ที่เคยติดเชื้อรวม (คน)</td>
+<td>844.0</td>
+<td>843.9</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>จุดสูงสุดช้าลงและต่ำลง:</strong> ช่วง Latent ทำให้คนติดเชื้อใหม่ยังไม่แพร่เชื้อทันที การระบาดจึงขยายช้ากว่าและกระจายไปในช่วงเวลาที่ยาวกว่า</li>
+<li><strong>ผู้ติดเชื้อรวมเท่ากัน:</strong> จำนวนคนที่ติดเชื้อรวมขึ้นกับ <img src="https://latex.codecogs.com/png.latex?R_0"> เป็นหลัก เมื่อ <img src="https://latex.codecogs.com/png.latex?R_0"> เท่ากัน ทั้งสองโมเดลจึงจบที่ราว 84% ของประชากร กลุ่ม E เปลี่ยนแค่จังหวะเวลา ไม่ได้เปลี่ยนขนาดของการระบาด</li>
+</ul>
+<p>ทั้งสองแบบจำลองเป็นแบบที่ไม่ซับซ้อน ในความเป็นจริงมีปัจจัยอื่นอีกมากที่มีผลต่อการระบาด</p>
+<ul>
+<li><strong>มาตรการ:</strong> Lock down และ Social distancing ลด <img src="https://latex.codecogs.com/png.latex?%5Cbeta"> ระหว่างทาง โมเดลนี้ใช้ <img src="https://latex.codecogs.com/png.latex?%5Cbeta"> คงที่</li>
+<li><strong>ประชากรปิด:</strong> ไม่มีการเกิด การตาย หรือการเดินทางเข้าออก</li>
+<li><strong>ภูมิคุ้มกันถาวร:</strong> คนที่หายแล้วไม่กลับมาติดซ้ำ</li>
+</ul>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/sir_seir_model.ipynb">GitHub: SIR and SEIR Models</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Data Analytics</category>
+  <guid>https://naenumtou.github.io/posts/sir-seir-model/</guid>
+  <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/sir-seir-model/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
+</item>
 <item>
   <title>การทดสอบ Autocorrelation ใน Linear regression model ด้วย Python</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>

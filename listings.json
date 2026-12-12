@@ -2,6 +2,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/sir-seir-model/index.html",
       "/posts/autocorrelation-test/index.html",
       "/posts/reference-lifetime-curve/index.html",
       "/posts/simplified-cci/index.html",
@@ -19,6 +20,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/sir-seir-model/index.html",
       "/posts/autocorrelation-test/index.html",
       "/posts/reference-lifetime-curve/index.html",
       "/posts/simplified-cci/index.html",
