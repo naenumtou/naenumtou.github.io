@@ -474,6 +474,25 @@
   let bfStarted = false;
   const startBlurFade = () => { if (!bfStarted) { bfStarted = true; initBlurFade(); } };
 
+  // Back to top: round button bottom-right, shown once the reader has scrolled past one screen
+  function initBackToTop() {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "back-to-top";
+    btn.setAttribute("aria-label", "Back to top");
+    btn.title = "Back to top";
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>';
+    btn.addEventListener("click", () => {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
+    document.body.appendChild(btn);
+    let ticking = false;
+    const update = () => { btn.classList.toggle("is-visible", window.scrollY > window.innerHeight); ticking = false; };
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     if (!("onpagereveal" in window) || !window.__vt || window.__vt.revealed) startBlurFade();
     else window.__vt.cb = startBlurFade;
@@ -485,5 +504,6 @@
     initTabs();
     initProjectPaging();
     initArticle();
+    initBackToTop();
   });
 })();
