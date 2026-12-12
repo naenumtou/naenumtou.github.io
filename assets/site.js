@@ -150,10 +150,19 @@
       }
 
       // Show cards that match the tag, up to the current limit; return the ones newly shown.
+      // Pinned cards for the chosen tag go first; "View all" keeps plain date order
+      const pinnedFor = (card) => key !== "all" && (card.dataset.pinned || "").split("|").includes(key);
+      const order = () => {
+        const list = key === "all" ? cards : cards.filter(pinnedFor).concat(cards.filter((c) => !pinnedFor(c)));
+        list.forEach((card) => { card.classList.toggle("is-pinned", pinnedFor(card)); target.appendChild(card); });
+        return list;
+      };
+      let ordered = cards;
+
       const apply = (all) => {
         let matched = 0;
         const appeared = [];
-        cards.forEach((card) => {
+        ordered.forEach((card) => {
           const tags = (card.dataset.tags || "").split("|");
           const match = key === "all" || tags.includes(key);
           const show = match && matched < limit;
@@ -173,6 +182,7 @@
         tabs.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
         key = btn.dataset.tag;
         limit = size;
+        ordered = order();
         fadeIn(apply(true), target);
       });
 
