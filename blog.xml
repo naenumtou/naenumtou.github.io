@@ -6803,7 +6803,7 @@ font-style: inherit;">=</span> normal_ad(result.resid)</span></code></pre></div>
 <item>
   <title>การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
-  <link>https://naenumtou.github.io/posts/ead-hybrid-loan/</link>
+  <link>https://naenumtou.github.io/posts/os-hybrid-loan/</link>
   <description><![CDATA[ 
 
 
@@ -6845,7 +6845,7 @@ font-style: inherit;">=</span> normal_ad(result.resid)</span></code></pre></div>
 <p>นอกจากนี้ เงินลูกหนี้จ่ายคืนจะกลับไปเติม Available limit ในเดือนถัดไป ทำให้ลูกหนี้มีวงเงินใช้จ่ายเพิ่มขึ้น โดยไม่่ต้องรอให้เต็ม Limit ความยืดหยุ่นนี้ช่วยให้ลูกค้าที่ต้องการเงินด่วนแต่ไม่ได้ต้องการวงเงินก้อนใหญ่เข้าถึงสินเชื่อได้ง่ายขึ้น แต่ก็ทำให้ความเสี่ยงด้าน Credit สูงขึ้นตามไปด้วย</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/available-limit.png" class="img-fluid figure-img" alt="กราฟแท่งซ้อนวงเงิน 100 แสดงยอดคงค้างของ Term loan และ Revolving กับ Available limit ก่อนและหลังวันที่รายงาน"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/available-limit.png" class="img-fluid figure-img" alt="กราฟแท่งซ้อนวงเงิน 100 แสดงยอดคงค้างของ Term loan และ Revolving กับ Available limit ก่อนและหลังวันที่รายงาน"></p>
 <figcaption>Available limit after reporting date</figcaption>
 </figure>
 </div>
@@ -6855,7 +6855,7 @@ font-style: inherit;">=</span> normal_ad(result.resid)</span></code></pre></div>
 <p>Loan amortization หรือการตัดจำหน่าย คือการทยอยชำระคืนเงินกู้ทั้งเงินต้นและดอกเบี้ย โดยธนาคารรับรู้ดอกเบี้ยก่อน ส่วนที่เหลือจึงนำไปหักเงินต้น ในกรณีปกติ Installment หาได้จากสูตร PMT จากยอดหนี้ อัตราดอกเบี้ย และระยะเวลาผ่อนที่เหลือ เมื่อถึงงวดสุดท้ายยอดหนี้จะลดลงเหลือ 0 พอดี</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/loan-amortization.png" class="img-fluid figure-img" alt="กราฟแท่งเงินผ่อนรายเดือนคู่กับเส้นยอดคงค้างที่ลดลงจนเป็นศูนย์ตามตาราง Amortization ของสินเชื่อ"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/loan-amortization.png" class="img-fluid figure-img" alt="กราฟแท่งเงินผ่อนรายเดือนคู่กับเส้นยอดคงค้างที่ลดลงจนเป็นศูนย์ตามตาราง Amortization ของสินเชื่อ"></p>
 <figcaption>Loan amortization</figcaption>
 </figure>
 </div>
@@ -7365,7 +7365,7 @@ font-style: inherit;">return</span> scheduleTable</span></code></pre></div></div
 <h3 class="anchored" data-anchor-id="case-1">Case 1</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/term-loan-case-1.png" class="img-fluid figure-img" alt="ตาราง Amortization ของ Term loan ใน Stage 1 ที่มีอายุคงเหลือ 13 เดือนแต่ตัดที่ 12 เดือน"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-1.png" class="img-fluid figure-img" alt="ตาราง Amortization ของ Term loan ใน Stage 1 ที่มีอายุคงเหลือ 13 เดือนแต่ตัดที่ 12 เดือน"></p>
 <figcaption>Stage 1 ที่มี Remaining term 13 เดือน จึง Amortize 12 เดือนเท่านั้น</figcaption>
 </figure>
 </div>
@@ -7374,7 +7374,7 @@ font-style: inherit;">return</span> scheduleTable</span></code></pre></div></div
 <h3 class="anchored" data-anchor-id="case-2">Case 2</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/term-loan-case-2.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 1 อายุคงเหลือ 8 เดือน ซึ่งงวดสุดท้ายสูงกว่างวดอื่น"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-2.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 1 อายุคงเหลือ 8 เดือน ซึ่งงวดสุดท้ายสูงกว่างวดอื่น"></p>
 <figcaption>Stage 1 ที่มี Remaining term 8 เดือน จึง Amortize แค่ 8 เดือน แม้อยู่ Stage 1 ก็ไม่ต้องครบ 12 เดือน เพราะอายุสัญญาสั้นกว่า เดือนที่ 8 ต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด Installment เดือนสุดท้ายจึงสูงขึ้น</figcaption>
 </figure>
 </div>
@@ -7383,7 +7383,7 @@ font-style: inherit;">return</span> scheduleTable</span></code></pre></div></div
 <h3 class="anchored" data-anchor-id="case-3">Case 3</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/term-loan-case-3.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 1 ที่ปิดบัญชีก่อนกำหนด เหลือ 4 งวด งวดสุดท้ายเท่ากับยอดคงค้างทั้งหมด"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-3.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 1 ที่ปิดบัญชีก่อนกำหนด เหลือ 4 งวด งวดสุดท้ายเท่ากับยอดคงค้างทั้งหมด"></p>
 <figcaption>Stage 1 ที่มี Remaining term 21 เดือน แต่ Account ปิดได้ก่อน จึง Amortize ตามจริง 4 เดือน และ Installment เดือนสุดท้ายเท่ากับยอดหนี้ที่เหลือ</figcaption>
 </figure>
 </div>
@@ -7392,7 +7392,7 @@ font-style: inherit;">return</span> scheduleTable</span></code></pre></div></div
 <h3 class="anchored" data-anchor-id="case-4">Case 4</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/term-loan-case-4.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 1 อายุคงเหลือพอดี 12 เดือน งวดสุดท้ายรวมเงินต้นและดอกเบี้ยที่เหลือทั้งหมด"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-4.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 1 อายุคงเหลือพอดี 12 เดือน งวดสุดท้ายรวมเงินต้นและดอกเบี้ยที่เหลือทั้งหมด"></p>
 <figcaption>Stage 1 ที่มี Remaining term 12 เดือนพอดี จึง Amortize 12 เดือน ถ้าจบสัญญาภายใน 12 เดือนไม่ได้ Installment งวดสุดท้ายต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด (คล้าย Case 2)</figcaption>
 </figure>
 </div>
@@ -7401,7 +7401,7 @@ font-style: inherit;">return</span> scheduleTable</span></code></pre></div></div
 <h3 class="anchored" data-anchor-id="case-5">Case 5</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/term-loan-case-5.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 2 อายุคงเหลือ 43 เดือน ผ่อนตลอดอายุสัญญาหรือจนปิดบัญชี"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-5.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 2 อายุคงเหลือ 43 เดือน ผ่อนตลอดอายุสัญญาหรือจนปิดบัญชี"></p>
 <figcaption>Stage 2 ที่มี Remaining term 43 เดือน จึง Amortize ไปจนถึง Lifetime แต่ถ้าปิดได้ก่อน ให้ Amortize ตามจริง</figcaption>
 </figure>
 </div>
@@ -7429,7 +7429,7 @@ font-style: inherit;">return</span> scheduleTable</span></code></pre></div></div
 <h3 class="anchored" data-anchor-id="case-1-1">Case 1</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/revolving-case-1.png" class="img-fluid figure-img" alt="Amortization ของ Revolving ใน Stage 1 อายุคงเหลือ 36 เดือนแต่ตัดที่ 12 เดือน จ่ายขั้นต่ำทุกเดือน"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/revolving-case-1.png" class="img-fluid figure-img" alt="Amortization ของ Revolving ใน Stage 1 อายุคงเหลือ 36 เดือนแต่ตัดที่ 12 เดือน จ่ายขั้นต่ำทุกเดือน"></p>
 <figcaption>Stage 1 ที่มี Remaining term 36 เดือน จึง Amortize 12 เดือนเท่านั้น</figcaption>
 </figure>
 </div>
@@ -7438,7 +7438,7 @@ font-style: inherit;">return</span> scheduleTable</span></code></pre></div></div
 <h3 class="anchored" data-anchor-id="case-2-1">Case 2</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/revolving-case-2.png" class="img-fluid figure-img" alt="Amortization ของ Revolving ใน Stage 2 อายุคงเหลือ 3 เดือน งวดสุดท้ายจ่ายยอดคงค้างที่เหลือทั้งหมด"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/revolving-case-2.png" class="img-fluid figure-img" alt="Amortization ของ Revolving ใน Stage 2 อายุคงเหลือ 3 เดือน งวดสุดท้ายจ่ายยอดคงค้างที่เหลือทั้งหมด"></p>
 <figcaption>Stage 2 ที่มี Remaining term 3 เดือน จึง Amortize ตาม Remaining term และถ้าจบสัญญาภายใน 3 เดือนไม่ได้ Installment งวดสุดท้ายต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด</figcaption>
 </figure>
 </div>
@@ -7447,7 +7447,7 @@ font-style: inherit;">return</span> scheduleTable</span></code></pre></div></div
 <h3 class="anchored" data-anchor-id="case-3-1">Case 3</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/revolving-case-3.png" class="img-fluid figure-img" alt="Amortization ของ Revolving ใน Stage 2 อายุคงเหลือ 39 เดือน จ่ายขั้นต่ำจนครบอายุแล้วปิดยอดที่เหลือในงวดสุดท้าย"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/revolving-case-3.png" class="img-fluid figure-img" alt="Amortization ของ Revolving ใน Stage 2 อายุคงเหลือ 39 เดือน จ่ายขั้นต่ำจนครบอายุแล้วปิดยอดที่เหลือในงวดสุดท้าย"></p>
 <figcaption>Stage 2 ที่มี Remaining term 39 เดือน จึง Amortize ไปจนถึง Lifetime และถ้าจบสัญญาภายใน 39 เดือนไม่ได้ Installment งวดสุดท้ายต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด</figcaption>
 </figure>
 </div>
@@ -7456,7 +7456,7 @@ font-style: inherit;">return</span> scheduleTable</span></code></pre></div></div
 <h3 class="anchored" data-anchor-id="case-4-1">Case 4</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/revolving-case-4.png" class="img-fluid figure-img" alt="Amortization ของบัญชีเดียวกับ Case 3 แต่ใช้อัตราจ่ายขั้นต่ำสูงขึ้น ทำให้ยอดที่เหลือในงวดสุดท้ายน้อยลงมาก"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/revolving-case-4.png" class="img-fluid figure-img" alt="Amortization ของบัญชีเดียวกับ Case 3 แต่ใช้อัตราจ่ายขั้นต่ำสูงขึ้น ทำให้ยอดที่เหลือในงวดสุดท้ายน้อยลงมาก"></p>
 <figcaption>Account เดียวกับ Case 3 แต่เปลี่ยน Minimum payment เป็นค่าที่มากกว่าระหว่าง 200 บาท กับ 5% ของยอดหนี้ ยอดหนี้ลดลงเร็วกว่า Case 3 แต่ยังจ่ายไม่หมดภายใน 39 เดือน งวดสุดท้ายจึงต้องจ่ายยอดที่เหลือทั้งหมด ซึ่งน้อยกว่า Case 3 มาก (15,906 บาท เทียบกับ 51,490 บาท)</figcaption>
 </figure>
 </div>
@@ -7746,7 +7746,7 @@ font-style: inherit;">True</span></span>
 <p>Limit ที่ Stage 1 มีทั้ง Term loan และ Revolving product จึง Amortize 12 เดือน ที่เดือนที่ 8 และ 12 มี Term loan ครบสัญญาและต้องจ่ายคืนยอดหนี้ทั้งหมด Installment จึงสูงขึ้นในเดือนนั้น และ Outstanding ลดลงในเดือนถัดไป ขณะที่ Available limit เพิ่มขึ้นตามเงินต้นที่จ่ายคืน</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/ead-stage-1.png" class="img-fluid figure-img" alt="EAD รายเดือนของ Limit ใน Stage 1 ตลอด 12 เดือน แยกเป็นยอดคงค้างและส่วนที่มาจาก CCF × Available limit"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/ead-stage-1.png" class="img-fluid figure-img" alt="EAD รายเดือนของ Limit ใน Stage 1 ตลอด 12 เดือน แยกเป็นยอดคงค้างและส่วนที่มาจาก CCF × Available limit"></p>
 <figcaption>Stage 1</figcaption>
 </figure>
 </div>
@@ -7756,7 +7756,7 @@ font-style: inherit;">True</span></span>
 <p>Limit ที่ Stage 2 ไม่มี Available limit เหลือเลยที่ Reporting date เพราะเบิกเต็มวงเงิน เมื่อ Amortize ไปเรื่อย ๆ เงินต้นที่จ่ายคืนเติม Available limit กลับมาทุกเดือน ใกล้จบสัญญา Outstanding เหลือน้อย วงเงินเกือบทั้งหมดกลับเป็น Available limit EAD ช่วงท้ายจึงมาจากส่วนที่คาดว่าจะเบิกเพิ่มเป็นหลัก</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/ead-stage-2.png" class="img-fluid figure-img" alt="EAD รายเดือนของ Limit ใน Stage 2 ตลอดอายุ แยกเป็นยอดคงค้างและส่วนที่มาจาก CCF × Available limit"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/ead-stage-2.png" class="img-fluid figure-img" alt="EAD รายเดือนของ Limit ใน Stage 2 ตลอดอายุ แยกเป็นยอดคงค้างและส่วนที่มาจาก CCF × Available limit"></p>
 <figcaption>Stage 2</figcaption>
 </figure>
 </div>
@@ -7766,7 +7766,7 @@ font-style: inherit;">True</span></span>
 <p>Limit ที่ Stage 2 ที่มีแต่ Revolving product สังเกตได้ว่า Outstanding ลดลงเป็นขั้นบันได เพราะ Minimum payment 2% ลดยอดหนี้ได้ช้า ยอดหนี้จึงลดลงก้อนใหญ่เฉพาะเดือนที่แต่ละ Account ครบสัญญาและต้องจ่ายคืนทั้งหมด เช่น เดือนที่ 3</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/ead-stage-2-rp.png" class="img-fluid figure-img" alt="EAD รายเดือนของ Limit ใน Stage 2 ที่มีแต่ Revolving ใช้ Behavioural life แทนอายุสัญญา"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/ead-stage-2-rp.png" class="img-fluid figure-img" alt="EAD รายเดือนของ Limit ใน Stage 2 ที่มีแต่ Revolving ใช้ Behavioural life แทนอายุสัญญา"></p>
 <figcaption>Stage 2</figcaption>
 </figure>
 </div>
@@ -7776,7 +7776,7 @@ font-style: inherit;">True</span></span>
 <p>Limit ที่ Stage 3 ไม่ต้อง Amortize เพราะถือเป็น Credit-impaired asset แล้ว EAD คือยอดหนี้ทั้งหมดที่ Reporting date บวก Available limit คูณ CCF</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/ead-hybrid-loan/ead-stage-3.png" class="img-fluid figure-img" alt="EAD ของ Limit ใน Stage 3 ที่ไม่มี Amortization จึงเท่ากับยอดคงค้าง ณ วันที่รายงาน"></p>
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/ead-stage-3.png" class="img-fluid figure-img" alt="EAD ของ Limit ใน Stage 3 ที่ไม่มี Amortization จึงเท่ากับยอดคงค้าง ณ วันที่รายงาน"></p>
 <figcaption>Stage 3</figcaption>
 </figure>
 </div>
@@ -7819,9 +7819,9 @@ font-style: inherit;">True</span></span>
  ]]></description>
   <category>IFRS 9</category>
   <category>EAD</category>
-  <guid>https://naenumtou.github.io/posts/ead-hybrid-loan/</guid>
+  <guid>https://naenumtou.github.io/posts/os-hybrid-loan/</guid>
   <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://naenumtou.github.io/posts/ead-hybrid-loan/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
+  <media:content url="https://naenumtou.github.io/posts/os-hybrid-loan/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
 </item>
 <item>
   <title>Credit scoring / Rating model evaluation metrics</title>
