@@ -758,3 +758,61 @@ div.sourceCode pre code > span { white-space: pre !important; }
 }
 .post-card.is-pinned .pin-label svg { flex: none; }
 .post-card .cover .pin-label svg { position: static; inset: auto; width: 13px !important; height: 13px !important; }
+
+/* ---------- Theme toggle: glass capsule, sliding knob, sun eclipses into moon ---------- */
+#quarto-header .quarto-color-scheme-toggle.theme-toggle {
+  --tt-w: 72px; --tt-h: 40px; --tt-pad: 3px; --tt-knob: calc(var(--tt-h) - 2 * var(--tt-pad) - 2px);
+  position: relative; display: inline-block; width: var(--tt-w) !important; height: var(--tt-h) !important;
+  padding: 0 !important; overflow: hidden; vertical-align: middle;
+  background: color-mix(in srgb, var(--bg-subtle) 70%, var(--surface)) !important;
+  transition: background-color .5s ease, border-color .5s ease, box-shadow .5s ease;
+  box-shadow: inset 0 1px 3px rgba(15,23,42,.10), var(--shadow-xs);
+}
+.theme-toggle .bi { display: none; }
+.theme-toggle svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .tt-side { position: absolute; transition: opacity .35s, color .5s; top: 50%; width: 16px; height: 16px; margin-top: -8px; color: var(--ink-tertiary, var(--ink-secondary)); opacity: .75; transition: opacity .35s; }
+.theme-toggle .tt-side svg { width: 16px; height: 16px; }
+.theme-toggle .tt-sun { left: calc(var(--tt-pad) + (var(--tt-knob) - 16px) / 2 + 1px); }
+.theme-toggle .tt-moon { right: calc(var(--tt-pad) + (var(--tt-knob) - 16px) / 2 + 1px); }
+body.quarto-light .theme-toggle .tt-sun, body:not(.quarto-dark) .theme-toggle .tt-sun { opacity: 0; }
+body.quarto-dark .theme-toggle .tt-moon { opacity: 0; }
+body.quarto-dark .theme-toggle .tt-sun { opacity: .75; }
+.theme-toggle .tt-knob {
+  position: absolute; top: var(--tt-pad); left: var(--tt-pad); width: var(--tt-knob); height: var(--tt-knob);
+  display: grid; place-items: center; border-radius: 50%; color: var(--ink);
+  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,.55) 45%, rgba(226,232,240,.55) 100%);
+  border: 1px solid rgba(255,255,255,.9);
+  box-shadow: 0 2px 6px rgba(15,23,42,.18), inset 0 -2px 4px rgba(15,23,42,.08), inset 0 1px 1px #fff;
+  backdrop-filter: blur(4px);
+  transition: transform .55s cubic-bezier(.65,0,.25,1), background .55s, border-color .55s, box-shadow .55s, color .55s;
+}
+body.quarto-dark .theme-toggle .tt-knob {
+  transform: translateX(calc(var(--tt-w) - var(--tt-knob) - 2 * var(--tt-pad) - 2px));
+  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.28), rgba(255,255,255,.08) 50%, rgba(255,255,255,.03) 100%);
+  border-color: rgba(255,255,255,.22);
+  box-shadow: 0 2px 8px rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.25);
+}
+.theme-toggle .tt-knob svg { width: 18px; height: 18px; overflow: visible; }
+.theme-toggle .tt-core { fill: currentColor; stroke: none; transition: r .55s cubic-bezier(.65,0,.25,1); }
+.theme-toggle .tt-shadow { transform: translate(14px, -14px); transition: transform .55s cubic-bezier(.65,0,.25,1); }
+body.quarto-dark .theme-toggle .tt-shadow { transform: none; }
+body.quarto-dark .theme-toggle .tt-core { r: 7; }
+.theme-toggle .tt-rays { transform-origin: 12px 12px; transition: transform .55s cubic-bezier(.65,0,.25,1), opacity .35s; }
+body.quarto-dark .theme-toggle .tt-rays { transform: rotate(90deg) scale(.4); opacity: 0; }
+#quarto-header .quarto-color-scheme-toggle.theme-toggle:hover .tt-side { opacity: 1; }
+@media (max-width: 860px) { #quarto-header .quarto-color-scheme-toggle.theme-toggle { --tt-w: 64px; --tt-h: 36px; } }
+@media (max-width: 420px) { #quarto-header .quarto-color-scheme-toggle.theme-toggle { --tt-w: 56px; --tt-h: 32px; --tt-pad: 2px; } .theme-toggle .tt-knob svg { width: 16px; height: 16px; } .theme-toggle .tt-side, .theme-toggle .tt-side svg { width: 14px; height: 14px; } .theme-toggle .tt-side { margin-top: -7px; } }
+@media (max-width: 380px) { #quarto-header .quarto-color-scheme-toggle.theme-toggle { --tt-w: 50px; --tt-h: 30px; } .theme-toggle .tt-side, .theme-toggle .tt-side svg { width: 12px; height: 12px; } .theme-toggle .tt-side { margin-top: -6px; } .theme-toggle .tt-knob svg { width: 15px; height: 15px; } }
+@media (prefers-reduced-motion: reduce) { .theme-toggle .tt-knob, .theme-toggle .tt-core, .theme-toggle .tt-shadow, .theme-toggle .tt-rays { transition: none; } }
+/* Theme switch: colours ease into the new theme over .5s (the toggle keeps its own slide/morph timing) */
+html.theme-switching body,
+html.theme-switching body *:not(.theme-toggle):not(.theme-toggle *) {
+  transition: background-color .5s ease, color .5s ease, border-color .5s ease, fill .5s ease, stroke .5s ease, box-shadow .5s ease !important;
+}
+
+/* Header order: the theme toggle sits at the far right, after search (desktop and phones) */
+#quarto-header .navbar-container > .quarto-navbar-tools { order: 1000; margin-left: 8px; }
+@media (max-width: 991.98px) { #quarto-header .navbar-container > .quarto-navbar-tools { order: 4; margin-left: 6px; } }
+@media (max-width: 420px) { #quarto-header .navbar-container > .quarto-navbar-tools { margin-left: 4px; } }
+/* Desktop: the nav links' GitHub/LinkedIn icons keep their circle look but hide the drawer labels */
+@media (min-width: 992px) { #quarto-header .navbar-nav.ms-auto .menu-text { display: none; } }

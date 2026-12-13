@@ -357,18 +357,17 @@
     panel.addEventListener("show.bs.collapse", () => { backdrop.classList.add("show"); document.body.classList.add("drawer-open"); });
     panel.addEventListener("hide.bs.collapse", () => { backdrop.classList.remove("show"); document.body.classList.remove("drawer-open"); });
 
-    // GitHub / LinkedIn icons stay in the header (not in the drawer) on small screens.
-    const social = panel.querySelector(".navbar-nav.ms-auto");
-    const tools = document.querySelector("#quarto-header .quarto-navbar-tools");
+    // GitHub / LinkedIn sit in the drawer under About on small screens, with their names beside the icons.
+    panel.querySelectorAll(".navbar-nav.ms-auto .nav-link").forEach((a) => {
+      const label = a.querySelector(".bi")?.getAttribute("aria-label");
+      const text = a.querySelector(".menu-text");
+      if (label && text && !text.textContent.trim()) text.textContent = label;
+    });
 
     const place = () => {
       if (mq.matches) {
         if (panel.parentElement !== document.body) { document.body.appendChild(panel); panel.prepend(head); }
-        if (social && tools && social.parentElement !== tools) { social.classList.add("header-social"); tools.prepend(social); }
-      } else {
-        if (social && social.parentElement !== panel) { social.classList.remove("header-social"); panel.appendChild(social); }
-        if (panel.parentElement === document.body) { close(); head.remove(); home.insertBefore(panel, next); }
-      }
+      } else if (panel.parentElement === document.body) { close(); head.remove(); home.insertBefore(panel, next); }
     };
     mq.addEventListener("change", place);
     place();
@@ -484,6 +483,47 @@
   let bfStarted = false;
   const startBlurFade = () => { if (!bfStarted) { bfStarted = true; initBlurFade(); } };
 
+  // Theme toggle: glass capsule with a sliding knob whose sun eclipses into a moon;
+  // the page cross-fades to the new theme (skipped when the reader prefers less motion)
+  function initThemeToggle() {
+    const btn = document.querySelector("#quarto-header .quarto-color-scheme-toggle");
+    if (!btn || typeof window.quartoToggleColorScheme !== "function") return;
+    const rays = [0, 45, 90, 135, 180, 225, 270, 315]
+      .map((a) => `<line x1="12" y1="2.6" x2="12" y2="4.6" transform="rotate(${a} 12 12)"/>`).join("");
+    btn.removeAttribute("onclick");
+    btn.classList.add("theme-toggle");
+    btn.setAttribute("role", "switch");
+    btn.innerHTML = `
+      <span class="tt-side tt-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><g>${rays}</g></svg></span>
+      <span class="tt-side tt-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+      <span class="tt-knob" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <defs><mask id="tt-eclipse"><rect width="24" height="24" fill="#fff"/><circle class="tt-shadow" cx="17.2" cy="6.8" r="6.6" fill="#000"/></mask></defs>
+          <circle class="tt-core" cx="12" cy="12" r="5" mask="url(#tt-eclipse)"/>
+          <g class="tt-rays">${rays}</g>
+        </svg>
+      </span>`;
+    const sync = () => {
+      const dark = document.body.classList.contains("quarto-dark");
+      btn.setAttribute("aria-checked", String(dark));
+      btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      btn.title = dark ? "Light mode" : "Dark mode";
+    };
+    sync();
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const swap = () => { window.quartoToggleColorScheme(); sync(); };
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { swap(); return; }
+      const root = document.documentElement;
+      clearTimeout(btn._ttTimer);
+      root.classList.add("theme-switching");
+      requestAnimationFrame(() => {
+        swap();
+        btn._ttTimer = setTimeout(() => root.classList.remove("theme-switching"), 600);
+      });
+    });
+  }
+
   // Back to top: round button bottom-right, shown once the reader has scrolled past one screen
   function initBackToTop() {
     const btn = document.createElement("button");
@@ -515,5 +555,6 @@
     initProjectPaging();
     initArticle();
     initBackToTop();
+    initThemeToggle();
   });
 })();
