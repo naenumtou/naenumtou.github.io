@@ -924,3 +924,10 @@ body.quarto-dark #quarto-header #quarto-search .aa-DetachedSearchButtonIcon {
 #quarto-header #quarto-search, #quarto-header #quarto-search .aa-Autocomplete { display: flex; align-items: center; }
 #quarto-header #quarto-search .aa-DetachedSearchButton { vertical-align: middle; }
 #quarto-header #quarto-search .aa-DetachedSearchButton { flex: none; min-width: var(--sb); }
+/* Phones: same 8px gap between search and the theme toggle as on desktop */
+@media (max-width: 991.98px) {
+  #quarto-header .navbar-container > .quarto-navbar-tools { margin-left: 0 !important; }
+  #quarto-header .quarto-color-scheme-toggle.theme-toggle { margin-left: 6px !important; }  /* + 2px flex gap = 8px */
+  #quarto-header #quarto-search, #quarto-header #quarto-search .aa-Autocomplete { width: auto !important; min-width: 0 !important; }
+  #quarto-header #quarto-search .aa-DetachedSearchButton { margin-left: 0 !important; }
+}
