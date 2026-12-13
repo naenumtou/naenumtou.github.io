@@ -503,22 +503,38 @@
           <g class="tt-rays">${rays}</g>
         </svg>
       </span>`;
-    const sync = () => {
-      const dark = document.body.classList.contains("quarto-dark");
+    const isDark = () => document.body.classList.contains("quarto-dark");
+    const label = (dark) => {
+      btn.classList.toggle("is-dark", dark);
       btn.setAttribute("aria-checked", String(dark));
       btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
       btn.title = dark ? "Light mode" : "Dark mode";
     };
-    sync();
+    // Set the starting state without animating it (dark-mode visitors would otherwise see the knob slide on load)
+    btn.classList.add("tt-init");
+    label(isDark());
+    requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.remove("tt-init")));
+    const SLIDE_MS = 550; // matches the knob's CSS transition
+    let busy = false;
     btn.addEventListener("click", (e) => {
       e.preventDefault();
-      const swap = () => { window.quartoToggleColorScheme(); sync(); };
-      // Cross-fade via the View Transitions API: the browser fades one snapshot of the old page over the
-      // new one on the GPU, so long article pages cost the same as short ones. No API or less motion: instant swap.
-      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { swap(); return; }
-      const root = document.documentElement;
-      root.classList.add("theme-switching");
-      document.startViewTransition(swap).finished.finally(() => root.classList.remove("theme-switching"));
+      if (busy) return;
+      const target = !isDark();
+      const swap = () => { if (isDark() !== target) window.quartoToggleColorScheme(); label(target); };
+      // The knob starts sliding at once, driven by the toggle's own class rather than the page theme
+      label(target);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { swap(); return; }
+      busy = true;
+      setTimeout(() => { busy = false; }, SLIDE_MS);
+      if (document.startViewTransition) {
+        // Cross-fade the page with the knob's timing (GPU snapshot, same cost on long pages)
+        const root = document.documentElement;
+        root.classList.add("theme-switching");
+        document.startViewTransition(swap).finished.finally(() => root.classList.remove("theme-switching"));
+      } else {
+        // No cross-fade (e.g. older Safari): switch the page exactly when the knob reaches the end
+        setTimeout(swap, SLIDE_MS);
+      }
     });
   }
 

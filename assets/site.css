@@ -774,9 +774,10 @@ div.sourceCode pre code > span { white-space: pre !important; }
 .theme-toggle .tt-side svg { width: 16px; height: 16px; }
 .theme-toggle .tt-sun { left: calc(var(--tt-pad) + (var(--tt-knob) - 16px) / 2 + 1px); }
 .theme-toggle .tt-moon { right: calc(var(--tt-pad) + (var(--tt-knob) - 16px) / 2 + 1px); }
-body.quarto-light .theme-toggle .tt-sun, body:not(.quarto-dark) .theme-toggle .tt-sun { opacity: 0; }
-body.quarto-dark .theme-toggle .tt-moon { opacity: 0; }
-body.quarto-dark .theme-toggle .tt-sun { opacity: .75; }
+/* Knob position and icon follow the toggle's own state (.is-dark), set on click before the page theme changes */
+.theme-toggle:not(.is-dark) .tt-sun { opacity: 0; }
+.theme-toggle.is-dark .tt-moon { opacity: 0; }
+.theme-toggle.is-dark .tt-sun { opacity: .75; }
 .theme-toggle .tt-knob {
   position: absolute; top: var(--tt-pad); left: var(--tt-pad); width: var(--tt-knob); height: var(--tt-knob);
   display: grid; place-items: center; border-radius: 50%; color: var(--ink);
@@ -786,8 +787,8 @@ body.quarto-dark .theme-toggle .tt-sun { opacity: .75; }
   backdrop-filter: blur(4px);
   transition: transform .55s cubic-bezier(.65,0,.25,1), background .55s, border-color .55s, box-shadow .55s, color .55s;
 }
+.theme-toggle.is-dark .tt-knob { transform: translateX(calc(var(--tt-w) - var(--tt-knob) - 2 * var(--tt-pad) - 2px)); }
 body.quarto-dark .theme-toggle .tt-knob {
-  transform: translateX(calc(var(--tt-w) - var(--tt-knob) - 2 * var(--tt-pad) - 2px));
   background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.28), rgba(255,255,255,.08) 50%, rgba(255,255,255,.03) 100%);
   border-color: rgba(255,255,255,.22);
   box-shadow: 0 2px 8px rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.25);
@@ -795,10 +796,10 @@ body.quarto-dark .theme-toggle .tt-knob {
 .theme-toggle .tt-knob svg { width: 18px; height: 18px; overflow: visible; }
 .theme-toggle .tt-core { fill: currentColor; stroke: none; transition: r .55s cubic-bezier(.65,0,.25,1); }
 .theme-toggle .tt-shadow { transform: translate(14px, -14px); transition: transform .55s cubic-bezier(.65,0,.25,1); }
-body.quarto-dark .theme-toggle .tt-shadow { transform: none; }
-body.quarto-dark .theme-toggle .tt-core { r: 7; }
+.theme-toggle.is-dark .tt-shadow { transform: none; }
+.theme-toggle.is-dark .tt-core { r: 7; }
 .theme-toggle .tt-rays { transform-origin: 12px 12px; transition: transform .55s cubic-bezier(.65,0,.25,1), opacity .35s; }
-body.quarto-dark .theme-toggle .tt-rays { transform: rotate(90deg) scale(.4); opacity: 0; }
+.theme-toggle.is-dark .tt-rays { transform: rotate(90deg) scale(.4); opacity: 0; }
 #quarto-header .quarto-color-scheme-toggle.theme-toggle:hover .tt-side { opacity: 1; }
 @media (max-width: 860px) { #quarto-header .quarto-color-scheme-toggle.theme-toggle { --tt-w: 64px; --tt-h: 36px; } }
 @media (max-width: 420px) { #quarto-header .quarto-color-scheme-toggle.theme-toggle { --tt-w: 56px; --tt-h: 32px; --tt-pad: 2px; } .theme-toggle .tt-knob svg { width: 16px; height: 16px; } .theme-toggle .tt-side, .theme-toggle .tt-side svg { width: 14px; height: 14px; } .theme-toggle .tt-side { margin-top: -7px; } }
@@ -931,3 +932,5 @@ body.quarto-dark #quarto-header #quarto-search .aa-DetachedSearchButtonIcon {
   #quarto-header #quarto-search, #quarto-header #quarto-search .aa-Autocomplete { width: auto !important; min-width: 0 !important; }
   #quarto-header #quarto-search .aa-DetachedSearchButton { margin-left: 0 !important; }
 }
+
+.theme-toggle.tt-init, .theme-toggle.tt-init * { transition: none !important; }
