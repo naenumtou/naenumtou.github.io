@@ -516,7 +516,6 @@
     requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.remove("tt-init")));
     const SLIDE_MS = 550; // matches the knob's CSS transition
     const EASE = "cubic-bezier(.65,0,.25,1)";
-    const dbg = /[?&]ttdebug=1/.test(location.search) ? ttDebugPanel() : null;
     let busy = false;
     btn.addEventListener("click", (e) => {
       e.preventDefault();
@@ -530,54 +529,30 @@
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) { swapTheme(); label(target); return; }
       busy = true;
       setTimeout(() => { busy = false; }, SLIDE_MS + 150);
-      const t0 = performance.now();
-      dbg && dbg.start(t0);
       if (!document.startViewTransition) {
         // No cross-fade: the knob slides, and the page switches exactly when it arrives
         label(target);
-        setTimeout(() => { swapTheme(); dbg && dbg.mark("theme switched"); }, SLIDE_MS);
+        setTimeout(swapTheme, SLIDE_MS);
         return;
       }
       const root = document.documentElement;
       const fades = [];
       root.classList.add("theme-switching");
-      const vt = document.startViewTransition(() => { swapTheme(); dbg && dbg.mark("theme switched (hidden under snapshot)"); });
+      const vt = document.startViewTransition(swapTheme);
       // Start the knob and the fade together, only once the browser has taken its snapshot; the fade is
       // driven from script so every browser uses the knob's exact duration and easing
       vt.ready.then(() => {
-        dbg && dbg.mark("snapshot ready");
+        // Drop any fade left on the page by an earlier switch before starting this one
+        document.getAnimations().forEach((a) => { const pe = a.effect && a.effect.pseudoElement; if (pe && pe.startsWith("::view-transition") && !a.animationName && !fades.includes(a)) a.cancel(); });
         label(target);
-        let ok = true;
         ["::view-transition-old(root)", "::view-transition-old(site-header)"].forEach((pe) => {
           try { fades.push(root.animate({ opacity: [1, 0] }, { duration: SLIDE_MS, easing: EASE, fill: "forwards", pseudoElement: pe })); }
-          catch (err) { ok = false; }
+          catch (err) { /* no script fade: the switch still completes, just without the cross-fade */ }
         });
-        dbg && dbg.mark(ok ? "fade started (script, " + SLIDE_MS + "ms)" : "fade could not start from script");
-        dbg && dbg.watch(btn);
-      }).catch(() => { label(target); dbg && dbg.mark("view transition skipped"); });
+      }).catch(() => { label(target); });
       // Clear the script fades once done so they do not pile up across switches
-      vt.finished.finally(() => { fades.forEach((a) => a.cancel()); root.classList.remove("theme-switching"); dbg && dbg.mark("fade finished"); });
+      vt.finished.finally(() => { fades.forEach((a) => a.cancel()); root.classList.remove("theme-switching"); });
     });
-  }
-
-  // Diagnostic panel for the theme toggle, shown only with ?ttdebug=1 in the URL
-  function ttDebugPanel() {
-    const box = document.createElement("pre");
-    box.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;margin:0;padding:10px;font:12px/1.5 ui-monospace,monospace;background:rgba(0,0,0,.85);color:#fff;border-radius:10px;white-space:pre-wrap;pointer-events:none";
-    document.body.appendChild(box);
-    let t0 = 0; const lines = [];
-    const put = (s) => { lines.push(s); box.textContent = lines.join("\n"); };
-    put("ttdebug | View Transitions: " + (document.startViewTransition ? "yes" : "no") + " | " + navigator.userAgent.replace(/^.*?\) /, ""));
-    return {
-      start(t) { t0 = t; lines.length = 1; put("tap at 0 ms"); },
-      mark(what) { put(Math.round(performance.now() - t0) + " ms  " + what); },
-      watch(btn) {
-        const knob = btn.querySelector(".tt-knob");
-        knob.addEventListener("transitionend", function h(e) { if (e.propertyName === "transform") { put(Math.round(performance.now() - t0) + " ms  knob arrived"); knob.removeEventListener("transitionend", h); } });
-        const anims = document.getAnimations().filter((a) => a.effect && a.effect.pseudoElement);
-        anims.forEach((a) => put("  anim " + a.effect.pseudoElement + " " + Math.round(a.effect.getComputedTiming().duration) + "ms " + (a.animationName || "script") + " " + a.playState));
-      },
-    };
   }
 
   // Back to top: round button bottom-right, shown once the reader has scrolled past one screen
