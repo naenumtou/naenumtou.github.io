@@ -881,3 +881,6 @@ body.quarto-dark .back-to-top:hover { background: linear-gradient(180deg, rgba(2
 .back-to-top:hover { background: linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,.04)), color-mix(in srgb, var(--brand) 10%, transparent); }
 body.quarto-dark .back-to-top { background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0)), color-mix(in srgb, var(--brand) 8%, transparent); }
 body.quarto-dark .back-to-top:hover { background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.02)), color-mix(in srgb, var(--brand) 16%, transparent); }
+/* While the theme switches, pause every element's own transitions (e.g. the TOC links' colour fades) so the
+   whole page lands on the new theme at once under the cross-fade; the toggle keeps its knob animation */
+html.theme-switching *:not(.theme-toggle):not(.theme-toggle *) { transition: none !important; }
