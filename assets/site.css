@@ -935,3 +935,7 @@ body.quarto-dark #quarto-header #quarto-search .aa-DetachedSearchButtonIcon {
 }
 
 .theme-toggle.tt-init, .theme-toggle.tt-init * { transition: none !important; }
+
+/* Page canvas follows the theme explicitly (Safari samples it for its bars) */
+html { background-color: #ffffff; }
+html:has(body.quarto-dark) { background-color: #0c111d; }

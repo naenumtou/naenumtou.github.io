@@ -522,7 +522,11 @@
       e.preventDefault();
       if (busy) return;
       const target = !isDark();
-      const swapTheme = () => { if (isDark() !== target) window.quartoToggleColorScheme(); };
+      const swapTheme = () => {
+        if (isDark() !== target) window.quartoToggleColorScheme();
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = getComputedStyle(document.body).backgroundColor; // Safari's top bar follows this
+      };
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) { swapTheme(); label(target); return; }
       busy = true;
       setTimeout(() => { busy = false; }, SLIDE_MS + 150);
@@ -535,6 +539,7 @@
         return;
       }
       const root = document.documentElement;
+      const fades = [];
       root.classList.add("theme-switching");
       const vt = document.startViewTransition(() => { swapTheme(); dbg && dbg.mark("theme switched (hidden under snapshot)"); });
       // Start the knob and the fade together, only once the browser has taken its snapshot; the fade is
@@ -544,13 +549,14 @@
         label(target);
         let ok = true;
         ["::view-transition-old(root)", "::view-transition-old(site-header)"].forEach((pe) => {
-          try { root.animate({ opacity: [1, 0] }, { duration: SLIDE_MS, easing: EASE, fill: "forwards", pseudoElement: pe }); }
+          try { fades.push(root.animate({ opacity: [1, 0] }, { duration: SLIDE_MS, easing: EASE, fill: "forwards", pseudoElement: pe })); }
           catch (err) { ok = false; }
         });
         dbg && dbg.mark(ok ? "fade started (script, " + SLIDE_MS + "ms)" : "fade could not start from script");
         dbg && dbg.watch(btn);
       }).catch(() => { label(target); dbg && dbg.mark("view transition skipped"); });
-      vt.finished.finally(() => { root.classList.remove("theme-switching"); dbg && dbg.mark("fade finished"); });
+      // Clear the script fades once done so they do not pile up across switches
+      vt.finished.finally(() => { fades.forEach((a) => a.cancel()); root.classList.remove("theme-switching"); dbg && dbg.mark("fade finished"); });
     });
   }
 
