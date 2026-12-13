@@ -513,14 +513,12 @@
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       const swap = () => { window.quartoToggleColorScheme(); sync(); };
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { swap(); return; }
+      // Cross-fade via the View Transitions API: the browser fades one snapshot of the old page over the
+      // new one on the GPU, so long article pages cost the same as short ones. No API or less motion: instant swap.
+      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { swap(); return; }
       const root = document.documentElement;
-      clearTimeout(btn._ttTimer);
       root.classList.add("theme-switching");
-      requestAnimationFrame(() => {
-        swap();
-        btn._ttTimer = setTimeout(() => root.classList.remove("theme-switching"), 600);
-      });
+      document.startViewTransition(swap).finished.finally(() => root.classList.remove("theme-switching"));
     });
   }
 
