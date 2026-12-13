@@ -6801,7 +6801,7 @@ font-style: inherit;">=</span> normal_ad(result.resid)</span></code></pre></div>
   <media:content url="https://naenumtou.github.io/posts/normality-test/thumbnail.jpg" medium="image" type="image/jpeg" height="96" width="144"/>
 </item>
 <item>
-  <title>การคำนวณ Exposure at Default ของ Hybrid loan แบบละเอียดยิบ</title>
+  <title>การคำนวณ Outstanding balance ของ Hybrid loan แบบละเอียดยิบ</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
   <link>https://naenumtou.github.io/posts/os-hybrid-loan/</link>
   <description><![CDATA[ 
@@ -7818,7 +7818,7 @@ font-style: inherit;">True</span></span>
 
  ]]></description>
   <category>IFRS 9</category>
-  <category>EAD</category>
+  <category>ECL</category>
   <guid>https://naenumtou.github.io/posts/os-hybrid-loan/</guid>
   <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/os-hybrid-loan/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
