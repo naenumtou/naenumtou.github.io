@@ -807,7 +807,8 @@ body.quarto-dark .theme-toggle .tt-knob {
 @media (prefers-reduced-motion: reduce) { .theme-toggle .tt-knob, .theme-toggle .tt-core, .theme-toggle .tt-shadow, .theme-toggle .tt-rays { transition: none; } }
 /* Theme switch: the old page snapshot fades out over the new theme; the toggle stays live so its knob animation shows */
 #quarto-header .quarto-color-scheme-toggle.theme-toggle { view-transition-name: theme-toggle; }
-html.theme-switching::view-transition-old(root), html.theme-switching::view-transition-old(site-header) { animation: tt-fade-out .55s cubic-bezier(.65,0,.25,1) both; }  /* same timing as the knob slide */
+/* The old snapshot stays fully visible until script starts its fade (same duration/easing as the knob) */
+html.theme-switching::view-transition-old(root), html.theme-switching::view-transition-old(site-header) { animation: none; opacity: 1; }
 html.theme-switching::view-transition-new(root), html.theme-switching::view-transition-new(site-header) { animation: none; }
 html.theme-switching::view-transition-group(site-header) { animation: none; }
 html.theme-switching::view-transition-old(theme-toggle) { display: none; }
