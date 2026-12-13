@@ -515,18 +515,9 @@
     label(isDark());
     requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.remove("tt-init")));
     const SLIDE_MS = 550; // matches the knob's CSS transition
-    // Safari tints its top bar from the page and only re-checks it on scroll: nudge the page by 1px and back
-    // (invisible) so the bar picks up the new theme now rather than at the reader's next scroll
     const nativeScrollTo = window.scrollTo.bind(window);
-    const nudgeSafariBar = (y) => {
-      const html = document.documentElement, prev = html.style.scrollBehavior;
-      html.style.scrollBehavior = "auto"; // the site's smooth scrolling must not animate this nudge
-      nativeScrollTo(0, y > 0 ? y - 1 : y + 1);
-      requestAnimationFrame(() => { nativeScrollTo(0, y); html.style.scrollBehavior = prev; });
-    };
     // Quarto's toggle has a Safari workaround that scrolls to (0,1) and then (0,0), i.e. jumps a reader in the
-    // middle of an article back to the top. Run it with those two calls ignored; nudgeSafariBar does the
-    // repaint job instead and keeps the reader where they were.
+    // middle of an article back to the top. Run it with those two calls ignored so the reader stays put.
     const quartoToggle = () => {
       window.scrollTo = function (x, y) {
         if (arguments.length === 2 && x === 0 && (y === 0 || y === 1)) return;
@@ -541,7 +532,6 @@
       e.preventDefault();
       if (busy) return;
       const target = !isDark();
-      const y0 = window.scrollY; // where the reader is; the nudge must come back to exactly here
       const swapTheme = () => {
         if (isDark() !== target) quartoToggle();
         const meta = document.querySelector('meta[name="theme-color"]');
@@ -553,7 +543,7 @@
       if (!document.startViewTransition) {
         // No cross-fade: the knob slides, and the page switches exactly when it arrives
         label(target);
-        setTimeout(() => { swapTheme(); nudgeSafariBar(y0); }, SLIDE_MS);
+        setTimeout(swapTheme, SLIDE_MS);
         return;
       }
       const root = document.documentElement;
@@ -572,7 +562,7 @@
         });
       }).catch(() => { label(target); });
       // Clear the script fades once done so they do not pile up across switches
-      vt.finished.finally(() => { fades.forEach((a) => a.cancel()); root.classList.remove("theme-switching"); nudgeSafariBar(y0); });
+      vt.finished.finally(() => { fades.forEach((a) => a.cancel()); root.classList.remove("theme-switching"); });
     });
   }
 
