@@ -939,3 +939,10 @@ body.quarto-dark #quarto-header #quarto-search .aa-DetachedSearchButtonIcon {
 /* Page canvas follows the theme explicitly (Safari samples it for its bars) */
 html { background-color: #ffffff; }
 html:has(body.quarto-dark) { background-color: #0c111d; }
+
+/* Phones: the header scrolls away with the page instead of staying pinned. Safari (iOS 26+) paints its top bar
+   solid whenever something is fixed to the top edge; with nothing pinned it keeps the see-through glass bar. */
+@media (max-width: 991.98px) {
+  #quarto-header.fixed-top, #quarto-header { position: absolute !important; transform: none !important; }
+}
+@media (max-width: 991.98px) { #quarto-sidebar-glass:not(.show) { display: none; } }  /* nothing invisible pinned to the top edge either */

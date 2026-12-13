@@ -239,12 +239,18 @@
     const minutes = Math.max(1, Math.round(words / 230 + thaiChars / 1000));
     document.querySelectorAll("[data-read-time]:not([data-fixed])").forEach((el) => { el.textContent = `${minutes} min read`; });
 
-    // progress bar: runs along the bottom edge of the (always visible) header
+    // progress bar: on desktop it runs along the bottom edge of the pinned header; on phones the header scrolls
+    // away (so Safari keeps its see-through glass top bar), and the bar sits at the very top of the screen instead
     const bar = document.createElement("div");
     bar.className = "progress-bar-read";
     const header = document.getElementById("quarto-header");
-    if (header) { bar.classList.add("in-header"); header.appendChild(bar); }
-    else document.body.appendChild(bar);
+    const phone = matchMedia("(max-width: 991.98px)");
+    const placeBar = () => {
+      if (header && !phone.matches) { bar.classList.add("in-header"); header.appendChild(bar); }
+      else { bar.classList.remove("in-header"); document.body.appendChild(bar); }
+    };
+    placeBar();
+    phone.addEventListener("change", placeBar);
     const onScroll = () => {
       const h = document.documentElement;
       const max = h.scrollHeight - h.clientHeight;
