@@ -585,10 +585,85 @@
       window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
     });
     document.body.appendChild(btn);
+    // Articles: a ring round the button fills as the reader goes (shown on phones, where the header bar has none)
+    const ring = document.body.classList.contains("post-page") ? (() => {
+      btn.insertAdjacentHTML("afterbegin", '<svg class="read-ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="read-ring-track" cx="24" cy="24" r="22"/><circle class="read-ring-fill" cx="24" cy="24" r="22" pathLength="100"/></svg>');
+      return btn.querySelector(".read-ring-fill");
+    })() : null;
     let ticking = false;
-    const update = () => { btn.classList.toggle("is-visible", window.scrollY > window.innerHeight); ticking = false; };
+    const update = () => {
+      btn.classList.toggle("is-visible", window.scrollY > window.innerHeight);
+      if (ring) {
+        const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+        ring.style.strokeDashoffset = String(100 - (max > 0 ? Math.min(1, h.scrollTop / max) : 0) * 100);
+      }
+      ticking = false;
+    };
     window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     update();
+  }
+
+  // Tap a figure to view it large on a frosted-glass backdrop (pinch to zoom on phones; tap, X or Esc to close)
+  function initLightbox() {
+    const imgs = [...document.querySelectorAll("main.content figure img, main.content .quarto-figure img")].filter((i) => !i.closest("a"));
+    if (!imgs.length) return;
+    const box = document.createElement("div");
+    box.className = "lightbox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.hidden = true;
+    box.innerHTML = '<button class="lightbox-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><figure class="lightbox-figure"><img alt=""><figcaption></figcaption></figure>';
+    document.body.appendChild(box);
+    const big = box.querySelector("img"), cap = box.querySelector("figcaption");
+    let last = null;
+    const close = () => { box.classList.remove("is-open"); setTimeout(() => { box.hidden = true; }, 220); document.documentElement.classList.remove("lightbox-lock"); last && last.focus({ preventScroll: true }); };
+    const open = (img) => {
+      last = img; big.src = img.currentSrc || img.src; big.alt = img.alt || "";
+      const fc = img.closest("figure")?.querySelector("figcaption");
+      cap.textContent = fc ? fc.textContent.trim() : ""; cap.hidden = !cap.textContent;
+      box.hidden = false; document.documentElement.classList.add("lightbox-lock");
+      requestAnimationFrame(() => box.classList.add("is-open"));
+      box.querySelector(".lightbox-close").focus({ preventScroll: true });
+    };
+    imgs.forEach((img) => {
+      img.classList.add("zoomable"); img.tabIndex = 0; img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "View larger" + (img.alt ? ": " + img.alt : ""));
+      img.addEventListener("click", () => open(img));
+      img.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(img); } });
+    });
+    box.addEventListener("click", (e) => { if (e.target === box || e.target.closest(".lightbox-close") || e.target === big) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) close(); });
+  }
+
+  // Desktop "On this page": a glass pill slides to the section being read
+  function initTocGlass() {
+    const list = document.querySelector("#TOC > ul");
+    if (!list) return;
+    const pill = document.createElement("span");
+    pill.className = "toc-glass"; pill.setAttribute("aria-hidden", "true");
+    list.prepend(pill);
+    const place = () => {
+      const a = list.querySelector("a.nav-link.active");
+      if (!a || !a.offsetParent) { pill.style.opacity = "0"; return; }
+      const lr = list.getBoundingClientRect(), r = a.getBoundingClientRect();
+      pill.style.opacity = "1";
+      pill.style.transform = `translateY(${r.top - lr.top}px)`;
+      pill.style.height = `${r.height}px`;
+    };
+    new MutationObserver(place).observe(list, { attributes: true, subtree: true, attributeFilter: ["class"] });
+    window.addEventListener("resize", place);
+    place();
+  }
+
+  // Code blocks: a language label beside the (glass) copy button
+  function initCodeLabels() {
+    const names = { python: "Python", r: "R", sql: "SQL", bash: "Bash", sh: "Shell", yaml: "YAML", json: "JSON", javascript: "JavaScript", js: "JavaScript", html: "HTML", css: "CSS", markdown: "Markdown", julia: "Julia" };
+    document.querySelectorAll(".code-copy-outer-scaffold").forEach((wrap) => {
+      const pre = wrap.querySelector("pre.sourceCode");
+      if (!pre || wrap.querySelector(".code-lang")) return;
+      const lang = [...pre.classList].find((c) => !["sourceCode", "code-with-copy", "numberSource", "number-lines"].includes(c));
+      if (!lang) return;
+      const tag = document.createElement("span");
+      tag.className = "code-lang"; tag.textContent = names[lang.toLowerCase()] || lang;
+      wrap.appendChild(tag);
+    });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -603,6 +678,9 @@
     initProjectPaging();
     initArticle();
     initBackToTop();
+    initLightbox();
+    initTocGlass();
+    initCodeLabels();
     initThemeToggle();
   });
 })();

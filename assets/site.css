@@ -1113,3 +1113,119 @@ body.quarto-dark .aa-DetachedOverlay { background: rgba(0,0,0,.22) !important; }
           mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
 }
 .aa-DetachedContainer .aa-PanelLayout { padding-bottom: 28px !important; }
+
+/* ---------- Reading ring on the back-to-top button (phones only; desktop keeps the header bar) ---------- */
+.back-to-top .read-ring { display: none; }
+@media (max-width: 991.98px) {
+  .back-to-top .read-ring { display: block; position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); pointer-events: none; }
+  .read-ring circle { fill: none; stroke-width: 2.5; }
+  .read-ring-track { stroke: color-mix(in srgb, var(--brand) 16%, transparent); }
+  .read-ring-fill { stroke: var(--brand); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .12s linear; }
+}
+
+/* ---------- Image lightbox ---------- */
+main.content img.zoomable { cursor: zoom-in; }
+main.content img.zoomable:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 8px; }
+html.lightbox-lock, html.lightbox-lock body { overflow: hidden; }
+.lightbox {
+  position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 56px 16px 24px;
+  background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%);
+  opacity: 0; transition: opacity .22s ease; touch-action: pinch-zoom;
+}
+body.quarto-dark .lightbox { background: rgba(0,0,0,.3); }
+.lightbox.is-open { opacity: 1; }
+.lightbox[hidden] { display: none; }
+.lightbox-figure {
+  margin: 0; max-width: min(1200px, 100%); max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  transform: scale(.96); transition: transform .22s ease;
+}
+.lightbox.is-open .lightbox-figure { transform: none; }
+.lightbox-figure img {
+  max-width: 100%; max-height: calc(100svh - 150px); object-fit: contain; cursor: zoom-out; border-radius: 16px; background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--brand) 25%, transparent), 0 2px 8px rgba(15,23,42,.12);
+}
+.lightbox-figure figcaption {
+  max-width: 680px; padding: 8px 16px; border-radius: 999px; font-size: 14px; line-height: 1.45; text-align: center; color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent);
+  background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.4)), color-mix(in srgb, var(--brand) 6%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 8px color-mix(in srgb, var(--brand) 14%, transparent);
+}
+.lightbox-close {
+  position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--brand-strong);
+  border: 1px solid color-mix(in srgb, var(--brand) 55%, transparent);
+  background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.3)), color-mix(in srgb, var(--brand) 8%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 8px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+body.quarto-dark .lightbox-figure figcaption, body.quarto-dark .lightbox-close {
+  color: color-mix(in srgb, var(--brand) 45%, #fff);
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.02)), color-mix(in srgb, var(--brand) 16%, rgba(17,22,36,.7));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 10px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+body.quarto-dark .lightbox-figure figcaption { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .lightbox, .lightbox-figure { transition: none; } }
+
+/* ---------- Desktop TOC: sliding glass pill behind the current section ---------- */
+#TOC > ul { position: relative; }
+#TOC .toc-glass {
+  position: absolute; left: -1px; right: 0; top: 0; height: 0; opacity: 0; z-index: 0; pointer-events: none; list-style: none;
+  border-radius: 10px; border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent);
+  background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.25)), color-mix(in srgb, var(--brand) 10%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 8px color-mix(in srgb, var(--brand) 16%, transparent);
+  transition: transform .35s cubic-bezier(.65,0,.25,1), height .35s cubic-bezier(.65,0,.25,1), opacity .2s;
+}
+body.quarto-dark #TOC .toc-glass {
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.02)), color-mix(in srgb, var(--brand) 18%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 10px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+#TOC a.nav-link { position: relative; z-index: 1; }
+#TOC a.nav-link.active { border-left-color: transparent !important; }
+@media (max-width: 991.98px) { #TOC .toc-glass { display: none; } #TOC a.nav-link.active { border-left-color: var(--brand-strong) !important; } }
+@media (prefers-reduced-motion: reduce) { #TOC .toc-glass { transition: opacity .2s; } }
+
+/* ---------- Code blocks: glass copy button and language label ---------- */
+.code-copy-outer-scaffold { position: relative; }
+.code-copy-button {
+  width: 32px; height: 32px; padding: 0 !important; display: grid !important; place-items: center; border-radius: 10px !important;
+  border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.3)), color-mix(in srgb, var(--brand) 8%, transparent) !important;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 6px color-mix(in srgb, var(--brand) 16%, transparent);
+  color: var(--brand-strong) !important; transition: border-color .15s, box-shadow .15s;
+}
+.code-copy-button:hover { border-color: var(--brand) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 10px color-mix(in srgb, var(--brand) 26%, transparent); }
+.code-copy-button.code-copy-button-checked { border-color: var(--brand) !important; }
+.code-copy-button.code-copy-button-checked::after {
+  content: "Copied"; position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+  padding: 3px 10px; border-radius: 999px; font: 600 12px/1.4 var(--font-sans, inherit); white-space: nowrap; color: #fff;
+  background: var(--brand); box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 35%, transparent);
+}
+body.quarto-dark .code-copy-button {
+  color: color-mix(in srgb, var(--brand) 45%, #fff) !important;
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.02)), color-mix(in srgb, var(--brand) 18%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 8px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+body.quarto-dark .code-copy-button > .bi::before { filter: none; }
+.code-lang {
+  position: absolute; top: 12px; right: 52px; z-index: 2; pointer-events: none;
+  padding: 2px 10px; border-radius: 999px; font: 600 12px/1.5 var(--font-sans, inherit); letter-spacing: .02em; color: var(--brand-strong);
+  border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent);
+  background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.3)), color-mix(in srgb, var(--brand) 6%, transparent);
+}
+body.quarto-dark .code-lang {
+  color: color-mix(in srgb, var(--brand) 45%, #fff); border-color: color-mix(in srgb, var(--brand) 50%, transparent);
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)), color-mix(in srgb, var(--brand) 16%, transparent);
+}
+.code-copy-button-checked ~ .code-lang, .code-copy-outer-scaffold:has(.code-copy-button-checked) .code-lang { opacity: 0; }
+
+/* Copy icon drawn in the brand colour (mask) instead of Quarto's grey image */
+.code-copy-button > .bi::before, .code-copy-button:hover > .bi::before {
+  background: currentColor !important; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z'/%3E%3Cpath d='M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z'/%3E%3C/svg%3E") center / 15px 15px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z'/%3E%3Cpath d='M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z'/%3E%3C/svg%3E") center / 15px 15px no-repeat; filter: none !important;
+}
+.code-copy-button.code-copy-button-checked > .bi::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z'/%3E%3C/svg%3E"); }
+.code-copy-button-tooltip, .code-copy-outer-scaffold .tooltip { display: none !important; }
+/* Give code blocks a header row so the label and copy button never sit on top of the first line of code */
+.code-copy-outer-scaffold div.sourceCode pre.sourceCode { padding-top: 48px !important; }
