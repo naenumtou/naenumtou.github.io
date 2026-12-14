@@ -797,7 +797,7 @@ body.quarto-dark .theme-toggle .tt-knob {
 .theme-toggle .tt-core { fill: currentColor; stroke: none; transition: r .55s cubic-bezier(.65,0,.25,1); }
 .theme-toggle .tt-shadow { transform: translate(14px, -14px); transition: transform .55s cubic-bezier(.65,0,.25,1); }
 .theme-toggle.is-dark .tt-shadow { transform: none; }
-.theme-toggle.is-dark .tt-core { r: 7; }
+.theme-toggle.is-dark .tt-core { r: 10px; }  /* crescent fills the knob */
 .theme-toggle .tt-rays { transform-origin: 12px 12px; transition: transform .55s cubic-bezier(.65,0,.25,1), opacity .35s; }
 .theme-toggle.is-dark .tt-rays { transform: rotate(90deg) scale(.4); opacity: 0; }
 #quarto-header .quarto-color-scheme-toggle.theme-toggle:hover .tt-side { opacity: 1; }

@@ -504,7 +504,7 @@
       <span class="tt-side tt-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
       <span class="tt-knob" aria-hidden="true">
         <svg viewBox="0 0 24 24">
-          <defs><mask id="tt-eclipse"><rect width="24" height="24" fill="#fff"/><circle class="tt-shadow" cx="17.2" cy="6.8" r="6.6" fill="#000"/></mask></defs>
+          <defs><mask id="tt-eclipse"><rect width="24" height="24" fill="#fff"/><circle class="tt-shadow" cx="18.5" cy="5.5" r="9" fill="#000"/></mask></defs>
           <circle class="tt-core" cx="12" cy="12" r="5" mask="url(#tt-eclipse)"/>
           <g class="tt-rays">${rays}</g>
         </svg>
