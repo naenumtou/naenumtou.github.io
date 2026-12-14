@@ -10,7 +10,584 @@
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Sun, 13 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 14 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>การทดสอบ Multicollinearity ใน Linear regression model ด้วย Python</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/multicollinearity-test/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Multicollinearity ทำให้ Coefficient ไม่เสถียรจนเครื่องหมายกลับด้าน ให้ตรวจด้วย VIF และ Condition index แล้ว Drop ตัวแปรที่ VIF สูงที่สุดทีละตัวก่อน Fit model</p>
+</div>
+</div>
+<p>มาถึงการทดสอบอีกสมมติฐานของ Linear regression model คือ No or little multicollinearity ก่อนนำโมเดลไปใช้งาน ควรทดสอบว่า Explanatory variables ไม่สัมพันธ์กันเองมากเกินไป</p>
+<p>Blog 3 ตอนที่เกี่ยวข้องก่อนหน้านี้ก็เป็นการทดสอบ Linear regression assumptions ที่มีสมมติฐานที่ต้องผ่าน 5 ข้อ คือ</p>
+<ol type="1">
+<li><strong>Linear relationship:</strong> ความสัมพันธ์ระหว่าง X และ Y เป็นเส้นตรง</li>
+<li><strong>No or little multicollinearity:</strong> ตัวแปร X ไม่สัมพันธ์กันเองมากเกินไป (Blog ตอนนี้)</li>
+<li><strong><a href="https://naenumtou.github.io/posts/normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
+<li><strong><a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
+<li><strong><a href="https://naenumtou.github.io/posts/autocorrelation-test/">No autocorrelation</a>:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า</li>
+</ol>
+<p>เนื้อหาตอนนี้ใช้ตัวแปรเศรษฐกิจ (MEV: Macroeconomic variables) ที่เป็นส่วนหนึ่งของ Forward-looking PD ใน IFRS 9 แต่นำไปใช้กับ Linear regression model อื่นได้เช่นกัน</p>
+</section>
+<section id="multicollinearity" class="level2">
+<h2 class="anchored" data-anchor-id="multicollinearity">Multicollinearity</h2>
+<p>ตัวอย่างอย่างง่าย คือการหาความสัมพันธ์ระหว่างปริมาณการกินอาหารกับน้ำหนักตัวที่เพิ่มขึ้น (Response variable) ถ้าอธิบายได้ด้วยตัวแปรเดียว เช่น กินมากน้ำหนักเพิ่มมาก เรียกว่า Simple linear regression</p>
+<p>แต่ถ้าศึกษาน้ำหนักตัวของนักกีฬา ซึ่งมีกิจกรรมมากกว่าคนทั่วไป ตัวแปรที่มีผลอาจมีมากกว่าปริมาณอาหาร เช่น ชนิดของอาหาร หรือจำนวนแคลอรี่ เมื่อต้องใช้มากกว่า 1 ตัวแปร สมการจึงเรียกว่า Multiple linear regression</p>
+<p>Multicollinearity เกิดใน Multiple linear regression เมื่อ Explanatory variables สัมพันธ์กันเอง เช่น ปริมาณอาหารกับจำนวนแคลอรี่ ตัวแปรเหล่านี้อธิบาย Response variable แบบเดียวกัน โมเดลจึงแยกไม่ออกว่าผลมาจากตัวแปรไหน</p>
+<p>ผลของ Multicollinearity ต่อโมเดล</p>
+<ul>
+<li><strong>Coefficient ไม่เสถียร:</strong> เพิ่มหรือตัดข้อมูลเพียงเล็กน้อย Coefficient ก็เปลี่ยนมาก บางครั้งเครื่องหมายกลับด้านจากที่ควรเป็น</li>
+<li><strong>Standard error สูง:</strong> ตัวแปรที่มีผลจริงอาจดูไม่มีนัยสำคัญ</li>
+<li><strong>ไม่กระทบ BLUE:</strong> ถ้าไม่ใช่ Perfect multicollinearity (ตัวแปรหนึ่งเป็น Linear combination ของตัวอื่นพอดี) OLS ยังเป็น BLUE ปัญหาคือ Variance ของ Coefficient สูงจนตีความและนำไปใช้ไม่ได้</li>
+</ul>
+</section>
+<section id="model" class="level2">
+<h2 class="anchored" data-anchor-id="model">Model</h2>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Macroeconomic variables
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>เนื่องจากต้องการให้เห็น Effects ของ Multicollinearity เลยจำเป็นต้องใช้ตัวแปรที่มากกว่าตอนอื่น ๆ ก่อนหน้านี้</p>
+</div>
+</div>
+<p>Blog ตอนนี้ใช้ตัวแปรเศรษฐกิจ 5 ตัว ได้แก่ GDP_C_lg12, MPI_C_lg12, RSI_C_lg12, PCI_C_lg12 และ OP_C กับ Logit ของ 12-month ODR รายเดือนทั้งหมด 59 เดือน</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Full model</span></span>
+<span id="cb1-2">full <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.OLS(y, sm.add_constant(X)).fit()</span>
+<span id="cb1-3"></span>
+<span id="cb1-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Simple regression coefficient of each variable</span></span>
+<span id="cb1-5">simple <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.Series({var: sm.OLS(y, sm.add_constant(X[[var]])).fit().params[var] <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> var <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> SELECTED_VARS})</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Coefficient เมื่อใช้ตัวแปรเดียวเทียบกับใช้ 5 ตัวแปร (R-squared 0.7831)</caption>
+<colgroup>
+<col style="width: 15%">
+<col style="width: 31%">
+<col style="width: 29%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>MEV</th>
+<th>Coefficient (ตัวแปรเดียว)</th>
+<th>Coefficient (5 ตัวแปร)</th>
+<th>p-value (5 ตัวแปร)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP_C_lg12</td>
+<td>−3.2441</td>
+<td>−1.3065</td>
+<td>0.0290</td>
+</tr>
+<tr class="even">
+<td>MPI_C_lg12</td>
+<td>−1.0876</td>
+<td>−0.8936</td>
+<td>0.0001</td>
+</tr>
+<tr class="odd">
+<td>RSI_C_lg12</td>
+<td>−0.9100</td>
+<td><strong>+0.5479</strong></td>
+<td>0.0051</td>
+</tr>
+<tr class="even">
+<td>PCI_C_lg12</td>
+<td>−2.7839</td>
+<td><strong>+0.1597</strong></td>
+<td>0.7272</td>
+</tr>
+<tr class="odd">
+<td>OP_C</td>
+<td>−0.1287</td>
+<td>−0.0969</td>
+<td>&lt; 0.0001</td>
+</tr>
+</tbody>
+</table>
+<p>เมื่อใช้ทีละตัวแปร ทุกตัวมี Coefficient ติดลบ คือเศรษฐกิจดีขึ้นแล้ว ODR ลดลง ตรงกับหลักเศรษฐศาสตร์ แต่เมื่อใส่พร้อมกัน 5 ตัว RSI และ PCI กลับเป็นบวก RSI ยังมีนัยสำคัญด้วย ซึ่งแปลว่ายอดขายปลีกเพิ่มแล้ว ODR เพิ่ม นี่คืออาการที่ชัดที่สุดของ Multicollinearity</p>
+<p>วิธีทดสอบ Multicollinearity แบ่งได้ 2 แบบ</p>
+<ul>
+<li><strong>Graphical method:</strong> ดู <strong>Scatter matrix</strong> ของตัวแปรทุกคู่ ทำได้ง่ายแต่ขึ้นกับสายตา เหมาะกับการดูข้อมูลเบื้องต้น</li>
+<li><strong>Statistical method:</strong> ใช้ค่าสถิติเทียบกับเกณฑ์ ได้แก่ <strong>Correlation matrix, Variance Inflation Factor (VIF)</strong> และ <strong>Condition index</strong></li>
+</ul>
+</section>
+<section id="graphical-method" class="level2">
+<h2 class="anchored" data-anchor-id="graphical-method">Graphical method</h2>
+<section id="scatter-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="scatter-matrix">Scatter matrix</h3>
+<p>Scatter matrix คือการ Plot scatter ของตัวแปรทุกคู่ 5 ตัวแปรจึงได้ Matrix ขนาด 5×5 แนวทแยงเป็น Histogram ของแต่ละตัวแปร</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/multicollinearity-test/multicollinearity-test-scatter-matrix.png" class="img-fluid figure-img" alt="Scatter matrix 5×5 ของ GDP, MPI, RSI, PCI และ OP แนวทแยงเป็น Histogram ช่องอื่นเป็น Scatter plot พร้อมค่า Correlation คู่ GDP กับ MPI ถูกเน้นเป็นสีม่วง จุดเรียงเป็นแนวเส้นตรงชัดเจน Correlation 0.87 คู่อื่นอยู่ระหว่าง 0.41 ถึง 0.79"></p>
+<figcaption>Scatter matrix ของตัวแปร X ทั้ง 5 ตัว</figcaption>
+</figure>
+</div>
+<p>คู่ที่มีโอกาสเกิด Multicollinearity คือคู่ที่จุดเรียงเป็นแนวเส้นตรง คู่ GDP กับ MPI ชัดที่สุด ส่วนคู่อื่นมีแนวโน้มไปทางเดียวแต่กระจายมากกว่า การตัดสินด้วยสายตาจึงบอกได้แค่ว่าคู่ไหนน่าสงสัย ยังสรุปไม่ได้</p>
+</section>
+</section>
+<section id="statistical-method" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-method">Statistical method</h2>
+<section id="correlation-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="correlation-matrix">Correlation matrix</h3>
+<p>Correlation matrix คือ Correlation ของตัวแปรทุกคู่ มีค่าระหว่าง −1 ถึง 1 เครื่องหมายบอกทิศทางของความสัมพันธ์</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/multicollinearity-test/multicollinearity-test-correlation.png" class="img-fluid figure-img" alt="Heatmap ของ Correlation matrix 5×5 ระหว่าง GDP, MPI, RSI, PCI และ OP สีไล่จากเขียวที่ 0 ไปแดงที่ 1 คู่ GDP กับ MPI แดงที่สุดที่ 87.11% คู่อื่นส่วนใหญ่เป็นสีส้มระหว่าง 69% ถึง 79% และคู่ที่ต่ำที่สุดคือ MPI กับ OP ที่ 40.76%"></p>
+<figcaption>Correlation matrix ของตัวแปร X</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>โดยส่วนมากแล้วเกณฑ์ที่บอกว่ามีความสัมพันธ์กันสูง อยู่ที่ประมาณ 70% อาจแตกต่างกันได้ในแต่ละกรณี</p>
+</div>
+</div>
+<p>GDP กับ MPI มี Correlation สูงที่สุด (~87%) แต่คู่อื่นก็สูงเกิน 70% หลายคู่ ข้อจำกัดของ Correlation matrix คือดูได้ทีละคู่ ถ้าตัวแปรหนึ่งถูกอธิบายได้ด้วยตัวแปรอื่นหลายตัวรวมกัน Correlation รายคู่อาจไม่สูงมากแต่ยังเกิด Multicollinearity ได้</p>
+</section>
+<section id="vif-variance-inflation-factor" class="level3">
+<h3 class="anchored" data-anchor-id="vif-variance-inflation-factor">VIF: Variance Inflation Factor</h3>
+<p>VIF แก้ข้อจำกัดของ Correlation matrix โดย Regress ตัวแปร X แต่ละตัวกับตัวแปร X ที่เหลือทั้งหมด (Auxiliary regression) แล้วแปลง <img src="https://latex.codecogs.com/png.latex?R%5E2"> ที่ได้เป็นค่าเดียว</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AVIF_j%20=%20%5Cfrac%7B1%7D%7B1%20-%20R_j%5E2%7D%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?R_j%5E2">:</strong> สัดส่วนของตัวแปร <img src="https://latex.codecogs.com/png.latex?j"> ที่ตัวแปรอื่นอธิบายได้</li>
+<li><strong>ความหมาย:</strong> Variance ของ Coefficient ของตัวแปร <img src="https://latex.codecogs.com/png.latex?j"> สูงกว่ากรณีที่ไม่สัมพันธ์กับตัวแปรอื่นเลยกี่เท่า เช่น VIF = 5 คือ Variance สูงขึ้น 5 เท่า (Standard error สูงขึ้น √5 ≈ 2.2 เท่า)</li>
+<li><strong>Threshold:</strong> นิยมใช้ตั้งแต่ 2 ถึง 10 ค่าที่สูงขึ้นคือยอมให้โมเดลมี Multicollinearity มากขึ้น เกณฑ์ของ Blog ตอนนี้ใช้ที่ 5</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> compute_vif(</span>
+<span id="cb2-2">    X: pd.DataFrame</span>
+<span id="cb2-3">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> pd.Series:</span>
+<span id="cb2-4"></span>
+<span id="cb2-5">    exog <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.add_constant(X).values</span>
+<span id="cb2-6"></span>
+<span id="cb2-7">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.Series(</span>
+<span id="cb2-8">        [variance_inflation_factor(exog, i <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> i <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(X.shape[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>])],</span>
+<span id="cb2-9">        index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X.columns</span>
+<span id="cb2-10">    )</span></code></pre></div></div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>VIF Function from statsmodels
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>variance_inflation_factor()</code> ของ statsmodels ไม่ได้เพิ่ม Constant ให้เอง ต้องส่ง Matrix ที่มี Constant เข้าไป แล้วข้ามคอลัมน์ Constant ตอนวนคำนวณ ถ้าไม่ใส่ Auxiliary regression จะไม่มี Intercept และ VIF จะไม่ใช่ค่าตามสูตร</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>VIF ของตัวแปร X ทั้ง 5 ตัว</caption>
+<thead>
+<tr class="header">
+<th>MEV</th>
+<th>R-squared</th>
+<th>VIF</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MPI_C_lg12</td>
+<td>82.52%</td>
+<td>5.721</td>
+</tr>
+<tr class="even">
+<td>GDP_C_lg12</td>
+<td>80.55%</td>
+<td>5.141</td>
+</tr>
+<tr class="odd">
+<td>RSI_C_lg12</td>
+<td>77.64%</td>
+<td>4.472</td>
+</tr>
+<tr class="even">
+<td>PCI_C_lg12</td>
+<td>59.67%</td>
+<td>2.479</td>
+</tr>
+<tr class="odd">
+<td>OP_C</td>
+<td>55.50%</td>
+<td>2.247</td>
+</tr>
+</tbody>
+</table>
+<p>MPI และ GDP มี VIF เกิน 5 ตัวแปรอื่นผ่านเกณฑ์ ส่วน PCI ที่ไม่มีนัยสำคัญในโมเดลมี VIF ต่ำ แปลว่า p-value ที่สูงของ PCI ไม่ได้มาจาก Multicollinearity</p>
+</section>
+<section id="condition-index" class="level3">
+<h3 class="anchored" data-anchor-id="condition-index">Condition index</h3>
+<p>VIF บอกว่าตัวแปรไหนมีปัญหา แต่ไม่ได้บอกว่าซ้อนกับตัวไหน Condition index และ Variance decomposition proportion ตอบคำถามนี้ได้ โดยหลักการคือ ปรับทุกคอลัมน์ของ X (รวม Constant) ให้มีความยาวเท่ากับ 1 แล้วแยกด้วย Singular value decomposition ถ้าบางมิติมี Singular value เล็กมาก แปลว่ามีตัวแปรที่เกือบเป็น Linear combination ของตัวอื่น</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ACI_k%20=%20%5Cfrac%7B%5Cmu_%7B%5Cmax%7D%7D%7B%5Cmu_k%7D,%20%5Cqquad%20%5Cpi_%7Bjk%7D%20=%20%5Cfrac%7Bv_%7Bjk%7D%5E2%20/%20%5Cmu_k%5E2%7D%7B%5Csum_%7Bl%7D%20v_%7Bjl%7D%5E2%20/%20%5Cmu_l%5E2%7D%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cmu_k">:</strong> Singular value ของมิติ <img src="https://latex.codecogs.com/png.latex?k"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?CI_k"> (Condition index):</strong> ยิ่งสูง มิตินั้นยิ่งเกือบซ้อนกัน 10 ถึง 30 คือปานกลาง เกิน 30 คือรุนแรง</li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cpi_%7Bjk%7D"> (Variance decomposition proportion):</strong> สัดส่วนของ Variance ของ Coefficient ตัวแปร <img src="https://latex.codecogs.com/png.latex?j"> ที่มาจากมิติ <img src="https://latex.codecogs.com/png.latex?k"> ถ้าตัวแปรตั้งแต่ 2 ตัวขึ้นไปมีสัดส่วนเกิน 0.5 ในมิติที่ Condition index สูง ตัวแปรกลุ่มนั้นคือกลุ่มที่ซ้อนกัน</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> condition_diagnostics(</span>
+<span id="cb3-2">    X: pd.DataFrame</span>
+<span id="cb3-3">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>:</span>
+<span id="cb3-4"></span>
+<span id="cb3-5">    exog <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.add_constant(X)</span>
+<span id="cb3-6">    scaled <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> exog.values <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> np.linalg.norm(exog.values, axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb3-7">    _, mu, vt <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.linalg.svd(scaled, full_matrices <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)</span>
+<span id="cb3-8">    phi <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (vt.T <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (mu <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb3-9">    proportions <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> phi <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> phi.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, keepdims <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span>
+<span id="cb3-10">    condition_index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.Series(mu.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> mu, name <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"condition_index"</span>)</span>
+<span id="cb3-11"></span>
+<span id="cb3-12">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {</span>
+<span id="cb3-13">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"condition_index"</span>: condition_index,</span>
+<span id="cb3-14">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"proportions"</span>: pd.DataFrame(proportions.T, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> exog.columns).set_index(condition_index.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">round</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>))</span>
+<span id="cb3-15">    }</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/multicollinearity-test/multicollinearity-test-condition-index.png" class="img-fluid figure-img" alt="ตาราง Variance decomposition proportion ของ const, GDP, MPI, RSI, PCI และ OP ใน 6 Condition index แถว Condition index สูงสุด 10.88 ถูกเน้นเป็นสีม่วง const 95.1% GDP 82.8% และ MPI 61.9% เกิน 50% ส่วน RSI 1.4% PCI 14.5% และ OP 11.9% อยู่ในระดับต่ำ"></p>
+<figcaption>Variance decomposition proportion ของตัวแปร X ทั้ง 5 ตัว แยกตาม Condition index</figcaption>
+</figure>
+</div>
+<p>วิธีอ่านตาราง ดูจากแถวล่างสุดที่ Condition index สูงที่สุดก่อน</p>
+<ul>
+<li><strong>Condition index 10.88:</strong> อยู่ในช่วงปานกลาง (10 ถึง 30)</li>
+<li><strong>ตัวแปรที่สัดส่วนเกิน 50% ในแถวนี้:</strong> GDP (82.8%) และ MPI (61.9%) จึงเป็นคู่ที่ซ้อนกัน ตรงกับ Correlation 0.87 และ VIF ที่เกิน 5 ทั้งคู่</li>
+<li><strong>Constant มีสัดส่วนสูง (95.1%):</strong> แปลว่าค่าเฉลี่ยของ GDP และ MPI มีส่วนในความซ้อนกันด้วย</li>
+<li><strong>แถวอื่น:</strong> Condition index ต่ำกว่า 10 ทั้งหมด แม้ RSI และ PCI จะมีสัดส่วนสูงในบางแถว ก็ไม่ใช่ปัญหา</li>
+</ul>
+</section>
+</section>
+<section id="deal-with-multicollinearity" class="level2">
+<h2 class="anchored" data-anchor-id="deal-with-multicollinearity">Deal with multicollinearity</h2>
+<p>เมื่อรู้ว่าปัญหาอยู่ที่ GDP กับ MPI ขั้นตอนคือ Drop ตัวแปรที่ VIF สูงที่สุดทีละตัว แล้วคำนวณ VIF ใหม่ทุกครั้ง (Stepwise) จนทุกตัวต่ำกว่า Threshold เหตุผลที่ต้อง Drop ทีละตัว เพราะ VIF ของตัวแปรที่เหลือจะเปลี่ยนทุกครั้งที่เอาตัวแปรออก</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>วิธีการนี้เป็นวิธีการที่นิยมใช้ในการพัฒนา IFRS 9 Forward-looking model</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> drop_high_vif(</span>
+<span id="cb4-2">    X: pd.DataFrame,</span>
+<span id="cb4-3">    threshold: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span></span>
+<span id="cb4-4">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>:</span>
+<span id="cb4-5"></span>
+<span id="cb4-6">    selected <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">list</span>(X.columns)</span>
+<span id="cb4-7">    history <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> []</span>
+<span id="cb4-8">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">while</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>:</span>
+<span id="cb4-9">        vif <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> compute_vif(X[selected])</span>
+<span id="cb4-10">        history.append(vif)</span>
+<span id="cb4-11">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> vif.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> threshold:</span>
+<span id="cb4-12">            <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">break</span></span>
+<span id="cb4-13">        selected.remove(vif.idxmax())</span>
+<span id="cb4-14"></span>
+<span id="cb4-15">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {</span>
+<span id="cb4-16">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"selected"</span>: selected,</span>
+<span id="cb4-17">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"history"</span>: pd.DataFrame(history, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(history) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)).rename_axis(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"round"</span>)</span>
+<span id="cb4-18">    }</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/multicollinearity-test/multicollinearity-test-vif.png" class="img-fluid figure-img" alt="Bar chart 2 ช่องของ VIF รอบแรกมี MPI 5.72 และ GDP 5.14 เกินเส้น Threshold 5 รอบที่ 2 หลัง Drop MPI ทุกตัวต่ำกว่า 5 โดย GDP ลดเหลือ 2.90 และ RSI สูงสุดที่ 3.99"></p>
+<figcaption>VIF ก่อนและหลัง Drop MPI</figcaption>
+</figure>
+</div>
+<p>Drop MPI เพียงตัวเดียว VIF ของ GDP ลดจาก 5.14 เหลือ 2.90 และทุกตัวผ่านเกณฑ์ Condition index สูงสุดลดจาก 10.88 เหลือ 7.02 ต่ำกว่า 10</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>เมื่อไม่มี Multicollinearity แล้ว จึง Fit model และ Drop ตัวแปรที่ไม่มีนัยสำคัญ (p-value &gt; 0.05) ทีละตัว</p>
+<table class="caption-top table">
+<caption>การเลือกตัวแปรหลังแก้ Multicollinearity</caption>
+<thead>
+<tr class="header">
+<th>Round</th>
+<th>MEV</th>
+<th>Dropped</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>GDP, RSI, PCI, OP</td>
+<td>PCI_C_lg12</td>
+<td>0.3532</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>GDP, RSI, OP</td>
+<td>RSI_C_lg12</td>
+<td>0.2476</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>GDP, OP</td>
+<td>ไม่มี</td>
+<td>ทุกตัว &lt; 0.05</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<caption>Final model (R-squared 0.6965)</caption>
+<thead>
+<tr class="header">
+<th>MEV</th>
+<th>Coefficient</th>
+<th>p-value</th>
+<th>VIF</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>const</td>
+<td>−2.9289</td>
+<td>&lt; 0.0001</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>GDP_C_lg12</td>
+<td>−2.7085</td>
+<td>&lt; 0.0001</td>
+<td>1.416</td>
+</tr>
+<tr class="odd">
+<td>OP_C</td>
+<td>−0.0518</td>
+<td>0.0068</td>
+<td>1.416</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ถ้ามี 2 ตัวแปรใน Multiple linear regression ค่า VIF ที่คำนวณได้ต้องเท่ากัน</p>
+</div>
+</div>
+<p>สำหรับ IFRS 9 ทุก Forward-looking model ที่พัฒนาด้วย Linear regression ต้องผ่านการทดสอบสมมติฐานทุกข้อก่อนนำไปใช้ เพื่อหลีกเลี่ยงปัญหากับ Validator, Auditor และ Regulator</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/multicolTest.ipynb">GitHub: Multicollinearity test</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/posts/multicollinearity-test/</guid>
+  <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/multicollinearity-test/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>IFRS 9 Scenario weights ด้วย Simulation</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
