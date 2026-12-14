@@ -970,3 +970,122 @@ body.quarto-dark .crumbs b {
   background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.30), color-mix(in srgb, var(--brand) 22%, transparent) 60%, color-mix(in srgb, var(--brand) 12%, transparent) 100%);
   box-shadow: 0 2px 10px color-mix(in srgb, var(--brand) 40%, transparent), inset 0 1px 1px rgba(255,255,255,.3);
 }
+
+/* ---------- Search panel: purple glossy glass (matches the header buttons) ---------- */
+.aa-DetachedOverlay {
+  background: color-mix(in srgb, var(--brand) 14%, rgba(12,17,29,.38)) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(140%); backdrop-filter: blur(6px) saturate(140%);
+}
+.aa-DetachedContainer {
+  border-radius: 22px !important; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.74)), color-mix(in srgb, var(--brand) 6%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 18px 50px color-mix(in srgb, var(--brand) 28%, transparent), 0 2px 8px rgba(15,23,42,.08) !important;
+}
+@media (max-width: 680px) {
+  .aa-DetachedContainer { margin: 10px !important; width: auto !important; max-height: calc(100% - 20px) !important; height: auto !important; }
+}
+.aa-DetachedFormContainer { background: transparent !important; border: 0 !important; padding: 12px 12px 6px !important; gap: 10px; }
+.aa-DetachedContainer .aa-Form {
+  height: 48px; border-radius: 999px !important;
+  border: 1px solid color-mix(in srgb, var(--brand) 55%, transparent) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.35)), color-mix(in srgb, var(--brand) 8%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 -1px 2px color-mix(in srgb, var(--brand) 18%, transparent), 0 2px 8px color-mix(in srgb, var(--brand) 16%, transparent) !important;
+  padding: 0 6px 0 4px;
+}
+.aa-DetachedContainer .aa-Form:focus-within { border-color: var(--brand) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent) !important; }
+.aa-DetachedContainer .aa-InputWrapperPrefix .aa-Label { margin: 0; }
+.aa-DetachedContainer .aa-SubmitButton {
+  width: 38px !important; height: 38px; padding: 0 !important; margin: 0 2px; border-radius: 50%; display: grid; place-items: center; color: var(--brand-strong) !important;
+  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,.6) 45%, rgba(226,232,240,.55) 100%) !important;
+  border: 1px solid rgba(255,255,255,.95) !important;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--brand) 28%, transparent), inset 0 -2px 4px color-mix(in srgb, var(--brand) 12%, transparent), inset 0 1px 1px #fff;
+}
+.aa-DetachedContainer .aa-SubmitIcon { width: 18px; height: 18px; color: var(--brand-strong); }
+.aa-DetachedContainer .aa-Input { color: var(--ink) !important; font-size: 16px !important; background: transparent !important; }
+.aa-DetachedContainer .aa-Input::placeholder { color: var(--ink-secondary); }
+.aa-DetachedContainer .aa-ClearButton { color: var(--ink-secondary) !important; }
+.aa-DetachedCancelButton {
+  height: 40px; padding: 0 14px !important; border-radius: 999px !important; font-weight: 500 !important; color: var(--brand-strong) !important;
+  border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.25)), color-mix(in srgb, var(--brand) 8%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 6px color-mix(in srgb, var(--brand) 14%, transparent);
+}
+.aa-DetachedContainer .aa-Panel, .aa-DetachedContainer .aa-PanelLayout, .aa-DetachedContainer .aa-Source, .aa-DetachedContainer .aa-SourceHeader,
+.aa-DetachedContainer .aa-List, .aa-DetachedContainer .aa-Item { background: transparent !important; border: 0 !important; }
+.aa-DetachedContainer .aa-PanelLayout { padding: 4px 10px 12px !important; }
+.aa-DetachedContainer .search-result-header {
+  background: transparent !important; border: 0 !important; padding: 6px 8px 8px !important;
+  font-size: 12px !important; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-strong) !important;
+}
+.aa-DetachedContainer .aa-Item { padding: 0 !important; margin: 0 0 6px !important; }
+.aa-DetachedContainer .search-result-doc, .aa-DetachedContainer .aa-Item .search-item {
+  border-radius: 14px; border: 1px solid transparent !important; background: transparent !important; transition: background .15s, border-color .15s;
+}
+.aa-DetachedContainer .aa-Item .search-result-doc { padding: 10px 12px !important; }
+.aa-DetachedContainer .aa-Item[aria-selected="true"] .search-item {
+  color: var(--ink) !important;
+  border-color: color-mix(in srgb, var(--brand) 40%, transparent) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.3)), color-mix(in srgb, var(--brand) 12%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 8px color-mix(in srgb, var(--brand) 16%, transparent);
+}
+.aa-DetachedContainer .aa-Item[aria-selected="true"] .search-item *,
+.aa-DetachedContainer .aa-Item .search-item * { color: inherit; }
+.aa-DetachedContainer .search-result-title { color: var(--ink) !important; font-weight: 600 !important; }
+.aa-DetachedContainer .search-result-icon { color: var(--brand-strong) !important; }
+.aa-DetachedContainer .search-result-text, .aa-DetachedContainer .search-result-section { color: var(--ink-secondary) !important; }
+.aa-DetachedContainer .search-result-section { color: var(--ink) !important; font-weight: 500; }
+.aa-DetachedContainer .search-result-more { color: var(--brand-strong) !important; font-weight: 500; }
+.aa-DetachedContainer mark.search-match {
+  color: var(--brand-strong) !important; background: color-mix(in srgb, var(--brand) 16%, transparent) !important; border-radius: 4px; padding: 0 2px;
+}
+.aa-DetachedContainer .search-result-doc:not(:last-child), .aa-DetachedContainer .aa-Item { border-bottom: 0 !important; }
+.aa-DetachedContainer .aa-GradientBottom { display: none; }
+/* Dark */
+body.quarto-dark .aa-DetachedOverlay { background: color-mix(in srgb, var(--brand) 12%, rgba(0,0,0,.55)) !important; }
+body.quarto-dark .aa-DetachedContainer {
+  border-color: color-mix(in srgb, var(--brand) 50%, transparent) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)), color-mix(in srgb, var(--brand) 10%, rgba(17,22,36,.82)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 18px 50px rgba(0,0,0,.5), 0 0 30px color-mix(in srgb, var(--brand) 20%, transparent) !important;
+}
+body.quarto-dark .aa-DetachedContainer .aa-Form, body.quarto-dark .aa-DetachedCancelButton {
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.02)), color-mix(in srgb, var(--brand) 16%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 10px color-mix(in srgb, var(--brand) 22%, transparent) !important;
+}
+body.quarto-dark .aa-DetachedCancelButton { color: color-mix(in srgb, var(--brand) 60%, #fff) !important; }
+body.quarto-dark .aa-DetachedContainer .aa-SubmitButton {
+  border-color: color-mix(in srgb, var(--brand) 45%, rgba(255,255,255,.3)) !important; color: #fff !important;
+  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.30), color-mix(in srgb, var(--brand) 22%, transparent) 60%, color-mix(in srgb, var(--brand) 12%, transparent) 100%) !important;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--brand) 40%, transparent), inset 0 1px 1px rgba(255,255,255,.3);
+}
+body.quarto-dark .aa-DetachedContainer .aa-SubmitIcon { color: #fff; }
+body.quarto-dark .aa-DetachedContainer .aa-Item[aria-selected="true"] .search-item {
+  border-color: color-mix(in srgb, var(--brand) 50%, transparent) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)), color-mix(in srgb, var(--brand) 20%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 10px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+body.quarto-dark .aa-DetachedContainer .search-result-header, body.quarto-dark .aa-DetachedContainer .search-result-more,
+body.quarto-dark .aa-DetachedContainer .search-result-icon, body.quarto-dark .aa-DetachedContainer mark.search-match { color: color-mix(in srgb, var(--brand) 55%, #fff) !important; }
+/* Quarto paints the selected result's inner boxes solid purple; keep them clear so the glass card shows */
+.aa-DetachedOverlay li.aa-Item .search-item .search-result-title-container,
+.aa-DetachedOverlay li.aa-Item .search-item .search-result-text-container,
+.aa-DetachedOverlay li.aa-Item .search-item .search-result-text,
+.aa-DetachedOverlay li.aa-Item .search-item .search-result-section,
+.aa-DetachedOverlay li.aa-Item .search-item.search-result-more,
+.aa-DetachedOverlay .aa-Item .search-result-doc .search-result-title-container { background-color: transparent !important; }
+.aa-DetachedOverlay li.aa-Item[aria-selected="true"] .search-item .search-result-title-container { color: var(--ink) !important; }
+.aa-DetachedOverlay li.aa-Item[aria-selected="true"] .search-item .search-result-text-container,
+.aa-DetachedOverlay li.aa-Item[aria-selected="true"] .search-item .search-result-text { color: var(--ink-secondary) !important; }
+.aa-DetachedOverlay li.aa-Item[aria-selected="true"] .search-item .search-result-section { color: var(--ink) !important; }
+.aa-DetachedOverlay li.aa-Item[aria-selected="true"] .search-item.search-result-more { color: var(--brand-strong) !important; }
+.aa-DetachedOverlay li.aa-Item[aria-selected="true"] .search-item mark.search-match {
+  color: var(--brand-strong) !important; background: color-mix(in srgb, var(--brand) 18%, transparent) !important;
+}
+body.quarto-dark .aa-DetachedOverlay li.aa-Item[aria-selected="true"] .search-item mark.search-match,
+body.quarto-dark .aa-DetachedOverlay li.aa-Item[aria-selected="true"] .search-item.search-result-more { color: color-mix(in srgb, var(--brand) 55%, #fff) !important; }
+/* Icon and title stay on one line; the title wraps beside the icon */
+.aa-DetachedContainer .search-result-title-container { flex-wrap: nowrap !important; align-items: flex-start; gap: 8px; padding: 2px 0 6px !important; }
+.aa-DetachedContainer .search-result-title { flex: 1; min-width: 0; margin: 0 !important; }
+.aa-DetachedContainer .search-result-icon { flex: none; margin-top: 2px; }
