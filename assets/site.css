@@ -1286,3 +1286,5 @@ body.quarto-dark .code-lang {
   body.quarto-dark .drawer-backdrop { background: rgba(0,0,0,.25); }
 }
 @media (max-width: 991.98px) { body > #navbarCollapse, .drawer-backdrop { touch-action: pan-y; } }
+/* While Bootstrap runs its hide step, keep the sheet heading out instead of snapping back to the open position. */
+@media (max-width: 991.98px) { body > #navbarCollapse.collapsing.drawer-closing { transform: translateX(calc(-100% - 24px)); } }

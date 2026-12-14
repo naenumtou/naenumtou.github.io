@@ -361,7 +361,9 @@
     backdrop.addEventListener("click", () => { if (Math.abs(dx) > 8) { dx = 0; return; } close(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     panel.addEventListener("show.bs.collapse", () => { backdrop.classList.add("show"); document.body.classList.add("drawer-open"); });
-    panel.addEventListener("hide.bs.collapse", () => { backdrop.classList.remove("show"); document.body.classList.remove("drawer-open"); });
+    panel.addEventListener("hide.bs.collapse", () => { panel.classList.add("drawer-closing"); backdrop.classList.remove("show"); document.body.classList.remove("drawer-open"); });
+    panel.addEventListener("hidden.bs.collapse", () => panel.classList.remove("drawer-closing"));
+    panel.addEventListener("show.bs.collapse", () => panel.classList.remove("drawer-closing"));
 
     // Swipe left on the drawer or its backdrop to close it; the sheet follows the finger.
     let sx = 0, sy = 0, dx = 0, t0 = 0, mode = null, vx = 0, lx = 0, lt = 0;
@@ -393,6 +395,7 @@
       const w = panel.offsetWidth, v = vx;
       reset();
       if (-dx > w / 3 || (v > 0.4 && -dx > 30)) close();
+      setTimeout(() => { dx = 0; }, 400);
     };
     [panel, backdrop].forEach((el) => {
       el.addEventListener("touchstart", onStart, { passive: true });
