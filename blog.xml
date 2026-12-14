@@ -45,7 +45,7 @@
 <li><strong><a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
 <li><strong><a href="https://naenumtou.github.io/posts/autocorrelation-test/">No autocorrelation</a>:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า</li>
 </ol>
-<p>เนื้อหาตอนนี้ใช้ตัวแปรเศรษฐกิจ (MEV: Macroeconomic variables) ที่เป็นส่วนหนึ่งของ Forward-looking PD ใน IFRS 9 แต่นำไปใช้กับ Linear regression model อื่นได้เช่นกัน</p>
+<p>เนื้อหาตอนนี้ใช้ตัวแปรเศรษฐกิจ (MEV: Macroeconomic Variables) ที่เป็นส่วนหนึ่งของ Forward-looking PD ใน IFRS 9 แต่นำไปใช้กับ Linear regression model อื่นได้เช่นกัน</p>
 </section>
 <section id="multicollinearity" class="level2">
 <h2 class="anchored" data-anchor-id="multicollinearity">Multicollinearity</h2>

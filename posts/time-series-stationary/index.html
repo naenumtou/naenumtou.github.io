@@ -7,9 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="dcterms.date" content="2026-12-15">
+<meta name="description" content="Decomposition, transformation, ADF and residual stationarity">
 
-<title>Article title – Credit Risk Diary</title>
+<title>Time series และ Stationary test – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -153,13 +154,12 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
 <link rel="stylesheet" href="../../assets/site.css?v=d0cd7fac">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:title" content="Time series และ Stationary test – Credit Risk Diary">
+<meta property="og:description" content="Decomposition, transformation, ADF and residual stationarity">
+<meta property="og:image" content="https://naenumtou.github.io/posts/time-series-stationary/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="756">
+<meta property="og:image:width" content="1344">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/time-series-stationary/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/time-series-stationary/">
@@ -167,11 +167,10 @@ window.Quarto = {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:locale" content="th_TH">
-<meta property="article:published_time" content="2026-12-01T00:00:00+07:00">
+<meta property="article:published_time" content="2026-12-15T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
-<meta property="article:tag" content="PD">
-<meta property="article:tag" content="IFRS 9">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/time-series-stationary/", "url": "https://naenumtou.github.io/posts/time-series-stationary/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-01T00:00:00+07:00", "dateModified": "2026-12-01T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["PD", "IFRS 9"]}</script>
+<meta property="article:tag" content="Statistic">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Time series และ Stationary test", "mainEntityOfPage": "https://naenumtou.github.io/posts/time-series-stationary/", "url": "https://naenumtou.github.io/posts/time-series-stationary/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "Decomposition, transformation, ADF and residual stationarity", "datePublished": "2026-12-15T00:00:00+07:00", "dateModified": "2026-12-15T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/time-series-stationary/thumbnail.jpg", "keywords": ["Statistic"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -415,12 +414,14 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">Section</a></li>
-  <li><a href="#callout-boxes" id="toc-callout-boxes" class="nav-link" data-scroll-target="#callout-boxes">Callout Boxes</a></li>
-  <li><a href="#equation" id="toc-equation" class="nav-link" data-scroll-target="#equation">Equation</a></li>
-  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
-  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">Image</a></li>
-  <li><a href="#link" id="toc-link" class="nav-link" data-scroll-target="#link">Link</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#time-series" id="toc-time-series" class="nav-link" data-scroll-target="#time-series">Time series</a></li>
+  <li><a href="#decomposition" id="toc-decomposition" class="nav-link" data-scroll-target="#decomposition">Decomposition</a></li>
+  <li><a href="#transformation" id="toc-transformation" class="nav-link" data-scroll-target="#transformation">Transformation</a></li>
+  <li><a href="#stationarity" id="toc-stationarity" class="nav-link" data-scroll-target="#stationarity">Stationarity</a></li>
+  <li><a href="#residual-stationarity" id="toc-residual-stationarity" class="nav-link" data-scroll-target="#residual-stationarity">Residual stationarity</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
 </nav>
@@ -434,165 +435,23 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>Statistic</b><span data-read-time="">Article</span></span>
+    <h1 class="title">Time series และ Stationary test</h1>
+    <p class="lead">Decomposition, transformation, ADF and residual stationarity</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">15 Dec 2026</p>
       </div>
     </div>
   </div>
-  
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">Section</h2>
-<section id="sub-section" class="level3">
-<h3 class="anchored" data-anchor-id="sub-section">Sub-section</h3>
-</section>
-</section>
-<section id="callout-boxes" class="level2">
-<h2 class="anchored" data-anchor-id="callout-boxes">Callout Boxes</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ใส่เฉพาะ Key idea ทั่ว ๆ ไป</p>
-</div>
-</div>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -603,7 +462,152 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ใส่เฉพาะสรุป</p>
+<p>ตัวแปรเศรษฐกิจส่วนใหญ่ไม่ Stationary จึงต้อง Transform และทดสอบด้วย ADF ก่อนใช้ และเมื่อสร้าง Regression แล้วต้องตรวจว่า Residual Stationary ด้วยหรือไม่</p>
+</div>
+</div>
+<p>Blog ตอนนี้เป็นอีกตอนที่เกี่ยวข้องกับ Forward-looking model ของ IFRS 9 ซึ่งมาตรฐานกำหนดให้ ECL สะท้อนข้อมูลคาดการณ์ในอนาคต ดังนั้นตัวแปรที่ใช้ส่วนใหญ่คือตัวแปรเศรษฐกิจมหภาค (MEV: Macroeconomic Variables) ซึ่งเป็นข้อมูล Time series จริง ๆ แล้ว Residual stationary ไม่ได้เป็น 1 ใน Linear regression assumptions ที่ต้องผ่าน 5 ข้อตามด้านล่่าง</p>
+<ol type="1">
+<li><strong>Linear relationship:</strong> ความสัมพันธ์ระหว่าง X และ Y เป็นเส้นตรง</li>
+<li><strong><a href="https://naenumtou.github.io/posts/multicollinearity-test/">No or little multicollinearity</a>:</strong> ตัวแปร X ไม่สัมพันธ์กันเองมากเกินไป</li>
+<li><strong><a href="https://naenumtou.github.io/posts/normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
+<li><strong><a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
+<li><strong><a href="https://naenumtou.github.io/posts/autocorrelation-test/">No autocorrelation</a>:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า</li>
+</ol>
+<p>แต่พอทำงานกับข้อมูลที่เป็น Time series แล้ว จึงเป็นเหตุผลที่ควรทำการทดสอบนี้</p>
+</section>
+<section id="time-series" class="level2">
+<h2 class="anchored" data-anchor-id="time-series">Time series</h2>
+<p>Time series คือข้อมูลที่เรียงตามเวลา เช่น GDP รายไตรมาส อัตราการว่างงานรายเดือน หรือยอดขายรายวัน ค่าในแต่ละช่วงเวลามักขึ้นกับค่าในอดีต จึงต้องใช้วิธีวิเคราะห์ที่ต่างจากข้อมูลทั่วไป ข้อมูลในตอนนี้คือ MEV 16 ตัวจากธนาคารแห่งประเทศไทย (BOT) ตั้งแต่ปี 1993 ถึง 2020 ช่วงที่ใช้สร้างโมเดลคือ Jan 2014 ถึง Nov 2018 (59 เดือน) สำหรับเป็นตัวอย่างในการใช้อธิบาย</p>
+<p>MEV แต่ละตัวเผยแพร่คนละความถี่ เช่น GDP เป็นรายไตรมาส แต่โมเดล Forward-looking ส่วนมากใช้ข้อมูลรายเดือน จึงต้องเติมค่าเดือนที่ขาดด้วย Interpolation ก่อน ตัวอย่างนี้ใช้ Cubic spline ผ่าน <code>.interpolate()</code> ของ pandas</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Interpolation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ค่ารายเดือนที่เติมด้วย Cubic spline เป็นเส้นโค้งที่เรียบกว่าความเป็นจริง ตัวแปรที่เดิมเป็นรายไตรมาสจะมี Autocorrelation สูงขึ้นจากการ Interpolate เอง ซึ่งมีผลต่อ Decomposition และ ADF test ของตัวแปรเหล่านั้น ดังนั้นการเลือก Interpolation ก็มีส่งผลต่อผลลัพธ์ด้วยเช่นกัน</p>
+</div>
+</div>
+</section>
+<section id="decomposition" class="level2">
+<h2 class="anchored" data-anchor-id="decomposition">Decomposition</h2>
+<p>Time series decomposition เป็นการแยกข้อมูลออกเป็น 3 ส่วน คือ Trend, Seasonal และ Residual แบบ Additive หมายถึงค่าที่สังเกตได้เท่ากับผลบวกของทั้งสามส่วน</p>
+<p><span class="math display">\[
+y_t = T_t + S_t + R_t
+\]</span></p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Decomposition
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>seasonal_decompose()</code> จาก statsmodels ใช้ได้เฉพาะข้อมูลที่ไม่มี Missing values</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Additive decomposition</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> seasonal_decompose(df_raw[<span class="st">"HD"</span>], model <span class="op">=</span> <span class="st">"additive"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="time-series-stationary-decomposition.webp" class="img-fluid figure-img" alt="การแยกองค์ประกอบของ Household Debt, GDP และ Unemployment Rate ตั้งแต่ Jan 2014 ถึง Nov 2018 เป็น Observed, Trend, Seasonal และ Residual หนี้ครัวเรือนและ GDP มี Trend ขาขึ้นตลอดช่วง อัตราการว่างงานมี Trend ขึ้นแล้วลง"></p>
+<figcaption>Time series decomposition</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>สิ่งที่เป็นจุดสังเกตจาก Decomposition</caption>
+<thead>
+<tr class="header">
+<th>MEV</th>
+<th>Observed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HD</td>
+<td>Trend ขาขึ้นตลอดช่วง Mean ไม่คงที่</td>
+</tr>
+<tr class="even">
+<td>GDP</td>
+<td>Trend ขาขึ้น พร้อม Seasonal ที่เรียบมากจากการ Interpolate</td>
+</tr>
+<tr class="odd">
+<td>UR</td>
+<td>Trend ขึ้นช่วง 2016–2017 แล้วลดลง ดูด้วยตาสรุปไม่ได้ว่า Stationary หรือไม่</td>
+</tr>
+</tbody>
+</table>
+<p>การดูด้วยตาไม่สามารถสรุปผลได้ จึงต้องใช้สถิติทดสอบในหัวข้อ ADF test</p>
+</section>
+<section id="transformation" class="level2">
+<h2 class="anchored" data-anchor-id="transformation">Transformation</h2>
+<p>ก่อนทดสอบ Stationary จะ Transform MEV ทุกตัวไว้ก่อน แล้วทดสอบทุกตัวแปรพร้อมกัน การ Transform แบ่งเป็น 2 ชั้น</p>
+<table class="caption-top table">
+<caption>MEV transformation</caption>
+<colgroup>
+<col style="width: 5%">
+<col style="width: 67%">
+<col style="width: 15%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>No.</th>
+<th>Transformation</th>
+<th>Suffix</th>
+<th>N per MEV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>Level</td>
+<td>–</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>Natural logarithm</td>
+<td>_LN</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>Moving average 3, 6, 9, 12 เดือน</td>
+<td>_M3 ถึง _M12</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>Year-on-year change: Rate ใช้ผลต่าง นอกเหนือจากนั้นใช้ Log difference</td>
+<td>_C</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>Lag 1 ถึง 12 เดือนของทุกตัวแปรในชั้น 0 และ 1</td>
+<td>_lg1 ถึง _lg12</td>
+<td>84</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>การ Transformation เป็นหลักการทั่วในการทำ Forward-looking model ใน IFRS 9 เพื่อเพิ่มมิติความสัมพํนธ์ระหว่าง Default rate ในรูปแบบต่าง ๆ กับตัวแปร MEV (รายละเอียดจะเขียนใน Blog เรื่องถัด ๆ ไป)</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -612,78 +616,352 @@ Newey and West (1987) proposed the estimator.[^1]
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Header
+<span class="screen-reader-only">Important</span>Transformation period
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือผิด</p>
+<p>ใช้ข้อมูลทั้งชุดก่อน แล้วค่อยตัดช่วงโมเดล เพราะ Moving average 12 เดือนที่ Lag อีก 12 เดือนต้องใช้ข้อมูลก่อนเดือนแรกของช่วงโมเดลถึง 23 เดือน หากตัดช่วงข้อมูลก่อนจะได้ Missing values ทั้ง ๆ ที่ความเป็นจริงยังมีข้อมูล</p>
 </div>
 </div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือต้องมี Assumption</p>
-</div>
-</div>
+</section>
+<section id="stationarity" class="level2">
+<h2 class="anchored" data-anchor-id="stationarity">Stationarity</h2>
+<p>Time series จะ Stationary เมื่อคุณสมบัติทางสถิติไม่เปลี่ยนตามเวลา คือ</p>
+<ul>
+<li>Mean คงที่</li>
+<li>Variance คงที่</li>
+<li>Autocovariance ขึ้นกับระยะห่างระหว่างจุดเท่านั้น ไม่ขึ้นกับช่วงเวลา</li>
+</ul>
+<p>ข้อมูลที่ไม่ Stationary มี 2 แบบหลัก แต่ละแบบแก้ต่างวิธี คือ</p>
+<ul>
+<li><strong>Trend stationary:</strong> มีลักษณะแกว่งรอบ Trend ที่กำหนดได้ (Deterministic trend) สามารถแก้ได้โดย Detrendin (หักลบ Trend ออก)</li>
+<li><strong>Difference stationary:</strong> มี Unit root ค่าต่อไปเท่ากับค่าเดิมบวกส่วนที่สุ่ม (Stochastic trend) ผลกระทบไม่หายไป สามารถ Differencing เช่น Difference หรือ Year-on-year change เป็นต้น</li>
+</ul>
 <div class="callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Header
+<span class="screen-reader-only">Caution</span>Moving average
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง และสามารถถกเถียงกันได้</p>
+<p>Moving average ทำให้เส้นเรียบและลด Seasonal effects แต่ไม่ได้ตัด Trend ออก Moving average ของตัวแปรที่มี Unit root จึงยังคงมี Unit root</p>
 </div>
 </div>
-</section>
-<section id="equation" class="level2">
-<h2 class="anchored" data-anchor-id="equation">Equation</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ปัญหาหลักของตัวแปรที่ไม่ Stationary คือ Spurious regression ตัวแปรสองตัวที่มี Trend เหมือนกันจะให้ R² สูงและ p-value เล็ก แม้ไม่มีความสัมพันธ์จริง และ p-value จาก OLS ใช้สรุปผลไม่ได้</p>
+</div>
+</div>
+<section id="adf-test" class="level3">
+<h3 class="anchored" data-anchor-id="adf-test">ADF test</h3>
+<p>Augmented Dickey-Fuller (ADF) test ตรวจว่าตัวแปรมี Unit root หรือไม่ จาก Regression ของผลต่างกับค่าก่อนหน้า</p>
 <p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
+\Delta y_t = \alpha + \gamma y_{t-1} + \sum_{i=1}^{p} \delta_i \Delta y_{t-i} + \varepsilon_t
 \]</span></p>
-</section>
-<section id="code" class="level2">
-<h2 class="anchored" data-anchor-id="code">Code</h2>
-<section id="show" class="level3">
-<h3 class="anchored" data-anchor-id="show">Show</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="hide" class="level3">
-<h3 class="anchored" data-anchor-id="hide">Hide</h3>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</section>
-</section>
-<section id="image" class="level2">
-<h2 class="anchored" data-anchor-id="image">Image</h2>
+<ul>
+<li><strong>H0:</strong> γ = 0 (มี Unit root)</li>
+<li><strong>H1:</strong> γ &lt; 0 (Stationary)</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ถ้า p-value ≤ 0.05 ปฏิเสธ H0 และสรุปว่าตัวแปร Stationary ถ้า p-value &gt; 0.05 ปฏิเสธ H0 ไม่ได้ ซึ่งไม่ได้พิสูจน์ว่ามี Unit root แต่ต้องถือว่าตัวแปรไม่ Stationary</p>
+</div>
+</div>
+<p><code>adfuller()</code> ของ statsmodels มี Parameter ที่ต้องเลือก 2 ตัว</p>
+<ul>
+<li><strong>regression:</strong> ส่วน Deterministic ในสมการ ตัวแปรหลัง Transform เช่น Level, Log และ Moving average ยังมี Mean ไม่เท่ากับศูนย์ จึงใช้ <code>'c'</code> (มี Constant α) กับทุกตัวแปร ส่วน <code>'n'</code> (ไม่มี Constant) ใช้กับข้อมูลที่ Mean เป็นศูนย์เท่านั้น เช่น Residual ของ Regression</li>
+<li><strong>autolag:</strong> ใช้ <code>'AIC'</code> เลือกจำนวน Lag p ที่ให้ AIC ต่ำสุด</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> adf_test(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  df: pd.DataFrame,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  regression: <span class="bu">str</span> <span class="op">=</span> <span class="st">'c'</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  alpha: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.05</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> pd.DataFrame:</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  rows <span class="op">=</span> []</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> col <span class="kw">in</span> df.columns:</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    stat, p_value, lag, <span class="op">*</span>_ <span class="op">=</span> adfuller(df[col], regression <span class="op">=</span> regression, autolag <span class="op">=</span> <span class="st">'AIC'</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> <span class="st">'Stationary'</span> <span class="cf">if</span> p_value <span class="op">&lt;=</span> alpha <span class="cf">else</span> <span class="st">'Unit root'</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    rows.append([col, stat, p_value, lag, result])</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> pd.DataFrame(rows, columns <span class="op">=</span> [<span class="st">'variable'</span>, <span class="st">'adf_stat'</span>, <span class="st">'p_value'</span>, <span class="st">'lag'</span>, <span class="st">'result'</span>])</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>adf_result <span class="op">=</span> adf_test(df_mev)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>ผล ADF test (p-value ≤ 0.05)</caption>
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>N</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Stationary</td>
+<td>229</td>
+</tr>
+<tr class="even">
+<td>Unit root</td>
+<td>1,227</td>
+</tr>
+</tbody>
+</table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="image.png" class="img-fluid figure-img" alt="alt-text"></p>
-<figcaption>Caption</figcaption>
+<p><img loading="lazy" decoding="async" src="time-series-stationary-by-transformation.webp" class="img-fluid figure-img" alt="สัดส่วนตัวแปรที่ Stationary แยกตาม Transformation Level 9.1% Log 8.7% Moving average 3 ถึง 12 เดือน 14.9% ถึง 22.1% และ Year-on-year change สูงสุด 23.6%"></p>
+<figcaption>Share of stationary variables by transformation</figcaption>
+</figure>
+</div>
+<p>ทุก Transformation มีตัวแปร Stationary ไม่ถึงหนึ่งในสี่ การ Transform จึงไม่ได้รับประกันว่าตัวแปรจะ Stationary จึงเป็นต้องทดสอบทุกตัว</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="time-series-stationary-unit-root-vs-stationary.webp" class="img-fluid figure-img" alt="ตัวอย่างตัวแปร 2 ตัว Household Debt แบบ Level เพิ่มขึ้นตลอดช่วง ADF p-value 0.985 มี Unit root ส่วน GDP Year-on-year change ที่ Lag 12 เดือนแกว่งรอบค่าเฉลี่ย ADF p-value 0.021 Stationary"></p>
+<figcaption>Unit root vs stationary series</figcaption>
 </figure>
 </div>
 </section>
-<section id="link" class="level2">
-<h2 class="anchored" data-anchor-id="link">Link</h2>
-<p><a href="https://www.statsmodels.org">text</a></p>
+</section>
+<section id="residual-stationarity" class="level2">
+<h2 class="anchored" data-anchor-id="residual-stationarity">Residual stationarity</h2>
+<p>มาถึงหัวข้อหลักสำหรับการทดสอบเพื่อ Forward-looking model ใน IFRS 9 ที่ผ่านมาเป็นการเกริ่นให้รู้จัก Stationary แต่หัวข้อนี้เป็นเหมือนการนำไปใช้งานมากกว่า ตัวแปรส่วนใหญ่ไม่ Stationary ถ้าใช้แค่ตัวแปรที่ผ่าน ADF จะเหลือตัวเลือกน้อย และ Dependent variable เองก็อาจไม่ Stationary สิ่งที่ต้องตรวจจริง ๆ คือ Residual ของ Regression</p>
+<ul>
+<li><strong>Spurious regression:</strong> ถ้า Residual มี Unit root ความสัมพันธ์ที่เห็นอาจมาจาก Trend ที่บังเอิญคล้ายกัน ไม่ใช่ความสัมพันธ์จริง</li>
+<li><strong>Cointegration:</strong> ถ้าตัวแปรมี Unit root ทั้งหมด แต่ Linear combination ของตัวแปรเหล่านั้น (คือ Residual) Stationary แปลว่ามีความสัมพันธ์ระยะยาวจริง และใช้ตัวแปรเหล่านั้นใน Regression ได้</li>
+</ul>
+<section id="engle-granger-test" class="level3">
+<h3 class="anchored" data-anchor-id="engle-granger-test">Engle-Granger test</h3>
+<p>Engle-Granger test ตรวจ Cointegration โดยทดสอบว่า Residual ของ Regression Stationary หรือไม่ มีทั้งหมด 5 ขั้นตอน</p>
+<ol type="1">
+<li><strong>ตรวจตัวแปรทีละตัว:</strong> ทดสอบ ADF (มี Constant) กับ Dependent variable และตัวแปรอิสระทุกตัว Engle-Granger ออกแบบมาสำหรับกรณีที่ตัวแปรทุกตัวมี Unit root</li>
+<li><strong>Fit OLS:</strong> Regression ระหว่าง Dependent variable กับตัวแปรอิสระ แล้วเก็บ Residual</li>
+<li><strong>ทดสอบ ADF กับ Residual:</strong> ใช้แบบไม่มี Constant เพราะ Residual ของ OLS ที่มี Intercept มี Mean เป็นศูนย์อยู่แล้ว และเลือก Lag ด้วย AIC</li>
+<li><strong>เทียบกับ Critical value ของ Engle-Granger:</strong> ไม่ใช้ตารางของ ADF ปกติ</li>
+<li><strong>สรุปผล:</strong> ถ้า Statistic ต่ำกว่า Critical value (หรือ p-value ≤ 0.05) Residual Stationary ตัวแปรมี Cointegration และ Regression ใช้ได้ ถ้าไม่ โมเดลเสี่ยงเป็น Spurious regression</li>
+</ol>
+<ul>
+<li><strong>H0:</strong> ไม่มี Cointegration (Residual มี Unit root)</li>
+<li><strong>H1:</strong> มี Cointegration (Residual Stationary)</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-value ≤ 0.05 (0.10) เท่ากับว่า Residual Stationary</p>
+</div>
+</div>
+<p><span class="math display">\[
+y_t = \beta_0 + \boldsymbol{\beta}' \mathbf{X}_t + u_t
+\]</span></p>
+<p><span class="math display">\[
+\Delta \hat{u}_t = \gamma \hat{u}_{t-1} + \sum_{i=1}^{p} \delta_i \Delta \hat{u}_{t-i} + \varepsilon_t
+\]</span></p>
+</section>
+<section id="mackinnon-critical-values" class="level3">
+<h3 class="anchored" data-anchor-id="mackinnon-critical-values">MacKinnon critical values</h3>
+<p>ADF statistic ของ Residual คำนวณเหมือน ADF ปกติทุกอย่าง สิ่งที่ต่างคือการกระจายที่ใช้หา p-value และ Critical value</p>
+<ul>
+<li>ตารางของ ADF ปกติสร้างมาสำหรับข้อมูลที่สังเกตได้จริง เช่น GDP หรืออัตราการว่างงาน</li>
+<li>Residual ไม่ใช่ข้อมูลที่สังเกตได้ แต่เป็นผลจาก OLS ซึ่งเลือก β ให้ผลรวมกำลังสองของ Residual ต่ำที่สุด</li>
+<li>ผลคือ Residual ถูกดึงเข้าหาศูนย์และดู Stationary กว่าความเป็นจริง แม้ Dependent variable กับตัวแปรอิสระจะไม่มีความสัมพันธ์กันเลย</li>
+<li>ถ้าใช้ตารางของ ADF ปกติ จะปฏิเสธ H0 บ่อยเกินไป และสรุปว่ามี Cointegration ทั้งที่ไม่มี</li>
+</ul>
+<p>ดังนั้นต้องใช้ Critical value ของ Engle-Granger (MacKinnon) ที่คำนวณมาสำหรับ Residual โดยเฉพาะ ค่าจะติดลบมากกว่า ADF ปกติ และติดลบมากขึ้นเมื่อมีตัวแปรอิสระมากขึ้น เพราะ OLS มีตัวแปรให้ใช้ดึง Residual เข้าหาศูนย์ได้มากขึ้น</p>
+<table class="caption-top table">
+<caption>Critical value ADF vs MacKinnon</caption>
+<thead>
+<tr class="header">
+<th>Critical value (5%)</th>
+<th>Test statistic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ADF ปกติ (ไม่มี Constant)</td>
+<td>−1.947</td>
+</tr>
+<tr class="even">
+<td>Engle-Granger (Constant + 2 ตัวแปร)</td>
+<td>−3.891</td>
+</tr>
+</tbody>
+</table>
+<p>ใน Python <code>coint()</code> จาก <code>statsmodels.tsa.stattools</code> ทำขั้นที่ 2 ถึง 4 ให้ในคำสั่งเดียว คือ Fit OLS ทดสอบ ADF กับ Residual และคำนวณ p-value กับ Critical value ตามจำนวนตัวแปรใน X ให้อัตโนมัติ <code>trend = 'c'</code> หมายถึง Regression ในขั้นที่ 2 มี Intercept ค่าที่ Return กลับมาคือ</p>
+<table class="caption-top table">
+<caption>ค่าที่ coint() คืนมา</caption>
+<thead>
+<tr class="header">
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Statistic</td>
+<td>ADF statistic ของ Residual</td>
+</tr>
+<tr class="even">
+<td>p-value</td>
+<td>p-value ตามการกระจายของ Engle-Granger</td>
+</tr>
+<tr class="odd">
+<td>Critical values</td>
+<td>Critical value ที่ 1%, 5% และ 10%</td>
+</tr>
+</tbody>
+</table>
+<p>ถ้ามี Residual จากโมเดลอยู่แล้ว เช่นตอนทดสอบหลายพันโมเดล ก็คำนวณ p-value ของ Engle-Granger เองได้ด้วย <code>adfuller()</code> และ <code>mackinnonp()</code> ซึ่งเป็นวิธีเดียวกับที่ <code>coint()</code> จะให้ผลลัพธ์เท่ากัน</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.tsa.adfvalues <span class="im">import</span> mackinnonp</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> coint_test(</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  residual: pd.Series,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  n_vars: <span class="bu">int</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ADF on residual: no constant, because OLS residual has zero mean</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  adf_stat <span class="op">=</span> adfuller(residual, regression <span class="op">=</span> <span class="st">'n'</span>, autolag <span class="op">=</span> <span class="st">'AIC'</span>)[<span class="dv">0</span>]</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Engle-Granger p-value: intercept in the first-stage OLS, N = y + all X</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  p_value <span class="op">=</span> mackinnonp(adf_stat, regression <span class="op">=</span> <span class="st">'c'</span>, N <span class="op">=</span> n_vars <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="bu">float</span>(p_value)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>คำว่า Constant ในสองบรรทัดนี้หมายถึงคนละสมการ</p>
+<table class="caption-top table">
+<caption>Parameter ของการคำนวณ Engle-Granger p-value</caption>
+<colgroup>
+<col style="width: 19%">
+<col style="width: 26%">
+<col style="width: 54%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>หมายถึง</th>
+<th>เหตุผล</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>adfuller(regression = 'n')</code></td>
+<td>สมการ ADF ของ Residual (ขั้นที่ 3)</td>
+<td>Residual ของ OLS ที่มี Intercept มี Mean เป็นศูนย์อยู่แล้ว ไม่ต้องใส่ Constant ซ้ำ</td>
+</tr>
+<tr class="even">
+<td><code>mackinnonp(regression = 'c')</code></td>
+<td>สมการ OLS ขั้นแรก (Cointegrating regression)</td>
+<td>MacKinnon ทำตาราง Critical value แยกตามส่วน Deterministic ของสมการขั้นแรก ซึ่งในกรณีนี้มี Intercept</td>
+</tr>
+<tr class="odd">
+<td><code>N = n_vars + 1</code></td>
+<td>จำนวนตัวแปรในสมการขั้นแรก</td>
+<td>นับทั้ง Dependent variable 1 ตัวและตัวแปรอิสระทุกตัว โมเดลตัวอย่างมี 2 ตัวแปรอิสระจึงได้ N = 3</td>
+</tr>
+</tbody>
+</table>
+<p>ผลที่ได้เท่ากับ <code>coint()</code> ทุกค่า ในโมเดลตัวอย่างได้ p-value 0.875 เท่ากัน</p>
+<p>ตัวอย่างใช้โมเดลเดียวกับ Blog ตอน <a href="https://naenumtou.github.io/posts/normality-test/">Normality</a>, <a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Heteroscedasticity</a>, และ <a href="https://naenumtou.github.io/posts/autocorrelation-test/">Autocorrelation</a> คือ Logit ODR กับ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code> (R² = 0.688)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: ADF of each variable (with constant)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>adf_vars <span class="op">=</span> adf_test(pd.concat([y, X], axis <span class="op">=</span> <span class="dv">1</span>), regression <span class="op">=</span> <span class="st">'c'</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2-4: Engle-Granger test</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>eg_stat, eg_p, eg_crit <span class="op">=</span> coint(y, X, trend <span class="op">=</span> <span class="st">'c'</span>, autolag <span class="op">=</span> <span class="st">'aic'</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Same residual ADF statistic, checked manually</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> sm.OLS(y, sm.add_constant(X)).fit()</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>adf_stat, adf_p, <span class="op">*</span>_ <span class="op">=</span> adfuller(model.resid, regression <span class="op">=</span> <span class="st">'n'</span>, autolag <span class="op">=</span> <span class="st">'AIC'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>ผลทดสอบของโมเดลตัวอย่าง</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 13%">
+<col style="width: 11%">
+<col style="width: 55%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Statistic</th>
+<th>p-value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ADF Logit ODR</td>
+<td>−1.718</td>
+<td>0.422</td>
+<td>Unit root</td>
+</tr>
+<tr class="even">
+<td>ADF GDP_C_lg12</td>
+<td>−3.183</td>
+<td>0.021</td>
+<td>Stationary</td>
+</tr>
+<tr class="odd">
+<td>ADF MPI_C_lg12</td>
+<td>−3.018</td>
+<td>0.033</td>
+<td>Stationary</td>
+</tr>
+<tr class="even">
+<td>ADF Residual</td>
+<td>−1.587</td>
+<td>0.106</td>
+<td>Unit root</td>
+</tr>
+<tr class="odd">
+<td>Engle-Granger</td>
+<td>−1.587</td>
+<td>0.875</td>
+<td>Not cointegrated (Residual non-stationary)</td>
+</tr>
+</tbody>
+</table>
+<p>สองแถวล่างมี Statistic เท่ากัน (−1.587) เพราะคือ ADF ของ Residual ชุดเดียวกัน ต่างกันที่ Critical value ที่ใช้เทียบ ถ้าเทียบกับตาราง ADF ปกติ (−1.947 ที่ 5%) Statistic เกือบผ่าน แต่เทียบกับ Engle-Granger (−3.891 ที่ 5%) ยังห่างจากเกณฑ์มาก p-value จึงเป็น 0.875</p>
+<p>เมื่อ p-value 0.875 &gt; 0.05 จึงปฏิเสธ H0 ไม่ได้ สรุปว่าตัวแปรไม่มี Cointegration ซึ่งเป็นอีกคำหนึ่งของ Residual ที่ไม่ Stationary</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="time-series-stationary-residual.webp" class="img-fluid figure-img" alt="Residual ของ Regression ระหว่าง Logit ODR กับ GDP_C_lg12 และ MPI_C_lg12 ตั้งแต่ Jan 2014 ถึง Nov 2018 Residual อยู่เหนือศูนย์ช่วง 2015 ต่ำกว่าศูนย์ช่วงปลาย 2017 และพุ่งขึ้นปลาย 2018 ADF p-value 0.106 และ Engle-Granger p-value 0.875"></p>
+<figcaption>Residual of example regression</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<ul>
+<li>MEV ส่วนใหญ่มี Trend ดูจาก Decomposition ได้บางส่วน แต่สรุปผลต้องใช้ ADF test</li>
+<li>ADF ใช้ regression = “c” กับตัวแปรที่มี Mean ไม่เป็นศูนย์ และ “n” กับ Residual</li>
+<li>Transformation ทุกแบบมีตัวแปร Stationary ไม่ถึง 24% จึงต้องทดสอบทุกตัวแปร</li>
+<li>Residual stationarity ต้องตรวจด้วย Engle-Granger ซึ่งใช้ Critical value ที่เข้มกว่า ADF ปกติ</li>
+</ul>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/timeSeriesStationary.ipynb">GitHub: Time series stationary</a></li>
+</ul>
 
 
 </section>
