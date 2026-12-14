@@ -605,7 +605,7 @@
         // Drop any fade left on the page by an earlier switch before starting this one
         document.getAnimations().forEach((a) => { const pe = a.effect && a.effect.pseudoElement; if (pe && pe.startsWith("::view-transition") && !a.animationName && !fades.includes(a)) a.cancel(); });
         label(target);
-        ["::view-transition-old(root)", "::view-transition-old(site-header)"].forEach((pe) => {
+        ["::view-transition-old(root)"].forEach((pe) => {
           try { fades.push(root.animate({ opacity: [1, 0] }, { duration: SLIDE_MS, easing: EASE, fill: "forwards", pseudoElement: pe })); }
           catch (err) { /* no script fade: the switch still completes, just without the cross-fade */ }
         });

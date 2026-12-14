@@ -1292,3 +1292,6 @@ body.quarto-dark .code-lang {
 .post-title .anchorjs-link { display: none !important; }
 /* Post cards: no decorative arrow beside the title. */
 .post-title .arrow { display: none !important; }
+/* Theme switch: snapshot the header together with the page, so the whole screen cross-fades as one image
+   (as its own snapshot the glass header lost its blur and changed colour out of step with the page). */
+html.theme-switching #quarto-header { view-transition-name: none; }
