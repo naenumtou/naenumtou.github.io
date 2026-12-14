@@ -1,6 +1,6 @@
 [
   {
-    "listing": "/blog.html",
+    "listing": "/index.html",
     "items": [
       "/posts/ifrs9-weighted-scenarios/index.html",
       "/posts/sir-seir-model/index.html",
@@ -19,7 +19,7 @@
     ]
   },
   {
-    "listing": "/index.html",
+    "listing": "/blog.html",
     "items": [
       "/posts/ifrs9-weighted-scenarios/index.html",
       "/posts/sir-seir-model/index.html",
