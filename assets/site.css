@@ -1285,3 +1285,4 @@ body.quarto-dark .code-lang {
   body.quarto-dark > #navbarCollapse .navbar-nav .nav-link:hover { background: color-mix(in srgb, var(--brand) 12%, transparent); }
   body.quarto-dark .drawer-backdrop { background: rgba(0,0,0,.25); }
 }
+@media (max-width: 991.98px) { body > #navbarCollapse, .drawer-backdrop { touch-action: pan-y; } }

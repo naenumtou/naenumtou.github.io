@@ -358,10 +358,50 @@
       else panel.classList.remove("show");
     };
     head.querySelector(".drawer-close").addEventListener("click", close);
-    backdrop.addEventListener("click", close);
+    backdrop.addEventListener("click", () => { if (Math.abs(dx) > 8) { dx = 0; return; } close(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     panel.addEventListener("show.bs.collapse", () => { backdrop.classList.add("show"); document.body.classList.add("drawer-open"); });
     panel.addEventListener("hide.bs.collapse", () => { backdrop.classList.remove("show"); document.body.classList.remove("drawer-open"); });
+
+    // Swipe left on the drawer or its backdrop to close it; the sheet follows the finger.
+    let sx = 0, sy = 0, dx = 0, t0 = 0, mode = null, vx = 0, lx = 0, lt = 0;
+    const reset = () => { panel.style.transition = ""; panel.style.transform = ""; backdrop.style.transition = ""; backdrop.style.opacity = ""; };
+    const onStart = (e) => {
+      if (!mq.matches || !panel.classList.contains("show") || e.touches.length > 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; t0 = lt = performance.now(); lx = 0; vx = 0; mode = "pending";
+    };
+    const onMove = (e) => {
+      if (!mode) return;
+      const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+      if (mode === "pending") {
+        if (Math.abs(x) < 8 && Math.abs(y) < 8) return;
+        mode = Math.abs(x) > Math.abs(y) && x < 0 ? "drag" : null;
+        if (!mode) return;
+        panel.style.transition = "none"; backdrop.style.transition = "none";
+      }
+      e.preventDefault();
+      dx = Math.min(0, x);
+      const now = performance.now();
+      if (now > lt) { vx = 0.6 * vx + 0.4 * ((lx - dx) / (now - lt)); lx = dx; lt = now; }
+      const w = panel.offsetWidth;
+      panel.style.transform = "translateX(" + dx + "px)";
+      backdrop.style.opacity = String(Math.max(0, 1 + dx / w));
+    };
+    const onEnd = () => {
+      if (mode !== "drag") { mode = null; return; }
+      mode = null;
+      const w = panel.offsetWidth, v = vx;
+      reset();
+      if (-dx > w / 3 || (v > 0.4 && -dx > 30)) close();
+    };
+    [panel, backdrop].forEach((el) => {
+      el.addEventListener("touchstart", onStart, { passive: true });
+      el.addEventListener("touchmove", onMove, { passive: false });
+      el.addEventListener("touchend", onEnd);
+      el.addEventListener("touchcancel", onEnd);
+    });
+    // A drag must not count as a tap on a link or on the backdrop.
+    panel.addEventListener("click", (e) => { if (Math.abs(dx) > 8) { e.preventDefault(); e.stopPropagation(); dx = 0; } }, true);
 
     // GitHub / LinkedIn sit in the drawer under About on small screens, with their names beside the icons.
     panel.querySelectorAll(".navbar-nav.ms-auto .nav-link").forEach((a) => {
