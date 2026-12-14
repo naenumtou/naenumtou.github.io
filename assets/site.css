@@ -1102,3 +1102,14 @@ body.quarto-dark .aa-DetachedOverlay { background: rgba(0,0,0,.22) !important; }
 .aa-DetachedContainer .aa-SubmitIcon { width: 16px; height: 16px; }
 .aa-DetachedContainer .aa-Input { font-size: 16px !important; height: 36px; }
 .aa-DetachedCancelButton { padding: 0 12px !important; font-size: 14px !important; }
+/* Search sheet on phones: always ends well above Safari's floating bottom toolbar (svh = viewport with
+   toolbars shown); results scroll inside the card and fade out at its bottom edge */
+@media (max-width: 680px) {
+  .aa-DetachedContainer { top: 10px !important; max-height: calc(100svh - 150px) !important; }
+}
+.aa-DetachedContainer .aa-Panel {
+  flex: 1 1 auto; min-height: 0; max-height: none !important;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+          mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+.aa-DetachedContainer .aa-PanelLayout { padding-bottom: 28px !important; }
