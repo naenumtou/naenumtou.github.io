@@ -1,6 +1,6 @@
 [
   {
-    "listing": "/index.html",
+    "listing": "/blog.html",
     "items": [
       "/posts/multicollinearity-test/index.html",
       "/posts/ifrs9-weighted-scenarios/index.html",
@@ -20,7 +20,7 @@
     ]
   },
   {
-    "listing": "/blog.html",
+    "listing": "/index.html",
     "items": [
       "/posts/multicollinearity-test/index.html",
       "/posts/ifrs9-weighted-scenarios/index.html",
