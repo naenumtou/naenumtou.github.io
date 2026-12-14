@@ -1229,3 +1229,59 @@ body.quarto-dark .code-lang {
 .code-copy-button-tooltip, .code-copy-outer-scaffold .tooltip { display: none !important; }
 /* Give code blocks a header row so the label and copy button never sit on top of the first line of code */
 .code-copy-outer-scaffold div.sourceCode pre.sourceCode { padding-top: 48px !important; }
+
+/* ---------- Mobile drawer: floating purple glass sheet ---------- */
+@media (max-width: 991.98px) {
+  body > #navbarCollapse {
+    top: 0; left: 0; bottom: 0; width: min(300px, 82vw);
+    height: 100dvh !important; max-height: none;
+    padding: calc(16px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+    border-radius: 0 24px 24px 0; border-left: 0 !important;
+    border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent) !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.62)), color-mix(in srgb, var(--brand) 6%, transparent) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 18px 50px color-mix(in srgb, var(--brand) 25%, transparent), 0 2px 8px rgba(15,23,42,.08) !important;
+    transform: translateX(calc(-100% - 24px));
+    transition: transform .32s cubic-bezier(.65,0,.25,1), visibility 0s linear .32s;
+  }
+  body > #navbarCollapse.show, body > #navbarCollapse.collapsing { transition: transform .32s cubic-bezier(.65,0,.25,1); }
+  body > #navbarCollapse.collapsing { height: 100dvh !important; }
+  body > #navbarCollapse .drawer-head { padding: 0 2px 0 8px; margin-bottom: 14px; }
+  body > #navbarCollapse .drawer-title { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-strong); }
+  body > #navbarCollapse .drawer-close {
+    width: 38px; height: 38px; font-size: 22px; color: var(--brand-strong);
+    border: 1px solid color-mix(in srgb, var(--brand) 55%, transparent);
+    background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.3)), color-mix(in srgb, var(--brand) 8%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 8px color-mix(in srgb, var(--brand) 18%, transparent);
+  }
+  body > #navbarCollapse .navbar-nav { gap: 6px; }
+  body > #navbarCollapse .navbar-nav .nav-link { padding: 11px 14px !important; border-radius: 14px; border: 1px solid transparent; color: var(--ink) ; transition: background .15s, border-color .15s; }
+  body > #navbarCollapse .navbar-nav .nav-link:hover, body > #navbarCollapse .navbar-nav .nav-link:active {
+    background: color-mix(in srgb, var(--brand) 7%, transparent); color: var(--ink);
+  }
+  body > #navbarCollapse .navbar-nav .nav-link.active {
+    color: var(--brand-strong);
+    border-color: color-mix(in srgb, var(--brand) 40%, transparent);
+    background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.3)), color-mix(in srgb, var(--brand) 12%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 8px color-mix(in srgb, var(--brand) 16%, transparent);
+  }
+  body > #navbarCollapse .navbar-nav.ms-auto { border-top: 1px solid color-mix(in srgb, var(--brand) 22%, transparent); margin-top: 14px; padding-top: 14px; }
+  body > #navbarCollapse .navbar-nav.ms-auto .nav-link { color: var(--ink-secondary); font-weight: 500; }
+  body > #navbarCollapse .navbar-nav.ms-auto .nav-link .bi { color: var(--brand-strong); }
+  .drawer-backdrop { background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(10px) saturate(120%); backdrop-filter: blur(10px) saturate(120%); }
+
+  body.quarto-dark > #navbarCollapse {
+    border-color: color-mix(in srgb, var(--brand) 50%, transparent) !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)), color-mix(in srgb, var(--brand) 10%, rgba(17,22,36,.82)) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 18px 50px rgba(0,0,0,.5), 0 0 30px color-mix(in srgb, var(--brand) 18%, transparent) !important;
+  }
+  body.quarto-dark > #navbarCollapse .drawer-title, body.quarto-dark > #navbarCollapse .navbar-nav.ms-auto .nav-link .bi { color: color-mix(in srgb, var(--brand) 55%, #fff); }
+  body.quarto-dark > #navbarCollapse .drawer-close, body.quarto-dark > #navbarCollapse .navbar-nav .nav-link.active {
+    color: color-mix(in srgb, var(--brand) 45%, #fff);
+    border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+    background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.02)), color-mix(in srgb, var(--brand) 18%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 10px color-mix(in srgb, var(--brand) 22%, transparent);
+  }
+  body.quarto-dark > #navbarCollapse .navbar-nav .nav-link:hover { background: color-mix(in srgb, var(--brand) 12%, transparent); }
+  body.quarto-dark .drawer-backdrop { background: rgba(0,0,0,.25); }
+}
