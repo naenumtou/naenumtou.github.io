@@ -1290,3 +1290,5 @@ body.quarto-dark .code-lang {
 @media (max-width: 991.98px) { body > #navbarCollapse.collapsing.drawer-closing { transform: translateX(calc(-100% - 24px)); } }
 /* Post cards: no Quarto heading-anchor link icon on card titles (it sticks after a tap on phones). */
 .post-title .anchorjs-link { display: none !important; }
+/* Post cards: no decorative arrow beside the title. */
+.post-title .arrow { display: none !important; }
