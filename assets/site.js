@@ -239,15 +239,15 @@
     const minutes = Math.max(1, Math.round(words / 230 + thaiChars / 1000));
     document.querySelectorAll("[data-read-time]:not([data-fixed])").forEach((el) => { el.textContent = `${minutes} min read`; });
 
-    // progress bar: on desktop it runs along the bottom edge of the pinned header; on phones the header scrolls
-    // away (so Safari keeps its see-through glass top bar), and the bar sits at the very top of the screen instead
+    // progress bar: on desktop it runs along the bottom edge of the pinned header. Phones get none: their header
+    // scrolls away so Safari keeps its see-through glass top bar, and a bar pinned to the top edge would tint it
     const bar = document.createElement("div");
     bar.className = "progress-bar-read";
     const header = document.getElementById("quarto-header");
     const phone = matchMedia("(max-width: 991.98px)");
     const placeBar = () => {
       if (header && !phone.matches) { bar.classList.add("in-header"); header.appendChild(bar); }
-      else { bar.classList.remove("in-header"); document.body.appendChild(bar); }
+      else bar.remove();
     };
     placeBar();
     phone.addEventListener("change", placeBar);
