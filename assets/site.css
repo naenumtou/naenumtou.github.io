@@ -1288,3 +1288,5 @@ body.quarto-dark .code-lang {
 @media (max-width: 991.98px) { body > #navbarCollapse, .drawer-backdrop { touch-action: pan-y; } }
 /* While Bootstrap runs its hide step, keep the sheet heading out instead of snapping back to the open position. */
 @media (max-width: 991.98px) { body > #navbarCollapse.collapsing.drawer-closing { transform: translateX(calc(-100% - 24px)); } }
+/* Post cards: no Quarto heading-anchor link icon on card titles (it sticks after a tap on phones). */
+.post-title .anchorjs-link { display: none !important; }
