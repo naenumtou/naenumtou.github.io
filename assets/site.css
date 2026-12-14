@@ -1089,3 +1089,16 @@ body.quarto-dark .aa-DetachedOverlay li.aa-Item[aria-selected="true"] .search-it
 .aa-DetachedContainer .search-result-title-container { flex-wrap: nowrap !important; align-items: flex-start; gap: 8px; padding: 2px 0 6px !important; }
 .aa-DetachedContainer .search-result-title { flex: 1; min-width: 0; margin: 0 !important; }
 .aa-DetachedContainer .search-result-icon { flex: none; margin-top: 2px; }
+/* Search: input and Cancel share one height; the page behind is plain frosted glass (no purple tint) */
+.aa-DetachedFormContainer { align-items: center !important; }
+.aa-DetachedContainer .aa-Form, .aa-DetachedCancelButton { height: 46px !important; min-height: 46px; box-sizing: border-box; margin: 0 !important; }
+.aa-DetachedCancelButton { display: inline-flex !important; align-items: center; align-self: center !important; }
+.aa-DetachedContainer .aa-SubmitButton { width: 36px !important; height: 36px !important; }
+.aa-DetachedOverlay { background: rgba(255,255,255,.12) !important; -webkit-backdrop-filter: blur(12px) saturate(120%); backdrop-filter: blur(12px) saturate(120%); }
+body.quarto-dark .aa-DetachedOverlay { background: rgba(0,0,0,.22) !important; }
+/* Slimmer search input and Cancel (same height) */
+.aa-DetachedContainer .aa-Form, .aa-DetachedCancelButton { height: 38px !important; min-height: 38px; }
+.aa-DetachedContainer .aa-SubmitButton { width: 30px !important; height: 30px !important; }
+.aa-DetachedContainer .aa-SubmitIcon { width: 16px; height: 16px; }
+.aa-DetachedContainer .aa-Input { font-size: 16px !important; height: 36px; }
+.aa-DetachedCancelButton { padding: 0 12px !important; font-size: 14px !important; }
