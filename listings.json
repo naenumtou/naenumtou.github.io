@@ -2,6 +2,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/time-series-stationary/index.html",
       "/posts/multicollinearity-test/index.html",
       "/posts/ifrs9-weighted-scenarios/index.html",
       "/posts/sir-seir-model/index.html",
@@ -22,6 +23,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/time-series-stationary/index.html",
       "/posts/multicollinearity-test/index.html",
       "/posts/ifrs9-weighted-scenarios/index.html",
       "/posts/sir-seir-model/index.html",
