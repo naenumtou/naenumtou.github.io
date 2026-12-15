@@ -176,10 +176,32 @@
 
       apply(false);
 
+      // Glass knob that slides under the selected tab
+      const knob = document.createElement("span");
+      knob.className = "tab-knob"; knob.setAttribute("aria-hidden", "true");
+      tabs.prepend(knob);
+      const place = (instant) => {
+        const btn = tabs.querySelector('.tab[aria-selected="true"]');
+        if (!btn) return;
+        if (instant) knob.style.transition = "none";
+        knob.style.width = btn.offsetWidth + "px"; knob.style.height = btn.offsetHeight + "px";
+        knob.style.transform = "translate(" + btn.offsetLeft + "px," + btn.offsetTop + "px)";
+        if (instant) { void knob.offsetWidth; knob.style.transition = ""; }
+        if (tabs.scrollWidth > tabs.clientWidth) {
+          const want = btn.offsetLeft - (tabs.clientWidth - btn.offsetWidth) / 2;
+          tabs.scrollTo({ left: Math.max(0, want), behavior: instant ? "auto" : "smooth" });
+        }
+      };
+      place(true);
+      tabs.classList.add("has-knob");
+      window.addEventListener("resize", () => place(true));
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => place(true));
+
       tabs.addEventListener("click", (e) => {
         const btn = e.target.closest(".tab");
         if (!btn) return;
         tabs.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+        place(false);
         key = btn.dataset.tag;
         limit = size;
         ordered = order();
