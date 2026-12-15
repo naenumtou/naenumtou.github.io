@@ -1295,3 +1295,21 @@ body.quarto-dark .code-lang {
 /* Theme switch: snapshot the header together with the page, so the whole screen cross-fades as one image
    (as its own snapshot the glass header lost its blur and changed colour out of step with the page). */
 html.theme-switching #quarto-header { view-transition-name: none; }
+
+/* Drawer v2: glassy frost over the page; a clearer glass sheet on top. */
+@media (max-width: 991.98px) {
+  .drawer-backdrop {
+    background: linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,.10)), color-mix(in srgb, var(--brand) 6%, transparent);
+    -webkit-backdrop-filter: blur(6px) saturate(160%); backdrop-filter: blur(6px) saturate(160%);
+  }
+  body.quarto-dark .drawer-backdrop {
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)), color-mix(in srgb, var(--brand) 10%, rgba(0,0,0,.20));
+  }
+  body > #navbarCollapse {
+    background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.52)), color-mix(in srgb, var(--brand) 6%, transparent) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  }
+  body.quarto-dark > #navbarCollapse {
+    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)), color-mix(in srgb, var(--brand) 10%, rgba(15,20,33,.70)) !important;
+  }
+}
