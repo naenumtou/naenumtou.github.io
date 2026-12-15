@@ -8,9 +8,9 @@
 
 <meta name="author" content="Sasiwut Chaiyadecha">
 <meta name="dcterms.date" content="2026-12-16">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="description" content="IFRS 9, Default definition, Cohort และ Segmentation">
 
-<title>Article title – Credit Risk Diary</title>
+<title>[End-to-End Project: PD Cohort model] ตอนที่ 1: Overview – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -86,9 +86,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-9036e5eeee8e0d2b00d55845e21dbab8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -154,8 +154,8 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
 <link rel="stylesheet" href="../../assets/site.css?v=b58a02cd">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
+<meta property="og:title" content="[End-to-End Project: PD Cohort model] ตอนที่ 1: Overview – Credit Risk Diary">
+<meta property="og:description" content="IFRS 9, Default definition, Cohort และ Segmentation">
 <meta property="og:image" content="https://naenumtou.github.io/posts/pd-cohort-part-1-overview/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
 <meta property="og:image:height" content="756">
@@ -171,7 +171,7 @@ window.Quarto = {
 <meta property="article:author" content="Sasiwut Chaiyadecha">
 <meta property="article:tag" content="IFRS 9">
 <meta property="article:tag" content="PD">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/pd-cohort-part-1-overview/", "url": "https://naenumtou.github.io/posts/pd-cohort-part-1-overview/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-16T00:00:00+07:00", "dateModified": "2026-12-16T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/pd-cohort-part-1-overview/thumbnail.jpg", "keywords": ["IFRS 9", "PD"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "[End-to-End Project: PD Cohort model] ตอนที่ 1: Overview", "mainEntityOfPage": "https://naenumtou.github.io/posts/pd-cohort-part-1-overview/", "url": "https://naenumtou.github.io/posts/pd-cohort-part-1-overview/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "IFRS 9, Default definition, Cohort และ Segmentation", "datePublished": "2026-12-16T00:00:00+07:00", "dateModified": "2026-12-16T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/pd-cohort-part-1-overview/thumbnail.jpg", "keywords": ["IFRS 9", "PD"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -415,12 +415,14 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">Section</a></li>
-  <li><a href="#callout-boxes" id="toc-callout-boxes" class="nav-link" data-scroll-target="#callout-boxes">Callout Boxes</a></li>
-  <li><a href="#equation" id="toc-equation" class="nav-link" data-scroll-target="#equation">Equation</a></li>
-  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
-  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">Image</a></li>
-  <li><a href="#link" id="toc-link" class="nav-link" data-scroll-target="#link">Link</a></li>
+  <li><a href="#pd-cohort-model-series" id="toc-pd-cohort-model-series" class="nav-link active" data-scroll-target="#pd-cohort-model-series">PD Cohort model series</a></li>
+  <li><a href="#default-definition-under-ifrs-9" id="toc-default-definition-under-ifrs-9" class="nav-link" data-scroll-target="#default-definition-under-ifrs-9">Default definition under IFRS 9</a></li>
+  <li><a href="#lifetime-default-and-ever-default" id="toc-lifetime-default-and-ever-default" class="nav-link" data-scroll-target="#lifetime-default-and-ever-default">Lifetime default and ever default</a></li>
+  <li><a href="#cohort-type" id="toc-cohort-type" class="nav-link" data-scroll-target="#cohort-type">Cohort type</a></li>
+  <li><a href="#exclusion" id="toc-exclusion" class="nav-link" data-scroll-target="#exclusion">Exclusion</a></li>
+  <li><a href="#segmentation" id="toc-segmentation" class="nav-link" data-scroll-target="#segmentation">Segmentation</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
 </nav>
@@ -435,8 +437,8 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
     <span class="crumbs"><b>IFRS 9 · PD</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <h1 class="title">[End-to-End Project: PD Cohort model] ตอนที่ 1: Overview</h1>
+    <p class="lead">IFRS 9, Default definition, Cohort และ Segmentation</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
@@ -449,14 +451,46 @@ window.Quarto = {
 </header>
 
 
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">Section</h2>
-<section id="sub-section" class="level3">
-<h3 class="anchored" data-anchor-id="sub-section">Sub-section</h3>
+<section id="pd-cohort-model-series" class="level2">
+<h2 class="anchored" data-anchor-id="pd-cohort-model-series">PD Cohort model series</h2>
+<p>Blog ตอนนี้เป็นตอนแรกของซีรีส์ PD Cohort Model ซีรีส์นี้จะพาไปตั้งแต่ข้อมูลรายเดือนจนได้ Lifetime marginal PiT PD ที่ใช้คำนวณ Expected Credit Loss (ECL) ตามมาตรฐานบัญชี IFRS 9</p>
+<p>โดยที่ IFRS 9 แบ่งการตั้งสำรองเป็น 2 ระดับ สินทรัพย์ที่ความเสี่ยงยังไม่เพิ่มขึ้นอย่างมีนัยสำคัญใช้ 12-month ECL (Stage 1) ส่วนสินทรัพย์ที่ความเสี่ยงเพิ่มขึ้นอย่างมีนัยสำคัญใช้ Lifetime ECL (Stage 2 และ Stage 3) ดังนั้น PD ปีเดียว (12-month PD) จึงไม่พอ ต้องรู้ว่าตลอดอายุสัญญาจะมีโอกาส Default เป็นอย่างไร</p>
+<p>Cohort model approach ตอบคำถามนี้ด้วยข้อมูลจริง คือจับกลุ่มสัญญาที่จุดสังเกตเดียวกัน แล้วตามดูว่า Default เกิดขึ้นเมื่อไร แน่นอนว่า Blog ต้องการนำเสนอเนื้อหาที่ละเอียด และนำไปใช้ได้จริงแบบ End-to-End จึงทำให้ไม่สามารถเขียนทั้งหมดได้ในตอนเดียว จึงขอแบ่งเป็น 4 ตอน ดังนี้</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 94%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ตอน</th>
+<th>เนื้อหา</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Default definition, Cohort และ Segmentation</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Unbias lifetime curve: Chain-Ladder, Gamma fitting, KS test และ Unbias calibration</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Forward-looking model: MEV transformation, Feature selection และ Final model</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Lifetime PD และ PiT calibration</td>
+</tr>
+</tbody>
+</table>
 </section>
-</section>
-<section id="callout-boxes" class="level2">
-<h2 class="anchored" data-anchor-id="callout-boxes">Callout Boxes</h2>
+<section id="default-definition-under-ifrs-9" class="level2">
+<h2 class="anchored" data-anchor-id="default-definition-under-ifrs-9">Default definition under IFRS 9</h2>
+<p>ขอเริ่มจากพื้นฐานที่ต้องใช้ คือ Default คืออะไร ติดตามอย่างไร ข้อมูลไหนใช้ได้ และแบ่งกลุ่มอย่างไร</p>
+<p>ใน IFRS 9 ไม่ได้กำหนดนิยาม Default ที่ตายตัว มาตรฐานให้แต่ละสถาบันใช้นิยามที่สอดคล้องกับ Credit risk management ภายใน และให้พิจารณา Qualitative indicators อื่นด้วย เช่น การผิดเงื่อนไขสัญญา การปรับปรุงโครงสร้างหนี้เสีย หนี้สูญ หรืออื่น ๆ ที่สถานบันใช้ในการบริหารพอร์ตสินเชื่อ</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -467,100 +501,455 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ใส่เฉพาะ Key idea ทั่ว ๆ ไป</p>
+<p><strong>IFRS 9 paragraph B5.5.37:</strong> When defining default for the purposes of determining the risk of a default occurring, an entity shall apply a default definition that is consistent with the definition used for internal credit risk management purposes for the relevant financial instrument and consider qualitative indicators (for example, financial covenants) when appropriate. However, there is a rebuttable presumption that default does not occur later than when a financial asset is 90 days past due unless an entity has reasonable and supportable information to demonstrate that a more lagging default criterion is more appropriate. The definition of default used for these purposes shall be applied consistently to all financial instruments unless information becomes available that demonstrates that another default definition is more appropriate for a particular financial instrument.</p>
+<p><strong>TFRS 9 ย่อหน้า ข5.5.37:</strong> เมื่อกำหนดนิยามการปฏิบัติผิดสัญญาตามวัตถุประสงค์ของการพิจารณาความเสี่ยงจากการปฏิบัติผิดสัญญาที่เกิดขึ้น กิจการต้องใช้คำนิยามการปฏิบัติผิดสัญญาที่สอดคล้องกับคำนิยามที่ใช้เพื่อบริหารความเสี่ยงด้านเครดิตภายในกิจการ สำหรับเครื่องมือทางการเงินที่เกี่ยวข้องและพิจารณาถึงข้อบ่งชี้เชิงคุณภาพ (ตัวอย่างเช่น ข้อตกลงทางการเงิน) ตามความเหมาะสม อย่างไรก็ตาม มีข้อสันนิษฐานที่สามารถโต้แย้งได้ว่า การปฏิบัติผิดสัญญานั้นจะไม่เกิดขึ้นหลังจากที่สินทรัพย์ทางการเงินนั้นค้างชำระเกินกำหนดเกินกว่า 90 วันแล้ว เว้นแต่กิจการจะมีข้อมูลที่มีความสมเหตุสมผลและสามารถสนับสนุนได้ ที่แสดงว่าการปฏิบัติผิดสัญญาในช่วงเวลาที่เกินกว่านั้นมีความเหมาะสมมากกว่า คำนิยามของการปฏิบัติผิดสัญญาที่ใช้ตามวัตถุประสงค์เหล่านี้ต้องนำไปใช้กับเครื่องมือทางการเงินทั้งหมดอย่างสม่ำเสมอ นอกจากว่าข้อมูลที่มีอยู่นั้นจะแสดงให้เห็นว่า มีคำนิยามการปฏิบัติผิดสัญญาอย่างอื่นที่มีความเหมาะสมกับเครื่องมือทางการเงินนั้น ๆ มากกว่า</p>
 </div>
 </div>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ใส่เฉพาะสรุป</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือผิด</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือต้องมี Assumption</p>
-</div>
-</div>
+<p>สิ่งที่มาตรฐานกำหนดไว้คือ Rebuttable presumption ว่า Default ต้องเกิดไม่ช้ากว่าค้างชำระ 90 วัน (90+ DPD: Days Past Due) เว้นแต่มีข้อมูลที่สมเหตุสมผลและสนับสนุนได้ว่าเกณฑ์ที่ช้ากว่าเหมาะสมกว่า 90 DPD จึงเป็น Backstop ไม่ใช่เกณฑ์เดียว</p>
+<p>Default ยังเชื่อมกับ Stage 3 เพราะนิยาม Credit-impaired ในมาตรฐานนับเหตุการณ์ Default หรือค้างชำระเป็นหนึ่งในหลักฐาน สินทรัพย์ที่ Default แล้วจึงมี PD = 100% โดยไม่ต้องใช้โมเดล PD</p>
 <div class="callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Header
+<span class="screen-reader-only">Caution</span>Assumptions
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง และสามารถถกเถียงกันได้</p>
+<p>นิยาม Default ในโปรเจกต์นี้ใช้ 90+ DPD ตาม Rebuttable presumption ใน IFRS 9 ย่อหน้า B5.5.37 (TFRS 9 ย่อหน้า ข5.5.37) และนิยาม Credit-impaired financial asset ใน Appendix A ไม่รวม Qualitative indicators พิจารณาข้อมูลมีเฉพาะสถานะค้างชำระ</p>
 </div>
 </div>
+<p>ในข้อมูล สถานะค้างชำระอยู่ในคอลัมน์ <code>del</code> เป็น Bucket aging รายเดือน และตั้ง Default flag <code>def = 1</code> เมื่อ <code>del ≥ 4</code></p>
+<table class="caption-top table">
+<caption>Delinquency bucket และ Default flag</caption>
+<thead>
+<tr class="header">
+<th>Aging</th>
+<th>DPD</th>
+<th>Default flag</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>Current</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1–30</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>31–60</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>61–90</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>≥ 4</td>
+<td>90+</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
 </section>
-<section id="equation" class="level2">
-<h2 class="anchored" data-anchor-id="equation">Equation</h2>
+<section id="lifetime-default-and-ever-default" class="level2">
+<h2 class="anchored" data-anchor-id="lifetime-default-and-ever-default">Lifetime default and ever default</h2>
+<p>Default flag บอกแค่สถานะของเดือนนั้น แต่สิ่งที่โมเดลต้องการคือ สถานะในอนาคตนับจากจุดสังเกต (Observation point; t0) จึงต้องสังเกต <code>def</code> ไปข้างหน้าทีละเดือนภายในสัญญาเดียวกัน ได้ <code>def1</code>, <code>def2</code>, … ไปจนสุดข้อมูล จาก Forward performance ชุดนี้สร้าง Target ได้ 2 แบบ</p>
+<section id="lifetime-default" class="level3">
+<h3 class="anchored" data-anchor-id="lifetime-default">Lifetime default</h3>
+<p>Lifetime default ไม่จำกัดที่ 12 เดือน แต่เป็นไปตามข้อมูลจนถึงสุดท้ายของข้อมูลที่สังเกตได้ เก็บผลเป็น 2 ค่าคือ</p>
+<ul>
+<li><strong><code>lifetime_flag</code>:</strong> เท่ากับ 1 ถ้ามี Default เดือนใดเดือนหนึ่งหลังจุดสังเกต เท่ากับ 0 หากไม่เกิด Default ขึ้นเลย</li>
+<li><strong><code>times</code>:</strong> นับเดือนแรกที่เกิด Default ขึ้น และหากไม่ Default คือจำนวนเดือนที่ยังสังเกตได้ (Censored)</li>
+</ul>
 <p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
+times = \begin{cases} \min\{k : def_{t_0+k} = 1\} &amp; \text{if } lifetime_flag = 1 \\ \text{number of observed months} &amp; \text{if } lifetime_flag = 0 \end{cases}
 \]</span></p>
-</section>
-<section id="code" class="level2">
-<h2 class="anchored" data-anchor-id="code">Code</h2>
-<section id="show" class="level3">
-<h3 class="anchored" data-anchor-id="show">Show</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="hide" class="level3">
-<h3 class="anchored" data-anchor-id="hide">Hide</h3>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</section>
-</section>
-<section id="image" class="level2">
-<h2 class="anchored" data-anchor-id="image">Image</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="image.png" class="img-fluid figure-img" alt="alt-text"></p>
-<figcaption>Caption</figcaption>
+<p><img loading="lazy" decoding="async" src="pd-cohort-part-1-tracking-observation.webp" class="img-fluid figure-img" alt="การติดตาม 2 สัญญาจากจุดสังเกต t0 สัญญาที่ Default ที่ def15 ได้ lifetime_flag เท่ากับ 1 และ times เท่ากับ 15 สัญญาที่ไม่ Default จนถึงเดือนสุดท้ายของข้อมูลที่ def16 ได้ lifetime_flag เท่ากับ 0 และ times เท่ากับ 16"></p>
+<figcaption>Lifetime default tracking at one observation point</figcaption>
+</figure>
+</div>
+<p>เนื่องจากข้อมูลเป็น Snapshot รายเดือน สัญญาหนึ่งจึงมีหลายแถว แต่ละแถวเป็นจุดสังเกตของตัวเอง เมื่อเทียบทุก Snapshot ที่ t0 เดียวกัน <code>times</code> จะสั้นลงทีละเดือน เพราะเดือน Default หรือเดือนสุดท้ายของข้อมูลคงที่ การสังเกตพฤติกรรมแบบนี้เรียกว่า Month after observed</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="pd-cohort-part-1-tracking-snapshot.webp" class="img-fluid figure-img" alt="Snapshot 5 จุดของสัญญาที่ Default เริ่มที่ t0 เดียวกัน times ลดลงจาก 41 เหลือ 37 จนถึงเดือนที่ Default และ Snapshot 5 จุดของสัญญาที่ไม่ Default times ลดลงจาก 36 เหลือ 32 จนถึงเดือนสุดท้ายของข้อมูล"></p>
+<figcaption>Lifetime default tracking across snapshots</figcaption>
 </figure>
 </div>
 </section>
-<section id="link" class="level2">
-<h2 class="anchored" data-anchor-id="link">Link</h2>
-<p><a href="https://www.statsmodels.org">text</a></p>
+<section id="ever-default-12-months" class="level3">
+<h3 class="anchored" data-anchor-id="ever-default-12-months">Ever default 12 months</h3>
+<p><code>ever_default_12</code> ดูภายใต้กรอบเวลา 12 เดือนแรกหลังจุดสังเกต ถ้ามี Default เดือนใดเดือนหนึ่งจะเก็บค่าได้ 1 Target ตัวนี้ใช้คำนวณ 12-month ODR ของแต่ละ Segment และถือเป็น 12-month unbias PD ด้วยเช่นกัน เพราะเป็นข้อมูลจริงที่เกิดขึ้นใน Portfolio</p>
+<p><span class="math display">\[
+ever_default_{12} = \max\left(def_{t_0+1}, def_{t_0+2}, \ldots, def_{t_0+12}\right)
+\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="pd-cohort-part-1-ever-default.webp" class="img-fluid figure-img" alt="4 กรณีของ Performance window 12 เดือน ตั้งแต่ def1 ถึง def12 กรณี Default in window และ Default then cure ได้ ever_default_12 เท่ากับ 1 ส่วนกรณี Default after window ที่ def15 และ No default ได้ ever_default_12 เท่ากับ 0"></p>
+<figcaption>Ever default 12 months</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Default in window:</strong> Default ที่เดือนที่ 6 ได้ Flag = 1</li>
+<li><strong>Default then cure:</strong> Default เดือนที่ 4 ถึง 5 แล้วกลับมาปกติ ยังได้ Flag = 1</li>
+<li><strong>Default after window:</strong> Default เดือนที่ 15 อยู่นอก Window ได้ 0 แต่ยังนับเป็น Lifetime default ที่ <code>times = 15</code></li>
+<li><strong>No default:</strong> ได้ Flag = 0</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Ever good
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>เมื่อใช้หลักการ Ever default จำเป็นต้องใช้ Ever good ด้วยเช่นกัน กล่าวคือหาก Observation ใดที่สังเกตได้ไม่ครบ 12 เดือน และไม่ Default ในช่วงที่สังเกต ให้นับรวมเป็น 1 ใน Observation เพื่อไม่ให้ PD แย่เกินจริง</p>
+</div>
+</div>
+<p>คำว่า Ever หมายความว่า ถึงแม้ Default แล้ว Cure ก่อนครบ 12 เดือนก็ยังนับเป็น Default ด้วยเหตุผล 2 ข้อ</p>
+<ul>
+<li><strong>PD วัดเหตุการณ์ ไม่ใช่สถานะปลายงวด:</strong> PD คือโอกาสที่เหตุการณ์ Default จะเกิดขึ้นภายใน 12 เดือน เมื่อ Default เกิดขึ้นแล้ว สัญญาเข้า Stage 3 ทันที แม้จะกลับมาปกติในภายหลัง</li>
+<li><strong>Cure ถูกสะท้อนใน LGD:</strong> โอกาสที่สัญญา Default จะกลับมาปกติวัดผ่าน Cure rate ใน LGD ถ้า PD ไม่นับสัญญาที่ Cure ด้วย PD จะต่ำเกินจริง และผลของ Cure จะถูกนับซ้ำ 2 ครั้ง</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Forward performance windows and ever default</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ever_default_lifetime(df, id_col, default_col, n_lags, lifetime_lags):</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  grouped <span class="op">=</span> df.groupby(id_col)[default_col]</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  shifted <span class="op">=</span> {</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span>default_col<span class="sc">}{</span>i<span class="sc">}</span><span class="ss">"</span>: grouped.shift(<span class="op">-</span>i).astype(np.float16)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, lifetime_lags)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  df <span class="op">=</span> df.assign(<span class="op">**</span>shifted)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  cols <span class="op">=</span> [<span class="ss">f"</span><span class="sc">{</span>default_col<span class="sc">}{</span>i<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, n_lags <span class="op">+</span> <span class="dv">1</span>)]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  df[<span class="ss">f"ever_default_</span><span class="sc">{</span>n_lags<span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> df[cols].eq(<span class="dv">1</span>).<span class="bu">any</span>(axis <span class="op">=</span> <span class="dv">1</span>).astype(np.uint8)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> df</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Lifetime flag and times of event</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lifetime_flag(df, default_col, lifetime_lags):</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  cols <span class="op">=</span> [<span class="ss">f"</span><span class="sc">{</span>default_col<span class="sc">}{</span>i<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, lifetime_lags)]</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  window <span class="op">=</span> df[cols]</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  any_default <span class="op">=</span> window.eq(<span class="dv">1</span>).<span class="bu">any</span>(axis <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  df[<span class="st">"lifetime_flag"</span>] <span class="op">=</span> any_default.astype(<span class="bu">int</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  df[<span class="st">"times"</span>] <span class="op">=</span> np.where(</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    any_default,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    window.eq(<span class="dv">1</span>).values.argmax(axis <span class="op">=</span> <span class="dv">1</span>) <span class="op">+</span> <span class="dv">1</span>, <span class="co"># First month of default</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    window.notna().<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">1</span>) <span class="co"># Observed months (Censored)</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> df</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="cohort-type" class="level2">
+<h2 class="anchored" data-anchor-id="cohort-type">Cohort type</h2>
+<p>Cohort คือกลุ่มสัญญาที่เริ่มติดตามพร้อมกัน แล้วดูว่าหลังจากนั้นแต่ละเดือน Default ไปกี่ราย แบ่ง Cohort ได้เป็น 2 แบบที่พบบ่อย</p>
+<ul>
+<li><strong>Origination cohort (Vintage):</strong> จับกลุ่มตามเดือนเปิดสัญญา สัญญาหนึ่งอยู่ได้ Cohort เดียว</li>
+<li><strong>Observation cohort (After observation):</strong> จับกลุ่มตาม Snapshot รายเดือน สัญญาหนึ่งอยู่ได้หลาย Cohort และอาจย้าย Segment ได้ตามสถานะของเดือนนั้น</li>
+</ul>
+<p>Project นี้ใช้ Observation cohort เพราะ Lifetime PD ต้องใช้กับสัญญาที่อยู่ใน Portfolio ณ วันรายงาน ซึ่งมีอายุสัญญา (MOB) และสถานะค้างชำระต่างกัน การติดตามจากทุกจุดสังเกตจึงตรงกับเวลาที่นำโมเดลไปใช้ใน Reporting date สำหรับการคำนวณ ECL</p>
+<p>หลังจากทุกแถวมี <code>times</code> และ <code>lifetime_flag</code> แล้ว จะรวมเป็น <code>cohort_count</code> ตาม Segment, เดือนสังเกต และ <code>times</code> ได้จำนวนสัญญา (<code>n</code>) และจำนวน Default (<code>bad</code>)</p>
+<table class="caption-top table">
+<caption>ตัวอย่าง cohort_count ของ segment_0 จุดสังเกต 2014-01-31</caption>
+<thead>
+<tr class="header">
+<th>segment</th>
+<th>date</th>
+<th>times</th>
+<th>n</th>
+<th>bad</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>segment_0</td>
+<td>2014-01-31</td>
+<td>4</td>
+<td>9</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td>segment_0</td>
+<td>2014-01-31</td>
+<td>5</td>
+<td>19</td>
+<td>9</td>
+</tr>
+<tr class="odd">
+<td>segment_0</td>
+<td>2014-01-31</td>
+<td>12</td>
+<td>6</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>segment_0</td>
+<td>2014-01-31</td>
+<td>13</td>
+<td>9</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>segment_0</td>
+<td>2014-01-31</td>
+<td>24</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>segment_0</td>
+<td>2014-01-31</td>
+<td>25</td>
+<td>6</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="exclusion" class="level2">
+<h2 class="anchored" data-anchor-id="exclusion">Exclusion</h2>
+<p>ไม่ใช่ทุกจุดสังเกตจะสามารถใช้พัฒนาโมเดลได้ จุดสังเกตที่นำมาใช้ต้องยังไม่ Default และมี Forward performance ครบตาม Default definition เกณฑ์ 3 เกณฑ์นี้ถือเป็นพื้นฐานในการ Exclusion ออกพัฒนาโมเดล</p>
+<ol type="1">
+<li><strong>Existing default:</strong> จุดสังเกตที่ <code>def = 1</code> อยู่แล้ว PD คือโอกาสที่สัญญาปกติ (Performing) จะกลายเป็น Non-performing สัญญาที่ Default แล้วอยู่ Stage 3 และมี PD = 100%</li>
+<li><strong>Last 12 months performance:</strong> จุดสังเกต 12 เดือนสุดท้ายของข้อมูลมี Forward performance ไม่ครบ 12 เดือน จึงสร้าง <code>ever_default_12</code> ได้ไม่ครบ ถ้าเก็บไว้ ODR จะต่ำกว่าความจริง</li>
+<li><strong>Last transaction:</strong> แถวสุดท้ายของสัญญา (เช่น ปิดสัญญาก่อนสิ้นข้อมูล) ไม่มีเดือนถัดไปให้สังเกต ถึงว่าไม่มี Probability</li>
+</ol>
+<table class="caption-top table">
+<caption>Exclusion ของข้อมูลพัฒนาโมเดล</caption>
+<thead>
+<tr class="header">
+<th>No.</th>
+<th>Criteria</th>
+<th>Excluded</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>Original</td>
+<td></td>
+<td>792,456</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>Existing default</td>
+<td>7,670</td>
+<td>784,786</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>Last 12 months performance</td>
+<td>188,629</td>
+<td>596,157</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>Last transaction</td>
+<td>4,729</td>
+<td>591,428</td>
+</tr>
+</tbody>
+</table>
+<p>ข้อ 2 ตัดออกมากที่สุด เพราะ Portfolio เติบโตต่อเนื่อง 12 เดือนสุดท้ายจึงมีจำนวนสัญญามาก ข้อมูลพัฒนาโมเดลสุดท้ายครอบคลุมจุดสังเกตเดือน 2014-01 ถึง 2019-02</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Last 12 months performance
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ข้อมูลทั้งหมดมีถึง 2020-02 แต่ตั้งแต่เดือนที่ 2019-03 เป็นต้นไป Observation ที่สังเกตได้จะไม่ครบ 12 เดือน ดังนั้น Snapshot ที่ใช้พัฒนาโมเดลได้จริงจึงถึงแค่ 2019-02</p>
+</div>
+</div>
+</section>
+<section id="segmentation" class="level2">
+<h2 class="anchored" data-anchor-id="segmentation">Segmentation</h2>
+<p>Lifetime PD ต้องแยกตามกลุ่มที่ความเสี่ยงต่างกัน Project นี้ของแบ่ง 12 Segments จาก 3 ตัวแปร</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Segmentation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>CHAID ใช้เป็นแนวทาง โดย Split แรกคือ DPD bucket และ Split ถัดไปคือ B-score band แต่ Segment สุดท้ายกำหนดเอง (Manual override) เพื่อให้อธิบายได้ง่าย Segmentation นี้เป็นตัวอย่าง ไม่ใช่การวิเคราะห์เต็มรูป</p>
+</div>
+</div>
+<ul>
+<li><strong>MOB (Month on book):</strong> อายุสัญญา แบ่งที่ 6 เดือน</li>
+<li><strong>DPD bucket (<code>del</code>):</strong> ใช้กับสัญญา MOB ≤ 6 เพราะยังไม่มี Behaviour score</li>
+<li><strong>B-score band (B1 ถึง B8):</strong> ใช้กับสัญญา MOB &gt; 6 ซึ่งมีประวัติการชำระพอให้คำนวณ Score และ Score สะท้อนสถานะค้างชำระอยู่แล้ว</li>
+</ul>
+<table class="caption-top table">
+<caption>Segmentation และ 12-month ODR ของแต่ละ Segment</caption>
+<colgroup>
+<col style="width: 16%">
+<col style="width: 6%">
+<col style="width: 9%">
+<col style="width: 12%">
+<col style="width: 18%">
+<col style="width: 16%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Segment</th>
+<th>MOB</th>
+<th>DPD</th>
+<th>B-score</th>
+<th>n</th>
+<th>Bad</th>
+<th>12-month ODR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>segment_0</td>
+<td>≤ 6</td>
+<td>0</td>
+<td></td>
+<td>125,102</td>
+<td>3,595</td>
+<td>2.87%</td>
+</tr>
+<tr class="even">
+<td>segment_1</td>
+<td>≤ 6</td>
+<td>1–30</td>
+<td></td>
+<td>18,133</td>
+<td>3,135</td>
+<td>17.29%</td>
+</tr>
+<tr class="odd">
+<td>segment_2</td>
+<td>≤ 6</td>
+<td>31–60</td>
+<td></td>
+<td>3,494</td>
+<td>1,625</td>
+<td>46.51%</td>
+</tr>
+<tr class="even">
+<td>segment_3</td>
+<td>≤ 6</td>
+<td>61–90</td>
+<td></td>
+<td>739</td>
+<td>640</td>
+<td>86.60%</td>
+</tr>
+<tr class="odd">
+<td>segment_4</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B1</td>
+<td>75,277</td>
+<td>70</td>
+<td>0.09%</td>
+</tr>
+<tr class="even">
+<td>segment_5</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B2</td>
+<td>127,956</td>
+<td>413</td>
+<td>0.32%</td>
+</tr>
+<tr class="odd">
+<td>segment_6</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B3</td>
+<td>72,018</td>
+<td>539</td>
+<td>0.75%</td>
+</tr>
+<tr class="even">
+<td>segment_7</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B4</td>
+<td>56,857</td>
+<td>1,056</td>
+<td>1.86%</td>
+</tr>
+<tr class="odd">
+<td>segment_8</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B5</td>
+<td>50,333</td>
+<td>2,738</td>
+<td>5.44%</td>
+</tr>
+<tr class="even">
+<td>segment_9</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B6</td>
+<td>32,346</td>
+<td>3,983</td>
+<td>12.31%</td>
+</tr>
+<tr class="odd">
+<td>segment_10</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B7</td>
+<td>26,515</td>
+<td>8,313</td>
+<td>31.35%</td>
+</tr>
+<tr class="even">
+<td>segment_11</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B8</td>
+<td>2,658</td>
+<td>1,277</td>
+<td>48.04%</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>591,428</strong></td>
+<td><strong>27,384</strong></td>
+<td><strong>4.63%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>12-month ODR เพิ่มขึ้นตาม DPD bucket และตาม B-score band ทุกขั้น (Monotonic) ตั้งแต่ 0.09% ที่ B1 ถึง 48.04% ที่ B8 ค่านี้คือ 12-month ODR ที่จะใช้เป็น Anchor ปีแรกของ Lifetime curve ในขั้นตอนต่อ ๆ ไป</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>ตอนนี้ข้อมูลพร้อมแล้ว ทุกจุดสังเกตมี lifetime_flag และ times และแบ่งเป็น 12 Segments แล้ว ตอนที่ 2 จะเอา <code>cohort_count</code> มาสร้าง Run-off triangle เติมช่องว่างด้วย Chain-Ladder แล้วทำเส้นให้เรียบด้วย Gamma distribution จนได้ Lifetime PD curve ของแต่ละ Segment</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/pd_cohort_model/blob/main/notebooks/01_data_preparation.ipynb">GitHub: 01 Data preparation</a></li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/pd_cohort_model/blob/main/notebooks/02_chaid_segmentation.ipynb">GitHub: 02 CHAID Segmentation</a></li>
+<li>End-to-End Project <a href="https://github.com/naenumtou/pd_cohort_model">GitHub: IFRS 9 PD Models Framework via Cohort Approach</a></li>
+</ul>
 
 
 </section>
