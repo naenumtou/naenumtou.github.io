@@ -2,6 +2,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/pd-cohort-overview/index.html",
       "/posts/time-series-stationary/index.html",
       "/posts/multicollinearity-test/index.html",
       "/posts/ifrs9-weighted-scenarios/index.html",
@@ -23,6 +24,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/pd-cohort-overview/index.html",
       "/posts/time-series-stationary/index.html",
       "/posts/multicollinearity-test/index.html",
       "/posts/ifrs9-weighted-scenarios/index.html",
