@@ -8,9 +8,9 @@
 
 <meta name="author" content="Sasiwut Chaiyadecha">
 <meta name="dcterms.date" content="2026-12-18">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="description" content="MEV transformation, Univariate analysis, Multivariate analysis และ Final model">
 
-<title>[End-to-End: PD Cohort model] ตอนที่ 3: Forward-looking PD – Credit Risk Diary</title>
+<title>[End-to-End: IFRS 9 PD Cohort model] ตอนที่ 3: Forward-looking PD – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -28,41 +28,6 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
-}
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -154,8 +119,8 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
 <link rel="stylesheet" href="../../assets/site.css?v=0ac54c5f">
-<meta property="og:title" content="[End-to-End: PD Cohort model] ตอนที่ 3: Forward-looking PD – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
+<meta property="og:title" content="[End-to-End: IFRS 9 PD Cohort model] ตอนที่ 3: Forward-looking PD – Credit Risk Diary">
+<meta property="og:description" content="MEV transformation, Univariate analysis, Multivariate analysis และ Final model">
 <meta property="og:image" content="https://naenumtou.github.io/posts/pd-cohort-forward-looking/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
 <meta property="og:image:height" content="756">
@@ -171,7 +136,7 @@ window.Quarto = {
 <meta property="article:author" content="Sasiwut Chaiyadecha">
 <meta property="article:tag" content="IFRS 9">
 <meta property="article:tag" content="PD">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "[End-to-End: PD Cohort model] ตอนที่ 3: Forward-looking PD", "mainEntityOfPage": "https://naenumtou.github.io/posts/pd-cohort-forward-looking/", "url": "https://naenumtou.github.io/posts/pd-cohort-forward-looking/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-18T00:00:00+07:00", "dateModified": "2026-12-18T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/pd-cohort-forward-looking/thumbnail.jpg", "keywords": ["IFRS 9", "PD"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "[End-to-End: IFRS 9 PD Cohort model] ตอนที่ 3: Forward-looking PD", "mainEntityOfPage": "https://naenumtou.github.io/posts/pd-cohort-forward-looking/", "url": "https://naenumtou.github.io/posts/pd-cohort-forward-looking/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "MEV transformation, Univariate analysis, Multivariate analysis และ Final model", "datePublished": "2026-12-18T00:00:00+07:00", "dateModified": "2026-12-18T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/pd-cohort-forward-looking/thumbnail.jpg", "keywords": ["IFRS 9", "PD"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -415,12 +380,15 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">Section</a></li>
-  <li><a href="#callout-boxes" id="toc-callout-boxes" class="nav-link" data-scroll-target="#callout-boxes">Callout Boxes</a></li>
-  <li><a href="#equation" id="toc-equation" class="nav-link" data-scroll-target="#equation">Equation</a></li>
-  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
-  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">Image</a></li>
-  <li><a href="#link" id="toc-link" class="nav-link" data-scroll-target="#link">Link</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#dependent-variable" id="toc-dependent-variable" class="nav-link" data-scroll-target="#dependent-variable">Dependent variable</a></li>
+  <li><a href="#mev-transformation" id="toc-mev-transformation" class="nav-link" data-scroll-target="#mev-transformation">MEV transformation</a></li>
+  <li><a href="#univariate-analysis" id="toc-univariate-analysis" class="nav-link" data-scroll-target="#univariate-analysis">Univariate analysis</a></li>
+  <li><a href="#multivariate-analysis" id="toc-multivariate-analysis" class="nav-link" data-scroll-target="#multivariate-analysis">Multivariate analysis</a></li>
+  <li><a href="#model-diagnostics" id="toc-model-diagnostics" class="nav-link" data-scroll-target="#model-diagnostics">Model diagnostics</a></li>
+  <li><a href="#final-model" id="toc-final-model" class="nav-link" data-scroll-target="#final-model">Final model</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
 </nav>
@@ -435,8 +403,8 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
     <span class="crumbs"><b>IFRS 9 · PD</b><span data-read-time="">Article</span></span>
-    <h1 class="title">[End-to-End: PD Cohort model] ตอนที่ 3: Forward-looking PD</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <h1 class="title">[End-to-End: IFRS 9 PD Cohort model] ตอนที่ 3: Forward-looking PD</h1>
+    <p class="lead">MEV transformation, Univariate analysis, Multivariate analysis และ Final model</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
@@ -449,14 +417,9 @@ window.Quarto = {
 </header>
 
 
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">Section</h2>
-<section id="sub-section" class="level3">
-<h3 class="anchored" data-anchor-id="sub-section">Sub-section</h3>
-</section>
-</section>
-<section id="callout-boxes" class="level2">
-<h2 class="anchored" data-anchor-id="callout-boxes">Callout Boxes</h2>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Blog ตอนนี้เป็นตอนที่ 3 ของซีรีส์ PD Cohort Model <a href="">ตอนที่ 2</a> ได้ Unbias lifetime curve ของแต่ละ Segment ซึ่งเป็นค่าเฉลี่ยในอดีต (TTC: Through-the-cycle) แต่ IFRS 9 กำหนดให้ ECL สะท้อนข้อมูลคาดการณ์ในอนาคตด้วย Blog ตอนนี้จึงสร้าง Forward-looking (FWL) model ที่เชื่อม ODR จากข้อมูล Portfolio กับตัวแปรเศรษฐกิจมหภาค (MEV: Macroeconomic variables)</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -467,100 +430,827 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ใส่เฉพาะ Key idea ทั่ว ๆ ไป</p>
+<p><strong>IFRS 9 paragraph 5.5.17(c):</strong> reasonable and supportable information that is available without undue cost or effort at the reporting date about past events, current conditions and forecasts of future economic conditions.</p>
+<p><strong>TFRS 9 ย่อหน้า 5.5.17.3:</strong> ข้อมูลสนับสนุนและสมเหตุสมผลโดยไม่ใช้ต้นทุนหรือความพยายามที่มากเกินไป ณ วันที่รายงาน เกี่ยวกับเหตุการณ์ในอดีต สภาพการณ์ปัจจุบัน และการพยากรณ์สภาวะเศรษฐกิจในอนาคต</p>
 </div>
 </div>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+<p>ขั้นตอนในการสร้าง Forward-looking มีทั้งหมด 5 ขั้นตอนคือ</p>
+<ol type="1">
+<li><strong>Dependent variable:</strong> แปลง 12-month ODR รายเดือนเป็น Logit</li>
+<li><strong>MEV transformation:</strong> สร้างตัวแปรจาก Raw ให้เป็น Transformed เพื่อเพิ่มมิติในความสัมพันธ์ของตัวแปร</li>
+<li><strong>Univariate analysis:</strong> การคัดเลือกตัวแปรแบบเดี่ยวที่มีนัยสำคัญ มีความสามารถในการอธิบาย และมีทิศทางตามที่คาด</li>
+<li><strong>Multivariate analysis:</strong> การคัดเลือกตัวแปรแบบกลุ่ม เพื่อลด Multicollinearity และสร้าง Combination ของตัวแปร</li>
+<li><strong>Model diagnostics:</strong> ทดสอบทุกโมเดลตามเกณฑ์ แล้วเลือกโมเดลสุดท้าย</li>
+</ol>
+</section>
+<section id="dependent-variable" class="level2">
+<h2 class="anchored" data-anchor-id="dependent-variable">Dependent variable</h2>
+<p>Dependent variable คือ 12-month ODR อาจเป็นได้ทั้งรายเดือนหรือรายไตรมาสของทั้ง Portfolio ODR เป็นสัดส่วน (%)จึงมีค่าได้เฉพาะระหว่าง 0 ถึง 1 ถ้าใช้ ODR (%) เป็น Dependent variable ตรง ๆ ใน Linear regression จะไม่มีอะไรการันตีว่าค่าพยากรณ์จะอยู่ในช่วง 0 ถึง 1 เมื่อ MEV เปลี่ยนแปลงมาก เช่น ใน Scenario ที่รุนแรง ค่าพยากรณ์อาจติดลบหรือเกิน 100% ได้ ซึ่งผิดจากหลักพื้นฐาน</p>
+<p>การแปลงด้วย Logit ให้อยู่บนสเกลที่ไม่มีขอบเขต แล้วใช้ Linear regression ซึ่งมีชุดสถิติทดสอบให้ใช้ครบ เมื่อแปลงค่าพยากรณ์กลับด้วย Inverse logit ผลลัพธ์จะอยู่ระหว่าง 0 ถึง 1 เสมอ</p>
+<p><span class="math display">\[
+y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
+\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="pd-cohort-part-3-forward-looking-dependent-variable.webp" class="img-fluid figure-img" alt="Logit ODR บนแกนซ้ายและ 12-month ODR บนแกนขวา ตั้งแต่ปี 2014 ถึง 2019 ทั้งสองเส้นลดลงจากประมาณ 11% ในต้นปี 2014 จนต่ำสุดประมาณ 3% ในปลายปี 2017 แล้วเพิ่มขึ้นเป็นประมาณ 4.6% ในต้นปี 2019"></p>
+<figcaption>Logit ODR and 12-month ODR</figcaption>
+</figure>
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ใส่เฉพาะสรุป</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือผิด</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือต้องมี Assumption</p>
-</div>
-</div>
+<p>Logit ODR เคลื่อนไหวไปทางเดียวกับ ODR ทุกช่วง แต่ช่วงที่ ODR ต่ำจะถูกขยายให้ห่างกันมากขึ้น</p>
 <div class="callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Header
+<span class="screen-reader-only">Caution</span>Dependent variable
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง และสามารถถกเถียงกันได้</p>
+<p>อาจไม่ใช่ ODR เสมอไป ในรูปแบบอื่นจะมีเขียนในตอนถัด ๆ ไป แต่ Blog ตอนนี้ใช้เป็น ODR Model</p>
 </div>
 </div>
 </section>
-<section id="equation" class="level2">
-<h2 class="anchored" data-anchor-id="equation">Equation</h2>
-<p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
-\]</span></p>
+<section id="mev-transformation" class="level2">
+<h2 class="anchored" data-anchor-id="mev-transformation">MEV transformation</h2>
+<section id="expected-sign" class="level3">
+<h3 class="anchored" data-anchor-id="expected-sign">Expected sign</h3>
+<p>ยกตัวอย่าง MEV ทั้ง 24 ตัว ที่สามารถหาข้อมูลได้จาก Public information ทั่วไปได้เช่น BOT หรือสภาพัฒน์ เป็นต้น แต่ละ MEV ต้องกำหนด Expected sign ไว้ล่วงหน้าตามเหตุผลทางเศรษฐกิจ</p>
+<p>Expected sign ต้องกำหนดตั้งแต่จุดเริ่มต้น ก่อนดูผลจากข้อมูล เพราะใช้เป็นเกณฑ์คัดตัวแปรทั้งใน Univariate analysis และ Model diagnostics ถ้ากำหนดหลังเห็นผล จะเสี่ยงได้โมเดลที่ Fit ข้อมูลดีแต่อธิบายทางเศรษฐกิจไม่ได้ และอธิบายผลกระทบใน Scenario ต่าง ๆ ให้ผู้บริหาร Model validator หรือผู้กำกับดูแลเข้าใจได้ยาก</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>MEV Sign
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ทั้งสถาบันต้องมีความเห็นเรื่องทิศทางเหมือนกันตั้งแต่ต้น เพราะโมเดลนี้จะถูกใช้งานโดยทุกฝ่าย ดังนั้นมุมมองทางด้านเศรษฐกิจร่วมกัน จึงมีความสำคัญมาก</p>
+</div>
+</div>
+<ul>
+<li><strong>Positive (+1):</strong> เมื่อ MEV เพิ่ม ทำให้ ODR เพิ่ม</li>
+<li><strong>Negative (−1):</strong> เมื่อ MEV เพิ่ม ทำให้ ODR ลด</li>
+<li><strong>Either (0):</strong> ทิศทางไม่กำหนดล่วงหน้า ให้ Model coeffcient เป็นตัวกำหนด</li>
+</ul>
+<table class="caption-top table">
+<caption>MEV และ Expected sign</caption>
+<colgroup>
+<col style="width: 11%">
+<col style="width: 56%">
+<col style="width: 10%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>MEV</th>
+<th>Name</th>
+<th>Type</th>
+<th>Expected sign</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP</td>
+<td>Gross Domestic Product</td>
+<td>Flow</td>
+<td>−1</td>
+</tr>
+<tr class="even">
+<td>FDI</td>
+<td>Foreign Direct Investment</td>
+<td>Flow</td>
+<td>−1</td>
+</tr>
+<tr class="odd">
+<td>HHD</td>
+<td>Household Debt</td>
+<td>Flow</td>
+<td>+1</td>
+</tr>
+<tr class="even">
+<td>COPD</td>
+<td>Corporate Debt</td>
+<td>Flow</td>
+<td>−1</td>
+</tr>
+<tr class="odd">
+<td>GOVD</td>
+<td>Government Debt</td>
+<td>Flow</td>
+<td>+1</td>
+</tr>
+<tr class="even">
+<td>GOVE</td>
+<td>Government Expenditure</td>
+<td>Flow</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>IMP</td>
+<td>Imports</td>
+<td>Flow</td>
+<td>−1</td>
+</tr>
+<tr class="even">
+<td>EXP</td>
+<td>Exports</td>
+<td>Flow</td>
+<td>−1</td>
+</tr>
+<tr class="odd">
+<td>PIR</td>
+<td>Policy Interest Rate</td>
+<td>Rate</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>MLR</td>
+<td>Minimum Loan Rate</td>
+<td>Rate</td>
+<td>+1</td>
+</tr>
+<tr class="odd">
+<td>NEER</td>
+<td>Nominal Effective Exchange Rate Index</td>
+<td>Index</td>
+<td>+1</td>
+</tr>
+<tr class="even">
+<td>REER</td>
+<td>Real Effective Exchange Rate Index</td>
+<td>Index</td>
+<td>+1</td>
+</tr>
+<tr class="odd">
+<td>WAGE</td>
+<td>Wage</td>
+<td>Price</td>
+<td>−1</td>
+</tr>
+<tr class="even">
+<td>UNEM</td>
+<td>Unemployment Rate</td>
+<td>Rate</td>
+<td>+1</td>
+</tr>
+<tr class="odd">
+<td>CCI</td>
+<td>Consumer Confidence Index</td>
+<td>Index</td>
+<td>−1</td>
+</tr>
+<tr class="even">
+<td>PII</td>
+<td>Private Investment Index</td>
+<td>Index</td>
+<td>−1</td>
+</tr>
+<tr class="odd">
+<td>BSI</td>
+<td>Business Sentiment Index</td>
+<td>Index</td>
+<td>−1</td>
+</tr>
+<tr class="even">
+<td>TOUR</td>
+<td>Number of foreign tourists</td>
+<td>Flow</td>
+<td>−1</td>
+</tr>
+<tr class="odd">
+<td>BROLP</td>
+<td>Oil Price</td>
+<td>Price</td>
+<td>+1</td>
+</tr>
+<tr class="even">
+<td>INDPRO</td>
+<td>Industrial Production Index</td>
+<td>Index</td>
+<td>−1</td>
+</tr>
+<tr class="odd">
+<td>CAPU</td>
+<td>Capacity Utilization Rate</td>
+<td>Index</td>
+<td>−1</td>
+</tr>
+<tr class="even">
+<td>BROMO</td>
+<td>Broad Money</td>
+<td>Flow</td>
+<td>−1</td>
+</tr>
+<tr class="odd">
+<td>FRES</td>
+<td>Foreign Reserve</td>
+<td>Flow</td>
+<td>−1</td>
+</tr>
+<tr class="even">
+<td>LAB</td>
+<td>Labour Index</td>
+<td>Index</td>
+<td>−1</td>
+</tr>
+</tbody>
+</table>
+<p>รายชื่อ MEV และทิศทางในตารางเป็นเพียงตัวอย่าง จำนวน MEV อาจมากหรือน้อยกว่านี้ และทิศทางอาจต่างจากตัวอย่างได้ ขึ้นกับมุมมองของผู้ที่เกี่ยวข้อง เช่น หน่วยงานธุรกิจ หน่วยงานบริหารความเสี่ยง และนักเศรษฐศาสตร์ แต่ต้องตกลงและเห็นชอบร่วมกันก่อนเริ่มพัฒนาโมเดล</p>
+<p>ขอยกตัวอย่าง MEV ที่กำหนดเป็น Either (0) เพื่อให้เห็นภาพของการตีความมากขึ้น</p>
+<ul>
+<li><strong>Policy Interest Rate (PIR):</strong> ดอกเบี้ยนโยบายที่สูงขึ้นเพิ่มภาระหนี้ ทำให้ ODR สูงขึ้น (+) แต่ธนาคารกลางมักขึ้นดอกเบี้ยเมื่อเศรษฐกิจดี และลดดอกเบี้ยเมื่อเศรษฐกิจชะลอตัว ซึ่งทำให้ PIR สวนทางกับ ODR (−) ได้เช่นกัน</li>
+<li><strong>Government Expenditure (GOVE):</strong> รายจ่ายภาครัฐที่สูงขึ้นช่วยพยุงรายได้และการจ้างงาน ทำให้ ODR ลดลง (−) แต่รัฐมักเพิ่มรายจ่ายเพื่อกระตุ้นเศรษฐกิจในช่วงวิกฤต ซึ่งเป็นช่วงที่ ODR สูง (+)</li>
+</ul>
 </section>
-<section id="code" class="level2">
-<h2 class="anchored" data-anchor-id="code">Code</h2>
-<section id="show" class="level3">
-<h3 class="anchored" data-anchor-id="show">Show</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="transformation" class="level3">
+<h3 class="anchored" data-anchor-id="transformation">Transformation</h3>
+<p>MEV แต่ละตัวส่งผลต่อ ODR ได้หลายรูปแบบและหลายช่วงเวลา จึงนิยมแปลง 2 ขั้น เพื่อทำให้มองความสัมพันธ์ระหว่าง MEV กับ ODR ได้หลายมุม แล้วให้ขั้นตอนคัดเลือกตัวแปรเป็นตัวตัดสินว่ารูปแบบใดอธิบาย ODR ได้ดีที่สุด</p>
+<p>เหตุผลของแต่ละ Transformation</p>
+<ul>
+<li><strong>Level:</strong> ใช้ระดับของ MEV ตรง ๆ (ไม่ได้ Transformed)</li>
+<li>**Year-on-year change (_C):** วัดการเติบโตเทียบเดือนเดียวกันของปีก่อน ช่วยตัด Trend และ Seasonal effects ออก</li>
+<li>**Natural logarithm (_LN):** ลดผลของสเกลและความเบ้ของข้อมูล การเปลี่ยนแปลงของค่า Log ตีความได้ใกล้เคียง % change</li>
+<li>**Moving average (_MA):** ลดความผันผวนระยะสั้นและ Seasonal effects ให้เห็นแนวโน้มของเศรษฐกิจชัดขึ้น</li>
+<li>**Lag (_LAG):** ผลของเศรษฐกิจต่อ Default ไม่ได้เกิดทันที ลูกหนี้ต้องใช้เวลาก่อนค้างชำระจนถึง 90 วัน Lag จึงจับผลที่ล่าช้านี้</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Expected sign
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ตัวแปรที่แปลงแล้วใช้ Expected sign เดียวกับ MEV ต้นทาง</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>MEV transformation</caption>
+<colgroup>
+<col style="width: 4%">
+<col style="width: 59%">
+<col style="width: 22%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ขั้น</th>
+<th>Transformation</th>
+<th>Suffix</th>
+<th>จำนวนต่อ MEV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>Level</td>
+<td>–</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>Year-on-year change: Rate ใช้ผลต่าง อื่นๆ ใช้ % change</td>
+<td>_C</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>Natural logarithm</td>
+<td>_LN</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>Moving average 3, 6, 9, 12 เดือน</td>
+<td>_MA3M ถึง _MA12M</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>Lag 3, 6, 9, 12 เดือน ของทุกตัวแปรในชั้น 0 และ 1</td>
+<td>_LAG3M ถึง _LAG12M</td>
+<td>28</td>
+</tr>
+</tbody>
+</table>
+<p>ชั้น 0 และ 1 ได้ 7 ตัวแปรต่อ MEV เมื่อเพิ่ม Lag 4 แบบจะได้ 7 × 5 = 35 ตัวแปรต่อ MEV รวมทั้งหมด 24 × 35 = 840 ตัวแปร ชื่อตัวแปรบอกที่มา เช่น <code>BROLP_MA6M_LAG9M</code> คือราคาน้ำมันเฉลี่ย 6 เดือน ย้อนหลัง 9 เดือน เป็นต้น</p>
 </section>
-<section id="hide" class="level3">
-<h3 class="anchored" data-anchor-id="hide">Hide</h3>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 </section>
-</section>
-<section id="image" class="level2">
-<h2 class="anchored" data-anchor-id="image">Image</h2>
+<section id="univariate-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="univariate-analysis">Univariate analysis</h2>
+<p>Univariate analysis เป็นการคัดเลือกตัวแปรเดี่ยว คือการสร้าง Simple linear regression ระหว่าง Logit ODR กับตัวแปรทีละตัว ตัวแปรผ่านเมื่อครบทั้ง 3 เงื่อนไข</p>
+<ol type="1">
+<li><strong>Significance:</strong> p-value &lt; 0.05</li>
+<li><strong>Explanatory power:</strong> R² ≥ 50%</li>
+<li><strong>Expected sign:</strong> Coefficient ตรงกับ Expected sign หรือ Expected sign เป็น Either</li>
+</ol>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="image.png" class="img-fluid figure-img" alt="alt-text"></p>
-<figcaption>Caption</figcaption>
+<p><img loading="lazy" decoding="async" src="pd-cohort-part-3-forward-looking-univariate.webp" class="img-fluid figure-img" alt="กราฟจุดของ 840 ตัวแปร แกนนอนคือ −log10(p-value) แกนตั้งคือ R² มีเส้นประที่ p = 0.05 และ R² = 50% ตัวแปรที่ผ่านทั้ง 3 เงื่อนไขมี 229 ตัว อยู่เหนือเส้น R² = 50% ส่วน Wrong sign 128 ตัวกระจายอยู่บนเส้นเดียวกัน"></p>
+<figcaption>Univariate analysis</figcaption>
 </figure>
 </div>
+<p>รูปนี้คือผล Univariate analysis ของตัวแปรทั้ง 840 ตัว 1 จุด = 1 ตัวแปร แต่ละจุดมาจาก Simple regression ของ Logit ODR กับตัวแปรนั้นตัวเดียว โดยที่</p>
+<ul>
+<li>แกนแนวนอนคือ −log10(p-value): ยิ่งไปทางขวา p-value ยิ่งเล็ก เช่น p = 0.05 อยู่ที่ 1.3, p = 0.0001 อยู่ที่ 4 และ p = 10⁻¹⁰ อยู่ที่ 10 ใช้ log เพื่อให้เห็น p-value ของตัวแปรที่ Significant มาก</li>
+<li>แกนแนวตั้งคือ R²: สัดส่วนที่ตัวแปรตัวนั้นอธิบาย Logit ODR ได้</li>
+<li>สีของจุดคือ Pass/Drop: สีแดงผ่านทั้ง p-value และ R² แต่เครื่องหมายขัดกับ Expected sign สีม่วงผ่านครบทั้ง 3 เงื่อนไข</li>
+<li>เส้นประ 2 เส้น: เกณฑ์ p = 0.05 (แนวตั้ง) และ R² = 50% (แนวนอน)</li>
+</ul>
+<table class="caption-top table">
+<caption>ผล Univariate analysis ตรวจตามลำดับ p-value, R² และ Expected sign</caption>
+<thead>
+<tr class="header">
+<th>ขั้น</th>
+<th>จำนวนตัวแปรคงเหลือ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ตัวแปรทั้งหมด</td>
+<td>840</td>
+</tr>
+<tr class="even">
+<td>ตัด Not significant (143 ตัว)</td>
+<td>697</td>
+</tr>
+<tr class="odd">
+<td>ตัด R² ≤ 50% (340 ตัว)</td>
+<td>357</td>
+</tr>
+<tr class="even">
+<td>ตัด Wrong sign (128 ตัว)</td>
+<td>229</td>
+</tr>
+</tbody>
+</table>
 </section>
-<section id="link" class="level2">
-<h2 class="anchored" data-anchor-id="link">Link</h2>
-<p><a href="https://www.statsmodels.org">text</a></p>
+<section id="multivariate-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="multivariate-analysis">Multivariate analysis</h2>
+<section id="variable-clustering" class="level3">
+<h3 class="anchored" data-anchor-id="variable-clustering">Variable clustering</h3>
+<p>229 ตัวแปรที่ผ่าน Univariate มาจาก MEV เดียวกันหลายตัว เช่น GDP หลาย Moving average และหลาย Lag จึงมี Correlation สูง ถ้านำเข้าโมเดลพร้อมกันจะเกิด Multicollinearity จึงจัดกลุ่มด้วย Variable clustering <a href="https://pypi.org/project/varclushi-opt/">VarClusHi-opt</a> (<a href="https://github.com/naenumtou/varclushi_opt">GitHub</a>) ให้ตัวแปรใน Cluster เดียวกันมี Correlation สูง และต่าง Cluster มี Correlation ต่ำ แยก Cluster ต่อไปเรื่อย ๆ จน Eigenvalue ตัวที่สองของทุก Cluster ไม่เกิน 1 ได้ 10 Clusters</p>
+<p>VarClusHi ทำงานแบบแบ่งกลุ่มจากบนลงล่าง (Divisive clustering) ตามแนวคิดของ PROC VARCLUS ใน SAS (ที่ถูก Port เป็น <a href="https://github.com/naenumtou/varclushi_opt">Python library</a> แล้ว)</p>
+<ol type="1">
+<li>เริ่มจากให้ทุกตัวแปรอยู่ใน Cluster เดียว</li>
+<li>ทำ Principal component analysis (PCA) บน Correlation matrix ของแต่ละ Cluster แล้วดู Eigenvalue ตัวที่สอง ถ้าเกินเกณฑ์ (maxeigval2 = 1) แปลว่าใน Cluster ยังมีความแปรปรวนอีกทิศทางหนึ่งที่ Component แรกอธิบายไม่ได้ ตัวแปรใน Cluster นั้นจึงยังไม่ได้เคลื่อนไหวไปด้วยกันทั้งหมด</li>
+<li>แยก Cluster นั้นเป็น 2 Cluster โดยหมุน (Rotate) Component สองตัวแรก แล้วจัดตัวแปรแต่ละตัวเข้า Component ที่มี Correlation สูงกว่า</li>
+<li>ย้ายตัวแปรระหว่าง Cluster ซ้ำ ถ้าการย้ายทำให้ความแปรปรวนที่ Component แรกของทุก Cluster อธิบายได้รวมกันสูงขึ้น</li>
+<li>ทำข้อ 2 ถึง 4 ซ้ำจนทุก Cluster มี Eigenvalue ตัวที่สองไม่เกิน 1</li>
+</ol>
+<p>ผลลัพธ์ของแต่ละตัวแปรประกอบด้วย R² กับ Cluster ของตัวเอง (R² own cluster) และ R² กับ Cluster ที่ใกล้ที่สุดถัดไป (R² next closest) ซึ่งใช้คำนวณ R² ratio ในขั้นถัดไป จากแต่ละ Cluster เลือกตัวแทนไม่เกิน 4 ตัว</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Selection
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>เลือกมากกว่าหรือน้อยกว่า 4 ตัว แต่ทั้งหมดจะมีผลต่อตจำนวน Combination ในขั้นตอนถัดไป</p>
+</div>
+</div>
+<ul>
+<li><strong>R² ratio ต่ำสุด 2 ตัว:</strong> R² ratio = (1 − R² own cluster) / (1 − R² next closest) ค่าต่ำหมายถึงตัวแปรที่เป็นตัวแทนของ Cluster ได้ดีและแยกจาก Cluster อื่น</li>
+<li><strong>R² สูงสุด 2 ตัว:</strong> ตัวแปรที่อธิบาย Logit ODR ได้ดีที่สุดจาก Univariate</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="pd-cohort-part-3-forward-looking-variable-clustering.webp" class="img-fluid figure-img" alt="Z-score ของตัวแปรใน 10 Cluster ตั้งแต่ปี 2014 ถึง 2019 ตัวแปรทั้งหมดใน Cluster เป็นเส้นสีเทาบาง ตัวแปรที่ถูกเลือก 3 ถึง 4 ตัวต่อ Cluster เป็นเส้นสี ตัวแปรใน Cluster เดียวกันเคลื่อนไหวไปในทิศทางเดียวกันหรือสวนทางกันชัดเจน"></p>
+<figcaption>Variable clustering</figcaption>
+</figure>
+</div>
+<p>ตัวแปรใน Cluster เดียวกันเคลื่อนไหวไปด้วยกัน (หรือสวนทางกันชัดเจน เช่น Cluster 1 และ 10) หลังคัดเลือกเหลือ 38 ตัวแปร</p>
+</section>
+<section id="variable-combinations" class="level3">
+<h3 class="anchored" data-anchor-id="variable-combinations">Variable combinations</h3>
+<p>นำ 38 ตัวแปรมาสร้าง Combination ที่เป็นไปได้ทั้งหมด ตาม 3 เงื่อนไข</p>
+<ol type="1">
+<li>ไม่เกิน 3 ตัวแปรต่อโมเดล</li>
+<li>ไม่มีตัวแปรจาก Cluster เดียวกัน</li>
+<li>ไม่มีตัวแปรจาก MEV เดียวกัน</li>
+</ol>
+<p>ตัวอย่างสมมติ มี 2 Clusters และ 5 ตัวแปร</p>
+<table class="caption-top table">
+<caption>ตัวอย่าง Cluster และ MEV ของตัวแปร</caption>
+<thead>
+<tr class="header">
+<th>Cluster</th>
+<th>ตัวแปร</th>
+<th>MEV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>GDP_C_LAG3M</td>
+<td>GDP</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>GDP_MA6M</td>
+<td>GDP</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>UNEM_LAG6M</td>
+<td>UNEM</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>UNEM_C</td>
+<td>UNEM</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>BROLP_MA3M</td>
+<td>BROLP</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>1 ตัวแปร:</strong> ใช้ได้ทั้ง 5 ตัว</li>
+<li><strong>2 ตัวแปร:</strong> ต้องเลือกจาก Cluster 1 หนึ่งตัวและ Cluster 2 หนึ่งตัว คู่ที่อยู่ใน Cluster เดียวกัน เช่น GDP_C_LAG3M กับ GDP_MA6M จะไม่ถูกสร้าง และคู่ UNEM_LAG6M กับ UNEM_C ถูกตัดเพราะมาจาก MEV เดียวกัน (UNEM) แม้จะอยู่คนละ Cluster</li>
+<li><strong>3 ตัวแปร:</strong> สร้างไม่ได้ เพราะต้องใช้ 3 Clusters ที่ต่างกัน</li>
+</ul>
+<table class="caption-top table">
+<caption>ตัวอย่าง Combination แบบ 2 ตัวแปร</caption>
+<thead>
+<tr class="header">
+<th>Combination</th>
+<th>ผล</th>
+<th>เหตุผล</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP_C_LAG3M + UNEM_C</td>
+<td>✓</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>GDP_C_LAG3M + BROLP_MA3M</td>
+<td>✓</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>GDP_MA6M + UNEM_C</td>
+<td>✓</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>GDP_MA6M + BROLP_MA3M</td>
+<td>✓</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>UNEM_LAG6M + BROLP_MA3M</td>
+<td>✓</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>UNEM_LAG6M + UNEM_C</td>
+<td>✗</td>
+<td>MEV เดียวกัน</td>
+</tr>
+<tr class="odd">
+<td>GDP_C_LAG3M + GDP_MA6M</td>
+<td>✗</td>
+<td>Cluster เดียวกัน</td>
+</tr>
+</tbody>
+</table>
+<p>ตัวอย่างนี้จึงได้ 5 (1 variable) + 5 (2 variables) = 10 Combinations ส่วนข้อมูลจริงที่มี 38 ตัวแปรใน 10 Clusters ได้ตามตารางด้านล่าง</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>จำนวนตัวแปร</th>
+<th>จำนวน Combination</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>38</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>607</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>5,325</td>
+</tr>
+<tr class="even">
+<td><strong>รวม</strong></td>
+<td><strong>5,970</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Combinations ทั้งหมด 5,970 จะเป็น Comprehensive loop เพื่อที่จะนำไปหา Forward-looking model ที่ดีที่สุดให้กับ Portfolio นี้</p>
+<p>แน่นอนว่าจำนวนนี้ไม่ได้สร้างด้วย <code>itertools.combinations()</code> เพราะ Function นี้สร้างทุก Combination ที่เป็นไปได้ออกมาทั้งหมด ใส่เงื่อนไขระหว่างสร้างไม่ได้ หากต้องใช้ฟังก์ชั่นนี้ ต้องสร้างให้ครบก่อนแล้วค่อยกรองทีหลัง</p>
+<table class="caption-top table">
+<caption>เทียบจำนวน Combination ที่สร้างทั้งหมดกับที่ผ่านเงื่อนไข</caption>
+<thead>
+<tr class="header">
+<th>จำนวนตัวแปร</th>
+<th>itertools.combinations()</th>
+<th>ผ่านเงื่อนไข</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>38</td>
+<td>38</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>703</td>
+<td>607</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>8,436</td>
+<td>5,325</td>
+</tr>
+<tr class="even">
+<td><strong>รวม</strong></td>
+<td><strong>9,177</strong></td>
+<td><strong>5,970</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Combination
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Conditional combinations อาจจะไม่ได้จำเป็นสำหรับทุกการออกแบบโมเดล แต่ Forward-looking model นี้ออกแบบเงื่อนไขให้สอดตค้ลองกับการจัด Cluster จึงมีการเพิ่มเข้ามาในการทำ Combinations</p>
+</div>
+</div>
+</section>
+</section>
+<section id="model-diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="model-diagnostics">Model diagnostics</h2>
+<p>ทุก Combination ถูก Fit ด้วย OLS แล้วตรวจตามเกณฑ์ด้านล่าง โมเดลที่ผ่านครบเป็น Candidate model โดยการทดสอบทางสถิติต่าง ๆ ได้เขียนไว้ใน Blog ตอนอื่น ๆ แล้วทั้งหมด จึงไม่ได้ลงรายละเอียดใน Blog ตอนนี้</p>
+<table class="caption-top table">
+<caption>เกณฑ์ Model diagnostics</caption>
+<thead>
+<tr class="header">
+<th>Model diagnostics</th>
+<th>Statistical test</th>
+<th>Pass threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Significance</td>
+<td>OLS p-value</td>
+<td>&lt; 0.05</td>
+</tr>
+<tr class="even">
+<td><a href="https://naenumtou.github.io/posts/multicollinearity-test/">Multicollinearity</a></td>
+<td>VIF</td>
+<td>&lt; 5</td>
+</tr>
+<tr class="odd">
+<td>Explanatory power</td>
+<td>R² และ Adjusted R²</td>
+<td>≥ 50%</td>
+</tr>
+<tr class="even">
+<td><a href="https://naenumtou.github.io/posts/normality-test/">Residual normality</a></td>
+<td>Anderson-Darling p-value</td>
+<td>&gt; 0.05</td>
+</tr>
+<tr class="odd">
+<td><a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Residual homoscedasticity</a></td>
+<td>White test p-value</td>
+<td>&gt; 0.05</td>
+</tr>
+<tr class="even">
+<td><a href="https://naenumtou.github.io/posts/autocorrelation-test/">Residual autocorrelation</a></td>
+<td>Durbin-Watson</td>
+<td>1 ถึง 3</td>
+</tr>
+<tr class="odd">
+<td><a href="https://naenumtou.github.io/posts/time-series-stationary/">Residual stationarity</a></td>
+<td>Engle-Granger p-value (MacKinnon)</td>
+<td>≤ 0.1</td>
+</tr>
+<tr class="even">
+<td>Expected sign</td>
+<td>Coefficient sign</td>
+<td>ตรงกับ Expected sign</td>
+</tr>
+<tr class="odd">
+<td>In-sample back-testing</td>
+<td>Exceed rate</td>
+<td>≤ 25%</td>
+</tr>
+<tr class="even">
+<td>Out-of-sample back-testing</td>
+<td>Breach rate</td>
+<td>≤ 25%</td>
+</tr>
+</tbody>
+</table>
+<p>โมเดลที่ไม่ผ่าน White test หรือ Durbin-Watson ยังเลือกได้ ถ้า p-value จาก <a href="https://naenumtou.github.io/posts/newey-west-hac/">HAC (Newey–West)</a> covariance ยัง &lt; 0.05 เพราะ HAC ปรับ Standard error ให้ถูกต้องแม้ Residual มี Heteroscedasticity หรือ Autocorrelation</p>
+<p>Model back-testing เทียบ Actual ODR กับแถบ ±2S.D. รอบ Predicted ODR ทั้งสองค่าแปลงกลับจาก Logit เป็น ODR ก่อนเทียบ และ S.D. คำนวณจาก Predicted ODR ของช่วงที่ทดสอบ</p>
+<ul>
+<li><strong>Exceed rate (In-sample):</strong> Fit โมเดลด้วยข้อมูลทั้ง 62 เดือน แล้วพยากรณ์ 62 เดือนเดิม สร้างแถบบน = Predicted + 2S.D. และแถบล่าง = Predicted − 2S.D. นับจำนวนเดือนที่ Actual ODR อยู่นอกแถบ หารด้วย 62</li>
+<li><strong>Breach rate (Out-of-sample):</strong> ใช้ Training window คงที่ 31 เดือน (ครึ่งหนึ่งของข้อมูล) Fit โมเดลใหม่ด้วยตัวแปรชุดเดิม แล้วพยากรณ์ 12 เดือนถัดไปซึ่งไม่ได้ใช้ Fit จากนั้นเลื่อน Window ไปทีละ 1 เดือนจนถึง Test window สุดท้ายที่ครบ 12 เดือน แต่ละรอบสร้างแถบ ±2 S.D. จาก Predicted ODR 12 เดือนของรอบนั้น Breach rate = จำนวนเดือนที่อยู่นอกแถบรวมทุกรอบ หารด้วยจำนวนเดือนที่ทดสอบทั้งหมด</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="pd-cohort-part-3-forward-looking-rolling-window.webp" class="img-fluid figure-img" alt="Rolling window 20 รอบ แต่ละรอบใช้ Training window 31 เดือนเป็นแถบสีม่วงและ Test window 12 เดือนถัดไปเป็นแถบสีฟ้า เลื่อนไปทีละ 1 เดือน รอบแรก Train เดือนที่ 1 ถึง 31 Test เดือนที่ 32 ถึง 43 รอบสุดท้าย Train เดือนที่ 20 ถึง 50 Test เดือนที่ 51 ถึง 62 รวม 240 เดือนที่ทดสอบ"></p>
+<figcaption>Rolling window ของ Out-of-sample back-testing</figcaption>
+</figure>
+</div>
+<p>Exceed rate วัดว่าโมเดลอธิบายข้อมูลที่ใช้พัฒนาได้ดีแค่ไหน ส่วน Breach rate วัดว่าโมเดลยังพยากรณ์ได้ดีเมื่อเจอข้อมูลที่ไม่เคยเห็น และค่าสัมประสิทธิ์มีเสถียรภาพเมื่อเปลี่ยนช่วงข้อมูลหรือไม่</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Pass threshold
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>สามารถปรับเปลี่ยนได้ตามความเหมาะสม แต่ Threshold คือค่าโดยทั่วไปที่ใช้กันใน Market</p>
+</div>
+</div>
+<p>จาก 5,970 โมเดลเหลือ 14 Candidate models ที่ผ่านเกณฑ์ครบทุกข้อ</p>
+</section>
+<section id="final-model" class="level2">
+<h2 class="anchored" data-anchor-id="final-model">Final model</h2>
+<p>เมื่อโมเดลผ่านเกณฑ์สถิติครบทุกข้อ การเลือก Final model ไม่ได้ดูจาก Adjusted R² สูงสุด แต่เลือกจากชุดตัวแปรที่เหมาะสมกับ Portfolio ซึ่งเป็น Judgement ที่ต้องตกลงและเห็นชอบร่วมกันระหว่างผู้เกี่ยวข้อง ตัวอย่างนี้เลือก MODEL_1357 จาก 14 Candidate models</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Final model
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Blog ตอนนี้ทำเป็นตัวอย่าง จึงเลือกโมเดลเพื่อเป็น Materials สำหรับตอนต่อไปเท่านั้น</p>
+</div>
+</div>
+<p><span class="math display">\[
+\text{Logit}(ODR_t) = \beta_0 + \beta_1 \, GDP_MA3M_LAG3M_t + \beta_2 \, COPD_MA12M_t + \beta_3 \, HHD_C_LAG6M_t
+\]</span></p>
+<table class="caption-top table">
+<caption>Coefficient ของ MODEL_1357</caption>
+<colgroup>
+<col style="width: 16%">
+<col style="width: 46%">
+<col style="width: 14%">
+<col style="width: 15%">
+<col style="width: 6%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>ความหมาย</th>
+<th>Coefficient</th>
+<th>Expected sign</th>
+<th>VIF</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>const</td>
+<td>Intercept</td>
+<td>−2.1260</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>GDP_MA3M_LAG3M</td>
+<td>GDP เฉลี่ย 3 เดือน ย้อนหลัง 3 เดือน</td>
+<td>−3.24 × 10⁻⁷</td>
+<td>−1</td>
+<td>2.18</td>
+</tr>
+<tr class="odd">
+<td>COPD_MA12M</td>
+<td>หนี้ภาคธุรกิจเฉลี่ย 12 เดือน</td>
+<td>−5.36 × 10⁻⁶</td>
+<td>−1</td>
+<td>1.63</td>
+</tr>
+<tr class="even">
+<td>HHD_C_LAG6M</td>
+<td>การเปลี่ยนแปลงหนี้ครัวเรือนเทียบปีก่อน ย้อนหลัง 6 เดือน</td>
+<td>11.9387</td>
+<td>+1</td>
+<td>2.62</td>
+</tr>
+</tbody>
+</table>
+<p>ทุก Coefficient มีเครื่องหมายตรงกับ Expected sign: GDP และหนี้ภาคธุรกิจที่สูงขึ้นทำให้ ODR ลดลง ส่วนหนี้ครัวเรือนที่เติบโตเร็วขึ้นทำให้ ODR สูงขึ้น และ VIF ต่ำกว่า 5 ทุกตัว</p>
+<table class="caption-top table">
+<caption>Model diagnostics ของ MODEL_1357</caption>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 10%">
+<col style="width: 20%">
+<col style="width: 35%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Statistical test</th>
+<th>Value</th>
+<th>Pass threshold</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R²</td>
+<td>96.98%</td>
+<td>≥ 50%</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>Adjusted R²</td>
+<td>96.82%</td>
+<td>≥ 50%</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>Anderson-Darling p-value</td>
+<td>0.225</td>
+<td>&gt; 0.05</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>White test p-value</td>
+<td>0.100</td>
+<td>&gt; 0.05</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>Durbin-Watson</td>
+<td>0.359</td>
+<td>1 ถึง 3</td>
+<td>Fail (HAC p-value &lt; 0.05)</td>
+</tr>
+<tr class="even">
+<td>Engle-Granger p-value</td>
+<td>0.089</td>
+<td>≤ 0.1</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>Exceed rate</td>
+<td>0%</td>
+<td>≤ 25%</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>Breach rate</td>
+<td>21.7%</td>
+<td>≤ 25%</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<p>Durbin-Watson ต่ำกว่า 1 แสดงว่า Residual มี Positive autocorrelation โมเดลผ่านเพราะ p-value จาก HAC covariance (maxlags = 3) ยังมีนัยสำคัญทุกตัวแปร</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="pd-cohort-part-3-forward-looking-backtest.webp" class="img-fluid figure-img" alt="เทียบ Actual ODR กับ Predicted ODR จาก MODEL_1357 ตั้งแต่ปี 2014 ถึง 2019 พร้อมแถบ ±2 S.D. เส้นทั้งสองใกล้กันตลอดช่วง และ Actual ODR อยู่ในแถบทุกเดือน Adjusted R² 96.82%"></p>
+<figcaption>Back-testing of MODEL_1357</figcaption>
+</figure>
+</div>
+<p>Predicted ODR ใกล้ Actual ODR ตลอดช่วง และ Actual ODR อยู่ในแถบ ±2 S.D. ทุกเดือน (Exceed rate 0%) ส่วน Out-of-sample มี Breach rate 21.7% ซึ่งยังอยู่ในเกณฑ์ 25%</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>จบตอนนี้ผลลัพธ์ได้มาเป็น Forward-looking model แล้ว ตอนต่อไปจะเป็นเนื้อหาสุดท้ายสำหรับ IFRS 9 PD Model คือการสร้าง Marginal lifetime PiT PD ที่รวม Effect ของ Forward-looking model นี้เข้าไปแล้ว</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/pd_cohort_model/blob/main/notebooks/04_fwl_model.ipynb">GitHub: 04 Forward-looking model</a></li>
+<li>End-to-End Project <a href="https://github.com/naenumtou/pd_cohort_model">GitHub: IFRS 9 PD Models Framework via Cohort Approach</a></li>
+</ul>
 
 
 </section>
