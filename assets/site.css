@@ -1383,3 +1383,7 @@ body.quarto-dark .post-card .cover .project-label {
 .related-grid .cover .project-label, .recent .post-card.horizontal .cover .project-label { font-size: 11px; height: 22px; padding: 0 8px; left: 8px; top: 8px; gap: 4px; }
 .related-grid .cover .project-label svg, .recent .post-card.horizontal .cover .project-label svg { width: 11px !important; height: 11px !important; }
 
+/* Callouts: keep a blank-line gap between paragraphs (e.g. the English and Thai standard quotes) */
+.post-page div.callout .callout-body-container p + p,
+.post-page div.callout .callout-body-container p + ul, .post-page div.callout .callout-body-container p + ol,
+.post-page div.callout .callout-body-container ul + p, .post-page div.callout .callout-body-container ol + p { margin-top: 12px; }

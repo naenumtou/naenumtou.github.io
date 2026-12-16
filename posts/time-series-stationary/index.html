@@ -86,9 +86,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-9036e5eeee8e0d2b00d55845e21dbab8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -152,7 +152,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
-<link rel="stylesheet" href="../../assets/site.css?v=0ac54c5f">
+<link rel="stylesheet" href="../../assets/site.css?v=75ae109c">
 <meta property="og:title" content="Time series และ Stationary test – Credit Risk Diary">
 <meta property="og:description" content="Decomposition, transformation, ADF and residual stationarity">
 <meta property="og:image" content="https://naenumtou.github.io/posts/time-series-stationary/thumbnail.jpg">
@@ -467,10 +467,10 @@ window.Quarto = {
 <p>Blog ตอนนี้เป็นอีกตอนที่เกี่ยวข้องกับ Forward-looking model ของ IFRS 9 ซึ่งมาตรฐานกำหนดให้ ECL สะท้อนข้อมูลคาดการณ์ในอนาคต ดังนั้นตัวแปรที่ใช้ส่วนใหญ่คือตัวแปรเศรษฐกิจมหภาค (MEV: Macroeconomic Variables) ซึ่งเป็นข้อมูล Time series จริง ๆ แล้ว Residual stationary ไม่ได้เป็น 1 ใน Linear regression assumptions ที่ต้องผ่าน 5 ข้อตามด้านล่าง</p>
 <ol type="1">
 <li><strong>Linear relationship:</strong> ความสัมพันธ์ระหว่าง X และ Y เป็นเส้นตรง</li>
-<li><strong><a href="https://naenumtou.github.io/posts/multicollinearity-test/">No or little multicollinearity</a>:</strong> ตัวแปร X ไม่สัมพันธ์กันเองมากเกินไป</li>
-<li><strong><a href="https://naenumtou.github.io/posts/normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
-<li><strong><a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
-<li><strong><a href="https://naenumtou.github.io/posts/autocorrelation-test/">No autocorrelation</a>:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า</li>
+<li><strong><a href="../multicollinearity-test/">No or little multicollinearity</a>:</strong> ตัวแปร X ไม่สัมพันธ์กันเองมากเกินไป</li>
+<li><strong><a href="../normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
+<li><strong><a href="../heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
+<li><strong><a href="../autocorrelation-test/">No autocorrelation</a>:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า</li>
 </ol>
 <p>แต่พอทำงานกับข้อมูลที่เป็น Time series แล้ว จึงเป็นเหตุผลที่ควรทำการทดสอบนี้</p>
 </section>
@@ -878,7 +878,7 @@ y_t = \beta_0 + \boldsymbol{\beta}' \mathbf{X}_t + u_t
 </tbody>
 </table>
 <p>ผลที่ได้เท่ากับ <code>coint()</code> ทุกค่า ในโมเดลตัวอย่างได้ p-value 0.875 เท่ากัน</p>
-<p>ตัวอย่างใช้โมเดลเดียวกับ Blog ตอน <a href="https://naenumtou.github.io/posts/normality-test/">Normality</a>, <a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Heteroscedasticity</a>, และ <a href="https://naenumtou.github.io/posts/autocorrelation-test/">Autocorrelation</a> คือ Logit ODR กับ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code> (R² = 0.688)</p>
+<p>ตัวอย่างใช้โมเดลเดียวกับ Blog ตอน <a href="../normality-test/">Normality</a>, <a href="../heteroscedasticity-test/">Heteroscedasticity</a>, และ <a href="../autocorrelation-test/">Autocorrelation</a> คือ Logit ODR กับ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code> (R² = 0.688)</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: ADF of each variable (with constant)</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>adf_vars <span class="op">=</span> adf_test(pd.concat([y, X], axis <span class="op">=</span> <span class="dv">1</span>), regression <span class="op">=</span> <span class="st">'c'</span>)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>

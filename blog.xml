@@ -709,10 +709,10 @@ font-style: inherit;">return</span> df</span></code></pre></div></div>
 <p>Blog ตอนนี้เป็นอีกตอนที่เกี่ยวข้องกับ Forward-looking model ของ IFRS 9 ซึ่งมาตรฐานกำหนดให้ ECL สะท้อนข้อมูลคาดการณ์ในอนาคต ดังนั้นตัวแปรที่ใช้ส่วนใหญ่คือตัวแปรเศรษฐกิจมหภาค (MEV: Macroeconomic Variables) ซึ่งเป็นข้อมูล Time series จริง ๆ แล้ว Residual stationary ไม่ได้เป็น 1 ใน Linear regression assumptions ที่ต้องผ่าน 5 ข้อตามด้านล่าง</p>
 <ol type="1">
 <li><strong>Linear relationship:</strong> ความสัมพันธ์ระหว่าง X และ Y เป็นเส้นตรง</li>
-<li><strong><a href="https://naenumtou.github.io/posts/multicollinearity-test/">No or little multicollinearity</a>:</strong> ตัวแปร X ไม่สัมพันธ์กันเองมากเกินไป</li>
-<li><strong><a href="https://naenumtou.github.io/posts/normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
-<li><strong><a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
-<li><strong><a href="https://naenumtou.github.io/posts/autocorrelation-test/">No autocorrelation</a>:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า</li>
+<li><strong><a href="../multicollinearity-test/">No or little multicollinearity</a>:</strong> ตัวแปร X ไม่สัมพันธ์กันเองมากเกินไป</li>
+<li><strong><a href="../normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
+<li><strong><a href="../heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
+<li><strong><a href="../autocorrelation-test/">No autocorrelation</a>:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า</li>
 </ol>
 <p>แต่พอทำงานกับข้อมูลที่เป็น Time series แล้ว จึงเป็นเหตุผลที่ควรทำการทดสอบนี้</p>
 </section>
@@ -1234,7 +1234,7 @@ font-style: inherit;">float</span>(p_value)</span></code></pre></div></div>
 </tbody>
 </table>
 <p>ผลที่ได้เท่ากับ <code>coint()</code> ทุกค่า ในโมเดลตัวอย่างได้ p-value 0.875 เท่ากัน</p>
-<p>ตัวอย่างใช้โมเดลเดียวกับ Blog ตอน <a href="https://naenumtou.github.io/posts/normality-test/">Normality</a>, <a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Heteroscedasticity</a>, และ <a href="https://naenumtou.github.io/posts/autocorrelation-test/">Autocorrelation</a> คือ Logit ODR กับ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code> (R² = 0.688)</p>
+<p>ตัวอย่างใช้โมเดลเดียวกับ Blog ตอน <a href="../normality-test/">Normality</a>, <a href="../heteroscedasticity-test/">Heteroscedasticity</a>, และ <a href="../autocorrelation-test/">Autocorrelation</a> คือ Logit ODR กับ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code> (R² = 0.688)</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;"># Step 1: ADF of each variable (with constant)</span></span>
@@ -1397,9 +1397,9 @@ font-style: inherit;">'AIC'</span>)</span></code></pre></div></div>
 <ol type="1">
 <li><strong>Linear relationship:</strong> ความสัมพันธ์ระหว่าง X และ Y เป็นเส้นตรง</li>
 <li><strong>No or little multicollinearity:</strong> ตัวแปร X ไม่สัมพันธ์กันเองมากเกินไป (Blog ตอนนี้)</li>
-<li><strong><a href="https://naenumtou.github.io/posts/normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
-<li><strong><a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
-<li><strong><a href="https://naenumtou.github.io/posts/autocorrelation-test/">No autocorrelation</a>:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า</li>
+<li><strong><a href="../normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
+<li><strong><a href="../heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
+<li><strong><a href="../autocorrelation-test/">No autocorrelation</a>:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า</li>
 </ol>
 <p>เนื้อหาตอนนี้ใช้ตัวแปรเศรษฐกิจ (MEV: Macroeconomic Variables) ที่เป็นส่วนหนึ่งของ Forward-looking PD ใน IFRS 9 แต่นำไปใช้กับ Linear regression model อื่นได้เช่นกัน</p>
 </section>
@@ -3417,8 +3417,8 @@ font-style: inherit;">1</span>)</span></code></pre></div></div>
 <ol type="1">
 <li><strong>Linear relationship:</strong> ความสัมพันธ์ระหว่าง X และ Y เป็นเส้นตรง</li>
 <li><strong>No or little multicollinearity:</strong> ตัวแปร X ไม่สัมพันธ์กันเองมากเกินไป (ยังไม่ได้เขียนถึง)</li>
-<li><strong><a href="https://naenumtou.github.io/posts/normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
-<li><strong><a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
+<li><strong><a href="../normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
+<li><strong><a href="../heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
 <li><strong>No autocorrelation:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า (Blog ตอนนี้)</li>
 </ol>
 <p>Blog ตอนนี้เป็นเรื่องของข้อ 5 ซึ่งอาจเป็นข้อที่ผ่านยากที่สุด โดยเฉพาะโมเดลที่ใช้ข้อมูล Time series</p>
@@ -3444,10 +3444,10 @@ font-style: inherit;">1</span>)</span></code></pre></div></div>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง <a href="https://naenumtou.github.io/posts/normality-test/">Normality</a> และ Blog เรื่อง <a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a> ได้ (Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code>)</p>
+<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง <a href="../normality-test/">Normality</a> และ Blog เรื่อง <a href="../heteroscedasticity-test/">Homoscedasticity</a> ได้ (Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code>)</p>
 </div>
 </div>
-<p>การทดสอบ Autocorrelation แบ่งได้เป็น 2 วิธีเหมือน <a href="https://naenumtou.github.io/posts/normality-test/">Normality test</a> และ <a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a></p>
+<p>การทดสอบ Autocorrelation แบ่งได้เป็น 2 วิธีเหมือน <a href="../normality-test/">Normality test</a> และ <a href="../heteroscedasticity-test/">Homoscedasticity</a></p>
 <ul>
 <li><strong>Graphical method:</strong> ใช้กราฟดูความสัมพันธ์ของ Residual กับตัวเองในช่วงเวลาก่อนหน้า ทำได้ง่ายและเห็นรูปแบบของ Autocorrelation แต่ขึ้นกับสายตาของแต่ละคน จึงเหมาะกับการดูข้อมูลเบื้องต้น ได้แก่ <strong>Lagged scatter plot</strong> และ <strong>ACF/PACF plot</strong></li>
 <li><strong>Statistical method:</strong> ใช้ Hypothesis testing ที่ให้ข้อสรุปชัดเจน ได้แก่ <strong>Durbin-Watson, Ljung-Box</strong> และ <strong>Breusch-Godfrey</strong></li>
@@ -3872,7 +3872,7 @@ font-style: inherit;">"p_value"</span>: bg.lmpval}</span></code></pre></div></di
 <p>ODR ในข้อมูลนี้เป็น Bad rate แบบ 12 เดือนที่วัดทุกเดือน เดือนที่ติดกันใช้ Performance window ซ้อนกัน 11 ใน 12 เดือน Residual จึงมี Autocorrelation จากวิธีสร้างข้อมูลเองอยู่แล้ว ไม่ว่าจะเลือกตัวแปรเศรษฐกิจดีแค่ไหน การ Reject H0 กับข้อมูลแบบนี้จึงเป็นเรื่องที่คาดได้</p>
 </div>
 </div>
-<p>เมื่อพบ Autocorrelation ไม่จำเป็นต้องทิ้งโมเดล Coefficient ยังใช้ได้ แต่ต้องปรับ Standard error และ p-value ด้วย HAC Adjustment ได้ ซึ่งอธิบายเนื้อหาไว้ที่ <a href="https://naenumtou.github.io/posts/newey-west-hac/">Blog ตอนนี้</a> แล้ว</p>
+<p>เมื่อพบ Autocorrelation ไม่จำเป็นต้องทิ้งโมเดล Coefficient ยังใช้ได้ แต่ต้องปรับ Standard error และ p-value ด้วย HAC Adjustment ได้ ซึ่งอธิบายเนื้อหาไว้ที่ <a href="../newey-west-hac/">Blog ตอนนี้</a> แล้ว</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
@@ -7301,7 +7301,7 @@ Wall time: 932 ms</code></pre>
 <p>กราฟใช้ดู Heteroscedasticity ได้แค่เบื้องต้น การสรุปผลต้องใช้ Statistical test ที่ Assumption ตรงกับ Residual เพราะบาง Test ต้องการ Normal residual ซึ่งอาจให้ผลต่างกัน</p>
 </div>
 </div>
-<p>Blog ตอนนี้ยังอยู่ในเรื่อง Linear regression model assumption ต่อจากตอน <a href="https://naenumtou.github.io/posts/normality-test/">Normality test</a> โดยครั้งนี้เป็นการทดสอบ Heteroscedasticity ซึ่งเป็นหนึ่งใน Assumption ที่ทำให้ OLS estimator เป็น BLUE (Best Linear Unbiased Estimator)</p>
+<p>Blog ตอนนี้ยังอยู่ในเรื่อง Linear regression model assumption ต่อจากตอน <a href="../normality-test/">Normality test</a> โดยครั้งนี้เป็นการทดสอบ Heteroscedasticity ซึ่งเป็นหนึ่งใน Assumption ที่ทำให้ OLS estimator เป็น BLUE (Best Linear Unbiased Estimator)</p>
 </section>
 <section id="homoscedasticity" class="level2">
 <h2 class="anchored" data-anchor-id="homoscedasticity">Homoscedasticity</h2>
@@ -7323,10 +7323,10 @@ Wall time: 932 ms</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง <a href="https://naenumtou.github.io/posts/normality-test/">Normality</a> ได้ (Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code>)</p>
+<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง <a href="../normality-test/">Normality</a> ได้ (Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code>)</p>
 </div>
 </div>
-<p>การทดสอบ Heteroscedasticity แบ่งได้เป็น 2 วิธีเหมือน <a href="https://naenumtou.github.io/posts/normality-test/">Normality test</a></p>
+<p>การทดสอบ Heteroscedasticity แบ่งได้เป็น 2 วิธีเหมือน <a href="../normality-test/">Normality test</a></p>
 <ul>
 <li><strong>Graphical method:</strong> ใช้กราฟดูการกระจายของ Residual ทำได้ง่าย แต่ขึ้นกับสายตาของแต่ละคน จึงเหมาะกับการดูข้อมูลเบื้องต้น ได้แก่ <strong>Residual vs Fitted</strong> และ <strong>Residual over time</strong></li>
 <li><strong>Statistical method:</strong> ใช้ Hypothesis testing ที่ให้ข้อสรุปชัดเจน ได้แก่ <strong>Breusch-Pagan, White</strong> และ <strong>Goldfeld-Quandt</strong></li>
@@ -7826,10 +7826,10 @@ Residuals are heteroscedastic</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>สำหรับ Forward-looking model ใน IFRS 9 แนะนำให้ใช้วิธีที่ไม่ต้องการ Normal residual และควรแยก <a href="https://naenumtou.github.io/posts/normality-test/">Test normality</a> อีกครั้ง</p>
+<p>สำหรับ Forward-looking model ใน IFRS 9 แนะนำให้ใช้วิธีที่ไม่ต้องการ Normal residual และควรแยก <a href="../normality-test/">Test normality</a> อีกครั้ง</p>
 </div>
 </div>
-<p>แน่นอนว่าถ้าอยากแก้ปัญหา Heteroscedasticity สามารถใช้วิธีการ HAC Adjustment ได้ ซึ่งอธิบายเนื้อหาไว้ที่ <a href="https://naenumtou.github.io/posts/newey-west-hac/">Blog ตอนนี้</a> แล้ว</p>
+<p>แน่นอนว่าถ้าอยากแก้ปัญหา Heteroscedasticity สามารถใช้วิธีการ HAC Adjustment ได้ ซึ่งอธิบายเนื้อหาไว้ที่ <a href="../newey-west-hac/">Blog ตอนนี้</a> แล้ว</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>

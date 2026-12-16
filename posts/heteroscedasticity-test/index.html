@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-9036e5eeee8e0d2b00d55845e21dbab8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -151,7 +151,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
-<link rel="stylesheet" href="../../assets/site.css?v=0ac54c5f">
+<link rel="stylesheet" href="../../assets/site.css?v=75ae109c">
 <meta property="og:title" content="การทดสอบ Heteroscedasticity ใน Linear regression model ด้วย Python – Credit Risk Diary">
 <meta property="og:description" content="Residual vs Fitted, Breusch-Pagan, White และ Goldfeld-Quandt">
 <meta property="og:image" content="https://naenumtou.github.io/posts/heteroscedasticity-test/thumbnail.jpg">
@@ -462,7 +462,7 @@ window.Quarto = {
 <p>กราฟใช้ดู Heteroscedasticity ได้แค่เบื้องต้น การสรุปผลต้องใช้ Statistical test ที่ Assumption ตรงกับ Residual เพราะบาง Test ต้องการ Normal residual ซึ่งอาจให้ผลต่างกัน</p>
 </div>
 </div>
-<p>Blog ตอนนี้ยังอยู่ในเรื่อง Linear regression model assumption ต่อจากตอน <a href="https://naenumtou.github.io/posts/normality-test/">Normality test</a> โดยครั้งนี้เป็นการทดสอบ Heteroscedasticity ซึ่งเป็นหนึ่งใน Assumption ที่ทำให้ OLS estimator เป็น BLUE (Best Linear Unbiased Estimator)</p>
+<p>Blog ตอนนี้ยังอยู่ในเรื่อง Linear regression model assumption ต่อจากตอน <a href="../normality-test/">Normality test</a> โดยครั้งนี้เป็นการทดสอบ Heteroscedasticity ซึ่งเป็นหนึ่งใน Assumption ที่ทำให้ OLS estimator เป็น BLUE (Best Linear Unbiased Estimator)</p>
 </section>
 <section id="homoscedasticity" class="level2">
 <h2 class="anchored" data-anchor-id="homoscedasticity">Homoscedasticity</h2>
@@ -488,10 +488,10 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง <a href="https://naenumtou.github.io/posts/normality-test/">Normality</a> ได้ (Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code>)</p>
+<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง <a href="../normality-test/">Normality</a> ได้ (Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code>)</p>
 </div>
 </div>
-<p>การทดสอบ Heteroscedasticity แบ่งได้เป็น 2 วิธีเหมือน <a href="https://naenumtou.github.io/posts/normality-test/">Normality test</a></p>
+<p>การทดสอบ Heteroscedasticity แบ่งได้เป็น 2 วิธีเหมือน <a href="../normality-test/">Normality test</a></p>
 <ul>
 <li><strong>Graphical method:</strong> ใช้กราฟดูการกระจายของ Residual ทำได้ง่าย แต่ขึ้นกับสายตาของแต่ละคน จึงเหมาะกับการดูข้อมูลเบื้องต้น ได้แก่ <strong>Residual vs Fitted</strong> และ <strong>Residual over time</strong></li>
 <li><strong>Statistical method:</strong> ใช้ Hypothesis testing ที่ให้ข้อสรุปชัดเจน ได้แก่ <strong>Breusch-Pagan, White</strong> และ <strong>Goldfeld-Quandt</strong></li>
@@ -849,10 +849,10 @@ Residuals are heteroscedastic</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>สำหรับ Forward-looking model ใน IFRS 9 แนะนำให้ใช้วิธีที่ไม่ต้องการ Normal residual และควรแยก <a href="https://naenumtou.github.io/posts/normality-test/">Test normality</a> อีกครั้ง</p>
+<p>สำหรับ Forward-looking model ใน IFRS 9 แนะนำให้ใช้วิธีที่ไม่ต้องการ Normal residual และควรแยก <a href="../normality-test/">Test normality</a> อีกครั้ง</p>
 </div>
 </div>
-<p>แน่นอนว่าถ้าอยากแก้ปัญหา Heteroscedasticity สามารถใช้วิธีการ HAC Adjustment ได้ ซึ่งอธิบายเนื้อหาไว้ที่ <a href="https://naenumtou.github.io/posts/newey-west-hac/">Blog ตอนนี้</a> แล้ว</p>
+<p>แน่นอนว่าถ้าอยากแก้ปัญหา Heteroscedasticity สามารถใช้วิธีการ HAC Adjustment ได้ ซึ่งอธิบายเนื้อหาไว้ที่ <a href="../newey-west-hac/">Blog ตอนนี้</a> แล้ว</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>

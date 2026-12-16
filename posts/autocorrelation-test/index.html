@@ -86,9 +86,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-9036e5eeee8e0d2b00d55845e21dbab8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -152,7 +152,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
-<link rel="stylesheet" href="../../assets/site.css?v=0ac54c5f">
+<link rel="stylesheet" href="../../assets/site.css?v=75ae109c">
 <meta property="og:title" content="การทดสอบ Autocorrelation ใน Linear regression model ด้วย Python – Credit Risk Diary">
 <meta property="og:description" content="ACF, PACF, Durbin-Watson, Ljung-Box and Breusch-Godfrey">
 <meta property="og:image" content="https://naenumtou.github.io/posts/autocorrelation-test/thumbnail.jpg">
@@ -468,8 +468,8 @@ window.Quarto = {
 <ol type="1">
 <li><strong>Linear relationship:</strong> ความสัมพันธ์ระหว่าง X และ Y เป็นเส้นตรง</li>
 <li><strong>No or little multicollinearity:</strong> ตัวแปร X ไม่สัมพันธ์กันเองมากเกินไป (ยังไม่ได้เขียนถึง)</li>
-<li><strong><a href="https://naenumtou.github.io/posts/normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
-<li><strong><a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
+<li><strong><a href="../normality-test/">Normality</a>:</strong> Residual มีการกระจายแบบ Normal</li>
+<li><strong><a href="../heteroscedasticity-test/">Homoscedasticity</a>:</strong> Residual มีความแปรปรวนคงที่</li>
 <li><strong>No autocorrelation:</strong> Residual ไม่สัมพันธ์กับตัวเองในช่วงเวลาก่อนหน้า (Blog ตอนนี้)</li>
 </ol>
 <p>Blog ตอนนี้เป็นเรื่องของข้อ 5 ซึ่งอาจเป็นข้อที่ผ่านยากที่สุด โดยเฉพาะโมเดลที่ใช้ข้อมูล Time series</p>
@@ -495,10 +495,10 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง <a href="https://naenumtou.github.io/posts/normality-test/">Normality</a> และ Blog เรื่อง <a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a> ได้ (Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code>)</p>
+<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง <a href="../normality-test/">Normality</a> และ Blog เรื่อง <a href="../heteroscedasticity-test/">Homoscedasticity</a> ได้ (Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code>)</p>
 </div>
 </div>
-<p>การทดสอบ Autocorrelation แบ่งได้เป็น 2 วิธีเหมือน <a href="https://naenumtou.github.io/posts/normality-test/">Normality test</a> และ <a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Homoscedasticity</a></p>
+<p>การทดสอบ Autocorrelation แบ่งได้เป็น 2 วิธีเหมือน <a href="../normality-test/">Normality test</a> และ <a href="../heteroscedasticity-test/">Homoscedasticity</a></p>
 <ul>
 <li><strong>Graphical method:</strong> ใช้กราฟดูความสัมพันธ์ของ Residual กับตัวเองในช่วงเวลาก่อนหน้า ทำได้ง่ายและเห็นรูปแบบของ Autocorrelation แต่ขึ้นกับสายตาของแต่ละคน จึงเหมาะกับการดูข้อมูลเบื้องต้น ได้แก่ <strong>Lagged scatter plot</strong> และ <strong>ACF/PACF plot</strong></li>
 <li><strong>Statistical method:</strong> ใช้ Hypothesis testing ที่ให้ข้อสรุปชัดเจน ได้แก่ <strong>Durbin-Watson, Ljung-Box</strong> และ <strong>Breusch-Godfrey</strong></li>
@@ -781,7 +781,7 @@ LM = n R^2 \sim \chi^2_p
 <p>ODR ในข้อมูลนี้เป็น Bad rate แบบ 12 เดือนที่วัดทุกเดือน เดือนที่ติดกันใช้ Performance window ซ้อนกัน 11 ใน 12 เดือน Residual จึงมี Autocorrelation จากวิธีสร้างข้อมูลเองอยู่แล้ว ไม่ว่าจะเลือกตัวแปรเศรษฐกิจดีแค่ไหน การ Reject H0 กับข้อมูลแบบนี้จึงเป็นเรื่องที่คาดได้</p>
 </div>
 </div>
-<p>เมื่อพบ Autocorrelation ไม่จำเป็นต้องทิ้งโมเดล Coefficient ยังใช้ได้ แต่ต้องปรับ Standard error และ p-value ด้วย HAC Adjustment ได้ ซึ่งอธิบายเนื้อหาไว้ที่ <a href="https://naenumtou.github.io/posts/newey-west-hac/">Blog ตอนนี้</a> แล้ว</p>
+<p>เมื่อพบ Autocorrelation ไม่จำเป็นต้องทิ้งโมเดล Coefficient ยังใช้ได้ แต่ต้องปรับ Standard error และ p-value ด้วย HAC Adjustment ได้ ซึ่งอธิบายเนื้อหาไว้ที่ <a href="../newey-west-hac/">Blog ตอนนี้</a> แล้ว</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>

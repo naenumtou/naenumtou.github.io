@@ -51,9 +51,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-9036e5eeee8e0d2b00d55845e21dbab8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -118,7 +118,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
-<link rel="stylesheet" href="../../assets/site.css?v=0ac54c5f">
+<link rel="stylesheet" href="../../assets/site.css?v=75ae109c">
 <meta property="og:title" content="[End-to-End: IFRS 9 PD Cohort model] ตอนที่ 3: Forward-looking PD – Credit Risk Diary">
 <meta property="og:description" content="MEV transformation, Univariate analysis, Multivariate analysis และ Final model">
 <meta property="og:image" content="https://naenumtou.github.io/posts/pd-cohort-forward-looking/thumbnail.jpg">
@@ -1022,7 +1022,7 @@ y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
 <td>&lt; 0.05</td>
 </tr>
 <tr class="even">
-<td><a href="https://naenumtou.github.io/posts/multicollinearity-test/">Multicollinearity</a></td>
+<td><a href="../multicollinearity-test/">Multicollinearity</a></td>
 <td>VIF</td>
 <td>&lt; 5</td>
 </tr>
@@ -1032,22 +1032,22 @@ y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
 <td>≥ 50%</td>
 </tr>
 <tr class="even">
-<td><a href="https://naenumtou.github.io/posts/normality-test/">Residual normality</a></td>
+<td><a href="../normality-test/">Residual normality</a></td>
 <td>Anderson-Darling p-value</td>
 <td>&gt; 0.05</td>
 </tr>
 <tr class="odd">
-<td><a href="https://naenumtou.github.io/posts/heteroscedasticity-test/">Residual homoscedasticity</a></td>
+<td><a href="../heteroscedasticity-test/">Residual homoscedasticity</a></td>
 <td>White test p-value</td>
 <td>&gt; 0.05</td>
 </tr>
 <tr class="even">
-<td><a href="https://naenumtou.github.io/posts/autocorrelation-test/">Residual autocorrelation</a></td>
+<td><a href="../autocorrelation-test/">Residual autocorrelation</a></td>
 <td>Durbin-Watson</td>
 <td>1 ถึง 3</td>
 </tr>
 <tr class="odd">
-<td><a href="https://naenumtou.github.io/posts/time-series-stationary/">Residual stationarity</a></td>
+<td><a href="../time-series-stationary/">Residual stationarity</a></td>
 <td>Engle-Granger p-value (MacKinnon)</td>
 <td>≤ 0.1</td>
 </tr>
@@ -1068,7 +1068,7 @@ y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
 </tr>
 </tbody>
 </table>
-<p>โมเดลที่ไม่ผ่าน White test หรือ Durbin-Watson ยังเลือกได้ ถ้า p-value จาก <a href="https://naenumtou.github.io/posts/newey-west-hac/">HAC (Newey–West)</a> covariance ยัง &lt; 0.05 เพราะ HAC ปรับ Standard error ให้ถูกต้องแม้ Residual มี Heteroscedasticity หรือ Autocorrelation</p>
+<p>โมเดลที่ไม่ผ่าน White test หรือ Durbin-Watson ยังเลือกได้ ถ้า p-value จาก <a href="../newey-west-hac/">HAC (Newey–West)</a> covariance ยัง &lt; 0.05 เพราะ HAC ปรับ Standard error ให้ถูกต้องแม้ Residual มี Heteroscedasticity หรือ Autocorrelation</p>
 <p>Model back-testing เทียบ Actual ODR กับแถบ ±2S.D. รอบ Predicted ODR ทั้งสองค่าแปลงกลับจาก Logit เป็น ODR ก่อนเทียบ และ S.D. คำนวณจาก Predicted ODR ของช่วงที่ทดสอบ</p>
 <ul>
 <li><strong>Exceed rate (In-sample):</strong> Fit โมเดลด้วยข้อมูลทั้ง 62 เดือน แล้วพยากรณ์ 62 เดือนเดิม สร้างแถบบน = Predicted + 2S.D. และแถบล่าง = Predicted − 2S.D. นับจำนวนเดือนที่ Actual ODR อยู่นอกแถบ หารด้วย 62</li>
