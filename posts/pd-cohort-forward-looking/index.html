@@ -419,7 +419,7 @@ window.Quarto = {
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Blog ตอนนี้เป็นตอนที่ 3 ของซีรีส์ PD Cohort Model <a href="">ตอนที่ 2</a> ได้ Unbias lifetime curve ของแต่ละ Segment ซึ่งเป็นค่าเฉลี่ยในอดีต (TTC: Through-the-cycle) แต่ IFRS 9 กำหนดให้ ECL สะท้อนข้อมูลคาดการณ์ในอนาคตด้วย Blog ตอนนี้จึงสร้าง Forward-looking (FWL) model ที่เชื่อม ODR จากข้อมูล Portfolio กับตัวแปรเศรษฐกิจมหภาค (MEV: Macroeconomic variables)</p>
+<p>Blog ตอนนี้เป็นตอนที่ 3 ของซีรีส์ PD Cohort Model <a href="../pd-cohort-unbias/">ตอนที่ 2</a> ได้ Unbias lifetime curve ของแต่ละ Segment ซึ่งเป็นค่าเฉลี่ยในอดีต (TTC: Through-the-cycle) แต่ IFRS 9 กำหนดให้ ECL สะท้อนข้อมูลคาดการณ์ในอนาคตด้วย Blog ตอนนี้จึงสร้าง Forward-looking (FWL) model ที่เชื่อม ODR จากข้อมูล Portfolio กับตัวแปรเศรษฐกิจมหภาค (MEV: Macroeconomic variables)</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -445,7 +445,7 @@ window.Quarto = {
 </section>
 <section id="dependent-variable" class="level2">
 <h2 class="anchored" data-anchor-id="dependent-variable">Dependent variable</h2>
-<p>Dependent variable คือ 12-month ODR อาจเป็นได้ทั้งรายเดือนหรือรายไตรมาสของทั้ง Portfolio ODR เป็นสัดส่วน (%)จึงมีค่าได้เฉพาะระหว่าง 0 ถึง 1 ถ้าใช้ ODR (%) เป็น Dependent variable ตรง ๆ ใน Linear regression จะไม่มีอะไรการันตีว่าค่าพยากรณ์จะอยู่ในช่วง 0 ถึง 1 เมื่อ MEV เปลี่ยนแปลงมาก เช่น ใน Scenario ที่รุนแรง ค่าพยากรณ์อาจติดลบหรือเกิน 100% ได้ ซึ่งผิดจากหลักพื้นฐาน</p>
+<p>Dependent variable คือ 12-month ODR อาจเป็นได้ทั้งรายเดือนหรือรายไตรมาสของทั้ง Portfolio ODR เป็นสัดส่วน (%) จึงมีค่าได้เฉพาะระหว่าง 0 ถึง 1 ถ้าใช้ ODR (%) เป็น Dependent variable ตรง ๆ ใน Linear regression จะไม่มีอะไรการันตีว่าค่าพยากรณ์จะอยู่ในช่วง 0 ถึง 1 เมื่อ MEV เปลี่ยนแปลงมาก เช่น ใน Scenario ที่รุนแรง ค่าพยากรณ์อาจติดลบหรือเกิน 100% ได้ ซึ่งผิดจากหลักพื้นฐาน</p>
 <p>การแปลงด้วย Logit ให้อยู่บนสเกลที่ไม่มีขอบเขต แล้วใช้ Linear regression ซึ่งมีชุดสถิติทดสอบให้ใช้ครบ เมื่อแปลงค่าพยากรณ์กลับด้วย Inverse logit ผลลัพธ์จะอยู่ระหว่าง 0 ถึง 1 เสมอ</p>
 <p><span class="math display">\[
 y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
@@ -475,7 +475,7 @@ y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
 <h2 class="anchored" data-anchor-id="mev-transformation">MEV transformation</h2>
 <section id="expected-sign" class="level3">
 <h3 class="anchored" data-anchor-id="expected-sign">Expected sign</h3>
-<p>ยกตัวอย่าง MEV ทั้ง 24 ตัว ที่สามารถหาข้อมูลได้จาก Public information ทั่วไปได้เช่น BOT หรือสภาพัฒน์ เป็นต้น แต่ละ MEV ต้องกำหนด Expected sign ไว้ล่วงหน้าตามเหตุผลทางเศรษฐกิจ</p>
+<p>ยกตัวอย่าง MEV ทั้ง 24 ตัว ที่สามารถหาข้อมูลได้จาก Public information ทั่วไป เช่น BOT หรือสภาพัฒน์ เป็นต้น แต่ละ MEV ต้องกำหนด Expected sign ไว้ล่วงหน้าตามเหตุผลทางเศรษฐกิจ</p>
 <p>Expected sign ต้องกำหนดตั้งแต่จุดเริ่มต้น ก่อนดูผลจากข้อมูล เพราะใช้เป็นเกณฑ์คัดตัวแปรทั้งใน Univariate analysis และ Model diagnostics ถ้ากำหนดหลังเห็นผล จะเสี่ยงได้โมเดลที่ Fit ข้อมูลดีแต่อธิบายทางเศรษฐกิจไม่ได้ และอธิบายผลกระทบใน Scenario ต่าง ๆ ให้ผู้บริหาร Model validator หรือผู้กำกับดูแลเข้าใจได้ยาก</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -493,7 +493,7 @@ y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
 <ul>
 <li><strong>Positive (+1):</strong> เมื่อ MEV เพิ่ม ทำให้ ODR เพิ่ม</li>
 <li><strong>Negative (−1):</strong> เมื่อ MEV เพิ่ม ทำให้ ODR ลด</li>
-<li><strong>Either (0):</strong> ทิศทางไม่กำหนดล่วงหน้า ให้ Model coeffcient เป็นตัวกำหนด</li>
+<li><strong>Either (0):</strong> ทิศทางไม่กำหนดล่วงหน้า ให้ Model coefficient เป็นตัวกำหนด</li>
 </ul>
 <table class="caption-top table">
 <caption>MEV และ Expected sign</caption>
@@ -780,7 +780,7 @@ y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
 <td>697</td>
 </tr>
 <tr class="odd">
-<td>ตัด R² ≤ 50% (340 ตัว)</td>
+<td>ตัด R² &lt; 50% (340 ตัว)</td>
 <td>357</td>
 </tr>
 <tr class="even">
@@ -814,7 +814,7 @@ y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>เลือกมากกว่าหรือน้อยกว่า 4 ตัว แต่ทั้งหมดจะมีผลต่อตจำนวน Combination ในขั้นตอนถัดไป</p>
+<p>เลือกมากกว่าหรือน้อยกว่า 4 ตัว แต่ทั้งหมดจะมีผลต่อจำนวน Combination ในขั้นตอนถัดไป</p>
 </div>
 </div>
 <ul>
@@ -998,7 +998,7 @@ y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Conditional combinations อาจจะไม่ได้จำเป็นสำหรับทุกการออกแบบโมเดล แต่ Forward-looking model นี้ออกแบบเงื่อนไขให้สอดตค้ลองกับการจัด Cluster จึงมีการเพิ่มเข้ามาในการทำ Combinations</p>
+<p>Conditional combinations อาจจะไม่ได้จำเป็นสำหรับทุกการออกแบบโมเดล แต่ Forward-looking model นี้ออกแบบเงื่อนไขให้สอดคล้องกับการจัด Cluster จึงมีการเพิ่มเข้ามาในการทำ Combinations</p>
 </div>
 </div>
 </section>
@@ -1113,7 +1113,7 @@ y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
 </div>
 </div>
 <p><span class="math display">\[
-\text{Logit}(ODR_t) = \beta_0 + \beta_1 \, GDP_MA3M_LAG3M_t + \beta_2 \, COPD_MA12M_t + \beta_3 \, HHD_C_LAG6M_t
+\text{Logit}(ODR_t) = \beta_0 + \beta_1 \, \text{GDP\_MA3M\_LAG3M}_t + \beta_2 \, \text{COPD\_MA12M}_t + \beta_3 \, \text{HHD\_C\_LAG6M}_t
 \]</span></p>
 <table class="caption-top table">
 <caption>Coefficient ของ MODEL_1357</caption>
