@@ -51,9 +51,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-9036e5eeee8e0d2b00d55845e21dbab8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-797f2ee507e7e88046ab3eed0b5eb368.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-ce0fb70d0e4543d63776cd5a7b9b35bf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-8c937c9a6a45ac7515355d36caa09e3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -417,7 +417,7 @@ window.Quarto = {
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Blog ตอนนี้เป็นตอนสุดท้ายของซีรีส์ PD Cohort Model <a href="../pd-cohort-unbias/">ตอนที่ 2</a> ได้ Unbias lifetime curve ของแต่ละ Segment ซึ่งเป็นค่าเฉลี่ยในอดีต (TTC: Through-the-cycle) ส่วน<a href="../pd-cohort-forward-looking">ตอนที่ 3</a> ได้ FWL model ที่พยากรณ์ 12-month PD จากตัวแปรเศรษฐกิจมหภาค Blog ตอนนี้จะรวมทั้งสองส่วนเข้าด้วยกันให้ได้ Lifetime PD ที่สะท้อนสภาวะเศรษฐกิจ (PiT: Point-in-time)</p>
+<p>Blog ตอนนี้เป็นตอนสุดท้ายของซีรีส์ PD Cohort Model <a href="../pd-cohort-unbias/">ตอนที่ 2</a> ได้ Unbias lifetime curve ของแต่ละ Segment ซึ่งเป็นค่าเฉลี่ยในอดีต (TTC: Through-the-cycle) ส่วน<a href="../pd-cohort-forward-looking/">ตอนที่ 3</a> ได้ FWL model ที่พยากรณ์ 12-month PD จากตัวแปรเศรษฐกิจมหภาค Blog ตอนนี้จะรวมทั้งสองส่วนเข้าด้วยกันให้ได้ Lifetime PD ที่สะท้อนสภาวะเศรษฐกิจ (PiT: Point-in-time)</p>
 <p>โดยขั้นตอนมี 4 ขั้นคือ</p>
 <ol type="1">
 <li><strong>PD types:</strong> ทำความเข้าใจ PD แต่ละแบบที่ใช้ในการคำนวณ</li>
@@ -519,7 +519,7 @@ ECL = \sum_{t=1}^{T} MPD_t \times LGD_t \times EAD_t \times DF_t
 </section>
 <section id="conversion" class="level2">
 <h2 class="anchored" data-anchor-id="conversion">Conversion</h2>
-<p>FWL model ใน<a href="../pd-cohort-forward-looking">ตอนที่ 3</a> พยากรณ์ 12-month PD ซึ่งคิดจากลูกหนี้ที่ยังไม่ Default ณ จุดสังเกต ความหมายนี้ตรงกับ Conditional PD ของแต่ละปี คือโอกาส Default ภายในปีนั้นเมื่อยังไม่ Default ถึงต้นปี จึงต้องแปลง Unbias lifetime curve ซึ่งเป็น Cumulative PD ให้เป็น Conditional PD ก่อนนำผลของ MEV ไปปรับ</p>
+<p>FWL model ใน<a href="../pd-cohort-forward-looking/">ตอนที่ 3</a> พยากรณ์ 12-month PD ซึ่งคิดจากลูกหนี้ที่ยังไม่ Default ณ จุดสังเกต ความหมายนี้ตรงกับ Conditional PD ของแต่ละปี คือโอกาส Default ภายในปีนั้นเมื่อยังไม่ Default ถึงต้นปี จึงต้องแปลง Unbias lifetime curve ซึ่งเป็น Cumulative PD ให้เป็น Conditional PD ก่อนนำผลของ MEV ไปปรับ</p>
 <p>ตัวอย่างของ Portfolio (ค่าเฉลี่ยถ่วงน้ำหนักด้วยจำนวนสัญญาของทุก Segment)</p>
 <table class="caption-top table">
 <caption>TTC lifetime PD ของ Portfolio แบบ Cumulative, Marginal และ Conditional</caption>
@@ -630,7 +630,7 @@ PD^{cond}_{1m} = 1 - \left(1 - PD^{cond}_{12m}\right)^{1/12}
 </section>
 <section id="calibration" class="level2">
 <h2 class="anchored" data-anchor-id="calibration">Calibration</h2>
-<p>นำ MEV ของช่วงที่ต้องการพยากรณ์เป็น Input ของ FWL model (MODEL_1357 จาก<a href="../pd-cohort-forward-looking">ตอนก่อนหน้านี้</a>) แปลงกลับด้วย Inverse logit แล้วเฉลี่ยรายเดือนเป็นรายปี ตัวอย่างนี้ใช้ MEV ปี 2020 ถึง 2022 แทนค่าพยากรณ์</p>
+<p>นำ MEV ของช่วงที่ต้องการพยากรณ์เป็น Input ของ FWL model (MODEL_1357 จาก<a href="../pd-cohort-forward-looking/">ตอนก่อนหน้านี้</a>) แปลงกลับด้วย Inverse logit แล้วเฉลี่ยรายเดือนเป็นรายปี ตัวอย่างนี้ใช้ MEV ปี 2020 ถึง 2022 แทนค่าพยากรณ์</p>
 <table class="caption-top table">
 <caption>ผลพยากรณ์ 12-month PD จาก FWL model</caption>
 <thead>
@@ -663,7 +663,7 @@ PD^{cond}_{1m} = 1 - \left(1 - PD^{cond}_{12m}\right)^{1/12}
 <p><span class="math display">\[
 \text{Logit}\left(PD^{PiT,cond}_t\right) = \text{Logit}\left(PD^{TTC,cond}_t\right) + \left[\text{Logit}\left(FWL_t\right) - \text{Logit}\left(PD^{TTC}_1\right)\right]
 \]</span></p>
-<p>โดย PD^TTC₁ คือ 12-month PD แบบ TTC ของ Portfolio เท่ากับ 4.63% (Logit −3.0252) ถ้า FWL forecast ต่ำกว่าค่านี้ Shift จะติดลบและ PiT PD ต่ำกว่า TTC</p>
+<p>โดย <span class="math inline">\(PD^{TTC}_1\)</span> คือ 12-month PD แบบ TTC ของ Portfolio เท่ากับ 4.63% (Logit −3.0252) ถ้า FWL forecast ต่ำกว่าค่านี้ Shift จะติดลบและ PiT PD ต่ำกว่า TTC</p>
 <table class="caption-top table">
 <caption>Logit shift ต่อปี</caption>
 <thead>
@@ -723,7 +723,7 @@ PD^{cond}_{1m} = 1 - \left(1 - PD^{cond}_{12m}\right)^{1/12}
 <p><span class="math display">\[
 \min_{\delta} \sum_{t=1}^{T} \left| CPD^{PiT}_{port,t} - \frac{\sum_s n_s \, CPD^{PiT}_{s,t}}{\sum_s n_s} \right|
 \]</span></p>
-<p>โดย n_s คือจำนวนสัญญาของ Segment s</p>
+<p>โดย <span class="math inline">\(n_s\)</span> คือจำนวนสัญญาของ Segment s</p>
 <table class="caption-top table">
 <caption>δ ที่ได้จาก Optimization (Loss &lt; 0.0001)</caption>
 <colgroup>
@@ -782,7 +782,7 @@ PD^{cond}_{1m} = 1 - \left(1 - PD^{cond}_{12m}\right)^{1/12}
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>จบซีรีส์ PD Cohort Model อย่างสมบูรณ์ Project นี้ถือเป็น POC: Proof of Concept ได้อย่างสมบูรณ์ เพราะไม่ได้อธิบายเชิง Paper แต่ลงรายละเอียดที่ Data และ Code ที่ใช้งานได้จริง หัวใจของซีรีส์นี้คือการแยก 2 เรื่องออกจากกัน รูปร่างของ Lifetime curve มาจากประวัติการผิดนัดของ Portfolio เอง ส่วนระดับของ PD มาจากมุมมองเศรษฐกิจในอนาคต เมื่อ MEV forecast เปลี่ยน ก็ปรับแค่ส่วน Forward-looking โดยไม่ต้องสร้าง Lifetime curve ใหม่</p>
+<p>จบซีรีส์ PD Cohort Model อย่างสมบูรณ์ Project นี้ถือเป็น POC: Proof of Concept ได้ เพราะไม่ได้อธิบายเชิง Paper แต่ลงรายละเอียดที่ Data และ Code ที่ใช้งานได้จริง หัวใจของซีรีส์นี้คือการแยก 2 เรื่องออกจากกัน รูปร่างของ Lifetime curve มาจากประวัติการผิดนัดของ Portfolio เอง ส่วนระดับของ PD มาจากมุมมองเศรษฐกิจในอนาคต เมื่อ MEV forecast เปลี่ยน ก็ปรับแค่ส่วน Forward-looking โดยไม่ต้องสร้าง Lifetime curve ใหม่</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
