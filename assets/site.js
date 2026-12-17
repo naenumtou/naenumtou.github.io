@@ -183,10 +183,32 @@
       const place = (instant) => {
         const btn = tabs.querySelector('.tab[aria-selected="true"]');
         if (!btn) return;
-        if (instant) knob.style.transition = "none";
-        knob.style.width = btn.offsetWidth + "px"; knob.style.height = btn.offsetHeight + "px";
-        knob.style.transform = "translate(" + btn.offsetLeft + "px," + btn.offsetTop + "px)";
-        if (instant) { void knob.offsetWidth; knob.style.transition = ""; }
+        const to = { x: btn.offsetLeft, y: btn.offsetTop, w: btn.offsetWidth, h: btn.offsetHeight };
+        const from = knob._at;
+        knob._at = to;
+        knob.style.transition = "none";
+        knob.style.width = to.w + "px"; knob.style.height = to.h + "px";
+        knob.style.transform = "translate(" + to.x + "px," + to.y + "px)";
+        if (knob._glide) knob._glide.cancel();
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!instant && from && !reduce && (from.x !== to.x || from.y !== to.y)) {
+          // Liquid glide: the leading edge stretches toward the new tag first, then the
+          // trailing edge catches up and the pill settles with a slight squash.
+          const right = to.x > from.x;
+          const L = Math.min(from.x, to.x), R = Math.max(from.x + from.w, to.x + to.w);
+          const sameRow = from.y === to.y;
+          const mid = sameRow
+            ? { x: L, w: R - L, y: to.y }
+            : { x: right ? from.x : to.x, w: Math.max(from.w, to.w) * 1.25, y: (from.y + to.y) / 2 };
+          const f = (r, sy) => ({ transform: "translate(" + r.x + "px," + r.y + "px) scaleY(" + sy + ")", width: r.w + "px" });
+          knob._glide = knob.animate([
+            Object.assign(f(from, 1), { offset: 0 }),
+            Object.assign(f(mid, 0.86), { offset: 0.45, easing: "cubic-bezier(.3,0,.2,1)" }),
+            Object.assign(f({ x: to.x, y: to.y, w: to.w }, 1.06), { offset: 0.8 }),
+            Object.assign(f(to, 1), { offset: 1 })
+          ], { duration: 520, easing: "cubic-bezier(.45,0,.25,1)" });
+          knob._glide.onfinish = () => { knob._glide = null; };
+        }
         if (tabs.scrollWidth > tabs.clientWidth) {
           const want = btn.offsetLeft - (tabs.clientWidth - btn.offsetWidth) / 2;
           tabs.scrollTo({ left: Math.max(0, want), behavior: instant ? "auto" : "smooth" });

@@ -1387,3 +1387,5 @@ body.quarto-dark .post-card .cover .project-label {
 .post-page div.callout .callout-body-container p + p,
 .post-page div.callout .callout-body-container p + ul, .post-page div.callout .callout-body-container p + ol,
 .post-page div.callout .callout-body-container ul + p, .post-page div.callout .callout-body-container ol + p { margin-top: 12px; }
+/* Tab knob: positioned by script (liquid glide); no CSS transition so the two never fight */
+.tab-knob { transition: none; transform-origin: center; }
