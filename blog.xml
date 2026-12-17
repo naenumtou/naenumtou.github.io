@@ -10,7 +10,623 @@
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Wed, 16 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 17 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>[End-to-End: IFRS 9 PD Cohort model] ตอนที่ 2: Unbias PD</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/pd-cohort-unbias/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Blog ตอนนี้เป็นตอนที่ 2 ของซีรีส์ PD Cohort Model <a href="../pd-cohort-overview/">ตอนที่ 1</a> จบที่ <code>cohort_count</code> ซึ่งบอกว่าแต่ละ Segment และแต่ละเดือนสังเกตมีกี่สัญญา และ Default ที่เดือนไหน Blog ตอนนี้จะเปลี่ยนตารางนั้นเป็น Lifetime curve ของแต่ละ Segment โดยขั้นตอนมี 5 ขั้นตอน คือ</p>
+<ol type="1">
+<li><strong>Cohort table:</strong> รวมเดือนสังเกตเป็น Cohort year แล้วคำนวณ Marginal และ Cumulative ODR</li>
+<li><strong>Run-off triangle:</strong> Cohort ที่เริ่มสังเกตภายหลังมีระยะเวลาสังเกตสั้นกว่า Cumulative ODR ในช่วงปลายจึงยังไม่เกิดขึ้น ตารางจึงมีลักษณะเป็นสามเหลี่ยม</li>
+<li><strong>Chain-Ladder:</strong> เติมช่องที่ยังสังเกตไม่ได้ด้วย Development factor</li>
+<li><strong>Gamma fitting:</strong> สร้าง Parametric model ของ Lifetime curve ด้วย Gamma CDF เพื่อประมาณค่าในปีที่เกินกว่าข้อมูลจริง พร้อมทดสอบด้วย KS test</li>
+<li><strong>Unbias calibration:</strong> ปรับเส้นระดับ Pool ให้ปีแรกตรงกับ 12-month ODR ของแต่ละ Segment</li>
+</ol>
+</section>
+<section id="cohort-table" class="level2">
+<h2 class="anchored" data-anchor-id="cohort-table">Cohort table</h2>
+<p>Cohort table สร้างจาก <code>cohort_count</code> 3 ขั้น</p>
+<ul>
+<li><strong>Cohort year:</strong> รวม Monthly cohort 12 เดือนในปีเดียวกันเป็น 1 Cohort year และรวม <code>times</code> เป็นปี ใช้เฉพาะปีที่มี Monthly cohort ครบ 12 เดือน</li>
+<li><strong>Marginal ODR:</strong> จำนวน Default ที่ปีที่ t หารด้วยจำนวนสัญญาของ Cohort นั้น</li>
+<li><strong>Cumulative ODR:</strong> ผลรวม Marginal ODR ตั้งแต่ปีที่ 1 ถึงปีที่ t</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0AMarginal_%7Bc,t%7D%20=%20%5Cfrac%7BBad_%7Bc,t%7D%7D%7BN_c%7D%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ACumulative_%7Bc,t%7D%20=%20%5Csum_%7Bk=1%7D%5E%7Bt%7D%20Marginal_%7Bc,k%7D%0A"></p>
+<p>โดย c คือ Cohort year, t คือปีหลังจุดสังเกต และ <img src="https://latex.codecogs.com/png.latex?N_c"> คือจำนวนสัญญาของ Cohort c</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>ODR Calculation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>เนื่องจากหารด้วยจำนวนสัญญาตั้งต้นของ Cohort สัญญาที่ไม่ Default และถูก Censored ก่อนปีที่ t ยังอยู่ในตัวหาร</p>
+</div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-unbias/pd-cohort-part-2-unbias-lifetime-actual-cohort.png" class="img-fluid figure-img" alt="Cumulative ODR จริงของ 8 Pool แยกเส้นตาม Cohort year 2014 ถึง 2018 ทุกเส้นเพิ่มขึ้นตามอายุ Cohort ปีหลังมีเส้นสั้นกว่า Segment 0 มี Cohort ปี 2014 ส่วน Pool อื่นเริ่มที่ปี 2015"></p>
+<figcaption>Actual cumulative ODR by cohort year</figcaption>
+</figure>
+</div>
+<p>แต่ละ Cohort year อาจมีจุดเริ่มต้นที่ต่างกัน Segment 0 มี Cohort ปี 2014 ส่วน Segment อื่นเริ่มที่ปี 2015 ตามเดือนแรกที่ Segment นั้นปรากฏในข้อมูล</p>
+</section>
+<section id="run-off-triangle" class="level2">
+<h2 class="anchored" data-anchor-id="run-off-triangle">Run-off triangle</h2>
+<p>Cohort ที่เริ่มสังเกตก่อนจะติดตามได้นานกว่า Cohort ที่เริ่มทีหลัง เมื่อวาง Cumulative ODR ของทุก Cohort ลงตารางเดียวกันจึงได้ตารางรูปสามเหลี่ยม เรียกว่า Run-off triangle</p>
+<p>ข้อมูลก่อน Exclusion เป็น Snapshot รายเดือนตั้งแต่ 2014-01 ถึง 2020-02 แต่ 12 Snapshot สุดท้าย (2019-03 ถึง 2020-02) ถูกตัดออกในขั้น Exclusion ของ<a href="../pd-cohort-overview/">ตอนที่ 1</a> เพราะติดตาม Forward performance ได้ไม่ครบ 12 เดือน จุดสังเกตที่ใช้ได้จริงจึงเป็น 2014-01 ถึง 2019-02 และข้อมูลหลังจุดสังเกตสุดท้ายยังใช้ติดตาม Default ต่อได้ถึง 2020-02</p>
+<p>ระยะที่แต่ละ Cohort สังเกตได้ (Stable period) กำหนดจาก 2 ข้อ</p>
+<ol type="1">
+<li><strong>นับรายเดือน:</strong> เริ่มจากจุดสังเกตล่าสุด (2019-02) ซึ่งสังเกตได้ 12 เดือนพอดีตาม Performance window แล้วย้อนกลับทีละเดือน จุดสังเกตที่เก่ากว่าหนึ่งเดือนสังเกตได้เพิ่มหนึ่งเดือน จนถึงจุดสังเกตแรก (2014-01) ที่สังเกตได้ 73 เดือน</li>
+<li><strong>แปลงเป็นรายปี:</strong> รวม Monthly cohort ทั้ง 12 เดือนของปีเดียวกันเป็น Cohort year เดียว แล้วใช้ Stable period ของเดือนธันวาคมซึ่งสั้นที่สุดในปีนั้น หารด้วย 12 ปัดลง เช่น ธันวาคม 2014 สังเกตได้ 62 เดือน ปี 2014 จึงได้ 5 ปีเต็ม ช่วงที่เกินจากปีเต็มไม่นำมาใช้ เพราะ Monthly cohort บางเดือนในปีเดียวกันยังสังเกตไม่ถึง ถ้านับรวมจะได้ ODR ที่มาจาก Cohort ไม่ครบทั้งปี</li>
+</ol>
+<p>ตัวอย่างของ Segment 0 ซึ่งมีจุดสังเกตตั้งแต่ 2014-01 ถึง 2019-02</p>
+<table class="caption-top table">
+<caption>Stable period รายเดือนของ Segment 0</caption>
+<thead>
+<tr class="header">
+<th>Observation month</th>
+<th>Stable period (เดือน)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2019-02</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>2019-01</td>
+<td>13</td>
+</tr>
+<tr class="odd">
+<td>2018-12</td>
+<td>14</td>
+</tr>
+<tr class="even">
+<td>2018-01</td>
+<td>25</td>
+</tr>
+<tr class="odd">
+<td>2017-12</td>
+<td>26</td>
+</tr>
+<tr class="even">
+<td>2016-12</td>
+<td>38</td>
+</tr>
+<tr class="odd">
+<td>2015-12</td>
+<td>50</td>
+</tr>
+<tr class="even">
+<td>2014-12</td>
+<td>62</td>
+</tr>
+<tr class="odd">
+<td>2014-01</td>
+<td>73</td>
+</tr>
+</tbody>
+</table>
+<p>Cohort year ใช้ Stable period ที่สั้นที่สุดใน 12 Monthly cohort ของปีนั้น (เดือนธันวาคม) หารด้วย 12 ปัดลง ได้จำนวนปีที่สังเกตได้ครบ</p>
+<table class="caption-top table">
+<caption>Stable period รายปีของ Segment 0</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 22%">
+<col style="width: 40%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Cohort year</th>
+<th>Monthly cohort</th>
+<th>Stable period ที่สั้นที่สุด (เดือน)</th>
+<th>ปีที่สังเกตได้ครบ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2014</td>
+<td>12</td>
+<td>62</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>2015</td>
+<td>12</td>
+<td>50</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>2016</td>
+<td>12</td>
+<td>38</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>2017</td>
+<td>12</td>
+<td>26</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>2018</td>
+<td>12</td>
+<td>14</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>2019</td>
+<td>2</td>
+<td>12</td>
+<td>ไม่ใช้</td>
+</tr>
+</tbody>
+</table>
+<p>ปี 2019 มี Monthly cohort แค่ 2 เดือน จึงไม่นำมาสร้าง Cohort year ส่วน Segment อื่นเริ่มที่ปี 2015 ตามเดือนแรกที่ Segment นั้นปรากฏในข้อมูล</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-unbias/pd-cohort-part-2-unbias-lifetime-stable-period.png" class="img-fluid figure-img" alt="เปรียบเทียบ Stable period แบบรายเดือนกับรายปีของ Segment 0 แบบรายเดือนแต่ละจุดสังเกตมีระยะสังเกตตั้งแต่ 73 ถึง 12 เดือน แบบรายปีตัดตาม Cohort เดือนธันวาคมของแต่ละปี ได้ 5, 4, 3, 2 และ 1 ปีสำหรับ 2014 ถึง 2018 และไม่ใช้ปี 2019"></p>
+<figcaption>Stable period แบบรายเดือนเทียบกับรายปี (Segment 0)</figcaption>
+</figure>
+</div>
+<p>เมื่อนำการนับ Stable period กลับมาแปลงเป็นตาราง จะได้ตารางสามเหลี่ยมตัดลง เรียกว่า Run-off triangle</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-unbias/pd-cohort-part-2-unbias-lifetime-runoff-triangle.png" class="img-fluid figure-img" alt="Run-off triangle ของ Segment 0 แถวคือ Cohort year 2014 ถึง 2018 คอลัมน์คือปีที่ 1 ถึง 5 Cohort 2014 สังเกตได้ครบ 5 ปี จาก 4.41% ถึง 14.55% Cohort ปีหลังสังเกตได้สั้นลงทีละปี จน Cohort 2018 มีเฉพาะปีที่ 1 ที่ 3.41% ช่องที่ยังสังเกตไม่ได้เป็นกรอบเส้นประ"></p>
+<figcaption>Run-off triangle of Segment 0</figcaption>
+</figure>
+</div>
+<p>ช่องว่างในสามเหลี่ยมคือ Cumulative ODR ที่ยังไม่เกิดขึ้น ถ้าเฉลี่ยเฉพาะช่องที่มีข้อมูล ปีหลังจะเหลือแค่ Cohort เก่าไม่กี่ Cohort และเส้นจะไม่สะท้อน Portfolio ทั้งหมด จึงต้องเติมช่องว่างก่อนด้วย Chain-Ladder</p>
+</section>
+<section id="chain-ladder" class="level2">
+<h2 class="anchored" data-anchor-id="chain-ladder">Chain-Ladder</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Pooling
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Segment ที่มีจำนวนสัญญาน้อย เช่น segment_3 และ segment_11 จะมี Cohort table ที่แกว่ง จึงรวม 12 Segments เป็น 8 Pools เพื่อสร้าง Lifetime curve แล้วแยกกลับเป็นราย Segment เดิม ในขั้น Unbias calibration ทั้งนี้เพื่อความ Stable ของเส้น Cohort</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Pool สำหรับสร้าง Lifetime curve</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Pool</th>
+<th>Segment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td>segment_0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td>segment_1, segment_2, segment_3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td>segment_4</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td>segment_5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">4</td>
+<td>segment_6</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">5</td>
+<td>segment_7, segment_8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">6</td>
+<td>segment_9</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">7</td>
+<td>segment_10, segment_11</td>
+</tr>
+</tbody>
+</table>
+<p>Chain-Ladder คือการเติมช่องว่างของ Run-off triangle ด้วย Development factor คืออัตราที่ Cumulative ODR โตจากปีก่อนไปปีถัดไป คำนวณจาก Cohort ที่สังเกตได้ทั้งสองปี ถ่วงน้ำหนักด้วยจำนวนสัญญา</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Af_t%20=%20%5Cfrac%7B%5Csum_%7Bc%7D%20N_c%20%5C,%20Cumulative_%7Bc,t%7D%7D%7B%5Csum_%7Bc%7D%20N_c%20%5C,%20Cumulative_%7Bc,t-1%7D%7D%0A"></p>
+<p>ช่องที่ยังสังเกตไม่ได้ใช้ค่าปีก่อนหน้าคูณด้วย Development factor ของปีนั้น</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7BCumulative%7D_%7Bc,t%7D%20=%20%5Cwidehat%7BCumulative%7D_%7Bc,t-1%7D%20%5Ctimes%20f_t%0A"></p>
+<p>เมื่อเติมครบแล้วจึงเฉลี่ยทุก Cohort ถ่วงน้ำหนักด้วยจำนวนสัญญา ได้เส้นเดียวต่อ Pool</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Coverline%7BCumulative%7D_t%20=%20%5Cfrac%7B%5Csum_%7Bc%7D%20N_c%20%5C,%20%5Cwidehat%7BCumulative%7D_%7Bc,t%7D%7D%7B%5Csum_%7Bc%7D%20N_c%7D%0A"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-unbias/pd-cohort-part-2-unbias-lifetime-chain-ladder.png" class="img-fluid figure-img" alt="Cumulative ODR ของ 8 Pool หลังเติมด้วย Chain-Ladder ส่วนที่สังเกตได้จริงเป็นเส้นทึบจุดทึบ ส่วนที่ Chain-Ladder เติมเป็นเส้นประจุดโปร่ง สีเดียวกับ Cohort year ทุก Cohort ยาวเท่ากันที่ 4 หรือ 5 ปี"></p>
+<figcaption>Chain-Ladder cumulative ODR</figcaption>
+</figure>
+</div>
+<p>หลัง Chain-Ladder ทุก Cohort ใน Pool มีความยาวเท่ากัน แต่ความยาวสูงสุดยังเท่ากับ Cohort ที่เก่าที่สุด คือ 5 ปีสำหรับ Segment 0 และ 4 ปีสำหรับ Segment อื่น</p>
+</section>
+<section id="gamma-fitting" class="level2">
+<h2 class="anchored" data-anchor-id="gamma-fitting">Gamma fitting</h2>
+<p>เส้นหลัง Chain-Ladder ยาวสุดแค่ 4 ถึง 5 ปี แต่ Lifetime PD ต้องใช้ได้จนสิ้นอายุสัญญา ซึ่งอาจยาวกว่าข้อมูลที่สังเกตได้ นี่เป็นจุดที่น่าสังเกตของ Cohort model เพราะข้อมูลในอดีตเป็นตัวกำหนดความยาวของ Lifetime ที่โมเดลได้ ดังนั้นจึงต้องแปลงเส้นที่ Observed ได้เป็น Parametric model ด้วย Gamma CDF คูณค่าคงที่ เพื่อประมาณค่าในปีที่เกินกว่าข้อมูลจริง ตัวอย่างนี้ Extrapolate ไป 10 ปี</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>IFRS 9 paragraph 5.5.19:</strong> The maximum period to consider when measuring expected credit losses is the maximum contractual period (including extension options) over which the entity is exposed to credit risk and not a longer period, even if that longer period is consistent with business practice.</p>
+<p><strong>TFRS 9 ย่อหน้า 5.5.19:</strong> ช่วงระยะเวลาที่ยาวที่สุดที่ใช้ในการพิจารณาในการวัดมูลค่าผลขาดทุนด้านเครดิตที่คาดว่าจะเกิดขึ้น คือระยะเวลาที่ยาวที่สุดตามสัญญา (รวมถึงสิทธิเลือกที่จะขยายระยะเวลา) ซึ่งกิจการมีฐานะเปิดต่อความเสี่ยงด้านเครดิต และไม่มีระยะเวลาที่ยาวนานกว่านั้น แม้ว่าระยะเวลาที่ยาวนานกว่านั้นจะสอดคล้องกับวิธีปฏิบัติในการดำเนินธุรกิจก็ตาม</p>
+</div>
+</div>
+<p>จากมาตรฐานข้างต้น หมายความว่า Lifetime ECL ต้องครอบคลุมเหตุการณ์ผิดสัญญาที่อาจเกิดขึ้นตลอดอายุที่คาดไว้ของเครื่องมือทางการเงิน และระยะเวลาที่ใช้วัดยาวได้สูงสุดเท่ากับอายุสัญญาสูงสุดที่กิจการยังมีความเสี่ยงด้านเครดิต Lifetime PD curve จึงต้องยาวจนถึงอายุสัญญาสูงสุดของ Portfolio แม้ข้อมูลในอดีตจะสังเกตได้สั้นกว่า ปีที่เกินข้อมูลจริงจึงต้องประมาณค่าจากโมเดล</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Chat%7BF%7D(t)%20=%20k%20%5Ccdot%20F_%7B%5CGamma%7D(t;%20%5Calpha,%20%5Cbeta)%0A"></p>
+<ul>
+<li><strong>α (Shape):</strong> กำหนดรูปร่างของเส้น เช่น Default กระจุกตัวช่วงต้นหรือช่วงกลาง</li>
+<li><strong>β (Scale):</strong> กำหนดว่าเส้นเข้าสู่ค่าสูงสุดเร็วหรือช้า</li>
+<li><strong>k (Constant):</strong> ระดับสูงสุดของ Lifetime ODR เพราะ Gamma CDF ลู่เข้า 1 แต่ Cumulative ODR ไม่ถึง 100%</li>
+</ul>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Curve distribution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ไม่จำเป็นต้องเป็น Gamma distribution เป็น Distribution อื่นได้ เช่น Weibull distribution เป็นต้น</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Gamma parameters ของแต่ละ Pool</caption>
+<thead>
+<tr class="header">
+<th>Pool</th>
+<th>Segment</th>
+<th>α</th>
+<th>β</th>
+<th>k</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>0</td>
+<td>1.7775</td>
+<td>1.2490</td>
+<td>0.1113</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1, 2, 3</td>
+<td>0.8798</td>
+<td>1.5637</td>
+<td>0.4007</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>4</td>
+<td>4.0539</td>
+<td>0.4536</td>
+<td>0.0049</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>5</td>
+<td>2.8365</td>
+<td>0.8404</td>
+<td>0.0216</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>6</td>
+<td>2.5990</td>
+<td>0.9279</td>
+<td>0.0464</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>7, 8</td>
+<td>1.8532</td>
+<td>0.9814</td>
+<td>0.1096</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td>9</td>
+<td>0.9569</td>
+<td>1.7131</td>
+<td>0.2685</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>10, 11</td>
+<td>0.5380</td>
+<td>1.7925</td>
+<td>0.4759</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-unbias/pd-cohort-part-2-unbias-lifetime-gamma-fitting.png" class="img-fluid figure-img" alt="เส้น Actual จาก Chain-Ladder weighted average เทียบกับเส้น Gamma fitted ยาว 10 ปีของ 8 Pool เส้นทั้งสองเกือบทับกันในช่วงที่มีข้อมูล เส้น Marginal บนแกนขวาลดลงเข้าหาศูนย์ก่อนปีที่ 10 ทุก Pool"></p>
+<figcaption>Gamma fitting</figcaption>
+</figure>
+</div>
+<p>ก่อนจะนำ Fitted curve ไปทำงานต่อ ควรกำหนดให้มีการทำ Back-testing เพื่อทดสอบว่า Fitted curve ใกล้เคียงกับค่าจริงมากน้อยแค่ไหน</p>
+<p>KS test ตรวจว่าเวลาที่เกิด Default (Default timing) ของเส้น Fitted ตรงกับเส้น Actual หรือไม่ ทำโดย Normalise ทั้งสองเส้นด้วยค่าปีสุดท้ายที่สังเกตได้ให้เป็น CDF แล้วหาระยะห่างมากที่สุด การทดสอบนี้ดูเฉพาะรูปร่าง ส่วนระดับจะปรับในขั้น Unbias calibration</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AD%20=%20%5Cmax_t%20%5Cleft%7C%20%5Cfrac%7B%5Coverline%7BCumulative%7D_t%7D%7B%5Coverline%7BCumulative%7D_T%7D%20-%20%5Cfrac%7B%5Chat%7BF%7D(t)%7D%7B%5Chat%7BF%7D(T)%7D%20%5Cright%7C%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AD_%7Bcritical%7D%20=%20%5Cfrac%7B1.358%7D%7B%5Csqrt%7Bn%7D%7D%0A"></p>
+<p>โดย T คือปีสุดท้ายที่สังเกตได้ และ n คือจำนวน Default ที่สังเกตได้จริง ถ้า D น้อยกว่า D-Critical ที่ระดับนัยสำคัญ 5% ถือว่า Default timing เป็นไปตาม Gamma fitted</p>
+<table class="caption-top table">
+<caption>ผล KS test</caption>
+<thead>
+<tr class="header">
+<th>Pool</th>
+<th>Segment</th>
+<th>n</th>
+<th>D</th>
+<th>D-Critical</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>0</td>
+<td>8,992</td>
+<td>0.0056</td>
+<td>0.0143</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1, 2, 3</td>
+<td>4,266</td>
+<td>0.0036</td>
+<td>0.0208</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>4</td>
+<td>168</td>
+<td>0.0268</td>
+<td>0.1048</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>5</td>
+<td>1,422</td>
+<td>0.0098</td>
+<td>0.0360</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>6</td>
+<td>1,690</td>
+<td>0.0136</td>
+<td>0.0330</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>7, 8</td>
+<td>7,573</td>
+<td>0.0040</td>
+<td>0.0156</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td>9</td>
+<td>5,907</td>
+<td>0.0052</td>
+<td>0.0177</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>10, 11</td>
+<td>11,066</td>
+<td>0.0041</td>
+<td>0.0129</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>n
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>สัญญาเดียวกันอยู่ได้หลาย Monthly cohort จึงถูกนับ Default ซ้ำได้ n จึงเป็นจำนวน Default event ของทุก Snapshot ไม่ใช่จำนวนสัญญา</p>
+</div>
+</div>
+</section>
+<section id="unbias-calibration" class="level2">
+<h2 class="anchored" data-anchor-id="unbias-calibration">Unbias calibration</h2>
+<p>เส้น Gamma ที่ได้ตอนนี้เป็นระดับ Pool แต่ Lifetime PD ต้องใช้ระดับ Segment และปีแรกต้องตรงกับ 12-month ODR ของแต่ละ Segment จาก<a href="../pd-cohort-overview/">ตอนที่ 1</a> เพื่อตอบโจทย์ทั้ง 2 ข้อ จึงต้องปรับด้วย Odds calibration หากย้อนกลับไปที่<a href="../pd-cohort-overview/">ตอนที่ 1</a> ค่า 2 ค่านี้มาจากการติดตาม Default คนละแบบ</p>
+<ul>
+<li><strong>12-month ODR:</strong> มาจาก <code>ever_default_12</code> ของทุกจุดสังเกตในแต่ละ Segment</li>
+<li><strong>ปีแรกของ Lifetime curve:</strong> มาจาก <code>lifetime_flag</code> และ <code>times</code> ที่รวมเป็น Cohort year ในระดับ Pool แล้วผ่าน Chain-Ladder และ Gamma fitting</li>
+</ul>
+<p>สองค่านี้จึงไม่เท่ากัน เช่น Pool 0 มีปีแรกของเส้น Gamma 2.79% แต่ 12-month ODR ของ segment_0 คือ 2.87% ขั้นตอนนี้ปรับให้ปีแรกของทุก Segment เท่ากับ 12-month ODR</p>
+<p>Odds calibration สมมติว่าอัตราส่วนของ Odds ระหว่างปีที่ t กับปีแรกของ Segment เท่ากับของ Pool นั่นคือ Segment ใช้รูปร่างเดียวกับ Pool แต่เริ่มที่ระดับของตัวเอง</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0APD_s(t)%20=%20%5Cfrac%7BODR_s%20%5Ccdot%20%5Cfrac%7B%5Chat%7BF%7D(t)%7D%7B%5Chat%7BF%7D(1)%7D%7D%7BODR_s%20%5Ccdot%20%5Cfrac%7B%5Chat%7BF%7D(t)%7D%7B%5Chat%7BF%7D(1)%7D%20+%20%5Cfrac%7B1%20-%20%5Chat%7BF%7D(t)%7D%7B1%20-%20%5Chat%7BF%7D(1)%7D%20%5Ccdot%20(1%20-%20ODR_s)%7D%0A"></p>
+<p>โดย <img src="https://latex.codecogs.com/png.latex?ODR_s"> คือ 12-month ODR ของ Segment s และ <img src="https://latex.codecogs.com/png.latex?%5Chat%7BF%7D(t)"> คือเส้น Gamma ของ Pool ที่ Segment นั้นอยู่ ที่ t = 1 สูตรจะได้ <img src="https://latex.codecogs.com/png.latex?PD_s(1)%20=%20ODR_s"> พอดี</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-unbias/pd-cohort-part-2-unbias-lifetime-unbias-calibration.png" class="img-fluid figure-img" alt="เส้น Lifetime ODR ระดับ Pool เป็นเส้นประสีเทา เทียบกับเส้น Unbias ราย Segment เป็นเส้นทึบใน 8 Pool Pool ที่มี Segment เดียวเส้นเกือบทับกัน ส่วน Pool ที่รวมหลาย Segment เส้นแยกออกจากกันตาม 12-month ODR เช่น Segment 3 สูงกว่า 90% และ Segment 1 ต่ำกว่า 35%"></p>
+<figcaption>Unbias calibration</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>สูตรที่ใช้ Calibration ไม่จำเป็นต้องเป็นสูตรนี้เสมอไป อาจใช้ Scalar อย่างง่าย หรือสูตรอื่น ๆ แต่ใจความสำคัญคือ ต้องแยก Segment ออกจาก Pool ได้ และต้องทำให้ 12-month ODR ในเส้นมีค่าเท่ากับ 12-month Unbias ODR</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Unbias cumulative lifetime ODR ของแต่ละ Segment</caption>
+<thead>
+<tr class="header">
+<th>Segment</th>
+<th>Pool</th>
+<th>ปีที่ 1</th>
+<th>ปีที่ 5</th>
+<th>ปีที่ 10</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>segment_0</td>
+<td>0</td>
+<td>2.87%</td>
+<td>10.67%</td>
+<td>11.43%</td>
+</tr>
+<tr class="even">
+<td>segment_1</td>
+<td>1</td>
+<td>17.29%</td>
+<td>32.79%</td>
+<td>33.93%</td>
+</tr>
+<tr class="odd">
+<td>segment_2</td>
+<td>1</td>
+<td>46.51%</td>
+<td>66.99%</td>
+<td>68.11%</td>
+</tr>
+<tr class="even">
+<td>segment_3</td>
+<td>1</td>
+<td>86.60%</td>
+<td>93.78%</td>
+<td>94.08%</td>
+</tr>
+<tr class="odd">
+<td>segment_4</td>
+<td>2</td>
+<td>0.09%</td>
+<td>0.53%</td>
+<td>0.54%</td>
+</tr>
+<tr class="even">
+<td>segment_5</td>
+<td>3</td>
+<td>0.32%</td>
+<td>2.14%</td>
+<td>2.26%</td>
+</tr>
+<tr class="odd">
+<td>segment_6</td>
+<td>4</td>
+<td>0.75%</td>
+<td>4.54%</td>
+<td>4.84%</td>
+</tr>
+<tr class="even">
+<td>segment_7</td>
+<td>5</td>
+<td>1.86%</td>
+<td>5.93%</td>
+<td>6.13%</td>
+</tr>
+<tr class="odd">
+<td>segment_8</td>
+<td>5</td>
+<td>5.44%</td>
+<td>16.09%</td>
+<td>16.55%</td>
+</tr>
+<tr class="even">
+<td>segment_9</td>
+<td>6</td>
+<td>12.31%</td>
+<td>25.28%</td>
+<td>26.53%</td>
+</tr>
+<tr class="odd">
+<td>segment_10</td>
+<td>7</td>
+<td>31.35%</td>
+<td>45.14%</td>
+<td>46.06%</td>
+</tr>
+<tr class="even">
+<td>segment_11</td>
+<td>7</td>
+<td>48.04%</td>
+<td>62.49%</td>
+<td>63.36%</td>
+</tr>
+</tbody>
+</table>
+<p>ปีที่ 1 ของทุก Segment เท่ากับ 12-month ODR ในตอนที่ 1 ส่วนการเพิ่มขึ้นหลังปีแรกขึ้นกับรูปร่างของ Pool เช่น segment_2 (Pool 1) เริ่มต่ำกว่า segment_11 (Pool 7) แต่มากกว่าในปีที่ 10 เพราะ Pool 1 มี Default ต่อเนื่องหลังปีแรกมากกว่า เป็นต้น</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>จบตอนนี้ผลลัพธ์ได้มาเป็น Unbias model แล้ว ตอนต่อไปจะเป็นเนื้อหาใหญ่อีกเรื่องของ IFRS 9 คือการสร้าง Forward-looking model ที่เชื่อม ODR กับตัวแปรเศรษฐกิจมหภาค</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/pd_cohort_model/blob/main/notebooks/03_base_cohort.ipynb">GitHub: 03 Base cohort</a></li>
+<li>End-to-End Project <a href="https://github.com/naenumtou/pd_cohort_model">GitHub: IFRS 9 PD Models Framework via Cohort Approach</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>PD</category>
+  <guid>https://naenumtou.github.io/posts/pd-cohort-unbias/</guid>
+  <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/pd-cohort-unbias/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>[End-to-End: IFRS 9 PD Cohort model] ตอนที่ 1: Overview</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>

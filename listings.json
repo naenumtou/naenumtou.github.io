@@ -2,6 +2,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/pd-cohort-unbias/index.html",
       "/posts/pd-cohort-overview/index.html",
       "/posts/time-series-stationary/index.html",
       "/posts/multicollinearity-test/index.html",
@@ -24,6 +25,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/pd-cohort-unbias/index.html",
       "/posts/pd-cohort-overview/index.html",
       "/posts/time-series-stationary/index.html",
       "/posts/multicollinearity-test/index.html",
