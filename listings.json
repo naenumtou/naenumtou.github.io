@@ -1,6 +1,6 @@
 [
   {
-    "listing": "/blog.html",
+    "listing": "/index.html",
     "items": [
       "/posts/pd-cohort-unbias/index.html",
       "/posts/pd-cohort-overview/index.html",
@@ -23,7 +23,7 @@
     ]
   },
   {
-    "listing": "/index.html",
+    "listing": "/blog.html",
     "items": [
       "/posts/pd-cohort-unbias/index.html",
       "/posts/pd-cohort-overview/index.html",
