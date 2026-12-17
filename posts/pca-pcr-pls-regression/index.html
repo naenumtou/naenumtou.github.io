@@ -416,8 +416,8 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
   <li><a href="#multicollinearity" id="toc-multicollinearity" class="nav-link" data-scroll-target="#multicollinearity">Multicollinearity</a></li>
-  <li><a href="#principal-components-analysis" id="toc-principal-components-analysis" class="nav-link" data-scroll-target="#principal-components-analysis">Principal Components Analysis</a></li>
-  <li><a href="#principal-components-regression" id="toc-principal-components-regression" class="nav-link" data-scroll-target="#principal-components-regression">Principal Components Regression</a></li>
+  <li><a href="#principal-component-analysis" id="toc-principal-component-analysis" class="nav-link" data-scroll-target="#principal-component-analysis">Principal Component Analysis</a></li>
+  <li><a href="#principal-component-regression" id="toc-principal-component-regression" class="nav-link" data-scroll-target="#principal-component-regression">Principal Component Regression</a></li>
   <li><a href="#partial-least-squares-regression" id="toc-partial-least-squares-regression" class="nav-link" data-scroll-target="#partial-least-squares-regression">Partial Least Squares regression</a></li>
   <li><a href="#pcr-vs-pls" id="toc-pcr-vs-pls" class="nav-link" data-scroll-target="#pcr-vs-pls">PCR vs PLS</a></li>
   <li><a href="#number-of-components" id="toc-number-of-components" class="nav-link" data-scroll-target="#number-of-components">Number of components</a></li>
@@ -493,7 +493,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ทุกโมเดลใน Blog ตอนนี้ใช้ Features ที่ Standardise แล้ว เพราะ x5 มีหน่วยเป็นล้าน ส่วนตัวอื่นน้อยกว่า 4 Linear regression บน 6 Features ได้ R² 92.27% แต่ Coefficient จริงอ่านไม่ได้</p>
+<p>ทุกโมเดลใน Blog ตอนนี้ใช้ Features ที่ Standardise แล้ว เพราะ x5 มีหน่วยเป็นล้าน ส่วนตัวอื่นน้อยกว่า 4 ส่วน Linear regression บน 6 Features ได้ R² 92.27% แต่ Coefficient จริงอ่านไม่ได้</p>
 </div>
 </div>
 <table class="caption-top table">
@@ -571,12 +571,12 @@ window.Quarto = {
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  name <span class="op">=</span> <span class="st">"VIF"</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="principal-components-analysis" class="level2">
-<h2 class="anchored" data-anchor-id="principal-components-analysis">Principal Components Analysis</h2>
-<p>PCA: Principal Components Analysis หรือการวิเคราะห์องค์ประกอบหลัก สร้างตัวแปรใหม่ (Principal components) จากผลรวมถ่วงน้ำหนักของ Features เดิม โดยที่ Component แรก (PC1) จะมีทิศที่ Features แปรปรวนมากที่สุด ส่วน Component ถัด ๆ ไป ทิศที่แปรปรวนมากที่สุดในส่วนที่เหลือ และตั้งฉากกับ Component ก่อนหน้า ดังนั้น Components ทุกตัวจึงไม่สัมพันธ์กัน จำนวนของ Components มีได้มากสุดเท่ากับจำนวน Features ถ้าใช้ครบทุกตัวคือแค่หมุนแกนข้อมูล (ไม่ได้ลดมิติ)</p>
+<section id="principal-component-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="principal-component-analysis">Principal Component Analysis</h2>
+<p>PCA: Principal Component Analysis หรือการวิเคราะห์องค์ประกอบหลัก สร้างตัวแปรใหม่ (Principal components) จากผลรวมถ่วงน้ำหนักของ Features เดิม โดยที่ Component แรก (PC1) จะมีทิศที่ Features แปรปรวนมากที่สุด ส่วน Component ถัด ๆ ไป ทิศที่แปรปรวนมากที่สุดในส่วนที่เหลือ และตั้งฉากกับ Component ก่อนหน้า ดังนั้น Components ทุกตัวจึงไม่สัมพันธ์กัน จำนวนของ Components มีได้มากสุดเท่ากับจำนวน Features ถ้าใช้ครบทุกตัวคือแค่หมุนแกนข้อมูล (ไม่ได้ลดมิติ)</p>
 <p>น้ำหนักของแต่ละ Component คือ Eigenvector ของ Covariance matrix ส่วน Eigenvalue คือ Variance ของ Component นั้น</p>
 <p><span class="math display">\[
-X^\top X \, w = \lambda w
+\frac{1}{n-1} X^\top X \, w = \lambda w
 \]</span></p>
 <p>PCA ตาม Variance จึงเป็นสาเหตุที่ต้อง Standardise Features ก่อน ถ้าไม่ทำ x5 ที่มีหน่วยเป็นล้านจะกลายเป็น PC1 เพียงตัวเดียว</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Standardise features and run PCA with all components</span></span>
@@ -644,9 +644,9 @@ X^\top X \, w = \lambda w
 </div>
 <p>PC1 ตัวเดียวเก็บ Variance ของ 6 Features ได้ 80.89% และ 3 Components แรกเก็บได้ 99.33% แสดงว่า Features ทั้ง 6 ตัวบอกข้อมูลเดียวกันเกือบทั้งหมด</p>
 </section>
-<section id="principal-components-regression" class="level2">
-<h2 class="anchored" data-anchor-id="principal-components-regression">Principal Components Regression</h2>
-<p>PCR: Principal Components Regression คือ Linear regression ที่ใช้ Principal components เป็นตัวแปรอิสระแทน Features เดิม เมื่อ PC1 จากตัวอย่าง เก็บ Variance ได้ 80.89% จึงเริ่มจาก 1 Component</p>
+<section id="principal-component-regression" class="level2">
+<h2 class="anchored" data-anchor-id="principal-component-regression">Principal Component Regression</h2>
+<p>PCR: Principal Component Regression คือ Linear regression ที่ใช้ Principal components เป็นตัวแปรอิสระแทน Features เดิม เมื่อ PC1 จากตัวอย่าง เก็บ Variance ได้ 80.89% จึงเริ่มจาก 1 Component</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># PCR with 1 component</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pca <span class="op">=</span> PCA(n_components <span class="op">=</span> <span class="dv">1</span>).fit(X_std)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> pca.transform(X_std)</span>
@@ -1046,8 +1046,7 @@ X^\top X \, w = \lambda w
 <ul>
 <li><strong>เลือก 5 Components:</strong> MSE เฉลี่ยต่ำสุด 1.7090 โมเดลสุดท้ายที่ฟิตด้วยข้อมูลทั้งหมดได้ R² 88.96% และ MSE 0.1018</li>
 <li><strong>Fold 1 คุมค่าเฉลี่ย:</strong> Fold 1 Train ด้วยข้อมูลแค่ 7 จุด แต่มี 6 Features Error จึงสูงกว่า Fold อื่นมาก และทำให้ค่าเฉลี่ยของแต่ละ Components ต่างกันมาก</li>
-<li><strong>6 Components พลาดมากที่สุด:</strong> ใช้ทุกทิศเท่ากับ Linear regression เดิม ซึ่ง Coefficient ไม่เสถียรเมื่อข้อมูล Train น้อย<br>
-</li>
+<li><strong>6 Components พลาดมากที่สุด:</strong> ใช้ทุกทิศเท่ากับ Linear regression เดิม ซึ่ง Coefficient ไม่เสถียรเมื่อข้อมูล Train น้อย</li>
 </ul>
 </section>
 <section id="conclusion" class="level2">

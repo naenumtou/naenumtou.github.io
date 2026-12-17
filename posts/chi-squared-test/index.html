@@ -651,7 +651,7 @@ E_{ij} = \frac{R_i \times C_j}{N}
 <p><code>chi2_contingency()</code> ใช้ Yates continuity correction โดยอัตโนมัติเมื่อตารางเป็น 2×2 (df = 1) ทำให้ค่าไม่ตรงกับสูตรด้านบน เช่น ตัวอย่างหมากับแมวจะได้ 35.98 แทน 38.42 Function นี้จึงตั้ง <code>correction = False</code> สำหรับตาราง Titanic (df = 2) ผลเท่ากันทั้งสองแบบ</p>
 </div>
 </div>
-<p>เหตุสำหรับ Yates correction คือข้อมูลในตารางเป็นจำนวนนับ (0, 1, 2, …) แต่ Chi-squared distribution เป็นค่าต่อเนื่อง ตาราง 2×2 มีแค่ 4 ช่อง การประมาณจึงคลาดได้ง่าย Yates จึงเสนอให้หักผลต่างแต่ละช่องลง 0.5 ก่อนยกกำลังสอง</p>
+<p>เหตุผลของ Yates correction คือข้อมูลในตารางเป็นจำนวนนับ (0, 1, 2, …) แต่ Chi-squared distribution เป็นค่าต่อเนื่อง ตาราง 2×2 มีแค่ 4 ช่อง การประมาณจึงคลาดได้ง่าย Yates จึงเสนอให้หักผลต่างแต่ละช่องลง 0.5 ก่อนยกกำลังสอง</p>
 <p><span class="math display">\[
 \chi^2_{Yates} = \sum_{i}\sum_{j} \frac{(|O_{ij} - E_{ij}| - 0.5)^2}{E_{ij}}
 \]</span></p>
