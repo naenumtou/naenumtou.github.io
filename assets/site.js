@@ -704,6 +704,71 @@
     });
   }
 
+  // Logo: the animated liquid-glass tile flows for the first 5 seconds, then eases to a stop and holds that
+  // frame; it flows again while the pointer is over the brand. Inlined so script can pause it (an <img> SVG
+  // cannot be paused) and so a still logo costs no CPU. Falls back to the plain <img> if the fetch fails.
+  function initLogo() {
+    const imgs = [...document.querySelectorAll("#quarto-header img.navbar-logo")];
+    if (!imgs.length || !window.fetch) return;
+    const src = imgs[0].getAttribute("src");
+    if (!/logo\.svg/.test(src)) return;
+    fetch(src).then((r) => (r.ok ? r.text() : Promise.reject())).then((text) => {
+      const P = "lg-";
+      const names = ["flow", "b1", "b2", "b3", "swoosh", "caus"];
+      let t = text.replace(/<\?xml[^>]*>/, "")
+        .replace(/\bid="([\w-]+)"/g, `id="${P}$1"`)
+        .replace(/url\(#([\w-]+)\)/g, `url(#${P}$1)`);
+      // Scope the logo's own CSS so it cannot touch page elements: classes and keyframes get the prefix
+      t = t.replace(/<style>([\s\S]*?)<\/style>/, (m, css) => {
+        names.forEach((n) => {
+          css = css.replace(new RegExp(`@keyframes ${n}\\b`, "g"), `@keyframes ${P}${n}`)
+                   .replace(new RegExp(`animation: ${n}\\b`, "g"), `animation: ${P}${n}`)
+                   .replace(new RegExp(`\\.${n}\\b`, "g"), `.${P}svg .${P}${n}`);
+        });
+        return `<style>${css}</style>`;
+      });
+      names.forEach((n) => { t = t.replace(new RegExp(`class="${n}"`, "g"), `class="${P}${n}"`); });
+      const holder = document.createElement("div");
+      holder.innerHTML = t.trim();
+      const svg = holder.querySelector("svg");
+      if (!svg) return;
+      svg.classList.add("navbar-logo", `${P}svg`);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", imgs[0].getAttribute("alt") || "Logo");
+      imgs[0].replaceWith(svg);
+      imgs.slice(1).forEach((i) => i.remove());
+
+      const anims = () => svg.getAnimations ? svg.getAnimations({ subtree: true }) : [];
+      let raf = 0, playing = true, rate = 1;
+      // Ease the CSS drift to a stop (or back up to speed), then pause/unpause the SMIL liquid with it
+      const ramp = (to, ms) => {
+        cancelAnimationFrame(raf);
+        if (to > 0) { if (svg.unpauseAnimations) svg.unpauseAnimations(); anims().forEach((a) => a.play()); }
+        const from = rate, t0 = performance.now();
+        const step = (now) => {
+          const k = Math.min(1, (now - t0) / ms);
+          rate = from + (to - from) * (1 - Math.pow(1 - k, 3));
+          anims().forEach((a) => { a.playbackRate = Math.max(rate, 0.0001); });
+          if (k < 1) { raf = requestAnimationFrame(step); return; }
+          if (to === 0) { anims().forEach((a) => a.pause()); if (svg.pauseAnimations) svg.pauseAnimations(); }
+        };
+        raf = requestAnimationFrame(step);
+      };
+      const stop = () => { if (playing) { playing = false; ramp(0, 900); } };
+      const play = () => { if (!playing) { playing = true; ramp(1, 500); } };
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (svg.pauseAnimations) svg.pauseAnimations();
+        return;
+      }
+      let timer = setTimeout(stop, 5000);
+      const brand = svg.closest("a") || svg;
+      if (matchMedia("(hover: hover)").matches) {
+        brand.addEventListener("mouseenter", () => { clearTimeout(timer); play(); });
+        brand.addEventListener("mouseleave", () => { clearTimeout(timer); stop(); });
+      }
+    }).catch(() => { /* keep the <img> logo */ });
+  }
+
   // Back to top: round button bottom-right, shown once the reader has scrolled past one screen
   function initBackToTop() {
     const btn = document.createElement("button");
@@ -822,6 +887,7 @@
     initTocGlass();
     initCodeLabels();
     initThemeToggle();
+    initLogo();
   });
 
 
