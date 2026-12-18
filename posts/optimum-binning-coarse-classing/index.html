@@ -158,6 +158,8 @@ window.Quarto = {
 <meta property="og:description" content="Let the algorithm do the first round of coarse-classing">
 <meta property="og:image" content="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
+<meta property="og:image:height" content="760">
+<meta property="og:image:width" content="1350">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/">
@@ -447,7 +449,7 @@ window.Quarto = {
       </div>
     </div>
   </div>
-  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.jpg" alt=""></div></div>
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
@@ -467,7 +469,7 @@ window.Quarto = {
 </div>
 </div>
 <p>ขั้นตอนที่กินเวลาที่สุดขั้นหนึ่งของการพัฒนา Credit scoring model ไม่ว่าจะเป็น Application score หรือ Behaviour score คือ Coarse-Classing เพราะต้องใช้ Judgment ของคนในเรื่องของการจัด Binning ของแต่ละตัวแปร และมักต้องคุยกลับไปกลับมาหลายรอบ ทุกครั้งที่พัฒนา Scoring model จึงต้องเผื่อเวลาให้ขั้นตอนนี้เสมอ ซึ่งอาจจะนานกว่าการเลือกโมเดลในหลาย ๆ กรณี</p>
-<p>Blog ตอนนี้ใช้ <code>OptBinning</code> เป็น Python library ให้ Algorithm จัด Bins รอบแรกก่อน ที่ให้ผลดีที่สุดใน Statisitc programming แล้วค่อยใส่ Judgment ทีหลัง ข้อมูลที่ใช้ใน Blog ตอนนี้คือ Home Credit Default Risk (<code>application_train</code>)</p>
+<p>Blog ตอนนี้ใช้ Python library <code>OptBinning</code> ให้ Algorithm จัด Bins รอบแรกที่ดีที่สุดในเชิงตัวเลขก่อน แล้วค่อยใส่ Judgment ทีหลัง ข้อมูลที่ใช้ใน Blog ตอนนี้คือ Home Credit Default Risk (<code>application_train</code>)</p>
 </section>
 <section id="coarse-classing" class="level2">
 <h2 class="anchored" data-anchor-id="coarse-classing">Coarse-Classing</h2>
@@ -487,7 +489,7 @@ window.Quarto = {
 <figcaption>Coarse-classing concept</figcaption>
 </figure>
 </div>
-<p>ในงานจริงตัวแปรที่ต้องทำ Coarse-Classing อาจมีหลายสิบตัวหรืออาจถึงหลายร้อยตัว แต่ละตัวมีจำนวน Bins ต่างกัน และบางตัวเป็น Categorical ที่รวมกลุ่มยากกว่า Numerical วิธีที่ประหยัดเวลาคือให้ Algorithm จัดรอบแรกให้ออกมาดีที่สุดในเขิงตัวเลข แล้วค่อยใช้ Judgment ปรับเฉพาะตัวที่จำเป็น</p>
+<p>ในงานจริงตัวแปรที่ต้องทำ Coarse-Classing อาจมีหลายสิบตัวหรืออาจถึงหลายร้อยตัว แต่ละตัวมีจำนวน Bins ต่างกัน และบางตัวเป็น Categorical ที่รวมกลุ่มยากกว่า Numerical วิธีที่ประหยัดเวลาคือให้ Algorithm จัดรอบแรกให้ออกมาดีที่สุดในเชิงตัวเลข แล้วค่อยใช้ Judgment ปรับเฉพาะตัวที่จำเป็น</p>
 </section>
 <section id="optbinning-and-binningprocess" class="level2">
 <h2 class="anchored" data-anchor-id="optbinning-and-binningprocess">OptBinning and BinningProcess</h2>
@@ -562,7 +564,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Bins และ WOE ใช้ Target ในการคำนวณ จึงต้องเรียนรู้จาก Train เท่านั้น ห้าม Fitting ใหม่กับข้อมูล Test เด็ดขาด</p>
+<p>Bins และ WOE ใช้ Target ในการคำนวณ จึงต้องเรียนรู้จาก Train เท่านั้น ห้าม Fit ใหม่กับข้อมูล Test เด็ดขาด</p>
 </div>
 </div>
 <table class="caption-top table">
@@ -590,7 +592,7 @@ window.Quarto = {
 </section>
 <section id="iv-selection" class="level2">
 <h2 class="anchored" data-anchor-id="iv-selection">IV Selection</h2>
-<p>รอบแรกให้ <code>BinningProcess</code> จัด Bins ทุกตัวแปรและคัดด้วย IV ขั้นต่ำ 0.02 ผ่าน <code>selection_criteria</code> โดยไม่ตั้งเพดาน IV เพื่อให้เห็นตัวที่ IV ที่สูงผิดปกติ</p>
+<p>รอบแรกให้ <code>BinningProcess</code> จัด Bins ทุกตัวแปรและคัดด้วย IV ขั้นต่ำ 0.02 ผ่าน <code>selection_criteria</code> โดยไม่ตั้งเพดาน IV เพื่อให้เห็นตัวที่ IV สูงผิดปกติ</p>
 <table class="caption-top table">
 <caption>เกณฑ์ IV</caption>
 <thead>
@@ -821,7 +823,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>IV ที่ลดลงคือราคาของการทำให้ Bins อ่านง่าย ส่วนนี้คือจุดที่ต้องใช้ Judgment ว่ายอมเสีย IV แลกกับ Score ที่อธิบายได้หรือไม่ ขั้นตอนนี้ถือเป็น Coarse-Classing เหมือนกัน แต่ใช้ Statisitc programming ในการตัดสินใจแทนที่จะเป็นการตัดสินใจโดยคน</p>
+<p>IV ที่ลดลงคือราคาของการทำให้ Bins อ่านง่าย ส่วนนี้คือจุดที่ต้องใช้ Judgment ว่ายอมเสีย IV แลกกับ Score ที่อธิบายได้หรือไม่ ขั้นตอนนี้ถือเป็น Coarse-Classing เหมือนกัน แต่ Algorithm เป็นผู้จัด Bins ส่วนคนเป็นผู้กำหนด Trend</p>
 </section>
 <section id="example-features" class="level2">
 <h2 class="anchored" data-anchor-id="example-features">Example features</h2>
@@ -896,7 +898,7 @@ window.Quarto = {
 <p>ตารางด้านล่างเลือกมา 6 ตัวจาก 25 ตัว</p>
 <ul>
 <li><strong>2 ตัวแรกคือ</strong> Features ที่ IV สูงสุด ซึ่ง Gini บน Test แทบไม่เปลี่ยนจาก Train</li>
-<li><strong>4 ตัวหลักคือ</strong> ตัวที่ Gini บน Test ลดลงมากที่สุด ซึ่งเป็นตัวที่ควรกลับไปดู Bins ซ้ำ ตัวที่เหลือดูได้จากกราฟด้านบน</li>
+<li><strong>4 ตัวหลังคือ</strong> ตัวที่ Gini บน Test ลดลงมากที่สุด ซึ่งเป็นตัวที่ควรกลับไปดู Bins ซ้ำ ตัวที่เหลือดูได้จากกราฟด้านบน</li>
 </ul>
 <table class="caption-top table">
 <caption>Gini และ PSI ของ Features ตัวอย่างบน Train และ Test</caption>

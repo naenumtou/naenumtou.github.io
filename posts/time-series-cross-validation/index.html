@@ -557,7 +557,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>TimeSeriesSplit</code> มีอีก 2 Option ตัวที่ควรรู้ คือ <code>max_train_size</code> ที่ทำให้ช่วง Train ยาวคงที่แล้วเลื่อนไปข้างหน้า (Sliding window) เหมาะกับกรณีที่ข้อมูลเก่ามากไม่สะท้อนสภาพปัจจุบัน และ <code>gap</code> ที่เว้นช่วงว่างระหว่าง Train กับ Test เหมาะกับกรณีที่ Feature เป็นค่า Lag หรือ Moving average ของ Target เพื่อไม่ให้ข้อมูลช่วง Test รั่วเข้าไปในช่วง Train แต่ตัวอย่างใน Blog ตอนนี้ไม่ต้องใช้ทั้ง 2 ตัว</p>
+<p><code>TimeSeriesSplit</code> มีอีก 2 Option ที่ควรรู้ คือ <code>max_train_size</code> ที่ทำให้ช่วง Train ยาวคงที่แล้วเลื่อนไปข้างหน้า (Sliding window) เหมาะกับกรณีที่ข้อมูลเก่ามากไม่สะท้อนสภาพปัจจุบัน และ <code>gap</code> ที่เว้นช่วงว่างระหว่าง Train กับ Test เหมาะกับกรณีที่ Feature เป็นค่า Lag หรือ Moving average ของ Target เพื่อไม่ให้ข้อมูลช่วง Test รั่วเข้าไปในช่วง Train แต่ตัวอย่างใน Blog ตอนนี้ไม่ต้องใช้ทั้ง 2 ตัว</p>
 </div>
 </div>
 </section>
@@ -582,7 +582,7 @@ PD_t = \frac{1}{1 + e^{-y_t}}, \qquad MAPE = \frac{100}{n} \sum_{t=1}^{n} \left|
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ไม่คำนวณบน Log odds ตรง ๆ เพราะ Log odds ติดลบรอบ −3.5 การหารด้วยค่านี้ทำให้เปอร์เซ็นต์ดูต่ำกว่า Error จริงของ PD</p>
+<p>ไม่คำนวณบน Log odds ตรง ๆ เพราะ Log odds ติดลบอยู่ราว −3.5 การหารด้วยค่านี้ทำให้เปอร์เซ็นต์ดูต่ำกว่า Error จริงของ PD</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-warning callout-titled">
