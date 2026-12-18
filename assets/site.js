@@ -598,7 +598,7 @@
   const startBlurFade = () => { if (!bfStarted) { bfStarted = true; initBlurFade(); } };
 
   // Theme toggle: glass capsule with a sliding knob whose sun eclipses into a moon;
-  // the page cross-fades to the new theme (skipped when the reader prefers less motion)
+  // the new theme spreads out from the toggle as a circle (skipped when the reader prefers less motion)
   function initThemeToggle() {
     const btn = document.querySelector("#quarto-header .quarto-color-scheme-toggle");
     if (!btn || typeof window.quartoToggleColorScheme !== "function") return;
@@ -613,6 +613,8 @@
       <span class="tt-knob" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <defs><mask id="tt-eclipse"><rect width="24" height="24" fill="#fff"/><circle class="tt-shadow" cx="18.5" cy="5.5" r="9" fill="#000"/></mask></defs>
+          <circle class="tt-halo tt-halo-glow" cx="12" cy="12" r="6.4"/>
+          <circle class="tt-halo" cx="12" cy="12" r="5.6"/>
           <circle class="tt-core" cx="12" cy="12" r="5" mask="url(#tt-eclipse)"/>
           <g class="tt-rays">${rays}</g>
         </svg>
@@ -628,7 +630,7 @@
     btn.classList.add("tt-init");
     label(isDark());
     requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.remove("tt-init")));
-    const SLIDE_MS = 550; // matches the knob's CSS transition
+    const SLIDE_MS = 800; // matches the knob's CSS transition
     const nativeScrollTo = window.scrollTo.bind(window);
     // Quarto's toggle has a Safari workaround that scrolls to (0,1) and then (0,0), i.e. jumps a reader in the
     // middle of an article back to the top. Run it with those two calls ignored so the reader stays put.
@@ -641,6 +643,28 @@
       finally { setTimeout(() => { window.scrollTo = nativeScrollTo; }, 120); }
     };
     const EASE = "cubic-bezier(.65,0,.25,1)";
+    // Eclipse: on the way across, the moon's shadow passes right over the sun (leaving only a glowing ring
+    // at the halfway point) before settling into the crescent; the reverse plays when switching back
+    const shadow = btn.querySelector(".tt-shadow"), core = btn.querySelector(".tt-core"), halos = btn.querySelectorAll(".tt-halo");
+    const eclipse = (toDark) => {
+      const sh = ["translate(14px,-14px)", "translate(-6.5px,6.5px)", "translate(0px,0px)"];
+      const rr = ["5px", "5px", "10px"];
+      if (!toDark) { sh.reverse(); rr.reverse(); }
+      const o = { duration: SLIDE_MS, easing: "linear" };
+      try {
+        shadow.animate(sh.map((t, i) => ({ transform: t, offset: i / 2, easing: EASE })), o);
+        core.animate(rr.map((r, i) => ({ r, offset: i / 2, easing: EASE })), o);
+        halos.forEach((h) => h.animate([{ opacity: 0 }, { opacity: 1, offset: .4 }, { opacity: 1, offset: .6 }, { opacity: 0 }], o));
+      } catch (err) { /* the CSS transitions still move the knob and swap the icon */ }
+    };
+    // Light/dark spreads out from the toggle as a growing circle, in step with the knob
+    const reveal = (root) => {
+      const r = btn.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      return root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] },
+        { duration: SLIDE_MS, easing: "cubic-bezier(.5,0,.25,1)", fill: "forwards", pseudoElement: "::view-transition-new(root)" });
+    };
     let busy = false;
     btn.addEventListener("click", (e) => {
       e.preventDefault();
@@ -657,6 +681,7 @@
       if (!document.startViewTransition) {
         // No cross-fade: the knob slides, and the page switches exactly when it arrives
         label(target);
+        eclipse(target);
         setTimeout(swapTheme, SLIDE_MS);
         return;
       }
@@ -670,10 +695,9 @@
         // Drop any fade left on the page by an earlier switch before starting this one
         document.getAnimations().forEach((a) => { const pe = a.effect && a.effect.pseudoElement; if (pe && pe.startsWith("::view-transition") && !a.animationName && !fades.includes(a)) a.cancel(); });
         label(target);
-        ["::view-transition-old(root)"].forEach((pe) => {
-          try { fades.push(root.animate({ opacity: [1, 0] }, { duration: SLIDE_MS, easing: EASE, fill: "forwards", pseudoElement: pe })); }
-          catch (err) { /* no script fade: the switch still completes, just without the cross-fade */ }
-        });
+        eclipse(target);
+        try { fades.push(reveal(root)); }
+        catch (err) { /* no script reveal: the switch still completes, just without the circle */ }
       }).catch(() => { label(target); });
       // Clear the script fades once done so they do not pile up across switches
       vt.finished.finally(() => { fades.forEach((a) => a.cancel()); root.classList.remove("theme-switching"); });

@@ -785,7 +785,7 @@ div.sourceCode pre code > span { white-space: pre !important; }
   border: 1px solid rgba(255,255,255,.9);
   box-shadow: 0 2px 6px rgba(15,23,42,.18), inset 0 -2px 4px rgba(15,23,42,.08), inset 0 1px 1px #fff;
   backdrop-filter: blur(4px);
-  transition: transform .55s cubic-bezier(.65,0,.25,1), background .55s, border-color .55s, box-shadow .55s, color .55s;
+  transition: transform .8s cubic-bezier(.65,0,.25,1), background .8s, border-color .8s, box-shadow .8s, color .8s;
 }
 .theme-toggle.is-dark .tt-knob { transform: translateX(calc(var(--tt-w) - var(--tt-knob) - 2 * var(--tt-pad) - 2px)); }
 body.quarto-dark .theme-toggle .tt-knob {
@@ -794,11 +794,11 @@ body.quarto-dark .theme-toggle .tt-knob {
   box-shadow: 0 2px 8px rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.25);
 }
 .theme-toggle .tt-knob svg { width: 18px; height: 18px; overflow: visible; }
-.theme-toggle .tt-core { fill: currentColor; stroke: none; transition: r .55s cubic-bezier(.65,0,.25,1); }
-.theme-toggle .tt-shadow { transform: translate(14px, -14px); transition: transform .55s cubic-bezier(.65,0,.25,1); }
+.theme-toggle .tt-core { fill: currentColor; stroke: none; transition: r .8s cubic-bezier(.65,0,.25,1); }
+.theme-toggle .tt-shadow { transform: translate(14px, -14px); transition: transform .8s cubic-bezier(.65,0,.25,1); }
 .theme-toggle.is-dark .tt-shadow { transform: none; }
 .theme-toggle.is-dark .tt-core { r: 10px; }  /* crescent fills the knob */
-.theme-toggle .tt-rays { transform-origin: 12px 12px; transition: transform .55s cubic-bezier(.65,0,.25,1), opacity .35s; }
+.theme-toggle .tt-rays { transform-origin: 12px 12px; transition: transform .8s cubic-bezier(.65,0,.25,1), opacity .4s; }
 .theme-toggle.is-dark .tt-rays { transform: rotate(90deg) scale(.4); opacity: 0; }
 #quarto-header .quarto-color-scheme-toggle.theme-toggle:hover .tt-side { opacity: 1; }
 @media (max-width: 860px) { #quarto-header .quarto-color-scheme-toggle.theme-toggle { --tt-w: 64px; --tt-h: 36px; } }
@@ -1648,3 +1648,8 @@ body.quarto-dark {
 body.quarto-dark #quarto-header {
   background: linear-gradient(180deg, color-mix(in srgb, #fff 8%, rgba(18,15,32,.45)) 0%, rgba(16,13,30,.40) 60%, color-mix(in srgb, var(--brand) 14%, rgba(10,8,20,.42)) 100%) !important;
 }
+
+/* Theme toggle eclipse ring: shows only while the moon passes over the sun (driven from script) */
+.theme-toggle .tt-halo { fill: none; stroke: #ffc96b; stroke-width: 1.3; opacity: 0; }
+.theme-toggle .tt-halo-glow { stroke: rgba(255,190,90,.45); stroke-width: 3.2; }
+.theme-toggle:not(.is-dark) .tt-rays { transition-delay: .4s, .45s; }  /* sun rays return only after the eclipse ring */
