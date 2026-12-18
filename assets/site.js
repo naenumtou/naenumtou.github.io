@@ -203,8 +203,8 @@
           const f = (r, sy) => ({ transform: "translate(" + r.x + "px," + r.y + "px) scaleY(" + sy + ")", width: r.w + "px" });
           knob._glide = knob.animate([
             Object.assign(f(from, 1), { offset: 0 }),
-            Object.assign(f(mid, 0.86), { offset: 0.45, easing: "cubic-bezier(.3,0,.2,1)" }),
-            Object.assign(f({ x: to.x, y: to.y, w: to.w }, 1.06), { offset: 0.8 }),
+            Object.assign(f(mid, 0.95), { offset: 0.45, easing: "cubic-bezier(.3,0,.2,1)" }),
+            Object.assign(f({ x: to.x, y: to.y, w: to.w }, 1.015), { offset: 0.8 }),
             Object.assign(f(to, 1), { offset: 1 })
           ], { duration: 520, easing: "cubic-bezier(.45,0,.25,1)" });
           knob._glide.onfinish = () => { knob._glide = null; };
