@@ -1612,3 +1612,8 @@ body.quarto-dark {
 }
 /* L2: search card sits on the L1 backdrop */
 .aa-DetachedContainer, body.quarto-dark .aa-DetachedContainer { background: var(--g2-bg) !important; -webkit-backdrop-filter: var(--g2-fx) !important; backdrop-filter: var(--g2-fx) !important; }
+
+/* TOC (left sidebar): size the sticky sidebar to its content so it never hits the end of the article column and scrolls away */
+@media (min-width: 992px) {
+  .post-page #quarto-sidebar { height: auto !important; max-height: calc(100vh - 124px) !important; align-self: start; }
+}
