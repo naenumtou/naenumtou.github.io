@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="th" xml:lang="th"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Sasiwut Chaiyadecha">
+<meta name="dcterms.date" content="2026-12-21">
+<meta name="description" content="Let the algorithm do the first round of coarse-classing">
+
+<title>Optimum binning ลดขั้นตอน Coarse-Classing ที่น่าเบื่อใน Credit scoring – Credit Risk Diary</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/favicon.png?v=48513bb8" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-2608596a51214d3b8866dabb22c79d87.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=650c72e3">
+<script>window.__vt={revealed:false,arrival:false};addEventListener("pagereveal",function(e){__vt.revealed=true;__vt.arrival=!!e.viewTransition;if(__vt.cb)__vt.cb();});</script>
+<meta name="theme-color" content="#ffffff"><script>(function(){try{var s=localStorage.getItem("quarto-color-scheme");var d=s?s==="alternate":matchMedia("(prefers-color-scheme: dark)").matches;document.querySelector('meta[name="theme-color"]').content=d?"#0c111d":"#ffffff";}catch(e){}})();</script>
+<meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
+<meta name="quarto:status" content="draft">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
+<link rel="stylesheet" href="../../assets/site.css?v=4676a3b8">
+<meta property="og:title" content="Optimum binning ลดขั้นตอน Coarse-Classing ที่น่าเบื่อใน Credit scoring – Credit Risk Diary">
+<meta property="og:description" content="Let the algorithm do the first round of coarse-classing">
+<meta property="og:image" content="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/thumbnail.jpg">
+<meta property="og:site_name" content="Credit Risk Diary">
+<!-- seo-meta -->
+<link rel="canonical" href="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/">
+<meta property="og:url" content="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:locale" content="th_TH">
+<meta property="article:published_time" content="2026-12-21T00:00:00+07:00">
+<meta property="article:author" content="Sasiwut Chaiyadecha">
+<meta property="article:tag" content="Credit Risk">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Optimum binning ลดขั้นตอน Coarse-Classing ที่น่าเบื่อใน Credit scoring", "mainEntityOfPage": "https://naenumtou.github.io/posts/optimum-binning-coarse-classing/", "url": "https://naenumtou.github.io/posts/optimum-binning-coarse-classing/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "Let the algorithm do the first round of coarse-classing", "datePublished": "2026-12-21T00:00:00+07:00", "dateModified": "2026-12-21T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/optimum-binning-coarse-classing/thumbnail.jpg", "keywords": ["Credit Risk"]}</script>
+</head>
+
+<body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Draft</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo light-content">
+    <img src="../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Credit Risk Diary</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/naenumtou"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/sasiwut-chaiyadecha/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
+  <li><a href="#coarse-classing" id="toc-coarse-classing" class="nav-link" data-scroll-target="#coarse-classing">Coarse-Classing</a></li>
+  <li><a href="#optbinning-and-binningprocess" id="toc-optbinning-and-binningprocess" class="nav-link" data-scroll-target="#optbinning-and-binningprocess">OptBinning and BinningProcess</a></li>
+  <li><a href="#dataset" id="toc-dataset" class="nav-link" data-scroll-target="#dataset">Dataset</a></li>
+  <li><a href="#iv-selection" id="toc-iv-selection" class="nav-link" data-scroll-target="#iv-selection">IV Selection</a></li>
+  <li><a href="#removing-redundant-features" id="toc-removing-redundant-features" class="nav-link" data-scroll-target="#removing-redundant-features">Removing redundant features</a></li>
+  <li><a href="#re-binning-with-trend" id="toc-re-binning-with-trend" class="nav-link" data-scroll-target="#re-binning-with-trend">Re-binning with trend</a></li>
+  <li><a href="#example-features" id="toc-example-features" class="nav-link" data-scroll-target="#example-features">Example features</a></li>
+  <li><a href="#validation" id="toc-validation" class="nav-link" data-scroll-target="#validation">Validation</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+  <div class="article-hero">
+    <span class="crumbs"><b>Credit Risk</b><span data-read-time="">Article</span></span>
+    <h1 class="title">Optimum binning ลดขั้นตอน Coarse-Classing ที่น่าเบื่อใน Credit scoring</h1>
+    <p class="lead">Let the algorithm do the first round of coarse-classing</p>
+    <div class="byline">
+      <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
+      <div>
+        <p class="name">Sasiwut Chaiyadecha</p>
+        <p class="sub">21 Dec 2026</p>
+      </div>
+    </div>
+  </div>
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.jpg" alt=""></div></div>
+</header>
+
+
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Optimum binning ใช้ Optimization จัด Bins ให้ WOE เรียงตาม Trend ที่กำหนดและแต่ละ Bin มีขนาดพอ แทนการรวม Bins ด้วยมือในขั้นตอน Coarse-Classing</p>
+</div>
+</div>
+<p>ขั้นตอนที่กินเวลาที่สุดขั้นหนึ่งของการพัฒนา Credit scoring model ไม่ว่าจะเป็น Application score หรือ Behaviour score คือ Coarse-Classing เพราะต้องใช้ Judgment ของคนในเรื่องของการจัด Binning ของแต่ละตัวแปร และมักต้องคุยกลับไปกลับมาหลายรอบ ทุกครั้งที่พัฒนา Scoring model จึงต้องเผื่อเวลาให้ขั้นตอนนี้เสมอ ซึ่งอาจจะนานกว่าการเลือกโมเดลในหลาย ๆ กรณี</p>
+<p>Blog ตอนนี้ใช้ <code>OptBinning</code> เป็น Python library ให้ Algorithm จัด Bins รอบแรกก่อน ที่ให้ผลดีที่สุดใน Statisitc programming แล้วค่อยใส่ Judgment ทีหลัง ข้อมูลที่ใช้ใน Blog ตอนนี้คือ Home Credit Default Risk (<code>application_train</code>)</p>
+</section>
+<section id="coarse-classing" class="level2">
+<h2 class="anchored" data-anchor-id="coarse-classing">Coarse-Classing</h2>
+<p>Coarse-Classing เป็นขั้นตอนสุดท้ายของ Feature engineering ก่อน Train model คือการรวม Bins ของแต่ละตัวแปรใหม่ให้ Score อ่านแล้วเข้าใจได้ Bin ที่ Bad rate สูงควรได้คะแนนน้อย และ Bin ที่ Bad rate ต่ำควรได้คะแนนมาก</p>
+<p>ค่าที่ใช้วัดแต่ละ Bin คือ Weight of Evidence (WOE) และค่าที่ใช้วัดทั้งตัวแปรคือ Information Value (IV)</p>
+<p><span class="math display">\[
+\text{WOE}_i = \ln\left(\frac{\%\,\text{Non-event}_i}{\%\,\text{Event}_i}\right)
+\]</span></p>
+<p><span class="math display">\[
+\text{IV} = \sum_i \left(\%\,\text{Non-event}_i - \%\,\text{Event}_i\right) \times \text{WOE}_i
+\]</span></p>
+<p><span class="math inline">\(\%\,\text{Event}_i\)</span> คือสัดส่วนของลูกค้า Default ทั้งหมดที่อยู่ใน Bin <span class="math inline">\(i\)</span> และ <span class="math inline">\(\%\,\text{Non-event}_i\)</span> คือสัดส่วนของลูกค้าที่ไม่ Default ทั้งหมดที่อยู่ใน Bin เดียวกัน WOE สูงแปลว่าความเสี่ยงต่ำกว่าค่าเฉลี่ย และ WOE ติดลบแปลว่าเสี่ยงกว่าค่าเฉลี่ย</p>
+<p>ปัญหาคือ Pre-binning ไม่ว่าจะแบ่งเป็น Quartile หรือ Decile ไม่มีอะไรรับประกันว่า WOE จะเรียงเป็น Monotonic trend การรวม Bins ที่ WOE ใกล้กันเข้าด้วยกันจนเรียงตามลำดับคือ Coarse-Classing</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="optimum-binning-coarse-classing-concept.webp" class="img-fluid figure-img" alt="แผนภาพตัวอย่าง ซ้ายคือ Pre-binning 10 Bins ที่ WOE ขึ้นลงสลับกัน Bin ที่ WOE ลดลงจาก Bin ก่อนหน้าเป็นสีม่วง ขวาคือหลัง Coarse-Classing รวมเหลือ 4 Bins (1–3, 4–6, 7–8, 9–10) ที่ WOE เพิ่มขึ้นตามลำดับ"></p>
+<figcaption>Coarse-classing concept</figcaption>
+</figure>
+</div>
+<p>ในงานจริงตัวแปรที่ต้องทำ Coarse-Classing อาจมีหลายสิบตัวหรืออาจถึงหลายร้อยตัว แต่ละตัวมีจำนวน Bins ต่างกัน และบางตัวเป็น Categorical ที่รวมกลุ่มยากกว่า Numerical วิธีที่ประหยัดเวลาคือให้ Algorithm จัดรอบแรกให้ออกมาดีที่สุดในเขิงตัวเลข แล้วค่อยใช้ Judgment ปรับเฉพาะตัวที่จำเป็น</p>
+</section>
+<section id="optbinning-and-binningprocess" class="level2">
+<h2 class="anchored" data-anchor-id="optbinning-and-binningprocess">OptBinning and BinningProcess</h2>
+<p>OptBinning เป็น Python library ที่หา Bins ที่ดีที่สุดด้วย Optimization ภายใต้เงื่อนไข เช่น ขนาดขั้นต่ำของ Bin หรือ Trend ของ WOE นอกจาก Binning แล้วยังมี Module สร้าง Scorecard ได้ทั้งกระบวนการ แต่ Blog ตอนนี้ใช้เฉพาะ <code>BinningProcess</code> ซึ่งจัด Bins ให้ทุกตัวแปรพร้อมกัน และใช้งานคล้าย scikit-learn คือ <code>.fit()</code> แล้ว <code>.transform()</code></p>
+<p>Parameters ที่ใช้บ่อยในการทำ Credit scoring</p>
+<ul>
+<li><code>variable_names</code>: รายชื่อตัวแปรทั้งหมดที่จะจัด Bins</li>
+<li><code>categorical_variables</code>: ตัวแปรที่ให้จัด Bins แบบ Categorical</li>
+<li><code>min_bin_size</code>: สัดส่วนขั้นต่ำของแต่ละ Bin ใช้ 5% ของ Train</li>
+<li><code>max_n_bins</code>: จำนวน Bins สูงสุด ใช้ 8 หรืออาจมากกว่านั้นตามความเหมาะสม</li>
+<li><code>selection_criteria</code>: เงื่อนไขคัดเลือกตัวแปร เช่น IV ขั้นต่ำ ทำให้ Single factor analysis อยู่ในขั้นตอนเดียวกับการจัด Bins</li>
+<li><code>binning_fit_params</code>: ตั้งค่ารายตัวแปร ใช้กับ <code>special_codes</code> และ <code>monotonic_trend</code></li>
+<li><code>n_jobs = -1</code>: รันแบบ Parallel</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit a BinningProcess with the settings of this post</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_binning(X, y, trends <span class="op">=</span> <span class="va">None</span>, selection_criteria <span class="op">=</span> <span class="va">None</span>):</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Combine special codes and trend of each feature</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  params <span class="op">=</span> {}</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> col <span class="kw">in</span> X.columns:</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    param <span class="op">=</span> {}</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> col <span class="kw">in</span> specialCodes:</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>      param[<span class="st">"special_codes"</span>] <span class="op">=</span> specialCodes[col]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> trends <span class="kw">and</span> col <span class="kw">in</span> trends:</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>      param[<span class="st">"monotonic_trend"</span>] <span class="op">=</span> trends[col]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> param:</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>      params[col] <span class="op">=</span> param</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  process <span class="op">=</span> BinningProcess(</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">list</span>(X.columns),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    categorical_variables <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> catsFeature <span class="cf">if</span> c <span class="kw">in</span> X.columns],</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    min_bin_size <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    max_n_bins <span class="op">=</span> <span class="dv">8</span>,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    binning_fit_params <span class="op">=</span> params,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    selection_criteria <span class="op">=</span> selection_criteria,</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    n_jobs <span class="op">=</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> process.fit(X, y)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="dataset" class="level2">
+<h2 class="anchored" data-anchor-id="dataset">Dataset</h2>
+<p>ข้อมูลคือ <code>application_train</code> จาก Home Credit Default Risk บน Kaggle มี 307,511 แถว 122 คอลัมน์ ไม่มี ID ซ้ำ และ Default rate 8.07% Features แยกเป็น Numerical 104 ตัวและ Categorical 16 ตัว โดยนับเฉพาะคอลัมน์ที่ไม่ใช่ตัวเลขเป็น Categorical ส่วนตัวแปรที่เป็นจำนวนนับหรือระยะเวลาเก็บเป็น Numerical เพื่อให้ Bins เป็นช่วงที่เรียงลำดับได้</p>
+<p>ในข้อมูลมี Placeholder ซ่อนอยู่ 2 แบบที่ไม่นับเป็น Missing</p>
+<ul>
+<li><code>DAYS_EMPLOYED = 365243</code> (ประมาณ 1,000 ปี) ส่วนใหญ่เป็นผู้รับบำนาญ ตั้งเป็น Special code ให้ได้ Bin ของตัวเอง แทนที่จะปนกับค่าจริง</li>
+<li><code>"XNA"</code> ในคอลัมน์ข้อความ แปลงเป็น Missing</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Features and target</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> df.drop(columns <span class="op">=</span> [<span class="st">"SK_ID_CURR"</span>, <span class="st">"TARGET"</span>])</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> df[<span class="st">"TARGET"</span>]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Only non-numeric columns are categorical</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>catsFeature <span class="op">=</span> X.select_dtypes(exclude <span class="op">=</span> <span class="st">"number"</span>).columns.tolist()</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Boolean to text, "XNA" to missing</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>X[<span class="st">"EMERGENCYSTATE_MODE"</span>] <span class="op">=</span> X[<span class="st">"EMERGENCYSTATE_MODE"</span>].<span class="bu">map</span>({<span class="va">True</span>: <span class="st">"Yes"</span>, <span class="va">False</span>: <span class="st">"No"</span>})</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>X[catsFeature] <span class="op">=</span> X[catsFeature].astype(<span class="bu">object</span>).replace(<span class="st">"XNA"</span>, <span class="va">None</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>X[catsFeature] <span class="op">=</span> X[catsFeature].where(X[catsFeature].notna(), <span class="va">None</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Special codes</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>specialCodes <span class="op">=</span> {<span class="st">"DAYS_EMPLOYED"</span>: [<span class="dv">365243</span>]}</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Split with the same default rate</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>XTrain, XTest, yTrain, yTest <span class="op">=</span> train_test_split(X, y, test_size <span class="op">=</span> <span class="fl">0.3</span>, stratify <span class="op">=</span> y, random_state <span class="op">=</span> <span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>WOE Transformer
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Bins และ WOE ใช้ Target ในการคำนวณ จึงต้องเรียนรู้จาก Train เท่านั้น ห้าม Fitting ใหม่กับข้อมูล Test เด็ดขาด</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Train และ Test</caption>
+<thead>
+<tr class="header">
+<th>Sample</th>
+<th>Rows</th>
+<th>Default rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Train</td>
+<td>215,257</td>
+<td>8.07%</td>
+</tr>
+<tr class="even">
+<td>Test</td>
+<td>92,254</td>
+<td>8.07%</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="iv-selection" class="level2">
+<h2 class="anchored" data-anchor-id="iv-selection">IV Selection</h2>
+<p>รอบแรกให้ <code>BinningProcess</code> จัด Bins ทุกตัวแปรและคัดด้วย IV ขั้นต่ำ 0.02 ผ่าน <code>selection_criteria</code> โดยไม่ตั้งเพดาน IV เพื่อให้เห็นตัวที่ IV ที่สูงผิดปกติ</p>
+<table class="caption-top table">
+<caption>เกณฑ์ IV</caption>
+<thead>
+<tr class="header">
+<th>IV</th>
+<th>Predictive power</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>&lt; 0.02</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td>0.02–0.1</td>
+<td>Weak</td>
+</tr>
+<tr class="odd">
+<td>0.1–0.3</td>
+<td>Medium</td>
+</tr>
+<tr class="even">
+<td>0.3–0.5</td>
+<td>Strong</td>
+</tr>
+<tr class="odd">
+<td>&gt; 0.5</td>
+<td>Suspicious, check for leakage</td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Screening with minimum IV</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>screening <span class="op">=</span> fit_binning(XTrain, yTrain, selection_criteria <span class="op">=</span> {<span class="st">"iv"</span>: {<span class="st">"min"</span>: <span class="fl">0.02</span>}})</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>screeningSummary <span class="op">=</span> screening.summary().sort_values(by <span class="op">=</span> <span class="st">"iv"</span>, ascending <span class="op">=</span> <span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ทุกตัวแปรได้สถานะ <code>OPTIMAL</code> ผ่านเกณฑ์ 57 จาก 120 ตัว และไม่มีตัวไหน IV เกิน 0.5</p>
+<table class="caption-top table">
+<caption>10 Features ที่ IV สูงสุดจากรอบ Screening (Train)</caption>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Type</th>
+<th>Bins</th>
+<th>IV</th>
+<th>Gini</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EXT_SOURCE_3</td>
+<td>Numerical</td>
+<td>8</td>
+<td>0.3345</td>
+<td>0.3142</td>
+</tr>
+<tr class="even">
+<td>EXT_SOURCE_2</td>
+<td>Numerical</td>
+<td>8</td>
+<td>0.3197</td>
+<td>0.3072</td>
+</tr>
+<tr class="odd">
+<td>EXT_SOURCE_1</td>
+<td>Numerical</td>
+<td>7</td>
+<td>0.1470</td>
+<td>0.1785</td>
+</tr>
+<tr class="even">
+<td>DAYS_EMPLOYED</td>
+<td>Numerical</td>
+<td>8</td>
+<td>0.1192</td>
+<td>0.1897</td>
+</tr>
+<tr class="odd">
+<td>AMT_GOODS_PRICE</td>
+<td>Numerical</td>
+<td>8</td>
+<td>0.0941</td>
+<td>0.1636</td>
+</tr>
+<tr class="even">
+<td>DAYS_BIRTH</td>
+<td>Numerical</td>
+<td>8</td>
+<td>0.0870</td>
+<td>0.1650</td>
+</tr>
+<tr class="odd">
+<td>OCCUPATION_TYPE</td>
+<td>Categorical</td>
+<td>6</td>
+<td>0.0819</td>
+<td>0.1529</td>
+</tr>
+<tr class="even">
+<td>ORGANIZATION_TYPE</td>
+<td>Categorical</td>
+<td>8</td>
+<td>0.0775</td>
+<td>0.1528</td>
+</tr>
+<tr class="odd">
+<td>NAME_INCOME_TYPE</td>
+<td>Categorical</td>
+<td>4</td>
+<td>0.0631</td>
+<td>0.1268</td>
+</tr>
+<tr class="even">
+<td>AMT_CREDIT</td>
+<td>Numerical</td>
+<td>8</td>
+<td>0.0595</td>
+<td>0.1323</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="removing-redundant-features" class="level2">
+<h2 class="anchored" data-anchor-id="removing-redundant-features">Removing redundant features</h2>
+<p>ตัวแปรเกี่ยวกับอาคารมี 3 เวอร์ชัน (<code>_AVG</code>, <code>_MODE</code>, <code>_MEDI</code>) ที่เก็บข้อมูลเกือบเหมือนกัน ถ้าเก็บไว้ทั้งหมดโมเดลจะได้ข้อมูลซ้ำ จึงไล่จาก IV สูงสุดลงมา และเก็บตัวแปรไว้เฉพาะเมื่อ WOE ของมันมี Correlation กับตัวที่เก็บไว้แล้วไม่เกิน 0.7</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep the feature with the highest IV of each correlated group</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>ivRank <span class="op">=</span> screeningSummary.loc[screeningSummary[<span class="st">"selected"</span>], <span class="st">"name"</span>].tolist()</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>corr <span class="op">=</span> transform_woe(screening, XTrain)[ivRank].corr().<span class="bu">abs</span>()</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>factors, dropped <span class="op">=</span> [], []</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> factor <span class="kw">in</span> ivRank:</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  related <span class="op">=</span> corr.loc[factor, factors]</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="bu">len</span>(related) <span class="kw">and</span> related.<span class="bu">max</span>() <span class="op">&gt;</span> <span class="fl">0.7</span>:</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    dropped.append({<span class="st">"dropped"</span>: factor, <span class="st">"kept"</span>: related.idxmax(), <span class="st">"corr"</span>: related.<span class="bu">max</span>()})</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">else</span>:</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    factors.append(factor)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>เหลือ 25 ตัว ตัดออก 32 ตัว ส่วนใหญ่เป็นตัวแปรอาคารที่ซ้ำกับ <code>FLOORSMAX_AVG</code></p>
+<table class="caption-top table">
+<caption>ตัวอย่างตัวแปรที่ถูกตัดเพราะ WOE ซ้ำกับตัวที่ IV สูงกว่า</caption>
+<thead>
+<tr class="header">
+<th>Drop</th>
+<th>Keep</th>
+<th>Correlation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AMT_CREDIT</td>
+<td>AMT_GOODS_PRICE</td>
+<td>0.7791</td>
+</tr>
+<tr class="even">
+<td>REGION_RATING_CLIENT</td>
+<td>REGION_RATING_CLIENT_W_CITY</td>
+<td>0.9538</td>
+</tr>
+<tr class="odd">
+<td>FLOORSMAX_MEDI</td>
+<td>FLOORSMAX_AVG</td>
+<td>0.9965</td>
+</tr>
+<tr class="even">
+<td>FLAG_EMP_PHONE</td>
+<td>NAME_INCOME_TYPE</td>
+<td>0.7649</td>
+</tr>
+<tr class="odd">
+<td>LANDAREA_AVG</td>
+<td>LANDAREA_MEDI</td>
+<td>0.9972</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="re-binning-with-trend" class="level2">
+<h2 class="anchored" data-anchor-id="re-binning-with-trend">Re-binning with trend</h2>
+<p>ค่าเริ่มต้นของ <code>monotonic_trend</code> ใน OptBinning คือ <code>"auto"</code> ซึ่งเลือก Trend ที่เหมาะกับข้อมูลให้เอง อาจเป็น Ascending, Descending, Peak หรือ Valley ผลรอบ Screening จึงไม่ได้กระจัดกระจายแบบ Pre-binning แต่ Peak กับ Valley อ่านเป็น Score ได้ยากกว่า รอบนี้จึงกำหนด Trend เอง</p>
+<ul>
+<li>Numerical: <code>"auto_asc_desc"</code> ให้ความเสี่ยงขึ้นหรือลงทางเดียว</li>
+<li><code>AMT_GOODS_PRICE</code> และ <code>AMT_ANNUITY</code>: <code>"peak"</code> เพราะ Default rate สูงสุดช่วงกลาง ถ้าบังคับ Monotonic จะเสีย IV ไปประมาณครึ่งหนึ่ง</li>
+<li>Categorical: ไม่ต้องกำหนด เพราะ OptBinning เรียงกลุ่มตาม Default rate อยู่แล้ว</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Trend of numerical features</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>trendFeature <span class="op">=</span> {f: <span class="st">"auto_asc_desc"</span> <span class="cf">for</span> f <span class="kw">in</span> factors <span class="cf">if</span> f <span class="kw">not</span> <span class="kw">in</span> catsFeature}</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> factor <span class="kw">in</span> [<span class="st">"AMT_GOODS_PRICE"</span>, <span class="st">"AMT_ANNUITY"</span>]:</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  trendFeature[factor] <span class="op">=</span> <span class="st">"peak"</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>binningProcess <span class="op">=</span> fit_binning(XTrain[factors], yTrain, trends <span class="op">=</span> trendFeature)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>จาก 25 ตัว มี 3 ตัวที่ IV เปลี่ยน ที่เหลือ <code>"auto"</code> เลือก Trend ทางเดียวอยู่แล้ว</p>
+<table class="caption-top table">
+<caption>Features ที่ IV เปลี่ยนหลังกำหนด Trend</caption>
+<colgroup>
+<col style="width: 38%">
+<col style="width: 20%">
+<col style="width: 15%">
+<col style="width: 13%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Trend</th>
+<th>IV before</th>
+<th>IV after</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>REGION_POPULATION_RELATIVE</td>
+<td>auto_asc_desc</td>
+<td>0.0336</td>
+<td>0.0297</td>
+<td>−11.56%</td>
+</tr>
+<tr class="even">
+<td>LANDAREA_MEDI</td>
+<td>auto_asc_desc</td>
+<td>0.0217</td>
+<td>0.0200</td>
+<td>−7.73%</td>
+</tr>
+<tr class="odd">
+<td>OWN_CAR_AGE</td>
+<td>auto_asc_desc</td>
+<td>0.0230</td>
+<td>0.0229</td>
+<td>−0.43%</td>
+</tr>
+</tbody>
+</table>
+<p>IV ที่ลดลงคือราคาของการทำให้ Bins อ่านง่าย ส่วนนี้คือจุดที่ต้องใช้ Judgment ว่ายอมเสีย IV แลกกับ Score ที่อธิบายได้หรือไม่ ขั้นตอนนี้ถือเป็น Coarse-Classing เหมือนกัน แต่ใช้ Statisitc programming ในการตัดสินใจแทนที่จะเป็นการตัดสินใจโดยคน</p>
+</section>
+<section id="example-features" class="level2">
+<h2 class="anchored" data-anchor-id="example-features">Example features</h2>
+<p>ดูรายละเอียดราย Feature ได้จาก <code>.get_binned_variable(name).binning_table.build()</code> Default rate กับ WOE เป็นภาพสะท้อนกัน Bin ที่ Default rate สูงกว่าค่าเฉลี่ยจะได้ WOE ติดลบ</p>
+<p><strong>EXT_SOURCE_3</strong> คะแนนจากแหล่งภายนอกยิ่งสูงยิ่งเสี่ยงต่ำ WOE เพิ่มขึ้นทุก Bin จาก −1.17 ถึง +0.95 ส่วน Missing (19.8% ของ Train) ได้ Bin ของตัวเอง</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="optimum-binning-coarse-classing-ext-source-3.webp" class="img-fluid figure-img" alt="กราฟแท่งคู่ของ EXT_SOURCE_3 ซ้ายคือ Default rate ลดลงจาก 22.0% ใน Bin ต่ำสุดถึง 3.3% ใน Bin สูงสุด ขวาคือ WOE เพิ่มขึ้นจาก −1.17 ถึง +0.95 Bin Missing เป็นสีเทา Default rate 9.3% WOE −0.16"></p>
+<figcaption>EXT_SOURCE_3 bins</figcaption>
+</figure>
+</div>
+<p><strong>AMT_GOODS_PRICE</strong> ใช้ Trend แบบ Peak Default rate สูงสุดที่ช่วง 407,363–451,283 (13.9%) แล้วลดลงทั้งสองฝั่ง</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="optimum-binning-coarse-classing-amt-goods-price.webp" class="img-fluid figure-img" alt="กราฟแท่งคู่ของ AMT_GOODS_PRICE Default rate ขึ้นจาก 6.5% ถึงสูงสุด 13.9% ที่ช่วง 407,363 ถึง 451,283 แล้วลดลงเหลือ 4.3% ใน Bin สูงสุด WOE ต่ำสุด −0.61 ที่ช่วงเดียวกัน"></p>
+<figcaption>AMT_GOODS_PRICE bins</figcaption>
+</figure>
+</div>
+<p><strong>DAYS_EMPLOYED</strong> เป็นค่าติดลบนับจากวันสมัคร ยิ่งทำงานนานยิ่งเสี่ยงต่ำ ส่วน Special code 365243 (ผู้รับบำนาญ 17.9% ของ Train) ได้ Bin แยก Default rate 5.3% ถ้าไม่แยกไว้ ค่านี้จะไปรวมกับ Bin ปลายสุดที่เสี่ยงที่สุด</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="optimum-binning-coarse-classing-days-employed.webp" class="img-fluid figure-img" alt="กราฟแท่งคู่ของ DAYS_EMPLOYED Default rate เพิ่มจาก 4.1% สำหรับคนที่ทำงานนานที่สุดถึง 11.2% สำหรับคนที่เพิ่งเริ่มงาน Bin Special สีเทาของผู้รับบำนาญมี Default rate 5.3% WOE +0.45"></p>
+<figcaption>DAYS_EMPLOYED bins</figcaption>
+</figure>
+</div>
+<p><strong>OCCUPATION_TYPE</strong> เป็น Categorical OptBinning รวมอาชีพที่ Default rate ใกล้กันไว้ด้วยกัน เหลือ 6 กลุ่มบวก Missing</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="optimum-binning-coarse-classing-occupation-type.webp" class="img-fluid figure-img" alt="กราฟแท่งคู่ของ OCCUPATION_TYPE กลุ่ม Accountants และ IT staff Default rate ต่ำสุด 5.5% WOE +0.41 กลุ่ม Waiters/barmen staff และ Drivers สูงสุด 11.9% WOE −0.43 Missing 6.5%"></p>
+<figcaption>OCCUPATION_TYPE bins</figcaption>
+</figure>
+</div>
+</section>
+<section id="validation" class="level2">
+<h2 class="anchored" data-anchor-id="validation">Validation</h2>
+<p>ขั้นสุดท้ายคือแปลงค่าจริงเป็น WOE เพื่อใช้ Train model ด้วย <code>.transform(X, metric = "woe")</code></p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>WOE of missing and special values
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ค่าเริ่มต้นของ <code>.transform()</code> ให้ WOE ของ Missing และ Special code เป็น 0 แม้ใน Train จะมี WOE ของตัวเอง เช่น ผู้รับบำนาญใน DAYS_EMPLOYED มี WOE +0.45 ต้องตั้ง <code>metric_missing = "empirical"</code> และ <code>metric_special = "empirical"</code> เพื่อใช้ WOE ที่เกิดจริงใน Train</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Transform features to WOE</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> transform_woe(process, X):</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> process.transform(</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    X,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    metric <span class="op">=</span> <span class="st">"woe"</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    metric_missing <span class="op">=</span> <span class="st">"empirical"</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    metric_special <span class="op">=</span> <span class="st">"empirical"</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>XTrainWOE <span class="op">=</span> transform_woe(binningProcess, XTrain[factors])</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>XTestWOE <span class="op">=</span> transform_woe(binningProcess, XTest[factors])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ตรวจ Bins บน Test ด้วย 2 ค่า</p>
+<ul>
+<li><strong>Gini ราย Feature:</strong> ถ้า Test ต่ำกว่า Train มาก แปลว่า Bins Overfit</li>
+<li><strong>PSI ราย Feature:</strong> ต่ำกว่า 0.1 ถือว่า Stable การแบ่งแบบสุ่มควรได้ใกล้ 0</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="optimum-binning-coarse-classing-gini.webp" class="img-fluid figure-img" alt="Dot plot ของ Gini ราย Feature 25 ตัว จุดสีม่วงคือ Train จุดสีฟ้าคือ Test ส่วนใหญ่อยู่ใกล้กัน ห่างมากสุดที่ ORGANIZATION_TYPE จาก 0.1528 เป็น 0.1285"></p>
+<figcaption>Gini train vs test</figcaption>
+</figure>
+</div>
+<p>ตารางด้านล่างเลือกมา 6 ตัวจาก 25 ตัว</p>
+<ul>
+<li><strong>2 ตัวแรกคือ</strong> Features ที่ IV สูงสุด ซึ่ง Gini บน Test แทบไม่เปลี่ยนจาก Train</li>
+<li><strong>4 ตัวหลักคือ</strong> ตัวที่ Gini บน Test ลดลงมากที่สุด ซึ่งเป็นตัวที่ควรกลับไปดู Bins ซ้ำ ตัวที่เหลือดูได้จากกราฟด้านบน</li>
+</ul>
+<table class="caption-top table">
+<caption>Gini และ PSI ของ Features ตัวอย่างบน Train และ Test</caption>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Gini train</th>
+<th>Gini test</th>
+<th>Difference</th>
+<th>PSI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EXT_SOURCE_3</td>
+<td>0.3142</td>
+<td>0.3106</td>
+<td>−0.0036</td>
+<td>0.0001</td>
+</tr>
+<tr class="even">
+<td>EXT_SOURCE_2</td>
+<td>0.3072</td>
+<td>0.3064</td>
+<td>−0.0008</td>
+<td>0.0001</td>
+</tr>
+<tr class="odd">
+<td>DAYS_EMPLOYED</td>
+<td>0.1897</td>
+<td>0.1776</td>
+<td>−0.0121</td>
+<td>0.0001</td>
+</tr>
+<tr class="even">
+<td>ORGANIZATION_TYPE</td>
+<td>0.1528</td>
+<td>0.1285</td>
+<td>−0.0244</td>
+<td>0.0001</td>
+</tr>
+<tr class="odd">
+<td>FLOORSMAX_AVG</td>
+<td>0.1016</td>
+<td>0.0854</td>
+<td>−0.0162</td>
+<td>0.0001</td>
+</tr>
+<tr class="even">
+<td>LANDAREA_MEDI</td>
+<td>0.0698</td>
+<td>0.0537</td>
+<td>−0.0161</td>
+<td>0.0001</td>
+</tr>
+</tbody>
+</table>
+<p>PSI ทุกตัวไม่เกิน 0.0003 ซึ่งคาดการณ์ได้เพราะแบ่งแบบสุ่ม ส่วน Gini ลดลงมากที่สุดคือ ORGANIZATION_TYPE (−0.0244) เป็น Categorical ที่มีหลายกลุ่ม ควรดูซ้ำตอนใส่ Judgment</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>นอกจาก WOE แล้วยังแปลงเป็นชื่อ Bin ได้ด้วย <code>.transform(X, metric = "bins")</code> ใช้ต่อกับ One-Hot Encoding ได้</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Transform to bin labels</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>XTrainBins <span class="op">=</span> binningProcess.transform(XTrain[factors], metric <span class="op">=</span> <span class="st">"bins"</span>, show_digits <span class="op">=</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>Coarse-Classing คือการรวม Pre-bins ให้ WOE เรียงตามลำดับเพื่อให้ Score อธิบายได้ และเป็นขั้นตอนที่ใช้เวลามากเพราะต้องทำทีละตัวแปร <code>BinningProcess</code> ของ OptBinning ช่วยทำรอบแรกให้ทุกตัวแปรพร้อมกัน โดยกำหนดขนาด Bin ขั้นต่ำ จำนวน Bins สูงสุด Special code และ Trend ได้ในที่เดียว จึงเป็นจุดเริ่มที่ดีสำหรับ Coarse-Classing แต่ Judgment ยังจำเป็นสำหรับตัวที่ต้องแลก IV กับความเข้าใจง่าย</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/optimumBinning.ipynb">GitHub: Optimum binning</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/naenumtou\.github\.io");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Credit Risk Diary · by Sasiwut Chaiyadecha</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/naenumtou">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/sasiwut-chaiyadecha/">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script src="../../assets/site.js?v=9df62b12"></script>
+<script data-goatcounter="https://naenumtou.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>
+<template id="author-card">
+  <div class="author-card">
+    <img loading="lazy" decoding="async" class="avatar avatar-photo" src="/assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
+    <div>
+      <h4>Sasiwut Chaiyadecha</h4>
+      <p>Quantitative credit risk modeller in Thailand — IFRS 9 / TFRS 9 / Scoring model development and independent validation.</p>
+    </div>
+  </div>
+</template>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
