@@ -1617,3 +1617,34 @@ body.quarto-dark {
 @media (min-width: 992px) {
   .post-page #quarto-sidebar { height: auto !important; max-height: calc(100vh - 124px) !important; align-self: start; }
 }
+
+/* ---------- Header links (GitHub, LinkedIn): one quiet glass capsule, no prism rim ---------- */
+@media (min-width: 992px) {
+  #quarto-header .navbar-nav.ms-auto {
+    display: flex; flex-direction: row; align-items: center; gap: 0; height: 40px; padding: 0 3px; box-sizing: border-box; position: relative;
+    border-radius: 999px; border: 1px solid color-mix(in srgb, var(--brand) 22%, rgba(150,150,170,.35));
+    background: linear-gradient(180deg, rgba(255,255,255,.58) 0%, rgba(255,255,255,.18) 60%, color-mix(in srgb, var(--brand) 6%, rgba(255,255,255,.12)) 100%);
+    -webkit-backdrop-filter: blur(4px) saturate(185%); backdrop-filter: blur(4px) saturate(185%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -7px 10px -8px color-mix(in srgb, var(--brand) 32%, transparent), 0 4px 12px rgba(45,30,90,.10);
+  }
+  #quarto-header .navbar-nav.ms-auto .nav-item { display: flex; align-items: center; margin: 0; }
+  #quarto-header .navbar-nav.ms-auto .nav-item + .nav-item::before {
+    content: ""; width: 1px; height: 18px; background: color-mix(in srgb, var(--brand) 22%, rgba(150,150,170,.4));
+  }
+  #quarto-header .navbar-nav.ms-auto .nav-link {
+    width: 38px; height: 32px; margin: 0 2px; border: 0 !important; background: transparent !important; box-shadow: none !important;
+    border-radius: 999px; transition: background .15s, color .15s;
+  }
+  #quarto-header .navbar-nav.ms-auto .nav-link:hover { background: rgba(255,255,255,.7) !important; color: var(--brand-strong) !important; }
+  body.quarto-dark #quarto-header .navbar-nav.ms-auto {
+    border-color: rgba(255,255,255,.16);
+    background: linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(20,16,36,.22) 60%, color-mix(in srgb, var(--brand) 12%, rgba(10,8,20,.28)) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -7px 10px -8px color-mix(in srgb, var(--brand) 45%, transparent), 0 4px 14px rgba(0,0,0,.4);
+  }
+  body.quarto-dark #quarto-header .navbar-nav.ms-auto .nav-item + .nav-item::before { background: rgba(255,255,255,.18); }
+  body.quarto-dark #quarto-header .navbar-nav.ms-auto .nav-link:hover { background: rgba(255,255,255,.12) !important; color: #fff !important; }
+}
+/* Dark theme header: a little more tint so nav text reads over bright covers */
+body.quarto-dark #quarto-header {
+  background: linear-gradient(180deg, color-mix(in srgb, #fff 8%, rgba(18,15,32,.45)) 0%, rgba(16,13,30,.40) 60%, color-mix(in srgb, var(--brand) 14%, rgba(10,8,20,.42)) 100%) !important;
+}
