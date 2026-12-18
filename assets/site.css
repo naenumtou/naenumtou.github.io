@@ -1544,3 +1544,71 @@ body.quarto-dark > #navbarCollapse .drawer-close { color: color-mix(in srgb, var
 /* Logo one step larger than the search button: 44px on desktop (search 40), 36px on phones (search 32); always square */
 .navbar-brand .navbar-logo { width: 44px !important; height: 44px !important; max-height: none !important; object-fit: contain; }
 @media (max-width: 991.98px) { .navbar-brand .navbar-logo { width: 36px !important; height: 36px !important; } }
+
+/* ---------- Header: liquid glass bar + glass layers (L1 clear, L2 frostier on top) ---------- */
+/* ---------- Header: liquid glass bar ---------- */
+#quarto-header {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.10) 55%, color-mix(in srgb, var(--brand) 6%, rgba(255,255,255,.06)) 100%) !important;
+  -webkit-backdrop-filter: blur(4px) saturate(190%) brightness(1.06) !important;
+          backdrop-filter: blur(4px) saturate(190%) brightness(1.06) !important;
+  border-bottom: 0 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 10px 14px -12px rgba(255,255,255,.9),
+    inset 0 -10px 14px -12px color-mix(in srgb, var(--brand) 30%, transparent),
+    0 8px 24px -14px rgba(45,30,90,.28) !important;
+}
+#quarto-header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; pointer-events: none;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--brand) 18%, rgba(255,255,255,.7)) 0%,
+    rgba(255,255,255,.95) 14%,
+    rgba(255,150,205,.75) 30%, rgba(255,214,140,.7) 38%, rgba(150,200,255,.8) 46%, rgba(150,255,210,.7) 54%,
+    rgba(255,255,255,.95) 66%,
+    color-mix(in srgb, var(--brand) 35%, #fff) 82%,
+    rgba(255,255,255,.9) 100%);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--brand) 18%, rgba(120,110,150,.25));
+}
+body.quarto-dark #quarto-header {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #fff 8%, rgba(18,15,32,.38)) 0%, rgba(16,13,30,.30) 60%, color-mix(in srgb, var(--brand) 14%, rgba(10,8,20,.34)) 100%) !important;
+  -webkit-backdrop-filter: blur(5px) saturate(170%) brightness(.82) !important;
+          backdrop-filter: blur(5px) saturate(170%) brightness(.82) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    inset 0 -10px 14px -12px color-mix(in srgb, var(--brand) 45%, transparent),
+    0 8px 24px -12px rgba(0,0,0,.6) !important;
+}
+body.quarto-dark #quarto-header::after {
+  background: linear-gradient(90deg,
+    rgba(255,255,255,.15) 0%, rgba(255,255,255,.4) 14%,
+    rgba(255,120,195,.6) 30%, rgba(255,200,120,.5) 38%, rgba(120,180,255,.6) 46%, rgba(120,255,200,.5) 54%,
+    rgba(255,255,255,.4) 66%, color-mix(in srgb, var(--brand) 60%, rgba(255,255,255,.3)) 82%, rgba(255,255,255,.2) 100%);
+  box-shadow: 0 1px 0 rgba(0,0,0,.5);
+}
+/* ---------- Glass layers: L1 = clear liquid glass over content; L2 = a frostier sheet stacked on L1 ---------- */
+:root {
+  --g1-bg: linear-gradient(180deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.10) 55%, color-mix(in srgb, var(--brand) 6%, rgba(255,255,255,.06)) 100%);
+  --g1-fx: blur(4px) saturate(190%) brightness(1.06);
+  --g2-bg: linear-gradient(180deg, rgba(255,255,255,.90) 0%, rgba(255,255,255,.84) 100%), color-mix(in srgb, var(--brand) 5%, transparent);
+  --g2-fx: blur(18px) saturate(180%) brightness(1.03);
+  --g2s-bg: linear-gradient(180deg, rgba(255,255,255,.66) 0%, rgba(255,255,255,.44) 100%), color-mix(in srgb, var(--brand) 5%, transparent);
+  --g2s-fx: blur(12px) saturate(185%) brightness(1.04);
+}
+body.quarto-dark {
+  --g1-bg: linear-gradient(180deg, color-mix(in srgb, #fff 8%, rgba(18,15,32,.38)) 0%, rgba(16,13,30,.30) 60%, color-mix(in srgb, var(--brand) 14%, rgba(10,8,20,.34)) 100%);
+  --g1-fx: blur(5px) saturate(170%) brightness(.82);
+  --g2-bg: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)), color-mix(in srgb, var(--brand) 10%, rgba(15,13,28,.86));
+  --g2-fx: blur(20px) saturate(170%) brightness(.85);
+  --g2s-bg: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)), color-mix(in srgb, var(--brand) 10%, rgba(15,13,28,.58));
+  --g2s-fx: blur(14px) saturate(170%) brightness(.85);
+}
+/* L1: search backdrop, drawer backdrop */
+.aa-DetachedOverlay, body.quarto-dark .aa-DetachedOverlay { background: var(--g1-bg) !important; -webkit-backdrop-filter: var(--g1-fx) !important; backdrop-filter: var(--g1-fx) !important; }
+@media (max-width: 991.98px) {
+  .drawer-backdrop, body.quarto-dark .drawer-backdrop { background: var(--g1-bg) !important; -webkit-backdrop-filter: var(--g1-fx) !important; backdrop-filter: var(--g1-fx) !important; }
+  body > #navbarCollapse, body.quarto-dark > #navbarCollapse { background: var(--g2s-bg) !important; -webkit-backdrop-filter: var(--g2s-fx) !important; backdrop-filter: var(--g2s-fx) !important; }
+}
+/* L2: search card sits on the L1 backdrop */
+.aa-DetachedContainer, body.quarto-dark .aa-DetachedContainer { background: var(--g2-bg) !important; -webkit-backdrop-filter: var(--g2-fx) !important; backdrop-filter: var(--g2-fx) !important; }
