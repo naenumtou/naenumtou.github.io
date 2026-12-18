@@ -791,4 +791,5 @@
     initCodeLabels();
     initThemeToggle();
   });
+
 })();

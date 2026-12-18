@@ -1389,3 +1389,125 @@ body.quarto-dark .post-card .cover .project-label {
 .post-page div.callout .callout-body-container ul + p, .post-page div.callout .callout-body-container ol + p { margin-top: 12px; }
 /* Tab knob: positioned by script (liquid glide); no CSS transition so the two never fight */
 .tab-knob { transition: none; transform-origin: center; }
+
+/* ---------- Bezel glass: thick pearl rim with a faint prism edge, frosted core (theme, search, back-to-top) ---------- */
+#quarto-header .quarto-color-scheme-toggle.theme-toggle,
+#quarto-header #quarto-search .aa-DetachedSearchButton,
+body > #navbarCollapse .drawer-close,
+.back-to-top {
+  --bz: 3px;
+  --bz-rim: conic-gradient(from 200deg,
+      rgba(255,255,255,.98) 0deg, rgba(240,235,255,.95) 50deg, rgba(255,255,255,.98) 95deg,
+      rgba(255,196,226,.9) 122deg, rgba(196,214,255,.9) 142deg, rgba(206,255,228,.85) 160deg,
+      rgba(255,255,255,.98) 190deg, color-mix(in srgb, var(--brand) 22%, #fff) 270deg, rgba(255,255,255,.98) 360deg);
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, rgba(150,150,170,.35)) !important;
+  background:
+    radial-gradient(130% 120% at 30% 12%, rgba(255,255,255,.62), rgba(255,255,255,.18) 58%, color-mix(in srgb, var(--brand) 7%, rgba(255,255,255,.10)) 100%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(170%) !important; backdrop-filter: blur(10px) saturate(170%) !important;
+  box-shadow:
+    inset 0 calc(var(--bz) + 1px) 6px -2px rgba(255,255,255,.9),
+    inset 0 calc(-1 * var(--bz) - 2px) 8px -3px color-mix(in srgb, var(--brand) 22%, transparent),
+    0 1px 1px rgba(30,20,60,.06), 0 6px 16px rgba(45,30,90,.16) !important;
+  isolation: isolate;
+}
+#quarto-header .quarto-color-scheme-toggle.theme-toggle::after,
+#quarto-header #quarto-search .aa-DetachedSearchButton::after,
+body > #navbarCollapse .drawer-close::after,
+.back-to-top::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: 2;
+  padding: var(--bz); background: var(--bz-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  box-shadow: none;
+  filter: drop-shadow(0 0 .5px rgba(80,60,140,.35));
+}
+#quarto-header .quarto-color-scheme-toggle.theme-toggle:hover,
+#quarto-header #quarto-search .aa-DetachedSearchButton:hover,
+body > #navbarCollapse .drawer-close:hover,
+.back-to-top:hover {
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent) !important;
+  background: radial-gradient(130% 120% at 30% 12%, rgba(255,255,255,.72), rgba(255,255,255,.24) 58%, color-mix(in srgb, var(--brand) 12%, rgba(255,255,255,.12)) 100%) !important;
+}
+#quarto-header #quarto-search .aa-DetachedSearchButton { position: relative; }
+/* inner pearls (search icon disc, theme knob) sit inside the rim */
+#quarto-header #quarto-search .aa-DetachedSearchButtonIcon { inset: calc(var(--bz) + 1px) !important; }
+.theme-toggle .tt-knob, #quarto-header #quarto-search .aa-DetachedSearchButtonIcon {
+  border: 1px solid rgba(255,255,255,.9) !important;
+  background: radial-gradient(circle at 34% 26%, #fff, rgba(255,255,255,.75) 42%, color-mix(in srgb, var(--brand) 9%, rgba(240,238,250,.7)) 100%) !important;
+  box-shadow: 0 2px 5px rgba(45,30,90,.20), inset 0 -2px 3px color-mix(in srgb, var(--brand) 14%, transparent), inset 0 1px 1px #fff !important;
+}
+.back-to-top { color: color-mix(in srgb, var(--brand) 75%, var(--ink)); }
+.back-to-top .read-ring { z-index: 3; }
+
+body.quarto-dark #quarto-header .quarto-color-scheme-toggle.theme-toggle,
+body.quarto-dark #quarto-header #quarto-search .aa-DetachedSearchButton,
+body.quarto-dark > #navbarCollapse .drawer-close,
+body.quarto-dark .back-to-top {
+  --bz-rim: conic-gradient(from 200deg,
+      rgba(255,255,255,.55) 0deg, rgba(210,200,255,.40) 50deg, rgba(255,255,255,.50) 95deg,
+      rgba(255,150,205,.55) 122deg, rgba(140,180,255,.55) 142deg, rgba(150,255,205,.45) 160deg,
+      rgba(255,255,255,.50) 190deg, color-mix(in srgb, var(--brand) 45%, rgba(255,255,255,.3)) 270deg, rgba(255,255,255,.55) 360deg);
+  border-color: rgba(0,0,0,.45) !important;
+  background: radial-gradient(130% 120% at 30% 12%, rgba(255,255,255,.14), rgba(30,26,48,.45) 60%, color-mix(in srgb, var(--brand) 14%, rgba(12,10,24,.55)) 100%) !important;
+  box-shadow:
+    inset 0 calc(var(--bz) + 1px) 6px -2px rgba(255,255,255,.22),
+    inset 0 calc(-1 * var(--bz) - 2px) 8px -3px color-mix(in srgb, var(--brand) 30%, transparent),
+    0 6px 18px rgba(0,0,0,.45) !important;
+}
+body.quarto-dark .theme-toggle .tt-knob, body.quarto-dark #quarto-header #quarto-search .aa-DetachedSearchButtonIcon {
+  border-color: rgba(255,255,255,.28) !important;
+  background: radial-gradient(circle at 34% 26%, rgba(255,255,255,.38), rgba(255,255,255,.10) 45%, color-mix(in srgb, var(--brand) 20%, rgba(20,16,36,.6)) 100%) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.35) !important;
+}
+body.quarto-dark .back-to-top { color: color-mix(in srgb, var(--brand) 35%, #fff); }
+/* Bezel glass core: clear liquid glass (light blur, boosted colour) so content stays visible as it slides under */
+#quarto-header .quarto-color-scheme-toggle.theme-toggle,
+#quarto-header #quarto-search .aa-DetachedSearchButton,
+body > #navbarCollapse .drawer-close,
+.back-to-top {
+  background:
+    radial-gradient(120% 110% at 30% 10%, rgba(255,255,255,.42), rgba(255,255,255,.06) 55%, color-mix(in srgb, var(--brand) 5%, transparent) 100%) !important;
+  -webkit-backdrop-filter: blur(2.5px) saturate(185%) brightness(1.06) !important; backdrop-filter: blur(2.5px) saturate(185%) brightness(1.06) !important;
+}
+#quarto-header .quarto-color-scheme-toggle.theme-toggle:hover,
+#quarto-header #quarto-search .aa-DetachedSearchButton:hover,
+body > #navbarCollapse .drawer-close:hover,
+.back-to-top:hover {
+  background: radial-gradient(120% 110% at 30% 10%, rgba(255,255,255,.52), rgba(255,255,255,.10) 55%, color-mix(in srgb, var(--brand) 9%, transparent) 100%) !important;
+}
+body.quarto-dark #quarto-header .quarto-color-scheme-toggle.theme-toggle,
+body.quarto-dark #quarto-header #quarto-search .aa-DetachedSearchButton,
+body.quarto-dark > #navbarCollapse .drawer-close,
+body.quarto-dark .back-to-top {
+  background: radial-gradient(120% 110% at 30% 10%, rgba(255,255,255,.12), rgba(20,16,36,.18) 60%, color-mix(in srgb, var(--brand) 10%, rgba(10,8,20,.25)) 100%) !important;
+  -webkit-backdrop-filter: blur(2.5px) saturate(170%) brightness(.92) !important; backdrop-filter: blur(2.5px) saturate(170%) brightness(.92) !important;
+}
+/* Bezel glass: richer static prism rim */
+#quarto-header .quarto-color-scheme-toggle.theme-toggle,
+#quarto-header #quarto-search .aa-DetachedSearchButton,
+body > #navbarCollapse .drawer-close,
+.back-to-top {
+  --bz-stops:
+      rgba(255,255,255,.98) 0deg, rgba(240,235,255,.95) 40deg, rgba(255,255,255,.98) 80deg,
+      rgba(255,150,205,.95) 104deg, rgba(255,214,140,.9) 118deg, rgba(150,200,255,.95) 134deg, rgba(150,255,210,.9) 150deg,
+      rgba(255,255,255,.98) 176deg, color-mix(in srgb, var(--brand) 25%, #fff) 230deg,
+      rgba(255,255,255,.98) 268deg, rgba(200,180,255,.9) 292deg, rgba(150,220,255,.85) 306deg, rgba(255,255,255,.98) 330deg, rgba(255,255,255,.98) 360deg;
+  overflow: hidden;
+}
+#quarto-header .quarto-color-scheme-toggle.theme-toggle::after,
+#quarto-header #quarto-search .aa-DetachedSearchButton::after,
+body > #navbarCollapse .drawer-close::after,
+.back-to-top::after { background: conic-gradient(from 200deg, var(--bz-stops)); }
+body.quarto-dark #quarto-header .quarto-color-scheme-toggle.theme-toggle,
+body.quarto-dark #quarto-header #quarto-search .aa-DetachedSearchButton,
+body.quarto-dark > #navbarCollapse .drawer-close,
+body.quarto-dark .back-to-top {
+  --bz-stops:
+      rgba(255,255,255,.60) 0deg, rgba(210,200,255,.40) 40deg, rgba(255,255,255,.55) 80deg,
+      rgba(255,120,195,.75) 104deg, rgba(255,200,120,.65) 118deg, rgba(120,180,255,.75) 134deg, rgba(120,255,200,.6) 150deg,
+      rgba(255,255,255,.55) 176deg, color-mix(in srgb, var(--brand) 55%, rgba(255,255,255,.3)) 230deg,
+      rgba(255,255,255,.5) 268deg, rgba(190,160,255,.6) 292deg, rgba(120,200,255,.55) 306deg, rgba(255,255,255,.55) 330deg, rgba(255,255,255,.6) 360deg;
+}
+
+body > #navbarCollapse .drawer-close { position: relative; color: color-mix(in srgb, var(--brand) 75%, var(--ink)); }
+body.quarto-dark > #navbarCollapse .drawer-close { color: color-mix(in srgb, var(--brand) 35%, #fff); }
