@@ -180,6 +180,18 @@
       const knob = document.createElement("span");
       knob.className = "tab-knob"; knob.setAttribute("aria-hidden", "true");
       tabs.prepend(knob);
+      // Liquid glide, driven frame by frame together with the row's own scroll. Edges are
+      // interpolated on screen (not in the scrolling content), so the pill never overshoots
+      // its tag when the row scrolls under it. The leading edge reaches the new tag first,
+      // the trailing edge follows; a light squash in the middle, no bounce at the end.
+      const D = 520;
+      const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+      const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const clamp01 = (t) => Math.max(0, Math.min(1, t));
+      const setKnob = (x, y, w, h, sy) => {
+        knob.style.width = w + "px"; knob.style.height = h + "px";
+        knob.style.transform = "translate(" + x + "px," + y + "px)" + (sy && sy !== 1 ? " scaleY(" + sy + ")" : "");
+      };
       const place = (instant) => {
         const btn = tabs.querySelector('.tab[aria-selected="true"]');
         if (!btn) return;
@@ -187,32 +199,41 @@
         const from = knob._at;
         knob._at = to;
         knob.style.transition = "none";
-        knob.style.width = to.w + "px"; knob.style.height = to.h + "px";
-        knob.style.transform = "translate(" + to.x + "px," + to.y + "px)";
-        if (knob._glide) knob._glide.cancel();
+        if (tabs._raf) { cancelAnimationFrame(tabs._raf); tabs._raf = 0; }
+
+        const scrolls = tabs.scrollWidth > tabs.clientWidth;
+        const s0 = tabs.scrollLeft;
+        let s1 = s0;
+        if (scrolls) {
+          const want = to.x - (tabs.clientWidth - to.w) / 2;
+          s1 = Math.max(0, Math.min(want, tabs.scrollWidth - tabs.clientWidth));
+        }
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!instant && from && !reduce && (from.x !== to.x || from.y !== to.y)) {
-          // Liquid glide: the leading edge stretches toward the new tag first, then the
-          // trailing edge catches up and the pill settles with a slight squash.
-          const right = to.x > from.x;
-          const L = Math.min(from.x, to.x), R = Math.max(from.x + from.w, to.x + to.w);
-          const sameRow = from.y === to.y;
-          const mid = sameRow
-            ? { x: L, w: R - L, y: to.y }
-            : { x: right ? from.x : to.x, w: Math.max(from.w, to.w) * 1.25, y: (from.y + to.y) / 2 };
-          const f = (r, sy) => ({ transform: "translate(" + r.x + "px," + r.y + "px) scaleY(" + sy + ")", width: r.w + "px" });
-          knob._glide = knob.animate([
-            Object.assign(f(from, 1), { offset: 0 }),
-            Object.assign(f(mid, 0.95), { offset: 0.45, easing: "cubic-bezier(.3,0,.2,1)" }),
-            Object.assign(f({ x: to.x, y: to.y, w: to.w }, 1.015), { offset: 0.8 }),
-            Object.assign(f(to, 1), { offset: 1 })
-          ], { duration: 520, easing: "cubic-bezier(.45,0,.25,1)" });
-          knob._glide.onfinish = () => { knob._glide = null; };
+        if (instant || !from || reduce || (from.x === to.x && from.y === to.y)) {
+          tabs.scrollLeft = s1;
+          setKnob(to.x, to.y, to.w, to.h, 1);
+          return;
         }
-        if (tabs.scrollWidth > tabs.clientWidth) {
-          const want = btn.offsetLeft - (tabs.clientWidth - btn.offsetWidth) / 2;
-          tabs.scrollTo({ left: Math.max(0, want), behavior: instant ? "auto" : "smooth" });
-        }
+        // Screen-space edges (content position minus scroll)
+        const aL = from.x - s0, aR = from.x + from.w - s0;
+        const bL = to.x - s1,   bR = to.x + to.w - s1;
+        const right = bL > aL;
+        const t0 = performance.now();
+        const step = (now) => {
+          const k = clamp01((now - t0) / D);
+          const lead = easeOut(clamp01(k / 0.75));
+          const trail = easeInOut(clamp01((k - 0.12) / 0.88));
+          const sc = s0 + (s1 - s0) * easeInOut(k);
+          const L = right ? aL + (bL - aL) * trail : aL + (bL - aL) * lead;
+          const R = right ? aR + (bR - aR) * lead : aR + (bR - aR) * trail;
+          const y = from.y + (to.y - from.y) * easeInOut(k);
+          const h = from.h + (to.h - from.h) * easeInOut(k);
+          if (scrolls) tabs.scrollLeft = sc;
+          setKnob(L + sc, y, Math.max(8, R - L), h, 1 - 0.05 * Math.sin(Math.PI * k));
+          tabs._raf = k < 1 ? requestAnimationFrame(step) : 0;
+          if (k >= 1) { if (scrolls) tabs.scrollLeft = s1; setKnob(to.x, to.y, to.w, to.h, 1); }
+        };
+        tabs._raf = requestAnimationFrame(step);
       };
       place(true);
       tabs.classList.add("has-knob");
