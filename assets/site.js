@@ -803,7 +803,7 @@
 
   // Search expand: the detached search panel grows out of the round search button
   (function initSearchExpand() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let from = null;
     const grab = (e) => {
       const b = e.target.closest && e.target.closest(".aa-DetachedSearchButton");
@@ -811,9 +811,21 @@
     };
     document.addEventListener("pointerdown", grab, true);
     document.addEventListener("click", grab, true);
+    // Every open starts with an empty search box (Quarto keeps the last query otherwise)
+    const clearQuery = (overlay) => {
+      const input = overlay.querySelector(".aa-Input");
+      if (input && input.value) {
+        input.value = "";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    };
     const run = (overlay) => {
+      clearQuery(overlay);
+      if (reduce) return;
       const box = overlay.querySelector(".aa-DetachedContainer");
       if (!box) return;
+      // Quarto reuses the same panel elements on every open: drop anything left from the last close
+      overlay.getAnimations({ subtree: true }).forEach((an) => an.cancel());
       const btn = from || (document.querySelector("#quarto-header .aa-DetachedSearchButton") || overlay).getBoundingClientRect();
       from = null;
       const c = box.getBoundingClientRect();
@@ -836,5 +848,52 @@
       for (const m of muts) for (const n of m.addedNodes)
         if (n.nodeType === 1 && n.classList.contains("aa-DetachedOverlay")) requestAnimationFrame(() => run(n));
     }).observe(document.body, { childList: true });
+
+    // Closing (Cancel, Esc or a tap outside): run the same path in reverse, faster (0.46s),
+    // then let the search close for real.
+    let closing = false, passThrough = false;
+    const collapse = () => {
+      const overlay = document.querySelector(".aa-DetachedOverlay");
+      const box = overlay && overlay.querySelector(".aa-DetachedContainer");
+      const cancel = overlay && overlay.querySelector(".aa-DetachedCancelButton");
+      if (reduce || !box || !cancel || closing) return false;
+      closing = true;
+      const finish = () => {
+        passThrough = true; cancel.click(); passThrough = false; closing = false;
+        overlay.getAnimations({ subtree: true }).forEach((an) => an.cancel());
+      };
+      const c = box.getBoundingClientRect();
+      const sb = document.querySelector("#quarto-header .aa-DetachedSearchButton");
+      const btn = sb && sb.getBoundingClientRect();
+      const D = 460, E = "cubic-bezier(.65,0,.25,1)";
+      box.querySelectorAll(":scope > *").forEach((el) => el.animate(
+        [{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], { duration: D, easing: "ease-in", fill: "forwards" }));
+      overlay.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: D, easing: "ease-in", fill: "forwards" });
+      if (btn && btn.width && btn.bottom > 0 && c.width) {
+        const form = box.querySelector(".aa-DetachedFormContainer");
+        const fh = form ? Math.min(c.height, form.getBoundingClientRect().height) : c.height;
+        const tf = (x, y, w, h) => "translate(" + (x - c.left) + "px," + (y - c.top) + "px) scale(" + (w / c.width) + "," + (h / c.height) + ")";
+        box.style.transformOrigin = "0 0";
+        box.animate([
+          { transform: "none", borderRadius: "22px" },
+          { transform: tf(c.left, c.top, c.width, fh), borderRadius: "22px", offset: 0.45 },
+          { transform: tf(btn.left, btn.top, btn.width, btn.height), borderRadius: "999px" }
+        ], { duration: D, easing: E, fill: "forwards" }).onfinish = finish;
+      } else {
+        box.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.96)" }], { duration: D, easing: E, fill: "forwards" }).onfinish = finish;
+      }
+      return true;
+    };
+    const intercept = (e) => { if (!passThrough && collapse()) { e.preventDefault(); e.stopImmediatePropagation(); } };
+    document.addEventListener("click", (e) => {
+      if (passThrough || !document.body.classList.contains("aa-Detached")) return;
+      if (e.target.closest(".aa-DetachedCancelButton") || e.target.classList.contains("aa-DetachedOverlay")) intercept(e);
+    }, true);
+    ["mousedown", "pointerdown", "touchstart"].forEach((t) => document.addEventListener(t, (e) => {
+      if (!passThrough && document.body.classList.contains("aa-Detached") && e.target.classList && e.target.classList.contains("aa-DetachedOverlay")) intercept(e);
+    }, { capture: true, passive: false }));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.body.classList.contains("aa-Detached")) intercept(e);
+    }, true);
   })();
 })();
