@@ -693,17 +693,25 @@
       window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
     });
     document.body.appendChild(btn);
-    // Articles: a ring round the button fills as the reader goes (shown on phones, where the header bar has none)
-    const ring = document.body.classList.contains("post-page") ? (() => {
-      btn.insertAdjacentHTML("afterbegin", '<svg class="read-ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="read-ring-track" cx="24" cy="24" r="22"/><circle class="read-ring-fill" cx="24" cy="24" r="22" pathLength="100"/></svg>');
-      return btn.querySelector(".read-ring-fill");
+    // Articles (phones): the arrow itself is the reading progress. It starts as a clear arrow with a
+    // thin outline and fills with colour from the bottom up until it is solid at the end of the post.
+    const fillRect = document.body.classList.contains("post-page") ? (() => {
+      const A = "M12 4 17 9H13.6V20H10.4V9H7Z";
+      btn.insertAdjacentHTML("beforeend",
+        '<svg class="read-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
+        '<defs><clipPath id="read-arrow-clip"><rect x="0" y="20" width="24" height="24"/></clipPath></defs>' +
+        '<path class="read-arrow-fill" d="' + A + '" clip-path="url(#read-arrow-clip)"/>' +
+        '<path class="read-arrow-line" d="' + A + '"/></svg>');
+      btn.classList.add("has-read-arrow");
+      return btn.querySelector("#read-arrow-clip rect");
     })() : null;
     let ticking = false;
     const update = () => {
       btn.classList.toggle("is-visible", window.scrollY > window.innerHeight);
-      if (ring) {
+      if (fillRect) {
         const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
-        ring.style.strokeDashoffset = String(100 - (max > 0 ? Math.min(1, h.scrollTop / max) : 0) * 100);
+        const p = max > 0 ? Math.min(1, Math.max(0, h.scrollTop / max)) : 0;
+        fillRect.setAttribute("y", String(20 - 16 * p));   // arrow spans y 4 to 20
       }
       ticking = false;
     };

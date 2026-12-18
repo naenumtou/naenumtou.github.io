@@ -1511,3 +1511,14 @@ body.quarto-dark .back-to-top {
 
 body > #navbarCollapse .drawer-close { position: relative; color: color-mix(in srgb, var(--brand) 75%, var(--ink)); }
 body.quarto-dark > #navbarCollapse .drawer-close { color: color-mix(in srgb, var(--brand) 35%, #fff); }
+
+/* ---------- Reading progress in the back-to-top arrow (phones, articles) ---------- */
+.back-to-top .read-ring { display: none !important; }
+.back-to-top .read-arrow { display: none; }
+@media (max-width: 991.98px) {
+  .back-to-top.has-read-arrow > svg:not(.read-arrow) { display: none; }
+  .back-to-top.has-read-arrow .read-arrow { display: block; position: relative; z-index: 3; overflow: visible; }
+  .read-arrow-line { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; opacity: .85; }
+  .read-arrow-fill { fill: currentColor; }
+  #read-arrow-clip rect { transition: y .12s linear; }
+}
