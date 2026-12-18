@@ -792,4 +792,41 @@
     initThemeToggle();
   });
 
+
+  // Search expand: the detached search panel grows out of the round search button
+  (function initSearchExpand() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let from = null;
+    const grab = (e) => {
+      const b = e.target.closest && e.target.closest(".aa-DetachedSearchButton");
+      if (b) from = b.getBoundingClientRect();
+    };
+    document.addEventListener("pointerdown", grab, true);
+    document.addEventListener("click", grab, true);
+    const run = (overlay) => {
+      const box = overlay.querySelector(".aa-DetachedContainer");
+      if (!box) return;
+      const btn = from || (document.querySelector("#quarto-header .aa-DetachedSearchButton") || overlay).getBoundingClientRect();
+      from = null;
+      const c = box.getBoundingClientRect();
+      if (!c.width || !btn.width) return;
+      const form = box.querySelector(".aa-DetachedFormContainer");
+      const fh = form ? Math.min(c.height, form.getBoundingClientRect().height) : c.height;
+      const tf = (x, y, w, h) => "translate(" + (x - c.left) + "px," + (y - c.top) + "px) scale(" + (w / c.width) + "," + (h / c.height) + ")";
+      const E = "cubic-bezier(.65,0,.25,1)";
+      box.style.transformOrigin = "0 0";
+      box.animate([
+        { transform: tf(btn.left, btn.top, btn.width, btn.height), borderRadius: "999px", offset: 0 },
+        { transform: tf(c.left, c.top, c.width, fh), borderRadius: "22px", offset: 0.55 },
+        { transform: "none", borderRadius: "22px", offset: 1 }
+      ], { duration: 560, easing: E });
+      box.querySelectorAll(":scope > *").forEach((el) => el.animate(
+        [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: 560, easing: "ease-out" }));
+      overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
+    };
+    new MutationObserver((muts) => {
+      for (const m of muts) for (const n of m.addedNodes)
+        if (n.nodeType === 1 && n.classList.contains("aa-DetachedOverlay")) requestAnimationFrame(() => run(n));
+    }).observe(document.body, { childList: true });
+  })();
 })();
