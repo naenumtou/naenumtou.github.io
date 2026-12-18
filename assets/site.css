@@ -1540,3 +1540,7 @@ body.quarto-dark > #navbarCollapse .drawer-close { color: color-mix(in srgb, var
             mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent);
   }
 }
+
+/* Logo one step larger than the search button: 44px on desktop (search 40), 36px on phones (search 32); always square */
+.navbar-brand .navbar-logo { width: 44px !important; height: 44px !important; max-height: none !important; object-fit: contain; }
+@media (max-width: 991.98px) { .navbar-brand .navbar-logo { width: 36px !important; height: 36px !important; } }
