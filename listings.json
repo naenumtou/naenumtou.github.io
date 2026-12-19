@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/pd-cohort-lifetime/index.html",
       "/posts/pd-cohort-forward-looking/index.html",
       "/posts/pd-cohort-unbias/index.html",
       "/posts/pd-cohort-overview/index.html",
@@ -26,6 +27,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/pd-cohort-lifetime/index.html",
       "/posts/pd-cohort-forward-looking/index.html",
       "/posts/pd-cohort-unbias/index.html",
       "/posts/pd-cohort-overview/index.html",

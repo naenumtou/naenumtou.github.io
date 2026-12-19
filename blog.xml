@@ -10,7 +10,381 @@
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sat, 19 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>[End-to-End: IFRS 9 PD Cohort model] ตอนที่ 4: Lifetime PD</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/pd-cohort-lifetime/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Blog ตอนนี้เป็นตอนสุดท้ายของซีรีส์ PD Cohort Model <a href="../pd-cohort-unbias/">ตอนที่ 2</a> ได้ Unbias lifetime curve ของแต่ละ Segment ซึ่งเป็นค่าเฉลี่ยในอดีต (TTC: Through-the-cycle) ส่วน<a href="../pd-cohort-forward-looking/">ตอนที่ 3</a> ได้ FWL model ที่พยากรณ์ 12-month PD จากตัวแปรเศรษฐกิจมหภาค Blog ตอนนี้จะรวมทั้งสองส่วนเข้าด้วยกันให้ได้ Lifetime PD ที่สะท้อนสภาวะเศรษฐกิจ (PiT: Point-in-time)</p>
+<p>โดยขั้นตอนมี 4 ขั้นคือ</p>
+<ol type="1">
+<li><strong>PD types:</strong> ทำความเข้าใจ PD แต่ละแบบที่ใช้ในการคำนวณ</li>
+<li><strong>Conversion:</strong> แปลง Cumulative PD เป็น Marginal และ Conditional PD</li>
+<li><strong>Calibration:</strong> ปรับ Conditional PD ด้วยผลพยากรณ์ของ FWL model บนสเกล Logit แล้วแปลงกลับเป็น Cumulative PD</li>
+<li><strong>Segment alignment:</strong> ปรับให้ PiT PD ของทุก Segment รวมกันแล้วตรงกับระดับ Portfolio</li>
+</ol>
+</section>
+<section id="pd-types" class="level2">
+<h2 class="anchored" data-anchor-id="pd-types">PD types</h2>
+<p>Lifetime PD เขียนได้ 3 แบบ ทุกแบบมาจากเส้นเดียวกันแต่ตอบคำถามต่างกัน Unbias lifetime PD จาก<a href="../pd-cohort-unbias/">ตอนที่ 2</a> เป็น Cumulative PD แบบ TTC ของแต่ละ Segment</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-lifetime/pd-cohort-part-4-lifetime-pit-unbias-lifetime.png" class="img-fluid figure-img" alt="Cumulative PD แบบ TTC ของ 12 Segments ตั้งแต่ปีที่ 1 ถึง 10 บนแกนตั้งแบบ Log scale ทุกเส้นเพิ่มเร็วในช่วง 3 ปีแรกแล้วแบนราบ Segment 4 ต่ำสุดที่ประมาณ 0.5% ในปีที่ 10 และ Segment 3 สูงสุดที่ประมาณ 94%"></p>
+<figcaption>Unbias lifetime PD</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>ประเภทของ Lifetime PD</caption>
+<colgroup>
+<col style="width: 21%">
+<col style="width: 78%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>PD</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cumulative PD</td>
+<td>ตั้งแต่วันนี้จนถึงสิ้นปีที่ t มีโอกาส Default สะสมเท่าไร</td>
+</tr>
+<tr class="even">
+<td>Marginal PD</td>
+<td>มองจากวันนี้ มีโอกาส Default ภายในปีที่ t เท่าไร</td>
+</tr>
+<tr class="odd">
+<td>Conditional PD</td>
+<td>ถ้าลูกหนี้ยังไม่ Default ถึงต้นปีที่ t มีโอกาส Default ภายในปีที่ t เท่าไร</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://latex.codecogs.com/png.latex?%0ACPD_t%20=%20%5Csum_%7Bs=1%7D%5E%7Bt%7D%20MPD_s%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AMPD_t%20=%20CPD_t%20-%20CPD_%7Bt-1%7D%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0APD%5E%7Bcond%7D_t%20=%20%5Cfrac%7BMPD_t%7D%7B1%20-%20CPD_%7Bt-1%7D%7D%0A"></p>
+<p>PD ปีที่ 1 ของทั้ง 3 แบบมีค่าเท่ากัน และ<strong>ต้อง</strong>เท่ากับ 12-month PD ซึ่งใช้คำนวณ 12-month ECL ของ Stage 1 และเป็นค่าเดียวกับที่ FWL model พยากรณ์ PD ปีที่ 1 จึงเป็นจุดเชื่อมระหว่าง Lifetime curve กับ FWL model ในขั้น Calibration</p>
+<p>นอกจากนี้ PD ยังแบ่งตามมุมมองต่อสภาวะเศรษฐกิจได้อีก 2 แบบ</p>
+<ul>
+<li><strong>TTC: Through-the-cycle:</strong> ค่าเฉลี่ยระยะยาวจากข้อมูลในอดีต ไม่ขึ้นกับสภาวะเศรษฐกิจปัจจุบัน ได้แก่ Unbias lifetime curve จาก<a href="../pd-cohort-unbias/">ตอนที่ 2</a></li>
+<li><strong>PiT: Point-in-time:</strong> สะท้อนสภาวะเศรษฐกิจปัจจุบันและที่คาดการณ์ ซึ่ง IFRS 9 กำหนดให้ ECL ต้องสะท้อนข้อมูลคาดการณ์ในอนาคต</li>
+</ul>
+<p>สำหรับการคำนวณ Lifetime ECL โดยทั่วไปใน Market ใช้ Marginal PD คูณกับ LGD, EAD และ Discount factor ของแต่ละช่วงเวลา แล้วรวมทุกช่วงเวลาเป็น ECL ของ Portfolio นั้น ๆ</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AECL%20=%20%5Csum_%7Bt=1%7D%5E%7BT%7D%20MPD_t%20%5Ctimes%20LGD_t%20%5Ctimes%20EAD_t%20%5Ctimes%20DF_t%0A"></p>
+<p>เหตุผลหลักคือ EAD ไม่คงที่ สินเชื่อที่มีการผ่อนชำระ (Amortization) จะมีเงินเข้ามาตัดลด EAD ทุกงวด EAD ของแต่ละช่วงจึงต่างกัน ต้องรู้ว่า Default จะเกิดในช่วงไหน เพื่อจับคู่กับ EAD ของช่วงนั้น ซึ่ง Marginal PD ให้ข้อมูลนี้โดยตรง</p>
+<ul>
+<li><strong>Cumulative PD:</strong> บอกแค่ยอดสะสม ถ้าใช้คูณทุกช่วงจะนับ Default ของปีก่อนหน้าซ้ำ</li>
+<li><strong>Conditional PD:</strong> คิดเทียบกับลูกหนี้ที่ยังเหลือ ต้องคูณ Survival probability ก่อนจึงจะเท่ากับ Marginal PD</li>
+<li><strong>Marginal PD:</strong> แต่ละช่วงไม่ซ้อนกันและรวมกันได้เท่ากับ Lifetime PD พอดี</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>IFRS 9 paragraph B5.5.29:</strong> For financial assets, a credit loss is the present value of the difference between:</p>
+<ul>
+<li><ol type="a">
+<li>the contractual cash flows that are due to an entity under the contract; and</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>the cash flows that the entity expects to receive.</li>
+</ol></li>
+</ul>
+<p><strong>IFRS 9 paragraph B5.5.44:</strong> Expected credit losses shall be discounted to the reporting date, not to the expected default or some other date, using the effective interest rate determined at initial recognition or an approximation thereof. If a financial instrument has a variable interest rate, expected credit losses shall be discounted using the current effective interest rate determined in accordance with paragraph B5.4.5.</p>
+<p><strong>TFRS 9 ย่อหน้า ข5.5.29:</strong> สำหรับสินทรัพย์ทางการเงิน ผลขาดทุนด้านเครดิต คือมูลค่าปัจจุบันของผลต่างระหว่าง</p>
+<ul>
+<li>ข5.5.29.1 กระแสเงินสดที่ถึงกำหนดจ่ายให้กิจการตามสัญญา และ</li>
+<li>ข5.5.29.2 กระแสเงินสดที่กิจการคาดว่าจะได้รับ</li>
+</ul>
+<p><strong>TFRS 9 ย่อหน้า ข5.5.44:</strong> ผลขาดทุนด้านเครดิตที่คาดว่าจะเกิดขึ้นต้องถูกคิดลดจนถึงวันที่รายงาน ไม่ใช่ถึงวันที่คาดว่าจะเกิดการปฏิบัติผิดสัญญา หรือวันอื่นใด โดยใช้อัตราดอกเบี้ยที่แท้จริงตามสัญญา ซึ่งถูกกำหนด ณ วันที่รับรู้รายการเมื่อเริ่มแรกหรือค่าประมาณอัตราดอกเบี้ยที่ใกล้เคียงที่สุด หากเครื่องมือทางการเงินนั้นมีอัตราดอกเบี้ยผันแปร ผลขาดทุนด้านเครดิตที่คาดว่าจะเกิดขึ้น จะถูกคิดลดโดยใช้อัตราดอกเบี้ยที่แท้จริงในปัจจุบันตามที่กล่าวในย่อหน้าที่ ข5.4.5</p>
+</div>
+</div>
+<p>มาตรฐานไม่ได้กำหนดสูตรไว้ตายตัว แต่กำหนดให้ Lifetime ECL ครอบคลุมเหตุการณ์ผิดสัญญาที่เป็นไปได้ทั้งหมดตลอดอายุ (Appendix A) วัดจากมูลค่าปัจจุบันของ Cash shortfall และคิดลดด้วย Effective interest rate ซึ่ง Cash shortfall ของแต่ละช่วงขึ้นกับ EAD ของช่วงนั้น และต้องคิดลดตามเวลาที่ Default จึงต้องแยกโอกาส Default รายช่วงด้วย Marginal PD แล้วรวม Marginal PD × LGD × EAD × DF ของทุกช่วง ดังนั้น Marginal PD จึงเป็น PD ที่ตรงกับความหมายจากมาตรฐานมากที่สุด</p>
+</section>
+<section id="conversion" class="level2">
+<h2 class="anchored" data-anchor-id="conversion">Conversion</h2>
+<p>FWL model ใน<a href="../pd-cohort-forward-looking/">ตอนที่ 3</a> พยากรณ์ 12-month PD ซึ่งคิดจากลูกหนี้ที่ยังไม่ Default ณ จุดสังเกต ความหมายนี้ตรงกับ Conditional PD ของแต่ละปี คือโอกาส Default ภายในปีนั้นเมื่อยังไม่ Default ถึงต้นปี จึงต้องแปลง Unbias lifetime curve ซึ่งเป็น Cumulative PD ให้เป็น Conditional PD ก่อนนำผลของ MEV ไปปรับ</p>
+<p>ตัวอย่างของ Portfolio (ค่าเฉลี่ยถ่วงน้ำหนักด้วยจำนวนสัญญาของทุก Segment)</p>
+<table class="caption-top table">
+<caption>TTC lifetime PD ของ Portfolio แบบ Cumulative, Marginal และ Conditional</caption>
+<thead>
+<tr class="header">
+<th>ปี</th>
+<th>Cumulative PD</th>
+<th>Marginal PD</th>
+<th>Conditional PD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>4.63%</td>
+<td>4.63%</td>
+<td>4.63%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>7.45%</td>
+<td>2.82%</td>
+<td>2.96%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>9.13%</td>
+<td>1.67%</td>
+<td>1.81%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>10.02%</td>
+<td>0.90%</td>
+<td>0.99%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>10.48%</td>
+<td>0.46%</td>
+<td>0.51%</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>10.71%</td>
+<td>0.23%</td>
+<td>0.26%</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>10.83%</td>
+<td>0.11%</td>
+<td>0.13%</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>10.88%</td>
+<td>0.06%</td>
+<td>0.06%</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>10.91%</td>
+<td>0.03%</td>
+<td>0.03%</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>10.92%</td>
+<td>0.01%</td>
+<td>0.02%</td>
+</tr>
+</tbody>
+</table>
+<p>ตั้งแต่ปีที่ 2 Conditional PD สูงกว่า Marginal PD เพราะใช้ฐานต่างกัน โดย Marginal PD เทียบกับลูกหนี้ทั้งหมด ณ วันเริ่มต้น ในที่นี้เสมือนว่าเป็น Reporting date ส่วน Conditional PD เทียบกับลูกหนี้ที่ยังไม่ Default ณ ต้นปีนั้น เช่น ปีที่ 2 Marginal PD เท่ากับ 2.82% ของลูกหนี้ทั้งหมด ณ ต้นปีที่ 2 ลูกหนี้ที่ยังไม่ Default เหลือ 100% − 4.63% = 95.37% Conditional PD จึงเท่ากับ 2.82% ÷ 95.37% = 2.96%</p>
+<p>หลังปรับด้วย MEV แล้วจะแปลงกลับเป็น Cumulative PD ด้วยสูตรย้อนกลับ ดังนี้</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AMPD_t%20=%20PD%5E%7Bcond%7D_t%20%5Cprod_%7Bs=1%7D%5E%7Bt-1%7D%20%5Cleft(1%20-%20PD%5E%7Bcond%7D_s%5Cright)%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ACPD_t%20=%20%5Csum_%7Bs=1%7D%5E%7Bt%7D%20MPD_s%0A"></p>
+<p>Project นี้สร้าง Cohort แบบรายปี Conditional PD จึงเป็นแบบ 12 เดือนอยู่แล้ว หากมีการสร้าง Cohort แบบรายเดือน Conditional PD จะเป็นแบบ 1 เดือน แต่ FWL model เป็น 12 เดือน</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>1-month vs 12-month
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ODR ยังต้องคง Concept ever-default จึงต้องแปลงให้อยู่บนฐานเดียวกันก่อนปรับ แล้วจึงแปลงกลับหลังปรับอีกที</p>
+</div>
+</div>
+<p><img src="https://latex.codecogs.com/png.latex?%0APD%5E%7Bcond%7D_%7B12m%7D%20=%201%20-%20%5Cleft(1%20-%20PD%5E%7Bcond%7D_%7B1m%7D%5Cright)%5E%7B12%7D%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0APD%5E%7Bcond%7D_%7B1m%7D%20=%201%20-%20%5Cleft(1%20-%20PD%5E%7Bcond%7D_%7B12m%7D%5Cright)%5E%7B1/12%7D%0A"></p>
+<p>ขั้นตอนที่ต้องทำเพิ่มสำหรับการสร้าง Cohort แบบรายเดือน</p>
+<ol type="1">
+<li>แปลง Cumulative → Marginal → Conditional PD รายเดือน แล้วแปลง 1 เดือนเป็น 12 เดือน ก่อนทำ Logit shift และใช้ Cumulative PD เดือนที่ 12 เป็น Target แทนปีที่ 1</li>
+<li>หลัง Logit shift และ Inverse logit แปลง 12 เดือนกลับเป็น 1 เดือน ก่อนแปลง Conditional → Marginal → Cumulative PD</li>
+</ol>
+</section>
+<section id="calibration" class="level2">
+<h2 class="anchored" data-anchor-id="calibration">Calibration</h2>
+<p>นำ MEV ของช่วงที่ต้องการพยากรณ์เป็น Input ของ FWL model (MODEL_1357 จาก<a href="../pd-cohort-forward-looking/">ตอนก่อนหน้านี้</a>) แปลงกลับด้วย Inverse logit แล้วเฉลี่ยรายเดือนเป็นรายปี ตัวอย่างนี้ใช้ MEV ปี 2020 ถึง 2022 แทนค่าพยากรณ์</p>
+<table class="caption-top table">
+<caption>ผลพยากรณ์ 12-month PD จาก FWL model</caption>
+<thead>
+<tr class="header">
+<th>ปี</th>
+<th>PD forecast</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>3.59%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>3.73%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>3.72%</td>
+</tr>
+<tr class="even">
+<td>4 ถึง 10</td>
+<td>3.72% (ใช้ค่าปีล่าสุด)</td>
+</tr>
+</tbody>
+</table>
+<p>ตัวอย่างนี้ Assume ว่ามี MEV forecast 3 ปี ปีที่ 4 เป็นต้นไปใช้ค่าพยากรณ์ของปีล่าสุด (ปีที่ 3) เพราะในตลาดมักไม่มี MEV forecast ยาวกว่านี้ และค่าพยากรณ์ที่ยาวเกินไปมีความน่าเชื่อถือต่ำ</p>
+<p>การ Calibration ทำบนสเกล Logit โดยเลื่อน Conditional PD แบบ TTC ของแต่ละปีด้วยระยะห่างระหว่าง FWL forecast กับ 12-month PD แบบ TTC ของ Portfolio</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BLogit%7D%5Cleft(PD%5E%7BPiT,cond%7D_t%5Cright)%20=%20%5Ctext%7BLogit%7D%5Cleft(PD%5E%7BTTC,cond%7D_t%5Cright)%20+%20%5Cleft%5B%5Ctext%7BLogit%7D%5Cleft(FWL_t%5Cright)%20-%20%5Ctext%7BLogit%7D%5Cleft(PD%5E%7BTTC%7D_1%5Cright)%5Cright%5D%0A"></p>
+<p>โดย <img src="https://latex.codecogs.com/png.latex?PD%5E%7BTTC%7D_1"> คือ 12-month PD แบบ TTC ของ Portfolio เท่ากับ 4.63% (Logit −3.0252) ถ้า FWL forecast ต่ำกว่าค่านี้ Shift จะติดลบและ PiT PD ต่ำกว่า TTC</p>
+<table class="caption-top table">
+<caption>Logit shift ต่อปี</caption>
+<thead>
+<tr class="header">
+<th>ปี</th>
+<th>Logit(FWL)</th>
+<th>Shift</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>−3.2914</td>
+<td>−0.2662</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>−3.2503</td>
+<td>−0.2251</td>
+</tr>
+<tr class="odd">
+<td>3 ถึง 10</td>
+<td>−3.2528</td>
+<td>−0.2276</td>
+</tr>
+</tbody>
+</table>
+<p>หลังเลื่อนแล้วแปลงกลับด้วย Inverse logit แล้วแปลง Conditional → Marginal → Cumulative ตามสูตรในหัวข้อ Conversion</p>
+</section>
+<section id="segment-alignment" class="level2">
+<h2 class="anchored" data-anchor-id="segment-alignment">Segment alignment</h2>
+<p>FWL model สร้างจาก ODR ของทั้ง Portfolio ซึ่งรวมทุก Segment แต่ ECL คำนวณในระดับ Segment เมื่อทั้งสองระดับมาจากข้อมูลชุดเดียวกันและอธิบายด้วยสภาวะเศรษฐกิจชุดเดียวกัน PiT PD ระดับ Portfolio จึงควรมีค่าเดียว ไม่ว่าจะคำนวณจากเส้น Portfolio โดยตรงหรือคำนวณทีละ Segment แล้วเฉลี่ยถ่วงน้ำหนัก นี่คือเหตุผลที่ต้องทำ Optimization</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>The alignment
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>จุดนี้สำคัญมาก เพราะหลาย ๆ Developer ไม่ได้คิดไกลถึงจุดนี้ ทำให้พัฒนาโมเดลออกแล้วมี PD เฉลี่ยมากกว่า 1 ค่า ซึ่งขัดกับหลักการอย่างชัดเจน ในมุมของ Validator ควรตรวจสอบเรื่องนี้ด้วยเช่นกัน</p>
+</div>
+</div>
+<p>ถ้าเลื่อนทุก Segment ด้วย Shift เดียวกัน ค่าเฉลี่ยถ่วงน้ำหนักของ PiT PD ทุก Segment จะไม่เท่ากับ PiT PD ที่ปรับจากเส้น Portfolio เพราะ Logit ไม่เป็นเส้นตรง จึงเพิ่ม δₜ ซึ่งเป็นค่าเดียวกันทุก Segment ในปีเดียวกัน</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-lifetime/pd-cohort-part-4-lifetime-pit-segment-alignment.png" class="img-fluid figure-img" alt="เส้น Cumulative PD ของ Portfolio เทียบกับค่าเฉลี่ยถ่วงน้ำหนักของทุก Segment ใน 3 ขั้น พร้อมกราฟแท่ง Gap ด้านล่าง ขั้นที่ 1 ก่อน Shift ทั้งสองเส้นทับกัน Gap เป็นศูนย์ ขั้นที่ 2 หลัง Shift โดยไม่มี δ ค่าเฉลี่ยของ Segment สูงกว่าเส้น Portfolio 0.16 ถึง 0.26 Percentage point ขั้นที่ 3 หลัง Optimization ทั้งสองเส้นกลับมาทับกัน Gap ประมาณศูนย์"></p>
+<figcaption>Segment alignment</figcaption>
+</figure>
+</div>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BLogit%7D%5Cleft(PD%5E%7BPiT,cond%7D_%7Bs,t%7D%5Cright)%20=%20%5Ctext%7BLogit%7D%5Cleft(PD%5E%7BTTC,cond%7D_%7Bs,t%7D%5Cright)%20+%20%5Cleft%5B%5Ctext%7BLogit%7D%5Cleft(FWL_t%5Cright)%20-%20%5Ctext%7BLogit%7D%5Cleft(PD%5E%7BTTC%7D_1%5Cright)%5Cright%5D%20+%20%5Cdelta_t%0A"></p>
+<p>δ หาด้วย Optimization (L-BFGS-B) ให้ผลรวมของความต่างสัมบูรณ์ระหว่าง Cumulative PiT PD ของ Portfolio กับค่าเฉลี่ยถ่วงน้ำหนักของทุก Segment ต่ำที่สุด</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cmin_%7B%5Cdelta%7D%20%5Csum_%7Bt=1%7D%5E%7BT%7D%20%5Cleft%7C%20CPD%5E%7BPiT%7D_%7Bport,t%7D%20-%20%5Cfrac%7B%5Csum_s%20n_s%20%5C,%20CPD%5E%7BPiT%7D_%7Bs,t%7D%7D%7B%5Csum_s%20n_s%7D%20%5Cright%7C%0A"></p>
+<p>โดย <img src="https://latex.codecogs.com/png.latex?n_s"> คือจำนวนสัญญาของ Segment s</p>
+<table class="caption-top table">
+<caption>δ ที่ได้จาก Optimization (Loss &lt; 0.0001)</caption>
+<colgroup>
+<col style="width: 3%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ปี</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>δ</td>
+<td>−0.0518</td>
+<td>−0.0287</td>
+<td>−0.0253</td>
+<td>−0.0252</td>
+<td>−0.0264</td>
+<td>−0.0320</td>
+<td>−0.0306</td>
+<td>−0.0222</td>
+<td>−0.0078</td>
+<td>−0.0019</td>
+</tr>
+</tbody>
+</table>
+<p>ก่อนเพิ่ม δ ค่าเฉลี่ยถ่วงน้ำหนักของ Segment สูงกว่าเส้น Portfolio 0.16 ถึง 0.26 Percentage point หลังเพิ่ม δ ต่างกันไม่เกิน 0.002 Percentage point</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-lifetime/pd-cohort-part-4-lifetime-pit-ttc-vs-pit.png" class="img-fluid figure-img" alt="Cumulative PD ของ 12 Segments เทียบ Unbias (TTC) เส้นประสีเทา กับ PiT เส้นสีม่วง ตั้งแต่ปีที่ 1 ถึง 10 ทุก Segment เส้น PiT ต่ำกว่า TTC ตลอดอายุ เช่น Segment 0 ปีที่ 10 ลดจากประมาณ 11.4% เป็น 8.9%"></p>
+<figcaption>Unbias (TTC) vs PiT lifetime PD</figcaption>
+</figure>
+</div>
+<p>ปีที่ 1 ของ PiT cumulative เท่ากับ FWL forecast (3.59%) ตามที่ออกแบบไว้ ปีถัดไปลดลงตาม Shift ที่ติดลบทุกปี จนปีที่ 10 อยู่ที่ 8.70% เทียบกับ 10.92% ของ TTC ค่าเฉลี่ยถ่วงน้ำหนักของ PiT PD ทุก Segment ตรงกับเส้น Portfolio ทุกปีที่ทศนิยม 2 ตำแหน่งของ %</p>
+<p>ทุก Segment ลดลงในทิศทางเดียวกับ Portfolio และลำดับความเสี่ยงระหว่าง Segment ยังเหมือนเดิมทั้งปีที่ 1 และปีที่ 10</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>จบซีรีส์ PD Cohort Model อย่างสมบูรณ์ Project นี้ถือเป็น POC: Proof of Concept ได้ เพราะไม่ได้อธิบายเชิง Paper แต่ลงรายละเอียดที่ Data และ Code ที่ใช้งานได้จริง หัวใจของซีรีส์นี้คือการแยก 2 เรื่องออกจากกัน รูปร่างของ Lifetime curve มาจากประวัติการผิดนัดของ Portfolio เอง ส่วนระดับของ PD มาจากมุมมองเศรษฐกิจในอนาคต เมื่อ MEV forecast เปลี่ยน ก็ปรับแค่ส่วน Forward-looking โดยไม่ต้องสร้าง Lifetime curve ใหม่</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/pd_cohort_model/blob/main/notebooks/05_lifetime_calibration.ipynb">GitHub: 05 Lifetime model</a></li>
+<li>End-to-End Project <a href="https://github.com/naenumtou/pd_cohort_model">GitHub: IFRS 9 PD Models Framework via Cohort Approach</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>PD</category>
+  <guid>https://naenumtou.github.io/posts/pd-cohort-lifetime/</guid>
+  <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/pd-cohort-lifetime/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>[End-to-End: IFRS 9 PD Cohort model] ตอนที่ 3: Forward-looking PD</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>

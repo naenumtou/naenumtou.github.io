@@ -2,94 +2,98 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://naenumtou.github.io/projects.html</loc>
-    <lastmod>2026-12-18T18:12:52.686Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.731Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/simplified-cci/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.679Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.726Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/pd-cohort-unbias/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.671Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.718Z</lastmod>
+  </url>
+  <url>
+    <loc>https://naenumtou.github.io/posts/pd-cohort-lifetime/index.html</loc>
+    <lastmod>2026-12-19T02:41:44.714Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/normality-test/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.650Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.698Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.647Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.695Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/heteroscedasticity-test/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.638Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.687Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.630Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.680Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/autocorrelation-test/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.626Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.676Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.622Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.673Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/about.html</loc>
-    <lastmod>2026-12-18T18:12:52.622Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.672Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/blog.html</loc>
-    <lastmod>2026-12-18T18:12:52.622Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.673Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/arima-model/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.623Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.674Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/credit-scoring-random-sampling/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.634Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.684Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/generator-matrix/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.637Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.686Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.643Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.692Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/multicollinearity-test/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.644Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.693Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/newey-west-hac/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.649Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.697Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/os-hybrid-loan/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.656Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.704Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/pd-cohort-forward-looking/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.662Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.710Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/pd-cohort-overview/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.669Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.716Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/reference-lifetime-curve/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.677Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.723Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/sir-seir-model/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.680Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.726Z</lastmod>
   </url>
   <url>
     <loc>https://naenumtou.github.io/posts/time-series-stationary/index.html</loc>
-    <lastmod>2026-12-18T18:12:52.683Z</lastmod>
+    <lastmod>2026-12-19T02:41:44.729Z</lastmod>
   </url>
 </urlset>
