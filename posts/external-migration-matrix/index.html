@@ -7,9 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="dcterms.date" content="2026-12-24">
+<meta name="description" content="การนำ External rating มาสร้าง PD Migration model สำหรับ Limited default">
 
-<title>Article title – Credit Risk Diary</title>
+<title>สร้าง Migration matrix model จาก External rating – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -85,9 +86,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d174bb096d4602d7c9644b513996dec6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-ddba5004fd6612a0d6e16df807b2de81.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-d174bb096d4602d7c9644b513996dec6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-2608596a51214d3b8866dabb22c79d87.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -152,13 +153,12 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
 <link rel="stylesheet" href="../../assets/site.css?v=e2ffa357">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:title" content="สร้าง Migration matrix model จาก External rating – Credit Risk Diary">
+<meta property="og:description" content="การนำ External rating มาสร้าง PD Migration model สำหรับ Limited default">
+<meta property="og:image" content="https://naenumtou.github.io/posts/external-migration-matrix/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="756">
+<meta property="og:image:width" content="1344">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/external-migration-matrix/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/external-migration-matrix/">
@@ -166,11 +166,11 @@ window.Quarto = {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:locale" content="th_TH">
-<meta property="article:published_time" content="2026-12-01T00:00:00+07:00">
+<meta property="article:published_time" content="2026-12-24T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
-<meta property="article:tag" content="PD">
 <meta property="article:tag" content="IFRS 9">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/external-migration-matrix/", "url": "https://naenumtou.github.io/posts/external-migration-matrix/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-01T00:00:00+07:00", "dateModified": "2026-12-01T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["PD", "IFRS 9"]}</script>
+<meta property="article:tag" content="PD">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "สร้าง Migration matrix model จาก External rating", "mainEntityOfPage": "https://naenumtou.github.io/posts/external-migration-matrix/", "url": "https://naenumtou.github.io/posts/external-migration-matrix/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "การนำ External rating มาสร้าง PD Migration model สำหรับ Limited default", "datePublished": "2026-12-24T00:00:00+07:00", "dateModified": "2026-12-24T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/external-migration-matrix/thumbnail.jpg", "keywords": ["IFRS 9", "PD"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -414,12 +414,16 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">Section</a></li>
-  <li><a href="#callout-boxes" id="toc-callout-boxes" class="nav-link" data-scroll-target="#callout-boxes">Callout Boxes</a></li>
-  <li><a href="#equation" id="toc-equation" class="nav-link" data-scroll-target="#equation">Equation</a></li>
-  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
-  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">Image</a></li>
-  <li><a href="#link" id="toc-link" class="nav-link" data-scroll-target="#link">Link</a></li>
+  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
+  <li><a href="#external-rating" id="toc-external-rating" class="nav-link" data-scroll-target="#external-rating">External rating</a></li>
+  <li><a href="#smoothing-the-default-rate" id="toc-smoothing-the-default-rate" class="nav-link" data-scroll-target="#smoothing-the-default-rate">Smoothing the default rate</a></li>
+  <li><a href="#master-scale" id="toc-master-scale" class="nav-link" data-scroll-target="#master-scale">Master scale</a></li>
+  <li><a href="#internal-default-data" id="toc-internal-default-data" class="nav-link" data-scroll-target="#internal-default-data">Internal default data</a></li>
+  <li><a href="#calibration" id="toc-calibration" class="nav-link" data-scroll-target="#calibration">Calibration</a></li>
+  <li><a href="#matrix-adjustment" id="toc-matrix-adjustment" class="nav-link" data-scroll-target="#matrix-adjustment">Matrix adjustment</a></li>
+  <li><a href="#lifetime-pd" id="toc-lifetime-pd" class="nav-link" data-scroll-target="#lifetime-pd">Lifetime PD</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
 </nav>
@@ -428,170 +432,28 @@ window.Quarto = {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
 
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>IFRS 9 · PD</b><span data-read-time="">Article</span></span>
+    <h1 class="title">สร้าง Migration matrix model จาก External rating</h1>
+    <p class="lead">การนำ External rating มาสร้าง PD Migration model สำหรับ Limited default</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">24 Dec 2026</p>
       </div>
     </div>
   </div>
-  
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">Section</h2>
-<section id="sub-section" class="level3">
-<h3 class="anchored" data-anchor-id="sub-section">Sub-section</h3>
-</section>
-</section>
-<section id="callout-boxes" class="level2">
-<h2 class="anchored" data-anchor-id="callout-boxes">Callout Boxes</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ใส่เฉพาะ Key idea ทั่ว ๆ ไป</p>
-</div>
-</div>
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -602,21 +464,572 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ใส่เฉพาะสรุป</p>
+<p>เมื่อ Portfolio มี Default น้อยเกินกว่าจะสร้าง Migration matrix เองได้ ใช้ Moody’s migration matrix ที่ Smooth และ Calibrate กับ ODR ของ Portfolio แทน แล้วสร้าง Lifetime PD ราย Internal rating</p>
 </div>
 </div>
-<div class="callout callout-style-default callout-important callout-titled">
+<p>Portfolio ที่ลูกหนี้เป็นกิจการขนาดกลางถึงใหญ่ เช่น Corporate หรือสถาบันการเงิน มักมีจำนวนลูกหนี้ไม่มาก และเกิด Default ไม่บ่อย จำนวนเคส Default ที่สะสมมาจึงน้อยเกินกว่าจะใช้พัฒนาแบบจำลองจาก Internal data อย่างเดียว</p>
+<p>ข้อจำกัดด้านข้อมูลที่พบบ่อยมี 2 เรื่อง</p>
+<ul>
+<li><strong>สร้าง Migration matrix เองไม่ได้</strong> Matrix ที่มี Rating หลายเกรดต้องใช้การย้าย Rating จำนวนมาก เมื่อลูกหนี้น้อย หลาย Cell จะเป็น 0 หรือผันผวนจนใช้ไม่ได้</li>
+<li><strong>ODR ไม่เสถียร</strong> เมื่อแต่ละเกรดมีลูกหนี้ไม่กี่ราย Default เพิ่ม 1 รายทำให้ ODR เปลี่ยนมาก เช่นลูกหนี้ 3 ราย Default 1 ราย ได้ ODR 33.33% ซึ่งสูงกว่า Unsecured portfolio และขัดกับ Nature of business ส่วนเกรดที่ไม่มี Default เลยก็ได้ ODR = 0</li>
+</ul>
+<p>ทางออกที่นิยมคือใช้ External data เป็นโครงของแบบจำลอง และใช้ Internal data เฉพาะส่วนที่เชื่อถือได้ คือระดับ ODR รวมทั้ง Portfolio Blog ตอนนี้เป็นการสร้าง PD model ด้วย Migration matrix สำหรับ Portfolio ที่ข้อมูลภายในไม่พอให้สร้าง Matrix เองได้ โดยยืม Migration matrix จาก External rating มาใช้ แล้วปรับให้เข้ากับ Portfolio ของตัวเอง ขั้นตอนทั้งหมดในตอนนี้มีดังนี้</p>
+<ol type="1">
+<li>Smooth Default rate จาก Moody’s migration matrix ให้เรียงตามความเสี่ยง</li>
+<li>Map Default rate เข้า Internal rating ด้วย Master scale</li>
+<li>Calibrate ให้ระดับ PD เท่ากับ ODR ของ Portfolio</li>
+<li>ใส่ PD ที่ Calibrate แล้วกลับเข้า Migration matrix</li>
+<li>สร้าง Lifetime PD และ Map กลับเป็น Internal rating</li>
+</ol>
+</section>
+<section id="external-rating" class="level2">
+<h2 class="anchored" data-anchor-id="external-rating">External rating</h2>
+<p>Rating agency อย่าง Moody’s หรือ S&amp;P เก็บข้อมูลการย้าย Rating และ Default จากกลุ่มตัวอย่างที่ใหญ่กว่าและยาวกว่า Internal data ของสถาบันการเงินส่วนใหญ่ Blog ตอนนี้ใช้ Migration matrix ของ Moody’s มี 21 Ratings และ Default รวมเป็น 22 × 22</p>
+<ul>
+<li>แต่ละ Row คือโอกาสที่ลูกหนี้ใน Rating นั้นย้ายไปแต่ละ Rating ใน 1 ปี ผลรวมทุก Row เท่ากับ 1</li>
+<li>Default เป็น Absorbing state คือเมื่อ Default แล้วไม่ย้ายออก | Rating | Aaa | Aa1 | Aa2 | Aa3 | A1 | A2 | A3 | Baa1 | Baa2 | Baa3 | Ba1 | Ba2 | Ba3 | B1 | B2 | B3 | Caa1 | Caa2 | Caa3 | Ca | C | Default | |———|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|———| | Aaa | 93.80% | 4.15% | 1.55% | 0.24% | 0.11% | 0.02% | 0.00% | 0.07% | 0.00% | 0.02% | 0.02% | 0.02% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | | Aa1 | 2.41% | 81.32% | 9.20% | 5.12% | 1.60% | 0.05% | 0.11% | 0.03% | 0.08% | 0.01% | 0.02% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.01% | 0.03% | 0.00% | 0.00% | 0.00% | 0.00% | | Aa2 | 0.79% | 4.08% | 79.35% | 10.40% | 3.62% | 1.43% | 0.13% | 0.09% | 0.04% | 0.00% | 0.02% | 0.01% | 0.00% | 0.02% | 0.00% | 0.00% | 0.00% | 0.01% | 0.00% | 0.01% | 0.00% | 0.00% | | Aa3 | 0.09% | 0.89% | 4.55% | 79.52% | 9.60% | 3.82% | 0.70% | 0.30% | 0.27% | 0.12% | 0.02% | 0.00% | 0.02% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.09% | | A1 | 0.01% | 0.09% | 1.09% | 6.21% | 79.05% | 8.37% | 3.10% | 0.95% | 0.39% | 0.22% | 0.21% | 0.16% | 0.03% | 0.05% | 0.01% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.04% | | A2 | 0.11% | 0.10% | 0.28% | 1.11% | 7.27% | 78.00% | 7.38% | 3.22% | 1.18% | 0.51% | 0.33% | 0.23% | 0.15% | 0.04% | 0.03% | 0.01% | 0.00% | 0.01% | 0.01% | 0.00% | 0.00% | 0.03% | | A3 | 0.13% | 0.07% | 0.10% | 0.44% | 2.25% | 8.00% | 77.91% | 6.28% | 2.53% | 1.13% | 0.47% | 0.15% | 0.13% | 0.23% | 0.06% | 0.04% | 0.00% | 0.01% | 0.01% | 0.00% | 0.00% | 0.05% | | Baa1 | 0.01% | 0.02% | 0.13% | 0.15% | 0.55% | 3.21% | 8.49% | 75.82% | 6.79% | 2.79% | 0.78% | 0.37% | 0.23% | 0.34% | 0.02% | 0.07% | 0.01% | 0.04% | 0.00% | 0.04% | 0.00% | 0.12% | | Baa2 | 0.01% | 0.02% | 0.10% | 0.10% | 0.28% | 1.05% | 4.14% | 9.10% | 75.34% | 6.30% | 1.47% | 0.45% | 0.53% | 0.51% | 0.23% | 0.01% | 0.01% | 0.16% | 0.04% | 0.01% | 0.00% | 0.14% | | Baa3 | 0.00% | 0.02% | 0.02% | 0.08% | 0.19% | 0.43% | 0.72% | 3.32% | 9.87% | 74.70% | 5.60% | 1.82% | 1.27% | 0.64% | 0.32% | 0.62% | 0.04% | 0.09% | 0.01% | 0.02% | 0.00% | 0.22% | | Ba1 | 0.00% | 0.00% | 0.02% | 0.00% | 0.35% | 0.35% | 0.68% | 1.54% | 3.37% | 10.09% | 71.42% | 4.80% | 3.97% | 1.70% | 0.53% | 0.46% | 0.10% | 0.16% | 0.14% | 0.10% | 0.02% | 0.21% | | Ba2 | 0.00% | 0.00% | 0.00% | 0.00% | 0.18% | 0.23% | 0.46% | 0.44% | 1.05% | 5.59% | 9.84% | 65.48% | 6.48% | 4.28% | 2.46% | 1.28% | 0.32% | 0.87% | 0.26% | 0.00% | 0.04% | 0.75% | | Ba3 | 0.00% | 0.00% | 0.00% | 0.00% | 0.39% | 0.76% | 0.33% | 0.09% | 1.13% | 1.65% | 4.74% | 8.95% | 65.28% | 7.07% | 2.50% | 1.73% | 0.92% | 2.13% | 0.04% | 0.63% | 0.02% | 1.63% | | B1 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.10% | 0.12% | 0.45% | 1.66% | 1.57% | 5.64% | 8.53% | 65.86% | 6.94% | 3.76% | 1.10% | 1.80% | 0.04% | 0.82% | 0.06% | 1.55% | | B2 | 0.00% | 0.04% | 0.00% | 0.05% | 0.00% | 0.00% | 0.40% | 0.13% | 0.52% | 0.31% | 0.64% | 1.18% | 3.16% | 10.49% | 66.17% | 5.75% | 3.07% | 3.58% | 0.20% | 0.75% | 0.00% | 3.56% | | B3 | 0.00% | 0.00% | 0.00% | 0.00% | 1.39% | 0.17% | 0.25% | 0.05% | 0.08% | 0.05% | 0.28% | 0.61% | 3.55% | 3.42% | 10.63% | 63.89% | 4.50% | 4.61% | 0.29% | 1.24% | 0.07% | 4.89% | | Caa1 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.40% | 0.60% | 0.51% | 0.76% | 0.82% | 3.41% | 17.65% | 61.13% | 5.67% | 3.49% | 0.16% | 0.25% | 5.16% | | Caa2 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.20% | 0.00% | 0.00% | 0.00% | 0.65% | 0.00% | 0.40% | 0.56% | 0.61% | 3.47% | 4.94% | 8.13% | 59.39% | 5.30% | 1.14% | 3.26% | 11.96% | | Caa3 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 1.09% | 0.43% | 4.15% | 7.18% | 12.08% | 52.53% | 4.83% | 3.56% | 14.15% | | Ca | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.46% | 0.00% | 0.00% | 0.00% | 0.46% | 2.65% | 6.35% | 3.37% | 8.90% | 57.53% | 2.10% | 18.18% | | C | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 1.39% | 0.00% | 0.00% | 0.00% | 1.39% | 1.39% | 0.00% | 0.00% | 0.69% | 0.00% | 2.43% | 1.04% | 3.47% | 64.93% | 23.26% | | Default | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 100.00% |</li>
+</ul>
+<p>: ตัวอย่าง Moody’s one-year migration matrix (22 × 22)</p>
+<p>Column ที่ใช้เป็น Reference ของ PD คือ Default column เมื่อ Rating แย่ลง PD ควรสูงขึ้น แต่ Default rate จาก Moody’s ยังมี 4 จุดที่ Rating ดีกว่าแต่ PD สูงกว่า</p>
+<table class="caption-top table">
+<caption>Rating ที่ Default rate ไม่เรียงตามความเสี่ยง</caption>
+<thead>
+<tr class="header">
+<th>Better rating</th>
+<th>PD</th>
+<th>Worse rating</th>
+<th>PD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aa3</td>
+<td>0.09%</td>
+<td>A1</td>
+<td>0.04%</td>
+</tr>
+<tr class="even">
+<td>A1</td>
+<td>0.04%</td>
+<td>A2</td>
+<td>0.03%</td>
+</tr>
+<tr class="odd">
+<td>Baa3</td>
+<td>0.22%</td>
+<td>Ba1</td>
+<td>0.21%</td>
+</tr>
+<tr class="even">
+<td>Ba3</td>
+<td>1.63%</td>
+<td>B1</td>
+<td>1.55%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="external-migration-matrix-moody-default.webp" class="img-fluid figure-img" alt="กราฟเส้น Default rate ของ Moody's ตาม Rating บนแกน log วงกลมสีฟ้าคือจุดที่ Rating ดีกว่าแต่ PD สูงกว่า Aaa ถึง Aa2 มี PD = 0"></p>
+<figcaption>Default rate จาก Moody’s migration matrix</figcaption>
+</figure>
+</div>
+</section>
+<section id="smoothing-the-default-rate" class="level2">
+<h2 class="anchored" data-anchor-id="smoothing-the-default-rate">Smoothing the default rate</h2>
+<p>Smoothing ทำได้หลายวิธี Blog ตอนนี้ใช้ Linear regression ที่ Target เป็น log ของ Default rate และ Feature เป็นลำดับของ Rating (index i) เมื่อแปลงกลับด้วย exp จะได้เส้นโค้งที่เพิ่มขึ้นตลอดตาม Rating</p>
+<p><span class="math display">\[
+\ln(DR_i) = \beta_0 + \beta_1 i \quad \Rightarrow \quad \widehat{DR}_i = e^{\beta_0 + \beta_1 i}
+\]</span></p>
+<ul>
+<li>ตัด Aaa, Aa1 และ Aa2 ที่ Default rate = 0 ออกจากการ Fit เพราะ log(0) หาค่าไม่ได้ และคงค่า 0 ไว้เหมือนเดิม</li>
+<li>R² วัดบน log scale</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Log-linear fit on rating index</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> LinearRegression().fit(x, np.log(y))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Fitted default rate</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>fittedDefault <span class="op">=</span> np.exp(model.predict(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>Default rate จาก Moody’s และ Fitted default rate</caption>
+<thead>
+<tr class="header">
+<th>Rating</th>
+<th>Default rate</th>
+<th>Fitted</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aaa</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>Aa2</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa3</td>
+<td>0.09%</td>
+<td>0.02%</td>
+</tr>
+<tr class="odd">
+<td>A1</td>
+<td>0.04%</td>
+<td>0.04%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.03%</td>
+<td>0.06%</td>
+</tr>
+<tr class="odd">
+<td>A3</td>
+<td>0.05%</td>
+<td>0.09%</td>
+</tr>
+<tr class="even">
+<td>Baa1</td>
+<td>0.12%</td>
+<td>0.13%</td>
+</tr>
+<tr class="odd">
+<td>Baa2</td>
+<td>0.14%</td>
+<td>0.20%</td>
+</tr>
+<tr class="even">
+<td>Baa3</td>
+<td>0.22%</td>
+<td>0.30%</td>
+</tr>
+<tr class="odd">
+<td>Ba1</td>
+<td>0.21%</td>
+<td>0.46%</td>
+</tr>
+<tr class="even">
+<td>Ba2</td>
+<td>0.75%</td>
+<td>0.69%</td>
+</tr>
+<tr class="odd">
+<td>Ba3</td>
+<td>1.63%</td>
+<td>1.05%</td>
+</tr>
+<tr class="even">
+<td>B1</td>
+<td>1.55%</td>
+<td>1.59%</td>
+</tr>
+<tr class="odd">
+<td>B2</td>
+<td>3.56%</td>
+<td>2.42%</td>
+</tr>
+<tr class="even">
+<td>B3</td>
+<td>4.89%</td>
+<td>3.67%</td>
+</tr>
+<tr class="odd">
+<td>Caa1</td>
+<td>5.16%</td>
+<td>5.56%</td>
+</tr>
+<tr class="even">
+<td>Caa2</td>
+<td>11.96%</td>
+<td>8.44%</td>
+</tr>
+<tr class="odd">
+<td>Caa3</td>
+<td>14.15%</td>
+<td>12.79%</td>
+</tr>
+<tr class="even">
+<td>Ca</td>
+<td>18.18%</td>
+<td>19.41%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>23.26%</td>
+<td>29.43%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="external-migration-matrix-smoothing.webp" class="img-fluid figure-img" alt="กราฟจุด Default rate จาก Moody's และเส้น Fitted จาก Log-linear regression บนแกน log เส้นเพิ่มขึ้นตลอดตาม Rating"></p>
+<figcaption>Log-linear smoothing ของ Default rate</figcaption>
+</figure>
+</div>
+<p>Fitted default rate เรียงตามความเสี่ยงทุก Rating และใช้เป็น Proxy PD ในขั้นต่อไป</p>
+</section>
+<section id="master-scale" class="level2">
+<h2 class="anchored" data-anchor-id="master-scale">Master scale</h2>
+<p>Master scale คือตารางที่ Map Internal rating เข้ากับ External rating แต่ละสถาบันมี Master scale <strong>ต่างกัน</strong>ตาม Internal rating model ที่พัฒนา Blog ตอนนี้สร้าง Master scale อย่างง่ายเพื่อให้เห็น Process การ Map</p>
+<table class="caption-top table">
+<caption>Master scale ระหว่าง Internal rating 12 เกรดและ Moody’s 21 เกรด</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>Moody’s rating</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>Aaa, Aa1, Aa2, Aa3</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>A1, A2, A3, Baa1</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>Baa2</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>Baa3</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>Ba1</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>B1</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>B2</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>B3, Caa1</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>Caa2, Caa3</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>Ca</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>C</td>
+</tr>
+</tbody>
+</table>
+<p>Moody’s Ba2 และ Ba3 ไม่มี Internal rating ที่ Map ได้ ในขณะที่ Internal B4 ก็ไม่มี Moody’s rating รองรับ</p>
+<div class="callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Header
+<span class="screen-reader-only">Caution</span>Assumption
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือผิด</p>
+<p>Internal rating ที่ Map กับ Moody’s มากกว่า 1 เกรด ใช้ Simple average ของ Fitted default rate ส่วน Internal rating ที่ไม่มี Moody’s รองรับ (B4) ใช้ Exponential interpolation ระหว่างเกรดที่ติดกัน คือ B4 = √(B3 × B5) เพราะ Fitted default rate โตแบบ exponential ตามเกรด</p>
 </div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Simple average by internal rating</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>proxyPD <span class="op">=</span> fittedResult.assign(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  internalRating <span class="op">=</span> fittedResult[<span class="st">'Rating'</span>].<span class="bu">map</span>(ratingMapping)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>).groupby(<span class="st">'internalRating'</span>)[<span class="st">'fittedDefault'</span>].mean()</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Exponential interpolation for B4</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>proxyPD[<span class="st">'B4'</span>] <span class="op">=</span> np.sqrt(proxyPD[<span class="st">'B3'</span>] <span class="op">*</span> proxyPD[<span class="st">'B5'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Proxy PD ราย Internal rating แสดงในตารางของหัวข้อ Calibration</p>
+</section>
+<section id="internal-default-data" class="level2">
+<h2 class="anchored" data-anchor-id="internal-default-data">Internal default data</h2>
+<p>ตัวอย่าง Portfolio มีลูกหนี้ 156 ราย กระจายอยู่ใน 12 Internal ratings เกรดละ 5–19 ราย และมี Default รวมเพียง 16 ราย แต่ละเกรดมี Default 0–4 ราย ODR รายเกรดจึงขึ้นลงตามจำนวน Default ไม่กี่ราย และไม่เรียงตามความเสี่ยง</p>
+<table class="caption-top table">
+<caption>ODR ราย Internal rating</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>N</th>
+<th>Bad</th>
+<th>ODR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>12</td>
+<td>1</td>
+<td>8.33%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>15</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>18</td>
+<td>2</td>
+<td>11.11%</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>12</td>
+<td>1</td>
+<td>8.33%</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>7</td>
+<td>1</td>
+<td>14.29%</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>5</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>16</td>
+<td>1</td>
+<td>6.25%</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>14</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>19</td>
+<td>1</td>
+<td>5.26%</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>16</td>
+<td>3</td>
+<td>18.75%</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>9</td>
+<td>2</td>
+<td>22.22%</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>13</td>
+<td>4</td>
+<td>30.77%</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td><strong>156</strong></td>
+<td><strong>16</strong></td>
+<td><strong>10.26%</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="external-migration-matrix-proxy-vs-odr.webp" class="img-fluid figure-img" alt="กราฟแท่ง ODR ราย Internal rating พร้อมจำนวน Bad ต่อ N และเส้น Proxy PD จาก Moody's ที่เพิ่มขึ้นตามเกรด ODR ขึ้นลงไม่เรียง"></p>
+<figcaption>Proxy PD และ ODR ราย Internal rating</figcaption>
+</figure>
+</div>
+<p>ODR รายเกรดใช้เป็น PD ตรง ๆ ไม่ได้ เหตุผลคือ - แต่ละเกรดมีลูกหนี้เพียง 5–19 ราย Default เพิ่มหรือลด 1 รายทำให้ ODR เปลี่ยน 5–20 จุด - มี 3 เกรดที่ ODR = 0 (A2, B4, C1) ซึ่งไม่ได้แปลว่าไม่มีความเสี่ยง - ODR ไม่เรียงตามความเสี่ยง เช่น A1 8.33% สูงกว่า A2 0% และ B3 14.29% สูงกว่า B5 6.25% แต่ ODR รวมทั้ง Portfolio (10.26%) ยังบอกระดับความเสี่ยงของ Portfolio ได้ ส่วน Proxy PD เรียงตามความเสี่ยงแต่เป็นระดับของ Moody’s ไม่ใช่ Portfolio นี้ จึงใช้ Proxy PD เป็นเพียง Reference curve ที่บอกความต่างของความเสี่ยงระหว่างเกรด ส่วนระดับของ PD มาจาก ODR รวมของ Portfolio ในขั้น Calibration</p>
+</section>
+<section id="calibration" class="level2">
+<h2 class="anchored" data-anchor-id="calibration">Calibration</h2>
+<p>Proxy PD ให้รูปร่างความเสี่ยงระหว่างเกรดที่น่าเชื่อถือ แต่ระดับเป็นของ Moody’s ไม่ใช่ของ Portfolio นี้ (Proxy PD เฉลี่ย 5.71% ขณะที่ ODR ของ Portfolio = 10.26%) Calibration จึงต้องทำ 2 อย่างพร้อมกัน</p>
+<ul>
+<li>คงลำดับและรูปร่างของ PD ตาม Moody’s ไว้</li>
+<li>ย้ายระดับของ PD ให้ PD เฉลี่ยของ Portfolio เท่ากับ ODR เฉลี่ย</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Why logit shift
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>PD อยู่ได้แค่ในช่วง 0–1 แต่ logit(PD) = ln(PD / (1 − PD)) อยู่ได้ตั้งแต่ −∞ ถึง +∞ การบวกค่าคงที่ c บน logit แล้วแปลงกลับจึงได้ PD ที่อยู่ใน 0–1 เสมอ ไม่ว่า c จะมากแค่ไหน</p>
+</div>
+</div>
+<p><span class="math display">\[
+\text{logit}(PD) = \ln\left(\frac{PD}{1 - PD}\right) = \ln(\text{Odds}) \qquad \text{logit}(PD') = \text{logit}(\widehat{PD}) + c \;\Rightarrow\; \text{Odds}' = e^{c} \times \widehat{\text{Odds}}
+\]</span></p>
+<p>การบวก c บน logit คือการคูณ Odds ของทุกเกรดด้วย e^c เท่ากัน ผลต่อ PD จึงต่างกันตามระดับความเสี่ยง</p>
+<ul>
+<li><strong>เกรดดี (PD ต่ำ)</strong> Odds ≈ PD จึง PD เพิ่มเกือบ e^c เท่า เช่น A2 0.08% → 0.17%</li>
+<li><strong>เกรดแย่ (PD สูง)</strong> Odds เพิ่ม e^c เท่าเหมือนกัน แต่ PD เพิ่มน้อยกว่าเพราะติดเพดาน 100% เช่น C5 Odds 0.417 → 0.910 แต่ PD 29.43% → 47.66%</li>
+</ul>
+<p>วิธีนี้เท่ากับการปรับ Intercept ของ Logistic regression คือเลื่อนทั้งเส้นขึ้นโดยไม่เปลี่ยน Slope บน logit scale มีวิธีการทำดังนี้</p>
+<ol type="1">
+<li><strong>Shift ที่ระดับ Moody’s rating</strong> เพราะ PD ชุดนี้ต้องใส่กลับเข้า Default column ของ Migration matrix 21 แถว Rating ที่ PD = 0 (Aaa, Aa1, Aa2) คงเป็น 0 เพราะ logit(0) หาค่าไม่ได้</li>
+<li><strong>Map เข้า Internal rating</strong> ด้วย Master scale และ Assumption เดิม (Simple average และ B4 = √(B3 × B5))</li>
+<li><strong>เทียบกับ ODR</strong> ด้วยค่าเฉลี่ยถ่วงน้ำหนักด้วยจำนวนลูกหนี้ (N) เพราะ ODR ของ Portfolio = จำนวน Default ทั้งหมด / จำนวนลูกหนี้ทั้งหมด = 16 / 156</li>
+<li><strong>หา c</strong> ที่ทำให้สองค่าเท่ากัน PD เฉลี่ยเพิ่มขึ้นตาม c เสมอ จึงมีคำตอบเดียว และหาได้ด้วย Root finding (<code>brentq</code>)</li>
+</ol>
+<p><span class="math display">\[
+PD'_j = \frac{1}{1 + e^{-(\text{logit}(\widehat{PD}_j) + c)}} \qquad \text{s.t.} \quad \sum_k N_k \, PD'_k = \sum_k N_k \, ODR_k
+\]</span></p>
+<p>j คือ Moody’s rating และ k คือ Internal rating ได้ c = 0.7809 หรือ Odds ของทุกเกรดเพิ่ม e^0.7809 = 2.18 เท่า</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.special <span class="im">import</span> logit, expit</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> brentq</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> internalODR[<span class="st">'N'</span>].values</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>odr <span class="op">=</span> np.average(internalODR[<span class="st">'ODR'</span>], weights <span class="op">=</span> n)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Shift fitted default rate in logit space, 0% ratings kept as 0</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> shiftPD(c):</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  pd_ <span class="op">=</span> fittedResult[<span class="st">'fittedDefault'</span>].values</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> np.where(pd_ <span class="op">&gt;</span> <span class="dv">0</span>, expit(logit(pd_) <span class="op">+</span> c), <span class="dv">0</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Find c: weighted internal PD = portfolio ODR</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> brentq(<span class="kw">lambda</span> c: np.average(toInternal(shiftPD(c)), weights <span class="op">=</span> n) <span class="op">-</span> odr, <span class="op">-</span><span class="dv">5</span>, <span class="dv">5</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>fittedResult[<span class="st">'scaledDefault'</span>] <span class="op">=</span> shiftPD(c)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>toInternal()</code> คือขั้นตอน Map เข้า Internal rating เดียวกับหัวข้อ Master scale (Simple average และ B4 = √(B3 × B5))</p>
+<table class="caption-top table">
+<caption>ผล Calibration</caption>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ODR เฉลี่ย (ถ่วงน้ำหนัก N)</td>
+<td>10.26%</td>
+</tr>
+<tr class="even">
+<td>Proxy PD เฉลี่ย (ถ่วงน้ำหนัก N)</td>
+<td>5.71%</td>
+</tr>
+<tr class="odd">
+<td>Logit shift (c)</td>
+<td>0.7809</td>
+</tr>
+</tbody>
+</table>
+<p>Calibrated PD สูงกว่า Proxy PD ทุกเกรด แต่ไม่ได้เพิ่มในสัดส่วนเดียวกัน เกรดดี (A1–B3) เพิ่มประมาณ 2.2 เท่า ส่วน C5 เพิ่ม 1.62 เท่า</p>
+<table class="caption-top table">
+<caption>Proxy PD และ Calibrated PD ราย Internal rating</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>Proxy PD</th>
+<th>Calibrated PD</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>2.18</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.08%</td>
+<td>0.17%</td>
+<td>2.18</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>0.20%</td>
+<td>0.43%</td>
+<td>2.18</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>0.30%</td>
+<td>0.66%</td>
+<td>2.18</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>0.46%</td>
+<td>0.99%</td>
+<td>2.17</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>0.85%</td>
+<td>1.84%</td>
+<td>2.16</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>1.59%</td>
+<td>3.42%</td>
+<td>2.14</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>2.42%</td>
+<td>5.13%</td>
+<td>2.12</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>4.61%</td>
+<td>9.53%</td>
+<td>2.07</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>10.62%</td>
+<td>20.51%</td>
+<td>1.93</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>19.41%</td>
+<td>34.46%</td>
+<td>1.78</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>29.43%</td>
+<td>47.66%</td>
+<td>1.62</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="external-migration-matrix-calibration.webp" class="img-fluid figure-img" alt="กราฟเส้น Proxy PD (เส้นประ) และ Calibrated PD จาก Logit shift ราย Internal rating Calibrated PD สูงกว่าทุกเกรด C5 เท่ากับ 47.66%"></p>
+<figcaption>Proxy PD และ Calibrated PD</figcaption>
+</figure>
 </div>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -624,65 +1037,187 @@ Newey and West (1987) proposed the estimator.[^1]
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Header
+<span class="screen-reader-only">Warning</span>Common pitfall
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือต้องมี Assumption</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง และสามารถถกเถียงกันได้</p>
+<p>การคูณ PD ด้วย Scaling factor คงที่ทำให้สัดส่วนระหว่างเกรดตายตัว และเมื่อ Scaling factor สูง PD ของเกรดแย่เกิน 100% ได้ Logit shift ไม่มีปัญหานี้</p>
 </div>
 </div>
 </section>
-<section id="equation" class="level2">
-<h2 class="anchored" data-anchor-id="equation">Equation</h2>
+<section id="matrix-adjustment" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="matrix-adjustment">Matrix adjustment</h2>
+<p>Calibrated PD ของทุก Moody’s rating ถูกใส่แทน Default column เดิมใน Migration matrix เมื่อ Default column เปลี่ยน ผลรวมของ Row จะไม่เท่ากับ 100% จึงต้อง Rescale คอลัมน์อื่นให้รวมกันเท่ากับ 1 − Calibrated PD</p>
 <p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
+p'_{ij} = p_{ij} \times \frac{1 - PD'_i}{1 - PD_i} \quad (j \neq D) \qquad p'_{iD} = PD'_i
 \]</span></p>
-</section>
-<section id="code" class="level2">
-<h2 class="anchored" data-anchor-id="code">Code</h2>
-<section id="show" class="level3">
-<h3 class="anchored" data-anchor-id="show">Show</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="hide" class="level3">
-<h3 class="anchored" data-anchor-id="hide">Hide</h3>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</section>
-</section>
-<section id="image" class="level2">
-<h2 class="anchored" data-anchor-id="image">Image</h2>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img loading="lazy" decoding="async" src="image.png" class="img-fluid figure-img" alt="alt-text"></p>
-<figcaption>Caption</figcaption>
+<ul>
+<li>p_ij คือโอกาสย้ายจาก Rating i ไป Rating j ใน Moody’s matrix</li>
+<li>PD_i คือ Default rate เดิม และ PD’_i คือ Calibrated PD</li>
+<li>สัดส่วนการย้ายระหว่าง Rating ที่ไม่ใช่ Default ยังคงเดิม แต่ถูกย่อหรือขยายให้ Row sum = 1</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rescale non-default columns so each row sums to 1</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>adjFactor <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> fittedResult[<span class="st">'scaledDefault'</span>].values) <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> externalMatrix[:<span class="op">-</span><span class="dv">1</span>][<span class="st">'Default'</span>].values)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>matrixAdj <span class="op">=</span> externalMatrix[:<span class="op">-</span><span class="dv">1</span>].mul(adjFactor, axis <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>matrixAdj[<span class="st">'Default'</span>] <span class="op">=</span> fittedResult[<span class="st">'scaledDefault'</span>].values</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Add Default row back (absorbing state)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>matrixAdj <span class="op">=</span> pd.concat([matrixAdj, externalMatrix[<span class="op">-</span><span class="dv">1</span>:]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p class="page-columns page-full"><img loading="lazy" decoding="async" src="external-migration-matrix-heatmap.webp" class="img-fluid figure-img column-page" alt="Heatmap 2 ช่องเทียบ Moody's migration matrix กับ Matrix ที่ Adjust แล้ว ตัวเลขใน Default column สูงขึ้น เช่น C จาก 23.3% เป็น 47.7%"></p>
+<figcaption>Migration matrix ก่อนและหลัง Adjustment</figcaption>
 </figure>
 </div>
+<p>ทุก Row ของ Adjusted matrix รวมกันเท่ากับ 1 Default column สูงขึ้นทุก Rating ที่ PD ไม่เท่ากับ 0 และ Rating C มีโอกาส Default (47.66%) สูงกว่าโอกาสอยู่ Rating เดิม (44.29%)</p>
 </section>
-<section id="link" class="level2">
-<h2 class="anchored" data-anchor-id="link">Link</h2>
-<p><a href="https://www.statsmodels.org">text</a></p>
+<section id="lifetime-pd" class="level2">
+<h2 class="anchored" data-anchor-id="lifetime-pd">Lifetime PD</h2>
+<p>Lifetime PD สร้างจาก Matrix multiplication Matrix ปีที่ t คือ Adjusted matrix ยกกำลัง t และ Default column ของ Matrix นั้นคือ Cumulative PD ถึงปีที่ t</p>
+<p><span class="math display">\[
+P(t) = P^t \qquad \text{Cumulative PD}_i(t) = \left[P^t\right]_{iD}
+\]</span></p>
+<p>ผลลัพธ์ที่ได้ยังเป็น Moody’s rating จึงต้อง Map กลับเป็น Internal rating ด้วย Master scale และ Assumption เดิม (Simple average และ B4 = √(B3 × B5)) โดยทำทุกปี Cumulative PD ก็เพิ่มขึ้นแบบเกือบ exponential ตามเกรดเช่นกัน จึงใช้ Exponential interpolation ทุกปีเพื่อให้สอดคล้องกับปีที่ 1</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> <span class="dv">30</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>matrix <span class="op">=</span> matrixAdj.to_numpy()</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Cumulative PD = Default column of P^t, without Default row</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>lifetime <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  [np.linalg.matrix_power(matrix, t)[:<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, years <span class="op">+</span> <span class="dv">1</span>)],</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  index <span class="op">=</span> <span class="bu">range</span>(<span class="dv">1</span>, years <span class="op">+</span> <span class="dv">1</span>),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  columns <span class="op">=</span> matrixAdj.index[:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Map to internal rating every year</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>lifetimeInternal <span class="op">=</span> lifetime.<span class="bu">apply</span>(toInternal, axis <span class="op">=</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>Cumulative PD ราย Internal rating</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>Year 1</th>
+<th>Year 5</th>
+<th>Year 10</th>
+<th>Year 20</th>
+<th>Year 30</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>0.01%</td>
+<td>0.16%</td>
+<td>0.59%</td>
+<td>2.56%</td>
+<td>6.08%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.17%</td>
+<td>1.20%</td>
+<td>3.29%</td>
+<td>9.25%</td>
+<td>16.15%</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>0.43%</td>
+<td>2.86%</td>
+<td>7.01%</td>
+<td>16.43%</td>
+<td>25.08%</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>0.66%</td>
+<td>4.35%</td>
+<td>10.46%</td>
+<td>22.51%</td>
+<td>31.99%</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>0.99%</td>
+<td>6.59%</td>
+<td>15.05%</td>
+<td>29.48%</td>
+<td>39.34%</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>1.84%</td>
+<td>11.28%</td>
+<td>23.16%</td>
+<td>39.84%</td>
+<td>49.61%</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>3.42%</td>
+<td>19.30%</td>
+<td>35.64%</td>
+<td>53.83%</td>
+<td>62.55%</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>5.13%</td>
+<td>26.17%</td>
+<td>44.74%</td>
+<td>62.52%</td>
+<td>70.13%</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>9.53%</td>
+<td>37.90%</td>
+<td>56.64%</td>
+<td>71.64%</td>
+<td>77.51%</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>20.51%</td>
+<td>61.91%</td>
+<td>77.21%</td>
+<td>86.14%</td>
+<td>89.24%</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>34.46%</td>
+<td>77.88%</td>
+<td>87.83%</td>
+<td>92.82%</td>
+<td>94.48%</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>47.66%</td>
+<td>89.24%</td>
+<td>93.34%</td>
+<td>95.15%</td>
+<td>95.96%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="external-migration-matrix-lifetime.webp" class="img-fluid figure-img" alt="กราฟเส้น Cumulative PD 30 ปีของ Internal rating 12 เกรด เกรดที่แย่กว่าสูงกว่าทุกปี C5 เกิน 89% ตั้งแต่ปีที่ 5"></p>
+<figcaption>Lifetime PD ราย Internal rating</figcaption>
+</figure>
+</div>
+<p>Lifetime PD เรียงตาม Internal rating ทุกปี และไม่มีเส้นใดตัดกัน</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>ฺBlog ตอนนี้เป็นอีก 1 วิธีที่ใช้กับ Portfolio ที่ลูกหนี้น้อยและ Default ไม่บ่อย สำหรับสร้าง Migration matrix ของ Portfolio นั้น ๆ โดยใช้ข้อมูล Distribution ที่มีอยู่ให้มากที่สุด แต่แน่นอนว่านี่ไม่ได้เป็นวิธีเดียว ใน Blog ตอนถัด ๆ ไปจะมีอีกวิธีการที่ใช้สร้าง Migration matrix สำหรับข้อมูลในลักษณะนี้ รวมถึงเรื่องที่ยังติดไว้ คือการอธิบายพื้นฐานของ Migration matrix</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/generatorMatrix.ipynb">GitHub: Generator matrix</a></li>
+</ul>
 
 
 </section>
