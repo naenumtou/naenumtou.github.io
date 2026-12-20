@@ -86,9 +86,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c7c56597c65822072727dd3b82333d5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d174bb096d4602d7c9644b513996dec6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-ddba5004fd6612a0d6e16df807b2de81.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-d174bb096d4602d7c9644b513996dec6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-2608596a51214d3b8866dabb22c79d87.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -487,9 +487,615 @@ window.Quarto = {
 <p>Rating agency อย่าง Moody’s หรือ S&amp;P เก็บข้อมูลการย้าย Rating และ Default จากกลุ่มตัวอย่างที่ใหญ่กว่าและยาวกว่า Internal data ของสถาบันการเงินส่วนใหญ่ Blog ตอนนี้ใช้ Migration matrix ของ Moody’s มี 21 Ratings และ Default รวมเป็น 22 × 22</p>
 <ul>
 <li>แต่ละ Row คือโอกาสที่ลูกหนี้ใน Rating นั้นย้ายไปแต่ละ Rating ใน 1 ปี ผลรวมทุก Row เท่ากับ 1</li>
-<li>Default เป็น Absorbing state คือเมื่อ Default แล้วไม่ย้ายออก | Rating | Aaa | Aa1 | Aa2 | Aa3 | A1 | A2 | A3 | Baa1 | Baa2 | Baa3 | Ba1 | Ba2 | Ba3 | B1 | B2 | B3 | Caa1 | Caa2 | Caa3 | Ca | C | Default | |———|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|——–|———| | Aaa | 93.80% | 4.15% | 1.55% | 0.24% | 0.11% | 0.02% | 0.00% | 0.07% | 0.00% | 0.02% | 0.02% | 0.02% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | | Aa1 | 2.41% | 81.32% | 9.20% | 5.12% | 1.60% | 0.05% | 0.11% | 0.03% | 0.08% | 0.01% | 0.02% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.01% | 0.03% | 0.00% | 0.00% | 0.00% | 0.00% | | Aa2 | 0.79% | 4.08% | 79.35% | 10.40% | 3.62% | 1.43% | 0.13% | 0.09% | 0.04% | 0.00% | 0.02% | 0.01% | 0.00% | 0.02% | 0.00% | 0.00% | 0.00% | 0.01% | 0.00% | 0.01% | 0.00% | 0.00% | | Aa3 | 0.09% | 0.89% | 4.55% | 79.52% | 9.60% | 3.82% | 0.70% | 0.30% | 0.27% | 0.12% | 0.02% | 0.00% | 0.02% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.09% | | A1 | 0.01% | 0.09% | 1.09% | 6.21% | 79.05% | 8.37% | 3.10% | 0.95% | 0.39% | 0.22% | 0.21% | 0.16% | 0.03% | 0.05% | 0.01% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.04% | | A2 | 0.11% | 0.10% | 0.28% | 1.11% | 7.27% | 78.00% | 7.38% | 3.22% | 1.18% | 0.51% | 0.33% | 0.23% | 0.15% | 0.04% | 0.03% | 0.01% | 0.00% | 0.01% | 0.01% | 0.00% | 0.00% | 0.03% | | A3 | 0.13% | 0.07% | 0.10% | 0.44% | 2.25% | 8.00% | 77.91% | 6.28% | 2.53% | 1.13% | 0.47% | 0.15% | 0.13% | 0.23% | 0.06% | 0.04% | 0.00% | 0.01% | 0.01% | 0.00% | 0.00% | 0.05% | | Baa1 | 0.01% | 0.02% | 0.13% | 0.15% | 0.55% | 3.21% | 8.49% | 75.82% | 6.79% | 2.79% | 0.78% | 0.37% | 0.23% | 0.34% | 0.02% | 0.07% | 0.01% | 0.04% | 0.00% | 0.04% | 0.00% | 0.12% | | Baa2 | 0.01% | 0.02% | 0.10% | 0.10% | 0.28% | 1.05% | 4.14% | 9.10% | 75.34% | 6.30% | 1.47% | 0.45% | 0.53% | 0.51% | 0.23% | 0.01% | 0.01% | 0.16% | 0.04% | 0.01% | 0.00% | 0.14% | | Baa3 | 0.00% | 0.02% | 0.02% | 0.08% | 0.19% | 0.43% | 0.72% | 3.32% | 9.87% | 74.70% | 5.60% | 1.82% | 1.27% | 0.64% | 0.32% | 0.62% | 0.04% | 0.09% | 0.01% | 0.02% | 0.00% | 0.22% | | Ba1 | 0.00% | 0.00% | 0.02% | 0.00% | 0.35% | 0.35% | 0.68% | 1.54% | 3.37% | 10.09% | 71.42% | 4.80% | 3.97% | 1.70% | 0.53% | 0.46% | 0.10% | 0.16% | 0.14% | 0.10% | 0.02% | 0.21% | | Ba2 | 0.00% | 0.00% | 0.00% | 0.00% | 0.18% | 0.23% | 0.46% | 0.44% | 1.05% | 5.59% | 9.84% | 65.48% | 6.48% | 4.28% | 2.46% | 1.28% | 0.32% | 0.87% | 0.26% | 0.00% | 0.04% | 0.75% | | Ba3 | 0.00% | 0.00% | 0.00% | 0.00% | 0.39% | 0.76% | 0.33% | 0.09% | 1.13% | 1.65% | 4.74% | 8.95% | 65.28% | 7.07% | 2.50% | 1.73% | 0.92% | 2.13% | 0.04% | 0.63% | 0.02% | 1.63% | | B1 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.10% | 0.12% | 0.45% | 1.66% | 1.57% | 5.64% | 8.53% | 65.86% | 6.94% | 3.76% | 1.10% | 1.80% | 0.04% | 0.82% | 0.06% | 1.55% | | B2 | 0.00% | 0.04% | 0.00% | 0.05% | 0.00% | 0.00% | 0.40% | 0.13% | 0.52% | 0.31% | 0.64% | 1.18% | 3.16% | 10.49% | 66.17% | 5.75% | 3.07% | 3.58% | 0.20% | 0.75% | 0.00% | 3.56% | | B3 | 0.00% | 0.00% | 0.00% | 0.00% | 1.39% | 0.17% | 0.25% | 0.05% | 0.08% | 0.05% | 0.28% | 0.61% | 3.55% | 3.42% | 10.63% | 63.89% | 4.50% | 4.61% | 0.29% | 1.24% | 0.07% | 4.89% | | Caa1 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.40% | 0.60% | 0.51% | 0.76% | 0.82% | 3.41% | 17.65% | 61.13% | 5.67% | 3.49% | 0.16% | 0.25% | 5.16% | | Caa2 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.20% | 0.00% | 0.00% | 0.00% | 0.65% | 0.00% | 0.40% | 0.56% | 0.61% | 3.47% | 4.94% | 8.13% | 59.39% | 5.30% | 1.14% | 3.26% | 11.96% | | Caa3 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 1.09% | 0.43% | 4.15% | 7.18% | 12.08% | 52.53% | 4.83% | 3.56% | 14.15% | | Ca | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.46% | 0.00% | 0.00% | 0.00% | 0.46% | 2.65% | 6.35% | 3.37% | 8.90% | 57.53% | 2.10% | 18.18% | | C | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 1.39% | 0.00% | 0.00% | 0.00% | 1.39% | 1.39% | 0.00% | 0.00% | 0.69% | 0.00% | 2.43% | 1.04% | 3.47% | 64.93% | 23.26% | | Default | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 100.00% |</li>
+<li>Default เป็น Absorbing state คือเมื่อ Default แล้วไม่ย้ายออก</li>
 </ul>
-<p>: ตัวอย่าง Moody’s one-year migration matrix (22 × 22)</p>
+<table class="caption-top table">
+<caption>ตัวอย่าง Moody’s one-year migration matrix (22 × 22)</caption>
+<colgroup>
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rating</th>
+<th>Aaa</th>
+<th>Aa1</th>
+<th>Aa2</th>
+<th>Aa3</th>
+<th>A1</th>
+<th>A2</th>
+<th>A3</th>
+<th>Baa1</th>
+<th>Baa2</th>
+<th>Baa3</th>
+<th>Ba1</th>
+<th>Ba2</th>
+<th>Ba3</th>
+<th>B1</th>
+<th>B2</th>
+<th>B3</th>
+<th>Caa1</th>
+<th>Caa2</th>
+<th>Caa3</th>
+<th>Ca</th>
+<th>C</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aaa</td>
+<td>93.80%</td>
+<td>4.15%</td>
+<td>1.55%</td>
+<td>0.24%</td>
+<td>0.11%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.07%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.02%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa1</td>
+<td>2.41%</td>
+<td>81.32%</td>
+<td>9.20%</td>
+<td>5.12%</td>
+<td>1.60%</td>
+<td>0.05%</td>
+<td>0.11%</td>
+<td>0.03%</td>
+<td>0.08%</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.03%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>Aa2</td>
+<td>0.79%</td>
+<td>4.08%</td>
+<td>79.35%</td>
+<td>10.40%</td>
+<td>3.62%</td>
+<td>1.43%</td>
+<td>0.13%</td>
+<td>0.09%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa3</td>
+<td>0.09%</td>
+<td>0.89%</td>
+<td>4.55%</td>
+<td>79.52%</td>
+<td>9.60%</td>
+<td>3.82%</td>
+<td>0.70%</td>
+<td>0.30%</td>
+<td>0.27%</td>
+<td>0.12%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.09%</td>
+</tr>
+<tr class="odd">
+<td>A1</td>
+<td>0.01%</td>
+<td>0.09%</td>
+<td>1.09%</td>
+<td>6.21%</td>
+<td>79.05%</td>
+<td>8.37%</td>
+<td>3.10%</td>
+<td>0.95%</td>
+<td>0.39%</td>
+<td>0.22%</td>
+<td>0.21%</td>
+<td>0.16%</td>
+<td>0.03%</td>
+<td>0.05%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.04%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.11%</td>
+<td>0.10%</td>
+<td>0.28%</td>
+<td>1.11%</td>
+<td>7.27%</td>
+<td>78.00%</td>
+<td>7.38%</td>
+<td>3.22%</td>
+<td>1.18%</td>
+<td>0.51%</td>
+<td>0.33%</td>
+<td>0.23%</td>
+<td>0.15%</td>
+<td>0.04%</td>
+<td>0.03%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.03%</td>
+</tr>
+<tr class="odd">
+<td>A3</td>
+<td>0.13%</td>
+<td>0.07%</td>
+<td>0.10%</td>
+<td>0.44%</td>
+<td>2.25%</td>
+<td>8.00%</td>
+<td>77.91%</td>
+<td>6.28%</td>
+<td>2.53%</td>
+<td>1.13%</td>
+<td>0.47%</td>
+<td>0.15%</td>
+<td>0.13%</td>
+<td>0.23%</td>
+<td>0.06%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.05%</td>
+</tr>
+<tr class="even">
+<td>Baa1</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.13%</td>
+<td>0.15%</td>
+<td>0.55%</td>
+<td>3.21%</td>
+<td>8.49%</td>
+<td>75.82%</td>
+<td>6.79%</td>
+<td>2.79%</td>
+<td>0.78%</td>
+<td>0.37%</td>
+<td>0.23%</td>
+<td>0.34%</td>
+<td>0.02%</td>
+<td>0.07%</td>
+<td>0.01%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.12%</td>
+</tr>
+<tr class="odd">
+<td>Baa2</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.10%</td>
+<td>0.10%</td>
+<td>0.28%</td>
+<td>1.05%</td>
+<td>4.14%</td>
+<td>9.10%</td>
+<td>75.34%</td>
+<td>6.30%</td>
+<td>1.47%</td>
+<td>0.45%</td>
+<td>0.53%</td>
+<td>0.51%</td>
+<td>0.23%</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>0.16%</td>
+<td>0.04%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.14%</td>
+</tr>
+<tr class="even">
+<td>Baa3</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.02%</td>
+<td>0.08%</td>
+<td>0.19%</td>
+<td>0.43%</td>
+<td>0.72%</td>
+<td>3.32%</td>
+<td>9.87%</td>
+<td>74.70%</td>
+<td>5.60%</td>
+<td>1.82%</td>
+<td>1.27%</td>
+<td>0.64%</td>
+<td>0.32%</td>
+<td>0.62%</td>
+<td>0.04%</td>
+<td>0.09%</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.22%</td>
+</tr>
+<tr class="odd">
+<td>Ba1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.35%</td>
+<td>0.35%</td>
+<td>0.68%</td>
+<td>1.54%</td>
+<td>3.37%</td>
+<td>10.09%</td>
+<td>71.42%</td>
+<td>4.80%</td>
+<td>3.97%</td>
+<td>1.70%</td>
+<td>0.53%</td>
+<td>0.46%</td>
+<td>0.10%</td>
+<td>0.16%</td>
+<td>0.14%</td>
+<td>0.10%</td>
+<td>0.02%</td>
+<td>0.21%</td>
+</tr>
+<tr class="even">
+<td>Ba2</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.18%</td>
+<td>0.23%</td>
+<td>0.46%</td>
+<td>0.44%</td>
+<td>1.05%</td>
+<td>5.59%</td>
+<td>9.84%</td>
+<td>65.48%</td>
+<td>6.48%</td>
+<td>4.28%</td>
+<td>2.46%</td>
+<td>1.28%</td>
+<td>0.32%</td>
+<td>0.87%</td>
+<td>0.26%</td>
+<td>0.00%</td>
+<td>0.04%</td>
+<td>0.75%</td>
+</tr>
+<tr class="odd">
+<td>Ba3</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.39%</td>
+<td>0.76%</td>
+<td>0.33%</td>
+<td>0.09%</td>
+<td>1.13%</td>
+<td>1.65%</td>
+<td>4.74%</td>
+<td>8.95%</td>
+<td>65.28%</td>
+<td>7.07%</td>
+<td>2.50%</td>
+<td>1.73%</td>
+<td>0.92%</td>
+<td>2.13%</td>
+<td>0.04%</td>
+<td>0.63%</td>
+<td>0.02%</td>
+<td>1.63%</td>
+</tr>
+<tr class="even">
+<td>B1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.10%</td>
+<td>0.12%</td>
+<td>0.45%</td>
+<td>1.66%</td>
+<td>1.57%</td>
+<td>5.64%</td>
+<td>8.53%</td>
+<td>65.86%</td>
+<td>6.94%</td>
+<td>3.76%</td>
+<td>1.10%</td>
+<td>1.80%</td>
+<td>0.04%</td>
+<td>0.82%</td>
+<td>0.06%</td>
+<td>1.55%</td>
+</tr>
+<tr class="odd">
+<td>B2</td>
+<td>0.00%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.05%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.40%</td>
+<td>0.13%</td>
+<td>0.52%</td>
+<td>0.31%</td>
+<td>0.64%</td>
+<td>1.18%</td>
+<td>3.16%</td>
+<td>10.49%</td>
+<td>66.17%</td>
+<td>5.75%</td>
+<td>3.07%</td>
+<td>3.58%</td>
+<td>0.20%</td>
+<td>0.75%</td>
+<td>0.00%</td>
+<td>3.56%</td>
+</tr>
+<tr class="even">
+<td>B3</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.39%</td>
+<td>0.17%</td>
+<td>0.25%</td>
+<td>0.05%</td>
+<td>0.08%</td>
+<td>0.05%</td>
+<td>0.28%</td>
+<td>0.61%</td>
+<td>3.55%</td>
+<td>3.42%</td>
+<td>10.63%</td>
+<td>63.89%</td>
+<td>4.50%</td>
+<td>4.61%</td>
+<td>0.29%</td>
+<td>1.24%</td>
+<td>0.07%</td>
+<td>4.89%</td>
+</tr>
+<tr class="odd">
+<td>Caa1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.40%</td>
+<td>0.60%</td>
+<td>0.51%</td>
+<td>0.76%</td>
+<td>0.82%</td>
+<td>3.41%</td>
+<td>17.65%</td>
+<td>61.13%</td>
+<td>5.67%</td>
+<td>3.49%</td>
+<td>0.16%</td>
+<td>0.25%</td>
+<td>5.16%</td>
+</tr>
+<tr class="even">
+<td>Caa2</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.20%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.65%</td>
+<td>0.00%</td>
+<td>0.40%</td>
+<td>0.56%</td>
+<td>0.61%</td>
+<td>3.47%</td>
+<td>4.94%</td>
+<td>8.13%</td>
+<td>59.39%</td>
+<td>5.30%</td>
+<td>1.14%</td>
+<td>3.26%</td>
+<td>11.96%</td>
+</tr>
+<tr class="odd">
+<td>Caa3</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.09%</td>
+<td>0.43%</td>
+<td>4.15%</td>
+<td>7.18%</td>
+<td>12.08%</td>
+<td>52.53%</td>
+<td>4.83%</td>
+<td>3.56%</td>
+<td>14.15%</td>
+</tr>
+<tr class="even">
+<td>Ca</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.46%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.46%</td>
+<td>2.65%</td>
+<td>6.35%</td>
+<td>3.37%</td>
+<td>8.90%</td>
+<td>57.53%</td>
+<td>2.10%</td>
+<td>18.18%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.39%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.39%</td>
+<td>1.39%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.69%</td>
+<td>0.00%</td>
+<td>2.43%</td>
+<td>1.04%</td>
+<td>3.47%</td>
+<td>64.93%</td>
+<td>23.26%</td>
+</tr>
+<tr class="even">
+<td>Default</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>100.00%</td>
+</tr>
+</tbody>
+</table>
 <p>Column ที่ใช้เป็น Reference ของ PD คือ Default column เมื่อ Rating แย่ลง PD ควรสูงขึ้น แต่ Default rate จาก Moody’s ยังมี 4 จุดที่ Rating ดีกว่าแต่ PD สูงกว่า</p>
 <table class="caption-top table">
 <caption>Rating ที่ Default rate ไม่เรียงตามความเสี่ยง</caption>
@@ -753,7 +1359,7 @@ window.Quarto = {
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Simple average by internal rating</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>proxyPD <span class="op">=</span> fittedResult.assign(</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  internalRating <span class="op">=</span> fittedResult[<span class="st">'Rating'</span>].<span class="bu">map</span>(ratingMapping)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    internalRating <span class="op">=</span> fittedResult[<span class="st">'Rating'</span>].<span class="bu">map</span>(ratingMapping)</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>).groupby(<span class="st">'internalRating'</span>)[<span class="st">'fittedDefault'</span>].mean()</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Exponential interpolation for B4</span></span>
@@ -860,7 +1466,7 @@ window.Quarto = {
 <figcaption>Proxy PD และ ODR ราย Internal rating</figcaption>
 </figure>
 </div>
-<p>ODR รายเกรดใช้เป็น PD ตรง ๆ ไม่ได้ เหตุผลคือ - แต่ละเกรดมีลูกหนี้เพียง 5–19 ราย Default เพิ่มหรือลด 1 รายทำให้ ODR เปลี่ยน 5–20 จุด - มี 3 เกรดที่ ODR = 0 (A2, B4, C1) ซึ่งไม่ได้แปลว่าไม่มีความเสี่ยง - ODR ไม่เรียงตามความเสี่ยง เช่น A1 8.33% สูงกว่า A2 0% และ B3 14.29% สูงกว่า B5 6.25% แต่ ODR รวมทั้ง Portfolio (10.26%) ยังบอกระดับความเสี่ยงของ Portfolio ได้ ส่วน Proxy PD เรียงตามความเสี่ยงแต่เป็นระดับของ Moody’s ไม่ใช่ Portfolio นี้ จึงใช้ Proxy PD เป็นเพียง Reference curve ที่บอกความต่างของความเสี่ยงระหว่างเกรด ส่วนระดับของ PD มาจาก ODR รวมของ Portfolio ในขั้น Calibration</p>
+<p>ODR รายเกรดใช้เป็น PD ตรง ๆ ไม่ได้ เหตุผลคือ แต่ละเกรดมีลูกหนี้เพียง 5–19 ราย Default เพิ่มหรือลด 1 รายทำให้ ODR เปลี่ยน 5–20 จุด มี 3 เกรดที่ ODR = 0 (A2, B4, C1) ซึ่งไม่ได้แปลว่าไม่มีความเสี่ยง และ ODR ไม่เรียงตามความเสี่ยง เช่น A1 8.33% สูงกว่า A2 0% และ B3 14.29% สูงกว่า B5 6.25% แต่ ODR รวมทั้ง Portfolio (10.26%) ยังบอกระดับความเสี่ยงของ Portfolio ได้ ส่วน Proxy PD เรียงตามความเสี่ยงแต่เป็นระดับของ Moody’s ไม่ใช่ Portfolio นี้ จึงใช้ Proxy PD เป็นเพียง Reference curve ที่บอกความต่างของความเสี่ยงระหว่างเกรด ส่วนระดับของ PD มาจาก ODR รวมของ Portfolio ในขั้น Calibration</p>
 </section>
 <section id="calibration" class="level2">
 <h2 class="anchored" data-anchor-id="calibration">Calibration</h2>
@@ -879,28 +1485,28 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>PD อยู่ได้แค่ในช่วง 0–1 แต่ logit(PD) = ln(PD / (1 − PD)) อยู่ได้ตั้งแต่ −∞ ถึง +∞ การบวกค่าคงที่ c บน logit แล้วแปลงกลับจึงได้ PD ที่อยู่ใน 0–1 เสมอ ไม่ว่า c จะมากแค่ไหน</p>
+<p>PD อยู่ได้แค่ในช่วง 0–1 แต่ logit(PD) = ln(PD / (1 − PD)) อยู่ได้ตั้งแต่ −∞ ถึง +∞ การบวกค่าคงที่ <span class="math inline">\(c\)</span> บน logit แล้วแปลงกลับจึงได้ PD ที่อยู่ใน 0–1 เสมอ ไม่ว่า <span class="math inline">\(c\)</span> จะมากแค่ไหน</p>
 </div>
 </div>
 <p><span class="math display">\[
 \text{logit}(PD) = \ln\left(\frac{PD}{1 - PD}\right) = \ln(\text{Odds}) \qquad \text{logit}(PD') = \text{logit}(\widehat{PD}) + c \;\Rightarrow\; \text{Odds}' = e^{c} \times \widehat{\text{Odds}}
 \]</span></p>
-<p>การบวก c บน logit คือการคูณ Odds ของทุกเกรดด้วย e^c เท่ากัน ผลต่อ PD จึงต่างกันตามระดับความเสี่ยง</p>
+<p>การบวก <span class="math inline">\(c\)</span> บน logit คือการคูณ Odds ของทุกเกรดด้วย <span class="math inline">\(e^c\)</span> เท่ากัน ผลต่อ PD จึงต่างกันตามระดับความเสี่ยง</p>
 <ul>
-<li><strong>เกรดดี (PD ต่ำ)</strong> Odds ≈ PD จึง PD เพิ่มเกือบ e^c เท่า เช่น A2 0.08% → 0.17%</li>
-<li><strong>เกรดแย่ (PD สูง)</strong> Odds เพิ่ม e^c เท่าเหมือนกัน แต่ PD เพิ่มน้อยกว่าเพราะติดเพดาน 100% เช่น C5 Odds 0.417 → 0.910 แต่ PD 29.43% → 47.66%</li>
+<li><strong>เกรดดี (PD ต่ำ)</strong> Odds ≈ PD จึง PD เพิ่มเกือบ <span class="math inline">\(e^c\)</span> เท่า เช่น A2 0.08% → 0.17%</li>
+<li><strong>เกรดแย่ (PD สูง)</strong> Odds เพิ่ม <span class="math inline">\(e^c\)</span> เท่าเหมือนกัน แต่ PD เพิ่มน้อยกว่าเพราะติดเพดาน 100% เช่น C5 Odds 0.417 → 0.910 แต่ PD 29.43% → 47.66%</li>
 </ul>
 <p>วิธีนี้เท่ากับการปรับ Intercept ของ Logistic regression คือเลื่อนทั้งเส้นขึ้นโดยไม่เปลี่ยน Slope บน logit scale มีวิธีการทำดังนี้</p>
 <ol type="1">
 <li><strong>Shift ที่ระดับ Moody’s rating</strong> เพราะ PD ชุดนี้ต้องใส่กลับเข้า Default column ของ Migration matrix 21 แถว Rating ที่ PD = 0 (Aaa, Aa1, Aa2) คงเป็น 0 เพราะ logit(0) หาค่าไม่ได้</li>
 <li><strong>Map เข้า Internal rating</strong> ด้วย Master scale และ Assumption เดิม (Simple average และ B4 = √(B3 × B5))</li>
 <li><strong>เทียบกับ ODR</strong> ด้วยค่าเฉลี่ยถ่วงน้ำหนักด้วยจำนวนลูกหนี้ (N) เพราะ ODR ของ Portfolio = จำนวน Default ทั้งหมด / จำนวนลูกหนี้ทั้งหมด = 16 / 156</li>
-<li><strong>หา c</strong> ที่ทำให้สองค่าเท่ากัน PD เฉลี่ยเพิ่มขึ้นตาม c เสมอ จึงมีคำตอบเดียว และหาได้ด้วย Root finding (<code>brentq</code>)</li>
+<li><strong>หา <span class="math inline">\(c\)</span></strong> ที่ทำให้สองค่าเท่ากัน PD เฉลี่ยเพิ่มขึ้นตาม <span class="math inline">\(c\)</span> เสมอ จึงมีคำตอบเดียว และหาได้ด้วย Root finding (<code>brentq</code>)</li>
 </ol>
 <p><span class="math display">\[
 PD'_j = \frac{1}{1 + e^{-(\text{logit}(\widehat{PD}_j) + c)}} \qquad \text{s.t.} \quad \sum_k N_k \, PD'_k = \sum_k N_k \, ODR_k
 \]</span></p>
-<p>j คือ Moody’s rating และ k คือ Internal rating ได้ c = 0.7809 หรือ Odds ของทุกเกรดเพิ่ม e^0.7809 = 2.18 เท่า</p>
+<p><span class="math inline">\(j\)</span> คือ Moody’s rating และ <span class="math inline">\(k\)</span> คือ Internal rating ได้ <span class="math inline">\(c = 0.7809\)</span> หรือ Odds ของทุกเกรดเพิ่ม <span class="math inline">\(e^{0.7809} = 2.18\)</span> เท่า</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.special <span class="im">import</span> logit, expit</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> brentq</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -909,8 +1515,8 @@ PD'_j = \frac{1}{1 + e^{-(\text{logit}(\widehat{PD}_j) + c)}} \qquad \text{s.t.}
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Shift fitted default rate in logit space, 0% ratings kept as 0</span></span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> shiftPD(c):</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  pd_ <span class="op">=</span> fittedResult[<span class="st">'fittedDefault'</span>].values</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> np.where(pd_ <span class="op">&gt;</span> <span class="dv">0</span>, expit(logit(pd_) <span class="op">+</span> c), <span class="dv">0</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    pd_ <span class="op">=</span> fittedResult[<span class="st">'fittedDefault'</span>].values</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.where(pd_ <span class="op">&gt;</span> <span class="dv">0</span>, expit(logit(pd_) <span class="op">+</span> c), <span class="dv">0</span>)</span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Find c: weighted internal PD = portfolio ODR</span></span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> brentq(<span class="kw">lambda</span> c: np.average(toInternal(shiftPD(c)), weights <span class="op">=</span> n) <span class="op">-</span> odr, <span class="op">-</span><span class="dv">5</span>, <span class="dv">5</span>)</span>
@@ -934,7 +1540,7 @@ PD'_j = \frac{1}{1 + e^{-(\text{logit}(\widehat{PD}_j) + c)}} \qquad \text{s.t.}
 <td>5.71%</td>
 </tr>
 <tr class="odd">
-<td>Logit shift (c)</td>
+<td>Logit shift (<span class="math inline">\(c\)</span>)</td>
 <td>0.7809</td>
 </tr>
 </tbody>
@@ -1052,8 +1658,8 @@ PD'_j = \frac{1}{1 + e^{-(\text{logit}(\widehat{PD}_j) + c)}} \qquad \text{s.t.}
 p'_{ij} = p_{ij} \times \frac{1 - PD'_i}{1 - PD_i} \quad (j \neq D) \qquad p'_{iD} = PD'_i
 \]</span></p>
 <ul>
-<li>p_ij คือโอกาสย้ายจาก Rating i ไป Rating j ใน Moody’s matrix</li>
-<li>PD_i คือ Default rate เดิม และ PD’_i คือ Calibrated PD</li>
+<li><span class="math inline">\(p_{ij}\)</span> คือโอกาสย้ายจาก Rating <span class="math inline">\(i\)</span> ไป Rating <span class="math inline">\(j\)</span> ใน Moody’s matrix</li>
+<li><span class="math inline">\(PD_i\)</span> คือ Default rate เดิม และ <span class="math inline">\(PD'_i\)</span> คือ Calibrated PD</li>
 <li>สัดส่วนการย้ายระหว่าง Rating ที่ไม่ใช่ Default ยังคงเดิม แต่ถูกย่อหรือขยายให้ Row sum = 1</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rescale non-default columns so each row sums to 1</span></span>
@@ -1077,15 +1683,15 @@ p'_{ij} = p_{ij} \times \frac{1 - PD'_i}{1 - PD_i} \quad (j \neq D) \qquad p'_{i
 <p><span class="math display">\[
 P(t) = P^t \qquad \text{Cumulative PD}_i(t) = \left[P^t\right]_{iD}
 \]</span></p>
-<p>ผลลัพธ์ที่ได้ยังเป็น Moody’s rating จึงต้อง Map กลับเป็น Internal rating ด้วย Master scale และ Assumption เดิม (Simple average และ B4 = √(B3 × B5)) โดยทำทุกปี Cumulative PD ก็เพิ่มขึ้นแบบเกือบ exponential ตามเกรดเช่นกัน จึงใช้ Exponential interpolation ทุกปีเพื่อให้สอดคล้องกับปีที่ 1</p>
+<p>ผลลัพธ์ที่ได้ยังเป็น Moody’s rating จึงต้อง Map กลับเป็น Internal rating ด้วย Master scale และ Assumption เดิม (Simple average และ B4 = √(B3 × B5)) โดยทำทุกปี เนื่องจาก Cumulative PD ก็เพิ่มขึ้นแบบเกือบ exponential ตามเกรดเช่นกัน จึงใช้ Exponential interpolation ทุกปีเพื่อให้สอดคล้องกับปีที่ 1</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> <span class="dv">30</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>matrix <span class="op">=</span> matrixAdj.to_numpy()</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Cumulative PD = Default column of P^t, without Default row</span></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>lifetime <span class="op">=</span> pd.DataFrame(</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  [np.linalg.matrix_power(matrix, t)[:<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, years <span class="op">+</span> <span class="dv">1</span>)],</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  index <span class="op">=</span> <span class="bu">range</span>(<span class="dv">1</span>, years <span class="op">+</span> <span class="dv">1</span>),</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  columns <span class="op">=</span> matrixAdj.index[:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    [np.linalg.matrix_power(matrix, t)[:<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, years <span class="op">+</span> <span class="dv">1</span>)],</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    index <span class="op">=</span> <span class="bu">range</span>(<span class="dv">1</span>, years <span class="op">+</span> <span class="dv">1</span>),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    columns <span class="op">=</span> matrixAdj.index[:<span class="op">-</span><span class="dv">1</span>]</span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Map to internal rating every year</span></span>
@@ -1211,12 +1817,12 @@ P(t) = P^t \qquad \text{Cumulative PD}_i(t) = \left[P^t\right]_{iD}
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>ฺBlog ตอนนี้เป็นอีก 1 วิธีที่ใช้กับ Portfolio ที่ลูกหนี้น้อยและ Default ไม่บ่อย สำหรับสร้าง Migration matrix ของ Portfolio นั้น ๆ โดยใช้ข้อมูล Distribution ที่มีอยู่ให้มากที่สุด แต่แน่นอนว่านี่ไม่ได้เป็นวิธีเดียว ใน Blog ตอนถัด ๆ ไปจะมีอีกวิธีการที่ใช้สร้าง Migration matrix สำหรับข้อมูลในลักษณะนี้ รวมถึงเรื่องที่ยังติดไว้ คือการอธิบายพื้นฐานของ Migration matrix</p>
+<p>Blog ตอนนี้เป็นอีก 1 วิธีที่ใช้กับ Portfolio ที่ลูกหนี้น้อยและ Default ไม่บ่อย สำหรับสร้าง Migration matrix ของ Portfolio นั้น ๆ โดยใช้ข้อมูล Distribution ที่มีอยู่ให้มากที่สุด แต่แน่นอนว่านี่ไม่ได้เป็นวิธีเดียว ใน Blog ตอนถัด ๆ ไปจะมีอีกวิธีการที่ใช้สร้าง Migration matrix สำหรับข้อมูลในลักษณะนี้ รวมถึงเรื่องที่ยังติดไว้ คือการอธิบายพื้นฐานของ Migration matrix</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/generatorMatrix.ipynb">GitHub: Generator matrix</a></li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/externalMatrix.ipynb">GitHub: External migration matrix</a></li>
 </ul>
 
 
