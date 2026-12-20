@@ -575,7 +575,7 @@
   function initBlurFade() {
     if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const items = document.querySelectorAll(
-      ".post-card, .project-card, .section-head, .related-grid > *, .page-head, .hero > *, .about-grid > *"
+      ".post-card, .project-card, .section-head, .related-grid > *, .page-head, .about-grid > *"
     );
     const io = new IntersectionObserver((entries) => {
       entries.filter((e) => e.isIntersecting).forEach((e, i) => {
@@ -595,6 +595,57 @@
         requestAnimationFrame(() => el.classList.remove("bf-reset"));
       } else io.observe(el);
     });
+  }
+
+  // Home hero: the eyebrow types itself out; the headline and the intro rise line by line from below, each line sliding up
+  // out of its own mask (like text coming up through a slot), then the button fades in. Readers who ask for
+  // less motion get the text at once.
+  function initHeroRise() {
+    const hero = document.querySelector(".hero");
+    if (!hero || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // the eyebrow types itself out, letter by letter, behind a blinking cursor
+    const eyebrow = hero.querySelector(".eyebrow");
+    let typeEnd = 0;
+    if (eyebrow) {
+      const full = eyebrow.textContent.trim();
+      eyebrow.setAttribute("aria-label", full);
+      eyebrow.innerHTML = '<span class="tw-text" aria-hidden="true"></span><span class="tw-caret" aria-hidden="true"></span>';
+      const out = eyebrow.querySelector(".tw-text");
+      const START = 150, STEP = 38;
+      [...full].forEach((ch, k) => setTimeout(() => { out.textContent += ch; }, START + k * STEP));
+      typeEnd = START + full.length * STEP;
+      setTimeout(() => eyebrow.classList.add("tw-done"), typeEnd);
+    }
+    const parts = [hero.querySelector("h1"), hero.querySelector(".lead")].filter(Boolean);
+    // wrap every word: <span class="hr-w"><span class="hr-i">word</span></span>
+    parts.forEach((el) => {
+      const walk = (node) => {
+        [...node.childNodes].forEach((n) => {
+          if (n.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            n.textContent.split(/(\s+)/).forEach((t) => {
+              if (!t) return;
+              if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
+              const w = document.createElement("span"); w.className = "hr-w";
+              const i = document.createElement("span"); i.className = "hr-i"; i.textContent = t;
+              w.appendChild(i); frag.appendChild(w);
+            });
+            n.replaceWith(frag);
+          } else if (n.nodeType === 1 && !n.classList.contains("hr-w")) walk(n);
+        });
+      };
+      walk(el);
+    });
+    // one delay per visual line, in reading order across eyebrow, headline and intro
+    let line = -1, lastTop = null, lastPart = null;
+    parts.forEach((el) => el.querySelectorAll(".hr-i").forEach((i) => {
+      const top = Math.round(i.parentNode.getBoundingClientRect().top);
+      if (el !== lastPart || lastTop === null || Math.abs(top - lastTop) > 4) { line++; lastTop = top; lastPart = el; }
+      i.style.setProperty("--hr-d", (450 + line * 110) + "ms");
+    }));
+    const btn = hero.querySelector(".btn-row");
+    if (btn) btn.style.setProperty("--hr-btn-delay", Math.max(550 + (line + 1) * 110, typeEnd) + "ms");
+    hero.classList.add("hr-ready");
   }
 
   // Blur-fade waits for "pagereveal" (just before the first paint) where the
@@ -980,6 +1031,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    initHeroRise();
     if (!("onpagereveal" in window) || !window.__vt || window.__vt.revealed) startBlurFade();
     else window.__vt.cb = startBlurFade;
     initTableScroll();
