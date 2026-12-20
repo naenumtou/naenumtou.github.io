@@ -1747,7 +1747,7 @@ body.quarto-dark .tabs { background: linear-gradient(180deg, rgba(255,255,255,.0
 @media (hover: hover) and (pointer: fine) {
   .post-card { position: relative; isolation: isolate; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
   .post-card::before, .post-card::after {
-    content: ""; position: absolute; inset: -10px; z-index: -1; pointer-events: none; border-radius: 24px;
+    content: ""; position: absolute; inset: -20px -12px; z-index: -1; pointer-events: none; border-radius: 26px;
     opacity: 0; transform: translateY(8px) scale(.97);
     transition: opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1);
   }
@@ -1871,6 +1871,6 @@ html.lg-refract body.quarto-dark .aa-DetachedContainer::before { box-shadow: 0 0
 /* Grid cards keep the gap to the next row inside the card (tags' bottom margin): end the tray just under the tags */
 @supports (grid-template-rows: subgrid) {
   @media (hover: hover) and (pointer: fine) {
-    .grid-3 .post-card::before, .grid-3 .post-card::after { bottom: 54px; }
+    .grid-3 .post-card::before, .grid-3 .post-card::after { bottom: 44px; }
   }
 }
