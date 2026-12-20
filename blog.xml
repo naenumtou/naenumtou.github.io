@@ -1231,10 +1231,10 @@ font-style: inherit;">*</span> k)))</span></code></pre></div></div>
 <p>เหตุผลของแต่ละ Transformation</p>
 <ul>
 <li><strong>Level:</strong> ใช้ระดับของ MEV ตรง ๆ (ไม่ได้ Transformed)</li>
-<li>**Year-on-year change (_C):** วัดการเติบโตเทียบเดือนเดียวกันของปีก่อน ช่วยตัด Trend และ Seasonal effects ออก</li>
-<li>**Natural logarithm (_LN):** ลดผลของสเกลและความเบ้ของข้อมูล การเปลี่ยนแปลงของค่า Log ตีความได้ใกล้เคียง % change</li>
-<li>**Moving average (_MA):** ลดความผันผวนระยะสั้นและ Seasonal effects ให้เห็นแนวโน้มของเศรษฐกิจชัดขึ้น</li>
-<li>**Lag (_LAG):** ผลของเศรษฐกิจต่อ Default ไม่ได้เกิดทันที ลูกหนี้ต้องใช้เวลาก่อนค้างชำระจนถึง 90 วัน Lag จึงจับผลที่ล่าช้านี้</li>
+<li><strong>Year-on-year change (_C):</strong> วัดการเติบโตเทียบเดือนเดียวกันของปีก่อน ช่วยตัด Trend และ Seasonal effects ออก</li>
+<li><strong>Natural logarithm (_LN):</strong> ลดผลของสเกลและความเบ้ของข้อมูล การเปลี่ยนแปลงของค่า Log ตีความได้ใกล้เคียง % change</li>
+<li><strong>Moving average (_MA):</strong> ลดความผันผวนระยะสั้นและ Seasonal effects ให้เห็นแนวโน้มของเศรษฐกิจชัดขึ้น</li>
+<li><strong>Lag (_LAG):</strong> ผลของเศรษฐกิจต่อ Default ไม่ได้เกิดทันที ลูกหนี้ต้องใช้เวลาก่อนค้างชำระจนถึง 90 วัน Lag จึงจับผลที่ล่าช้านี้</li>
 </ul>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">

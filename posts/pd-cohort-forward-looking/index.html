@@ -116,7 +116,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
-<link rel="stylesheet" href="../../assets/site.css?v=e2ffa357">
+<link rel="stylesheet" href="../../assets/site.css?v=3f7c12f2">
 <meta property="og:title" content="[End-to-End: IFRS 9 PD Cohort model] ตอนที่ 3: Forward-looking PD – Credit Risk Diary">
 <meta property="og:description" content="MEV transformation, Univariate analysis, Multivariate analysis และ Final model">
 <meta property="og:image" content="https://naenumtou.github.io/posts/pd-cohort-forward-looking/thumbnail.jpg">
@@ -669,10 +669,10 @@ y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
 <p>เหตุผลของแต่ละ Transformation</p>
 <ul>
 <li><strong>Level:</strong> ใช้ระดับของ MEV ตรง ๆ (ไม่ได้ Transformed)</li>
-<li>**Year-on-year change (_C):** วัดการเติบโตเทียบเดือนเดียวกันของปีก่อน ช่วยตัด Trend และ Seasonal effects ออก</li>
-<li>**Natural logarithm (_LN):** ลดผลของสเกลและความเบ้ของข้อมูล การเปลี่ยนแปลงของค่า Log ตีความได้ใกล้เคียง % change</li>
-<li>**Moving average (_MA):** ลดความผันผวนระยะสั้นและ Seasonal effects ให้เห็นแนวโน้มของเศรษฐกิจชัดขึ้น</li>
-<li>**Lag (_LAG):** ผลของเศรษฐกิจต่อ Default ไม่ได้เกิดทันที ลูกหนี้ต้องใช้เวลาก่อนค้างชำระจนถึง 90 วัน Lag จึงจับผลที่ล่าช้านี้</li>
+<li><strong>Year-on-year change (_C):</strong> วัดการเติบโตเทียบเดือนเดียวกันของปีก่อน ช่วยตัด Trend และ Seasonal effects ออก</li>
+<li><strong>Natural logarithm (_LN):</strong> ลดผลของสเกลและความเบ้ของข้อมูล การเปลี่ยนแปลงของค่า Log ตีความได้ใกล้เคียง % change</li>
+<li><strong>Moving average (_MA):</strong> ลดความผันผวนระยะสั้นและ Seasonal effects ให้เห็นแนวโน้มของเศรษฐกิจชัดขึ้น</li>
+<li><strong>Lag (_LAG):</strong> ผลของเศรษฐกิจต่อ Default ไม่ได้เกิดทันที ลูกหนี้ต้องใช้เวลาก่อนค้างชำระจนถึง 90 วัน Lag จึงจับผลที่ล่าช้านี้</li>
 </ul>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -1829,7 +1829,7 @@ y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
     </div>
   </div>
 </footer>
-<script src="../../assets/site.js?v=59d03877"></script>
+<script src="../../assets/site.js?v=0f47689c"></script>
 <script data-goatcounter="https://naenumtou.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>
 <template id="author-card">
   <div class="author-card">

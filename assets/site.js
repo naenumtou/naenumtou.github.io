@@ -350,7 +350,7 @@
       share: svg('<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>'),
     };
     const box = document.createElement("div");
-    box.className = "share-buttons";
+    box.className = "pl-btns";
     const links = [
       ["Facebook", icons.facebook, `https://www.facebook.com/sharer/sharer.php?u=${u}`],
       ["X", icons.x, `https://twitter.com/intent/tweet?url=${u}&text=${t}`],
@@ -358,21 +358,27 @@
       ["LINE", icons.line, `https://social-plugins.line.me/lineit/share?url=${u}`],
     ];
     box.innerHTML = "" +
-      links.map(([name, icon, href]) => `<a class="share-btn" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="Share on ${name}" title="Share on ${name}">${icon}</a>`).join("") +
-      `<button type="button" class="share-btn share-copy" aria-label="Copy link" title="Copy link">${icons.link}<span class="share-copied" role="status"></span></button>` +
+      // the network links are opened from script on click, so content blockers that hide "share" rows by
+      // their class names or sharer URLs leave the row alone
+      links.map(([name, icon], k) => `<a class="pl-btn" href="#" data-go="${k}" role="button" aria-label="Share on ${name}" title="Share on ${name}">${icon}</a>`).join("") +
+      `<button type="button" class="pl-btn pl-copy" aria-label="Copy link" title="Copy link">${icons.link}<span class="pl-copied" role="status"></span></button>` +
       // phones: the device's own share sheet, last in the row
       (navigator.share && matchMedia("(pointer: coarse)").matches
-        ? `<button type="button" class="share-btn share-native" aria-label="Share" title="Share">${icons.share}</button>` : "");
-    const native = box.querySelector(".share-native");
+        ? `<button type="button" class="pl-btn pl-native" aria-label="Share" title="Share">${icons.share}</button>` : "");
+    box.querySelectorAll("[data-go]").forEach((el) => el.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.open(links[+el.dataset.go][2], "_blank", "noopener,noreferrer");
+    }));
+    const native = box.querySelector(".pl-native");
     if (native) native.addEventListener("click", () => navigator.share({ title, url }).catch(() => {}));
-    const copy = box.querySelector(".share-copy");
+    const copy = box.querySelector(".pl-copy");
     copy.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(url); }
       catch (e) {
         const ta = document.createElement("textarea"); ta.value = url; document.body.appendChild(ta);
         ta.select(); document.execCommand("copy"); ta.remove();
       }
-      const note = copy.querySelector(".share-copied");
+      const note = copy.querySelector(".pl-copied");
       note.textContent = "Copied";
       copy.classList.add("is-copied");
       setTimeout(() => { copy.classList.remove("is-copied"); note.textContent = ""; }, 1600);
@@ -383,9 +389,9 @@
   // End of the article: a labelled row of share buttons.
   function shareBlock() {
     const block = document.createElement("section");
-    block.className = "share-block";
+    block.className = "pl-row";
     block.setAttribute("aria-label", "Share this article");
-    block.innerHTML = '<span class="share-label">Share<span class="share-label-rest"> this article</span></span>';
+    block.innerHTML = '<span class="pl-label">Share<span class="pl-label-rest"> this article</span></span>';
     block.appendChild(shareButtons());
     return block;
   }
@@ -393,9 +399,9 @@
   // Top of the article: the same "Share this article" row, under the author line.
   function shareInByline() {
     const byline = document.querySelector("#title-block-header .byline");
-    if (!byline || document.querySelector(".share-block-top")) return;
+    if (!byline || document.querySelector(".pl-row-top")) return;
     const block = shareBlock();
-    block.classList.add("share-block-top");
+    block.classList.add("pl-row-top");
     byline.after(block);
   }
 
@@ -769,6 +775,104 @@
     }).catch(() => { /* keep the <img> logo */ });
   }
 
+  // Liquid glass refraction: near the rim of a glass panel the content behind it bends (it is pulled in and
+  // stretched, like the edge of a lens) while the middle stays clear. Done with an SVG displacement map
+  // fed to backdrop-filter, which only Chromium browsers (Chrome, Edge, Android) can do; Safari and
+  // Firefox keep the plain frosted glass. One map per panel, drawn for its size and corner radius and
+  // redrawn when the panel resizes or the theme changes.
+  function initRefract() {
+    const isChromium = !!(navigator.userAgentData && navigator.userAgentData.brands &&
+      navigator.userAgentData.brands.some((b) => /Chromium/.test(b.brand)));
+    if (!isChromium || matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
+    document.documentElement.classList.add("lg-refract");
+    const NS = "http://www.w3.org/2000/svg";
+    const defs = document.createElementNS(NS, "svg");
+    defs.setAttribute("width", "0"); defs.setAttribute("height", "0"); defs.setAttribute("aria-hidden", "true");
+    defs.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+    document.body.appendChild(defs);
+    let uid = 0;
+    // Displacement map: R/G = where to sample from (x/y), 128 = no shift. Inside the bezel the sample is
+    // taken further in, so the edge shows magnified, stretched content; open sides (at the screen edge)
+    // are pushed far out so they do not bend.
+    const drawMap = (w, h, o) => {
+      const W = Math.max(1, Math.round(w)), H = Math.max(1, Math.round(h));
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d"), img = ctx.createImageData(W, H), d = img.data;
+      const far = 4000;
+      const x0 = o.open.includes("left") ? -far : 0, x1 = o.open.includes("right") ? W + far : W;
+      const y0 = o.open.includes("top") ? -far : 0, y1 = o.open.includes("bottom") ? H + far : H;
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hx = (x1 - x0) / 2, hy = (y1 - y0) / 2;
+      const r = Math.min(o.radius, hx, hy), B = o.bezel, S = o.shift;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const px = x + 0.5 - cx, py = y + 0.5 - cy;
+        const qx = Math.abs(px) - (hx - r), qy = Math.abs(py) - (hy - r);
+        let nx, ny, sdf;
+        if (qx > 0 && qy > 0) { const L = Math.hypot(qx, qy) || 1; sdf = L - r; nx = qx / L; ny = qy / L; }
+        else if (qx > qy) { sdf = qx - r; nx = 1; ny = 0; }
+        else { sdf = qy - r; nx = 0; ny = 1; }
+        nx *= Math.sign(px) || 1; ny *= Math.sign(py) || 1;
+        const dist = -sdf, i = (y * W + x) * 4;
+        let ox = 0, oy = 0;
+        if (dist < B) { const t = 1 - Math.max(dist, 0) / B, m = S * t * t; ox = -nx * m; oy = -ny * m; }
+        d[i] = 128 + Math.round(127 * ox / S); d[i + 1] = 128 + Math.round(127 * oy / S); d[i + 2] = 128; d[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return { url: cv.toDataURL(), W, H };
+    };
+    const panels = new Map();
+    const apply = (el, o) => {
+      let p = panels.get(el);
+      if (!p) {
+        const id = "lg-refract-" + (++uid);
+        const f = document.createElementNS(NS, "filter");
+        f.setAttribute("id", id); f.setAttribute("filterUnits", "userSpaceOnUse");
+        f.setAttribute("primitiveUnits", "userSpaceOnUse"); f.setAttribute("color-interpolation-filters", "sRGB");
+        f.innerHTML = '<feImage result="lgmap" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="lgmap" xChannelSelector="R" yChannelSelector="G"/>';
+        defs.appendChild(f);
+        p = { id, f, o, key: "" };
+        panels.set(el, p);
+        new ResizeObserver(() => draw(el)).observe(el);
+      }
+      draw(el);
+    };
+    const draw = (el) => {
+      const p = panels.get(el);
+      if (!p || !el.isConnected) return;
+      const w = el.offsetWidth, h = el.offsetHeight;
+      if (!w || !h) return;
+      el.style.removeProperty("backdrop-filter");
+      const base = getComputedStyle(el).backdropFilter;
+      const key = w + "x" + h + "|" + base;
+      if (key !== p.key) {
+        p.key = key;
+        const m = drawMap(w, h, p.o);
+        const [img, disp] = p.f.children;
+        p.f.setAttribute("x", 0); p.f.setAttribute("y", 0); p.f.setAttribute("width", m.W); p.f.setAttribute("height", m.H);
+        img.setAttribute("href", m.url); img.setAttribute("x", 0); img.setAttribute("y", 0);
+        img.setAttribute("width", m.W); img.setAttribute("height", m.H);
+        disp.setAttribute("scale", 2 * p.o.shift);
+        p.base = base;
+      }
+      el.style.setProperty("backdrop-filter", `url(#${p.id}) ${p.base && p.base !== "none" ? p.base : ""}`, "important");
+    };
+    const redrawAll = () => panels.forEach((p, el) => { p.key = ""; draw(el); });
+    new MutationObserver(redrawAll).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    const header = document.getElementById("quarto-header");
+    if (header) apply(header, { radius: 0, bezel: 28, shift: 24, open: ["top", "left", "right"] });
+    const btt = document.querySelector(".back-to-top");
+    if (btt) apply(btt, { radius: 999, bezel: 18, shift: 12, open: [] });
+    const sheet = document.querySelector("body > #navbarCollapse");
+    if (sheet && matchMedia("(max-width: 991.98px)").matches) apply(sheet, { radius: 24, bezel: 26, shift: 20, open: ["left"] });
+    // The search card is created when the search opens
+    new MutationObserver((muts) => {
+      for (const m of muts) for (const n of m.addedNodes) {
+        if (n.nodeType !== 1 || !n.classList.contains("aa-DetachedOverlay")) continue;
+        const card = n.querySelector(".aa-DetachedContainer");
+        if (card) { panels.delete(card); apply(card, { radius: 22, bezel: 26, shift: 20, open: [] }); }
+      }
+    }).observe(document.body, { childList: true });
+  }
+
   // Back to top: round button bottom-right, shown once the reader has scrolled past one screen
   function initBackToTop() {
     const btn = document.createElement("button");
@@ -888,6 +992,7 @@
     initCodeLabels();
     initThemeToggle();
     initLogo();
+    initRefract();
   });
 
 
@@ -910,6 +1015,7 @@
       }
     };
     const run = (overlay) => {
+      dropCloseAnims();
       clearQuery(overlay);
       if (reduce) return;
       const box = overlay.querySelector(".aa-DetachedContainer");
@@ -942,6 +1048,11 @@
     // Closing (Cancel, Esc or a tap outside): run the same path in reverse, faster (0.46s),
     // then let the search close for real.
     let closing = false, passThrough = false;
+    // Every closing animation is kept here and cancelled by reference: Quarto detaches the panel when the
+    // search closes and puts the same element back on the next search, so a fade-out left on it (fill:
+    // forwards) would keep the results invisible (the "type it again" bug)
+    let closeAnims = [];
+    const dropCloseAnims = () => { closeAnims.forEach((an) => { try { an.cancel(); } catch (err) { /* gone */ } }); closeAnims = []; };
     const collapse = () => {
       const overlay = document.querySelector(".aa-DetachedOverlay");
       const box = overlay && overlay.querySelector(".aa-DetachedContainer");
@@ -951,27 +1062,29 @@
       const finish = () => {
         passThrough = true; cancel.click(); passThrough = false; closing = false;
         overlay.getAnimations({ subtree: true }).forEach((an) => an.cancel());
+        dropCloseAnims();
       };
       const c = box.getBoundingClientRect();
       const sb = document.querySelector("#quarto-header .aa-DetachedSearchButton");
       const btn = sb && sb.getBoundingClientRect();
       const D = 460, E = "cubic-bezier(.65,0,.25,1)";
-      box.querySelectorAll(":scope > *").forEach((el) => el.animate(
-        [{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], { duration: D, easing: "ease-in", fill: "forwards" }));
-      overlay.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: D, easing: "ease-in", fill: "forwards" });
+      box.querySelectorAll(":scope > *").forEach((el) => closeAnims.push(el.animate(
+        [{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], { duration: D, easing: "ease-in", fill: "forwards" })));
+      closeAnims.push(overlay.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: D, easing: "ease-in", fill: "forwards" }));
       if (btn && btn.width && btn.bottom > 0 && c.width) {
         const form = box.querySelector(".aa-DetachedFormContainer");
         const fh = form ? Math.min(c.height, form.getBoundingClientRect().height) : c.height;
         const tf = (x, y, w, h) => "translate(" + (x - c.left) + "px," + (y - c.top) + "px) scale(" + (w / c.width) + "," + (h / c.height) + ")";
         box.style.transformOrigin = "0 0";
-        box.animate([
+        closeAnims.push(box.animate([
           { transform: "none", borderRadius: "22px" },
           { transform: tf(c.left, c.top, c.width, fh), borderRadius: "22px", offset: 0.45 },
           { transform: tf(btn.left, btn.top, btn.width, btn.height), borderRadius: "999px" }
-        ], { duration: D, easing: E, fill: "forwards" }).onfinish = finish;
+        ], { duration: D, easing: E, fill: "forwards" }));
       } else {
-        box.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.96)" }], { duration: D, easing: E, fill: "forwards" }).onfinish = finish;
+        closeAnims.push(box.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.96)" }], { duration: D, easing: E, fill: "forwards" }));
       }
+      closeAnims[closeAnims.length - 1].onfinish = finish;
       return true;
     };
     const intercept = (e) => { if (!passThrough && collapse()) { e.preventDefault(); e.stopImmediatePropagation(); } };
