@@ -10,7 +10,595 @@
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Sat, 19 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sun, 20 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>ทดสอบความสัมพันธ์ของ Categorical variable ด้วย Chi-squared test</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/chi-squared-test/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Chi-squared test เทียบจำนวนที่เกิดขึ้นจริงกับจำนวนที่ควรเกิดถ้าตัวแปร Categorical 2 ตัวไม่สัมพันธ์กัน ถ้าต่างกันมากพอก็สรุปได้ว่าสัมพันธ์กัน</p>
+</div>
+</div>
+<p>ตัวแปรที่เป็นตัวเลข (Numeric) ดูความสัมพันธ์กันได้ง่าย ๆ เช่นด้วย Correlation แต่ตัวแปรที่เป็นกลุ่ม (Categorical) เช่น เพศ อาชีพ หรือจังหวัด คำนวณ Correlation แบบเดียวกันไม่ได้ ต้องใช้วิธีทดสอบอื่นแทน Blog ตอนนี้ใช้ Chi-squared test of independence ซึ่งเป็นวิธีที่ง่ายและใช้งานสะดวก เริ่มจากหลักการและตัวอย่างคำนวณด้วยมือ แล้วทดสอบกับข้อมูล Titanic ด้วย Python</p>
+</section>
+<section id="chi-squared-test" class="level2">
+<h2 class="anchored" data-anchor-id="chi-squared-test">Chi-squared test</h2>
+<section id="contingency-table" class="level3">
+<h3 class="anchored" data-anchor-id="contingency-table">Contingency table</h3>
+<p>Chi-squared test เปรียบเทียบตัวแปร Categorical 2 ตัวผ่าน Contingency table คือตารางที่นับจำนวนสมาชิกในแต่ละคู่ของกลุ่ม (คล้าย Pivot table ใน Excel) โดยมี Hypothesis testing ดังนี้</p>
+<ul>
+<li><strong>H0:</strong> ตัวแปรทั้งสองไม่สัมพันธ์กัน (Independent)</li>
+<li><strong>H1:</strong> ตัวแปรทั้งสองสัมพันธ์กัน (Dependent)</li>
+</ul>
+<p>ตัวอย่างเช่น คน 100 คน แยกตามเพศและสัตว์เลี้ยง</p>
+<table class="caption-top table">
+<caption>Contingency table ของเพศและสัตว์เลี้ยง</caption>
+<thead>
+<tr class="header">
+<th>เพศ</th>
+<th>หมา</th>
+<th>แมว</th>
+<th>รวม</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ชาย</td>
+<td>42</td>
+<td>10</td>
+<td>52</td>
+</tr>
+<tr class="even">
+<td>หญิง</td>
+<td>9</td>
+<td>39</td>
+<td>48</td>
+</tr>
+<tr class="odd">
+<td>รวม</td>
+<td>51</td>
+<td>49</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<p>ถ้า H0 เป็นจริง สัดส่วนของเพศจะไม่ขึ้นกับสัตว์เลี้ยง จำนวนที่คาดว่าจะเกิดขึ้น (Expected frequency) ในแต่ละช่องจึงคำนวณได้จากผลรวมของแถวและคอลัมน์</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AE_%7Bij%7D%20=%20%5Cfrac%7BR_i%20%5Ctimes%20C_j%7D%7BN%7D%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?R_i">:</strong> ผลรวมของแถว <img src="https://latex.codecogs.com/png.latex?i"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?C_j">:</strong> ผลรวมของคอลัมน์ <img src="https://latex.codecogs.com/png.latex?j"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?N">:</strong> จำนวนทั้งหมด</li>
+</ul>
+<p>ผู้ชายมี 52% (52/100) และคนเลี้ยงหมามี 51% (51/100) ถ้าไม่สัมพันธ์กัน ผู้ชายที่เลี้ยงหมาควรมี 52% × 51% × 100 = 26.52 คน แต่จำนวนจริง (Observed) คือ 42 คน มากกว่าที่คาดไว้ 15.48 คน</p>
+<table class="caption-top table">
+<caption>Observed และ Expected frequency ของเพศและสัตว์เลี้ยง</caption>
+<thead>
+<tr class="header">
+<th>เพศ</th>
+<th>หมา (Obs / Exp)</th>
+<th>แมว (Obs / Exp)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ชาย</td>
+<td>42 / 26.52</td>
+<td>10 / 25.48</td>
+</tr>
+<tr class="even">
+<td>หญิง</td>
+<td>9 / 24.48</td>
+<td>39 / 23.52</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/chi-squared-test/chi-squared-test-expected-concept.png" class="img-fluid figure-img" alt="ตาราง 2×2 สองตารางวางคู่กัน ซ้ายคือ Observed ชายเลี้ยงหมา 42 ชายเลี้ยงแมว 10 หญิงเลี้ยงหมา 9 หญิงเลี้ยงแมว 39 ช่องที่มากกว่าที่คาดเป็นสีม่วง ช่องที่น้อยกว่าที่คาดเป็นสีฟ้า ขวาคือ Expected ถ้าเป็นอิสระต่อกัน 26.52, 25.48, 24.48 และ 23.52 ผลรวมแถวและคอลัมน์เท่ากันทั้งสองตาราง พร้อมตัวอย่างการคำนวณ 52 × 51 / 100 = 26.52"></p>
+<figcaption>Observed และ Expected frequency ของเพศและสัตว์เลี้ยง</figcaption>
+</figure>
+</div>
+<p>ผลรวมแถวและคอลัมน์ของทั้งสองตารางเท่ากัน ต่างกันแค่การกระจายภายในตาราง ช่องสีม่วงคือคู่ที่เกิดขึ้นมากกว่าที่คาด (ชายเลี้ยงหมาและหญิงเลี้ยงแมว) ช่องสีฟ้าคือคู่ที่เกิดขึ้นน้อยกว่าที่คาด</p>
+</section>
+<section id="test-statistic" class="level3">
+<h3 class="anchored" data-anchor-id="test-statistic">Test statistic</h3>
+<p>นำผลต่างของทุกช่องมายกกำลังสอง (ไม่ให้บวกลบหักล้างกัน) แล้วหารด้วย Expected (ให้ผลต่างเทียบกับขนาดของช่อง) จากนั้นรวมทุกช่อง</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cchi%5E2%20=%20%5Csum_%7Bi%7D%5Csum_%7Bj%7D%20%5Cfrac%7B(O_%7Bij%7D%20-%20E_%7Bij%7D)%5E2%7D%7BE_%7Bij%7D%7D,%20%5Cqquad%20df%20=%20(r%20-%201)(c%20-%201)%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?O_%7Bij%7D">, <img src="https://latex.codecogs.com/png.latex?E_%7Bij%7D">:</strong> Observed และ Expected frequency ของช่อง <img src="https://latex.codecogs.com/png.latex?i,%20j"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?df">:</strong> Degrees of freedom จากจำนวนแถว <img src="https://latex.codecogs.com/png.latex?r"> และคอลัมน์ <img src="https://latex.codecogs.com/png.latex?c"></li>
+</ul>
+<p>ตัวอย่างนี้ได้ <img src="https://latex.codecogs.com/png.latex?%5Cchi%5E2"> = 38.42 ที่ df = 1 และ p-value น้อยกว่า 0.0001 ผู้ชายเลี้ยงหมามากกว่าที่คาดไว้มาก เพศกับสัตว์เลี้ยงจึงสัมพันธ์กัน</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Assumption
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Chi-squared test ใช้การประมาณด้วย Chi-squared distribution ซึ่งแม่นยำเมื่อ Expected frequency ของทุกช่องไม่น้อยเกินไป เกณฑ์ที่นิยมคือทุกช่องมี Expected ตั้งแต่ 5 ขึ้นไป</p>
+</div>
+</div>
+</section>
+</section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>Blog ตอนนี้ใช้ตัวอย่างข้อมูล Titanic 891 คน ทดสอบว่าเพศ (Sex) สัมพันธ์กับท่าเรือที่ขึ้นเรือ (Embarked: C = Cherbourg, Q = Queenstown, S = Southampton) หรือไม่ Embarked มี Missing 2 แถว จึงเติมด้วยฐานนิยม (Mode) คือ S ก่อนสร้างตาราง</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Fill missing port with the mode</span></span>
+<span id="cb1-2">df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Embarked"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Embarked"</span>].fillna(df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Embarked"</span>].mode()[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>])</span>
+<span id="cb1-3"></span>
+<span id="cb1-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Contingency table</span></span>
+<span id="cb1-5">table <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.crosstab(df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Sex"</span>], df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Embarked"</span>])</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Contingency table ของ Sex และ Embarked</caption>
+<thead>
+<tr class="header">
+<th>Sex</th>
+<th>C</th>
+<th>Q</th>
+<th>S</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>female</td>
+<td>73</td>
+<td>36</td>
+<td>205</td>
+<td>314</td>
+</tr>
+<tr class="even">
+<td>male</td>
+<td>95</td>
+<td>41</td>
+<td>441</td>
+<td>577</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td>168</td>
+<td>77</td>
+<td>646</td>
+<td>891</td>
+</tr>
+</tbody>
+</table>
+<p><code>pd.crosstab()</code> นับจำนวนในแต่ละคู่และได้ตารางที่ใช้เป็น Input ของการทดสอบได้ทันที ไม่ต้องใส่แถวและคอลัมน์ผลรวม (Total ในตารางด้านบนใส่ไว้เพื่ออ่านเท่านั้น)</p>
+</section>
+<section id="chi-squared-test-in-python" class="level2">
+<h2 class="anchored" data-anchor-id="chi-squared-test-in-python">Chi-squared test in Python</h2>
+<p>SciPy มี <code>chi2_contingency()</code> ที่คำนวณ Expected frequency, Test statistic, Degrees of freedom และ p-value ให้ในครั้งเดียว ส่วน Critical value หาได้จาก <code>chi2.ppf()</code> Function ด้านล่างรวมทั้งสองอย่างไว้ด้วยกัน</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> chi_squared_test(</span>
+<span id="cb2-2">    table: pd.DataFrame,</span>
+<span id="cb2-3">    alpha: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span></span>
+<span id="cb2-4">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>:</span>
+<span id="cb2-5"></span>
+<span id="cb2-6">    result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> chi2_contingency(table, correction <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)</span>
+<span id="cb2-7">    critical <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> chi2.ppf(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> alpha, result.dof)</span>
+<span id="cb2-8"></span>
+<span id="cb2-9">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {</span>
+<span id="cb2-10">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"statistic"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(result.statistic),</span>
+<span id="cb2-11">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"p_value"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(result.pvalue),</span>
+<span id="cb2-12">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"dof"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>(result.dof),</span>
+<span id="cb2-13">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"critical"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(critical),</span>
+<span id="cb2-14">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"expected"</span>: pd.DataFrame(result.expected_freq, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table.index, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table.columns),</span>
+<span id="cb2-15">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"reject_h0"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">bool</span>(result.pvalue <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> alpha)</span>
+<span id="cb2-16">    }</span></code></pre></div></div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Yates continuity correction
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>chi2_contingency()</code> ใช้ Yates continuity correction โดยอัตโนมัติเมื่อตารางเป็น 2×2 (df = 1) ทำให้ค่าไม่ตรงกับสูตรด้านบน เช่น ตัวอย่างหมากับแมวจะได้ 35.98 แทน 38.42 Function นี้จึงตั้ง <code>correction = False</code> สำหรับตาราง Titanic (df = 2) ผลเท่ากันทั้งสองแบบ</p>
+</div>
+</div>
+<p>เหตุผลของ Yates correction คือข้อมูลในตารางเป็นจำนวนนับ (0, 1, 2, …) แต่ Chi-squared distribution เป็นค่าต่อเนื่อง ตาราง 2×2 มีแค่ 4 ช่อง การประมาณจึงคลาดได้ง่าย Yates จึงเสนอให้หักผลต่างแต่ละช่องลง 0.5 ก่อนยกกำลังสอง</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cchi%5E2_%7BYates%7D%20=%20%5Csum_%7Bi%7D%5Csum_%7Bj%7D%20%5Cfrac%7B(%7CO_%7Bij%7D%20-%20E_%7Bij%7D%7C%20-%200.5)%5E2%7D%7BE_%7Bij%7D%7D%0A"></p>
+<p>ใช้ตัวอย่างหมากับแมวเดิม ผลต่าง |O − E| ของทุกช่องเท่ากับ 15.48 หักแล้วเหลือ 14.98</p>
+<table class="caption-top table">
+<caption>Chi-squared statistic ก่อนและหลัง Yates correction</caption>
+<thead>
+<tr class="header">
+<th>ช่อง</th>
+<th>O</th>
+<th>E</th>
+<th>(O − E)² / E</th>
+<th>(|O − E| − 0.5)² / E</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ชาย · หมา</td>
+<td>42</td>
+<td>26.52</td>
+<td>9.036</td>
+<td>8.462</td>
+</tr>
+<tr class="even">
+<td>ชาย · แมว</td>
+<td>10</td>
+<td>25.48</td>
+<td>9.405</td>
+<td>8.807</td>
+</tr>
+<tr class="odd">
+<td>หญิง · หมา</td>
+<td>9</td>
+<td>24.48</td>
+<td>9.789</td>
+<td>9.167</td>
+</tr>
+<tr class="even">
+<td>หญิง · แมว</td>
+<td>39</td>
+<td>23.52</td>
+<td>10.188</td>
+<td>9.541</td>
+</tr>
+<tr class="odd">
+<td><strong>รวม</strong></td>
+<td></td>
+<td></td>
+<td><strong>38.42</strong></td>
+<td><strong>35.98</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Yates ทำให้ Statistic ต่ำลง (Conservative) ปฏิเสธ H0 ยากขึ้นเล็กน้อย Blog ตอนนี้ใช้สูตรปกติเพื่อให้ตรงกับที่อธิบายไว้ ส่วนตาราง Titanic เป็น 2×3 (df = 2) ไม่มีการปรับ ผลจึงเท่ากันทั้ง <code>correction = True</code> และ <code>False</code></p>
+<table class="caption-top table">
+<caption>Observed และ Expected frequency ของ Sex และ Embarked</caption>
+<thead>
+<tr class="header">
+<th>Sex</th>
+<th>C (O / E)</th>
+<th>Q (O / E)</th>
+<th>S (O / E)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>female</td>
+<td>73 / 59.21</td>
+<td>36 / 27.14</td>
+<td>205 / 227.66</td>
+</tr>
+<tr class="even">
+<td>male</td>
+<td>95 / 108.79</td>
+<td>41 / 49.86</td>
+<td>441 / 418.34</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/chi-squared-test/chi-squared-test-observed-expected.png" class="img-fluid figure-img" alt="Bar chart 2 ช่องแยกผู้หญิงและผู้ชาย เทียบจำนวนผู้โดยสารจริงสีม่วงกับจำนวนที่คาดสีเทาในแต่ละท่าเรือ ผู้หญิงขึ้นที่ C 73 คาด 59.2 ที่ Q 36 คาด 27.1 และที่ S 205 คาด 227.7 ผู้ชายขึ้นที่ C 95 คาด 108.8 ที่ Q 41 คาด 49.9 และที่ S 441 คาด 418.3"></p>
+<figcaption>Observed vs expected passengers by port</figcaption>
+</figure>
+</div>
+<p>ผู้หญิงขึ้นเรือที่ Cherbourg และ Queenstown มากกว่าที่คาด และขึ้นที่ Southampton น้อยกว่าที่คาด ผู้ชายกลับกัน Expected ต่ำสุดคือ 27.14 ผ่านเกณฑ์ 5 ทุกช่อง</p>
+<p>แยก Statistic 12.92 ออกเป็นส่วนของแต่ละช่อง (O − E)²/E จะเห็นว่าช่องไหนทำให้เกิดความสัมพันธ์มากที่สุด</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/chi-squared-test/chi-squared-test-contribution.png" class="img-fluid figure-img" alt="Heatmap 2 แถว 3 คอลัมน์ของ (O − E)²/E ระหว่างเพศและท่าเรือ ผู้หญิงที่ Cherbourg 3.21 Queenstown 2.90 Southampton 2.26 ผู้ชายที่ Cherbourg 1.75 Queenstown 1.58 Southampton 1.23 ยิ่งสีม่วงเข้มยิ่งมีส่วนมาก ผลรวมทุกช่องเท่ากับ 12.92"></p>
+<figcaption>Contribution of each cell to chi-squared</figcaption>
+</figure>
+</div>
+<p>ผู้หญิงที่ Cherbourg (3.21) และ Queenstown (2.90) มีส่วนมากที่สุด เพราะจำนวนผู้หญิงที่สองท่านี้มีน้อย ผลต่างเพียง 13.79 และ 8.86 คนจึงมีน้ำหนักมากเมื่อหารด้วย Expected ส่วนผู้ชายที่ Southampton แม้ผลต่างจะ 22.66 คน แต่ Expected สูงถึง 418.34 จึงมีส่วนน้อยที่สุด (1.23)</p>
+</section>
+<section id="hypothesis-testing" class="level2">
+<h2 class="anchored" data-anchor-id="hypothesis-testing">Hypothesis testing</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Run the test</span></span>
+<span id="cb3-2">test <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> chi_squared_test(table, ALPHA)</span></code></pre></div></div>
+<p>ตัดสินได้ 2 ทาง ซึ่งให้ข้อสรุปเดียวกันเสมอ</p>
+<ul>
+<li><strong>Critical value:</strong> ถ้า Test statistic มากกว่า Critical value ของ Chi-squared distribution ที่ df เดียวกัน → Reject H0</li>
+<li><strong>p-value:</strong> ถ้า p-value น้อยกว่า Significance level (α) → Reject H0</li>
+<li><strong>กรณีอื่น:</strong> Fail to reject H0 คือไม่มีหลักฐานพอว่าสัมพันธ์กัน (ไม่ได้พิสูจน์ว่า H0 เป็นจริง)</li>
+</ul>
+<table class="caption-top table">
+<caption>ผลการทดสอบ Sex และ Embarked</caption>
+<thead>
+<tr class="header">
+<th>ค่า</th>
+<th>ผล</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Chi-squared statistic</td>
+<td>12.9170</td>
+</tr>
+<tr class="even">
+<td>Degrees of freedom</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>Critical value (α = 0.05)</td>
+<td>5.9915</td>
+</tr>
+<tr class="even">
+<td>p-value</td>
+<td>0.0016</td>
+</tr>
+<tr class="odd">
+<td>ข้อสรุป</td>
+<td>Reject H0</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/chi-squared-test/chi-squared-test-distribution.png" class="img-fluid figure-img" alt="กราฟ Chi-squared distribution ที่ df เท่ากับ 2 แรเงาพื้นที่ Rejection region ทางขวาของ Critical value 5.99 ที่เป็นเส้นประ และเส้นสีน้ำเงินที่ Statistic 12.92 ซึ่งอยู่ไกลเข้าไปใน Rejection region พร้อม p-value 0.0016"></p>
+<figcaption>Chi-squared test of Sex and Embarked</figcaption>
+</figure>
+</div>
+<p>Statistic 12.92 อยู่เลย Critical value 5.99 ไปมาก และ p-value 0.0016 ต่ำกว่า 0.05 ทั้งสองทางจึง Reject H0 สรุปได้ว่าเพศของผู้โดยสารมีความสัมพันธ์กับท่าเรือที่ขึ้นเรือ</p>
+</section>
+<section id="effect-size" class="level2">
+<h2 class="anchored" data-anchor-id="effect-size">Effect size</h2>
+<p>p-value บอกแค่ว่าความสัมพันธ์มีจริงหรือไม่ แต่ไม่ได้บอกว่าแรงแค่ไหน เพราะ Chi-squared statistic โตตามจำนวนข้อมูล ลองใช้ตัวอย่างหมากับแมวเดิม แล้วขยายจำนวนคนเป็น 2 เท่าและ 10 เท่าโดยสัดส่วนในทุกช่องเท่าเดิม</p>
+<table class="caption-top table">
+<caption>ความสัมพันธ์เท่าเดิมแต่จำนวนข้อมูลต่างกัน</caption>
+<colgroup>
+<col style="width: 14%">
+<col style="width: 46%">
+<col style="width: 9%">
+<col style="width: 15%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>จำนวนคน (N)</th>
+<th>ชาย·หมา / ชาย·แมว / หญิง·หมา / หญิง·แมว</th>
+<th>χ²</th>
+<th>p-value</th>
+<th>Cramér’s V</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>100</td>
+<td>42 / 10 / 9 / 39</td>
+<td>38.42</td>
+<td>5.7 × 10⁻¹⁰</td>
+<td>0.62</td>
+</tr>
+<tr class="even">
+<td>200</td>
+<td>84 / 20 / 18 / 78</td>
+<td>76.84</td>
+<td>1.9 × 10⁻¹⁸</td>
+<td>0.62</td>
+</tr>
+<tr class="odd">
+<td>1,000</td>
+<td>420 / 100 / 90 / 390</td>
+<td>384.18</td>
+<td>1.5 × 10⁻⁸⁵</td>
+<td>0.62</td>
+</tr>
+</tbody>
+</table>
+<p>สัดส่วนเหมือนกันทุกแถว ความสัมพันธ์จึงแรงเท่ากัน แต่ χ² เพิ่มเป็น 2 เท่าและ 10 เท่าตาม N และ p-value เล็กลงเรื่อย ๆ ถ้าใช้ p-value หรือ χ² อย่างเดียว จะเข้าใจผิดว่าข้อมูล 1,000 คนสัมพันธ์กันแรงกว่า Cramér’s V แก้ปัญหานี้ด้วยการหาร χ² ด้วยจำนวนข้อมูล ค่าจึงเท่ากันที่ 0.62 ทุกแถว</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/chi-squared-test/chi-squared-test-sample-size.png" class="img-fluid figure-img" alt="Bar chart 2 ช่อง ช่องซ้ายเป็น Chi-squared statistic ที่ N = 100, 200 และ 1,000 เท่ากับ 38.42, 76.84 และ 384.18 เพิ่มขึ้นตาม N ช่องขวาเป็น Cramér's V เท่ากับ 0.62 ทั้งสามแท่ง"></p>
+<figcaption>Same relationship, different sample size</figcaption>
+</figure>
+</div>
+<p><img src="https://latex.codecogs.com/png.latex?%0AV%20=%20%5Csqrt%7B%5Cfrac%7B%5Cchi%5E2%7D%7BN%20%5Ctimes%20(%5Cmin(r,%20c)%20-%201)%7D%7D%0A"></p>
+<ul>
+<li><strong>หารด้วย <img src="https://latex.codecogs.com/png.latex?N">:</strong> ตัดผลของจำนวนข้อมูลออก เหมือนในตารางด้านบน</li>
+<li><strong>หารด้วย <img src="https://latex.codecogs.com/png.latex?%5Cmin(r,%20c)%20-%201">:</strong> χ² มีค่าสูงสุดเท่ากับ <img src="https://latex.codecogs.com/png.latex?N%20%5Ctimes%20(%5Cmin(r,%20c)%20-%201)"> เมื่อตัวแปรสัมพันธ์กันสมบูรณ์ (รู้ค่าตัวหนึ่งก็รู้ค่าอีกตัวทันที) หารด้วยค่านี้จึงได้ค่าระหว่าง 0 ถึง 1 เสมอไม่ว่าตารางจะมีกี่แถวกี่คอลัมน์</li>
+<li><strong>ถอดราก:</strong> ให้กลับมาอยู่ในสเกลเดียวกับ Correlation</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> cramers_v(</span>
+<span id="cb4-2">    statistic: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>,</span>
+<span id="cb4-3">    table: pd.DataFrame</span>
+<span id="cb4-4">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>:</span>
+<span id="cb4-5"></span>
+<span id="cb4-6">    n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table.values.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb4-7">    k <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">min</span>(table.shape) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb4-8"></span>
+<span id="cb4-9">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(np.sqrt(statistic <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> k)))</span></code></pre></div></div>
+<p>คำนวณจากตัวอย่างหมากับแมว (ตาราง 2×2)</p>
+<ol type="1">
+<li><strong>χ²</strong> = 38.42 จากหัวข้อ Test statistic</li>
+<li><strong>N</strong> = 100 และ <strong>min(r, c) − 1</strong> = min(2, 2) − 1 = 1</li>
+<li><strong>หาร</strong> 38.42 / (100 × 1) = 0.3842</li>
+<li><strong>ถอดราก</strong> √0.3842 = <strong>0.62</strong></li>
+</ol>
+<p>คำนวณจาก Titanic (ตาราง 2×3)</p>
+<ol type="1">
+<li><strong>χ²</strong> = 12.917</li>
+<li><strong>N</strong> = 891 และ <strong>min(r, c) − 1</strong> = min(2, 3) − 1 = 1</li>
+<li><strong>หาร</strong> 12.917 / (891 × 1) = 0.0145</li>
+<li><strong>ถอดราก</strong> √0.0145 = <strong>0.12</strong></li>
+</ol>
+<table class="caption-top table">
+<caption>เปรียบเทียบความแรงของความสัมพันธ์</caption>
+<thead>
+<tr class="header">
+<th>ข้อมูล</th>
+<th>χ²</th>
+<th>p-value</th>
+<th>Cramér’s V</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>หมากับแมว</td>
+<td>38.42</td>
+<td>&lt; 0.0001</td>
+<td>0.62</td>
+</tr>
+<tr class="even">
+<td>Titanic</td>
+<td>12.92</td>
+<td>0.0016</td>
+<td>0.12</td>
+</tr>
+</tbody>
+</table>
+<p>ทั้งสองตัวอย่างมีนัยสำคัญทางสถิติ แต่ Cramér’s V ต่างกันมาก เพศกับสัตว์เลี้ยงสัมพันธ์กันแรง ส่วนเพศกับท่าเรือที่ขึ้นเรือมีความสัมพันธ์จริงแต่อ่อน ค่าใกล้ 0 มากกว่า 1</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>วิธีนี้ใช้เป็นหนึ่งในขั้นตอนคัดกรองตัวแปร (Feature selection) สำหรับ Regression หรือ Classification model ได้ โดยดูทั้ง p-value และ Cramér’s V เพราะข้อมูลที่มีจำนวนมากทำให้ p-value ต่ำได้ง่าย</p>
+<ul>
+<li><strong>หลักการ:</strong> เทียบ Observed กับ Expected frequency ที่คำนวณจากผลรวมแถวและคอลัมน์ ผลต่างยิ่งมาก Statistic ยิ่งสูง</li>
+<li><strong>การตัดสิน:</strong> Statistic เทียบ Critical value หรือ p-value เทียบ α ให้ผลเหมือนกันเสมอ</li>
+<li><strong>ก่อนใช้:</strong> ตรวจว่า Expected ทุกช่องไม่ต่ำกว่า 5 และระวัง Yates correction ในตาราง 2×2</li>
+</ul>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/chi_squareTest.ipynb">GitHub: Chi-squared test</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/posts/chi-squared-test/</guid>
+  <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/chi-squared-test/thumbnail.jpg" medium="image" type="image/jpeg" height="108" width="144"/>
+</item>
 <item>
   <title>[End-to-End: IFRS 9 PD Cohort model] ตอนที่ 4: Lifetime PD</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
@@ -12563,699 +13151,6 @@ font-style: inherit;">return</span> result.reset_index()</span></code></pre></di
   <guid>https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/</guid>
   <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
-</item>
-<item>
-  <title>Newey–West Estimator: HAC Correction in Python and Excel</title>
-  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
-  <link>https://naenumtou.github.io/posts/newey-west-hac/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<section id="the-problem" class="level2">
-<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>Multiple linear regression model กับข้อมูลที่เป็น Time-series มักเกิดปัญหา Autocorrelation ขึ้นกับ Model residual ซึ่งขัดกับ Assumption ของ OLS ที่กำหนดว่า Error term แต่ละช่วงเวลาต้องไม่มีความสัมพันธ์กัน</p>
-<p>ผลที่ตามมาคือ Coefficient ที่ได้จาก OLS ยังคงเป็น Unbiased แต่ไม่ใช่ตัวประมาณที่มี Variance ต่ำที่สุดอีกต่อไป จึงไม่สามารถสรุปผลเป็น BLUE (Best Linear Unbiased Estimator) ได้ และที่สำคัญกว่าคือ Standard error แบบปกติจะคำนวณออกมาไม่ถูกต้อง ทำให้ T-Statistic และ P-Value ที่ใช้ทดสอบนัยสำคัญของตัวแปรไม่น่าเชื่อถือ</p>
-</section>
-<section id="neweywest-estimator" class="level2">
-<h2 class="anchored" data-anchor-id="neweywest-estimator">Newey–West Estimator</h2>
-<p>เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ไขปัญหานี้ด้วย Standard error แบบ Heteroskedasticity and Autocorrelation Consistent หรืออาจย่อสั้น ๆ ว่า HAC โดยใช้วิธีที่นิยมที่สุดคือ Newey–West Estimator</p>
-<p>Newey–West Estimator (Newey &amp; West, 1987) เป็นวิธีประมาณ Covariance matrix ของ Coefficient ที่ยังคง Consistent แม้ Error term จะมีปัญหา Heteroskedasticity และ Autocorrelation ใน Lags ของตัวเอง วิธีนี้ไม่ได้เปลี่ยนค่า Coefficient ของโมเดล สิ่งที่เปลี่ยนคือ Standard error, T-Statistic และ P-Value เท่านั้น</p>
-</section>
-<section id="key-logic" class="level2">
-<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<p>ใน OLS ปกติ Covariance matrix คำนวณจาก Independent variables (X) กับ Variance ของ Residual เพียงค่าเดียว โดยสมมติว่า Error ทุกตัวมี Variance เท่ากันและไม่สัมพันธ์กัน</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathrm%7BVar%7D%7D_%7BOLS%7D(%5Chat%7B%5Cbeta%7D)%20=%20%5Chat%7B%5Csigma%7D%5E2%20(X'X)%5E%7B-1%7D%0A"></p>
-<p>หลักการของ Newey–West Estimator คือเปลี่ยน Covariance matrix ให้อยู่ในรูปแบบ Sandwich โดยสร้าง Matrix ตรงกลาง (S) ขึ้นใหม่จาก Residual ของโมเดลคูณกับ Independent variables</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathrm%7BVar%7D%7D_%7BNW%7D(%5Chat%7B%5Cbeta%7D)%20=%20(X'X)%5E%7B-1%7D%20%5C,%20%5Chat%7BS%7D%20%5C,%20(X'X)%5E%7B-1%7D%0A"></p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Chat%7BS%7D%20=%20%5Csum_%7Bt=1%7D%5E%7BT%7D%20%5Chat%7Be%7D_t%5E2%20%5C,%20x_t%20x_t'%20+%20%5Csum_%7Bl=1%7D%5E%7BL%7D%20w_l%20%5Csum_%7Bt=l+1%7D%5E%7BT%7D%20%5Chat%7Be%7D_t%20%5Chat%7Be%7D_%7Bt-l%7D%20%5Cleft(%20x_t%20x_%7Bt-l%7D'%20+%20x_%7Bt-l%7D%20x_t'%20%5Cright),%20%5Cqquad%20w_l%20=%201%20-%20%5Cfrac%7Bl%7D%7BL+1%7D%0A"></p>
-<p>ส่วนแรกของ S คือส่วนที่แก้ปัญหา Heteroskedasticity (เหมือน White standard error) ส่วนที่สองเพิ่ม Covariance ระหว่าง Error ที่ห่างกัน l ช่วงเวลา ตั้งแต่ 1 ไปจนถึง L lags ซึ่งคือส่วนที่แก้ปัญหา Autocorrelation Weight <img src="https://latex.codecogs.com/png.latex?w_l"> เรียกว่า Bartlett kernel จะลดลงเมื่อ Lag ห่างออกไป และทำให้ Covariance matrix ที่ได้เป็น Positive semi-definite เสมอ ส่วนจำนวน Lags (L) เป็นค่าที่ผู้ใช้ต้องกำหนดเอง ซึ่งจะอธิบายในหัวข้อถัดไป</p>
-</section>
-<section id="define-number-of-lags" class="level2">
-<h2 class="anchored" data-anchor-id="define-number-of-lags">Define number of lags</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>สามารถใส่ maxlags = None แล้ว Statsmodels จะกำหนดจำนวน Lags ตามสูตร Rule of thumb ของ Newey &amp; West (1994) ให้อัตโนมัติ</p>
-</div>
-</div>
-<p>ปัญหาต่อมาที่เจอคือการกำหนดจำนวน Lags (L) ซึ่งคือ Lag สูงสุดของ Autocovariance ที่นำมารวมใน Matrix S เมื่อลองค้นดูจะเจอหลายวิธีในการกำหนดที่แตกต่างกัน ใน Blog ตอนนี้ขอเลือกมาให้ดูทั้งหมด 3 วิธี โดย T คือจำนวน Observation</p>
-<p>วิธีที่ 1 สูตรของ Newey &amp; West (1994) คือจำนวน Observation หารด้วย 100 ยกกำลัง 2/9 แล้วคูณด้วย 4 จากนั้นปัดลงเป็น Integer (จากข้อมูลตัวอย่างนี้ ให้ Lags = 3)</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0AL%20=%20%5Cleft%5Clfloor%204%20%5Cleft(%20%5Cfrac%7BT%7D%7B100%7D%20%5Cright)%5E%7B2/9%7D%20%5Cright%5Crfloor%0A"></p>
-<p>วิธีที่ 2 สูตรที่แนะนำใน Greene (Econometric Analysis) คือจำนวน Observation ยกกำลัง 1/4 จากนั้นปัดลงเป็น Integer (จากข้อมูลตัวอย่างนี้ ให้ Lags = 2)</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0AL%20=%20%5Cleft%5Clfloor%20T%5E%7B1/4%7D%20%5Cright%5Crfloor%0A"></p>
-<p>วิธีที่ 3 ไม่ระบุจำนวน Lags โดยใส่ maxlags = None แล้วให้ Library กำหนดให้อัตโนมัติ (TL;DR)</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1">modelHAC <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> model.get_robustcov_results(cov_type <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'HAC'</span>, maxlags <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span>)</span></code></pre></div></div>
-</section>
-<section id="hac-estimator-by-python" class="level2">
-<h2 class="anchored" data-anchor-id="hac-estimator-by-python">HAC Estimator by Python</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ในการแก้ไข Standard error จากปัญหา Autocorrelation สามารถใช้ Library Statsmodels</p>
-</div>
-</div>
-<p>สมมติให้โมเดลมี Dependent variable คือ <code>logitODR</code> และ Independent variables 2 ตัวคือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code> เมื่อรัน OLS ด้วย Formula API ของ Statsmodels แล้ว ได้ค่า Durbin-Watson statistic เท่ากับ 0.324 ซึ่งต่ำกว่า 2 มาก แสดงว่า Residual ของโมเดลมีปัญหา Positive autocorrelation</p>
-<div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Durbin-Watson
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>โดยค่า DW จะอยู่ระหว่าง 0–4 ถ้าใกล้ 2 หมายถึงไม่มี Autocorrelation ถ้าใกล้ 0 หมายถึง Positive autocorrelation และถ้าใกล้ 4 หมายถึง Negative autocorrelation หากใช้เกณฑ์อย่างง่าย ระหว่าง 1–3 ค่า 0.324 อยู่นอกช่วงนี้และใกล้ 0 มาก จึงสรุปได้ว่าโมเดลนี้เกิด Positive autocorrelation</p>
-</div>
-</div>
-<p>ส่วน HAC Adjustment สามารถทำได้ 2 ทาง คือ Call <code>.get_robustcov_results()</code> จาก Model object ที่ Fit แล้ว หรือระบุ <code>cov_type = "HAC"</code> ตั้งแต่ตอน <code>.fit()</code> ทั้งสองวิธีให้ผลลัพธ์เหมือนกัน และใช้ได้ทั้งกับ Formula API และ Array API</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Option 1: from fitted model object</span></span>
-<span id="cb2-2">modelHAC <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> model.get_robustcov_results(cov_type <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'HAC'</span>, maxlags <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">3</span>)</span>
-<span id="cb2-3"></span>
-<span id="cb2-4"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Option 2: define covariance type when fitting</span></span>
-<span id="cb2-5">modelHAC <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> smf.ols(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'logitODR ~ 1 + GDP_C_lg12 + MPI_C_lg12'</span>, data <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df).fit(</span>
-<span id="cb2-6">    cov_type <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'HAC'</span>,</span>
-<span id="cb2-7">    cov_kwds <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'maxlags'</span>: <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">3</span>}</span>
-<span id="cb2-8">)</span></code></pre></div></div>
-<p>ผลลัพธ์จากทั้ง 3 วิธีจะเห็นได้ว่าวิธีที่ 1 และวิธีที่ 3 ให้คำตอบเหมือนกัน เพราะใน Source code ใน <code>statsmodels.stats.sandwich_covariance</code> (ฟังก์ชัน <code>S_hac_simple</code>) กำหนดไว้ว่าเมื่อ <code>nlags</code> เป็น <code>None</code> จะใช้สูตรที่ 1 คำนวณจำนวน Lags</p>
-</section>
-<section id="hac-estimator-by-excel" class="level2">
-<h2 class="anchored" data-anchor-id="hac-estimator-by-excel">HAC Estimator by Excel</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Adjustment ทำใน Excel ได้ด้วย Matrix function พื้นฐานอย่าง MMULT, TRANSPOSE และ MINVERSE โดยได้ผลลัพธ์ตรงกับ Statsmodels ทุกตำแหน่ง</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Intercept term
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>สิ่งที่ต้องเพิ่มคือ Column ชื่อ Intercept ที่ใส่ค่า 1 ตลอดทั้ง Column เพราะต้องใช้เป็นส่วนหนึ่งของ Matrix X ในการคำนวณ HAC</p>
-</div>
-</div>
-<p>สร้าง Linear regression model ด้วย Excel ได้ที่ Tab Data → Data Analysis → Regression (ถ้าไม่เจอเมนู Data Analysis ให้เปิด Analysis ToolPak ก่อนที่ File → Options → Add-ins) - Input Y Range: logitODR - Input X Range: Intercept, GDP_C_lg12 และ MPI_C_lg12 - Residuals: เลือกให้ Excel return ค่า Residual เพราะต้องใช้ในการคำนวณต่อ</p>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Excel Data Analysis
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Data Analysis ใส่ Intercept ให้อัตโนมัติ ถ้าใส่ Column Intercept ลงใน Input X Range ด้วย ต้องเลือก Constant is Zero เพื่อไม่ให้มี Intercept ซ้ำกัน</p>
-</div>
-</div>
-<p>สร้าง Parameters ที่เกี่ยวข้องกับ HAC Adjustment</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 10%">
-<col style="width: 48%">
-<col style="width: 26%">
-<col style="width: 13%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Parameter</th>
-<th>ความหมาย</th>
-<th>Excel</th>
-<th>ค่า</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>T</td>
-<td>จำนวน Observation ทั้งหมด (จำนวนเดือน)</td>
-<td>=COUNT(residual)</td>
-<td>59</td>
-</tr>
-<tr class="even">
-<td>k</td>
-<td>จำนวน Explanatory variables รวม Intercept</td>
-<td>นับจำนวน Column ใน X</td>
-<td>3</td>
-</tr>
-<tr class="odd">
-<td>df</td>
-<td>Degrees of freedom เท่ากับ T − k</td>
-<td>=T-k</td>
-<td>56</td>
-</tr>
-<tr class="even">
-<td>s</td>
-<td>Standard error ใช้คำนวณ Covariance matrix ของ OLS</td>
-<td>=SQRT(SUMSQ(residual)/df)</td>
-<td>~4.50%</td>
-</tr>
-<tr class="odd">
-<td>lags</td>
-<td>จำนวน Lags (Rule of thumb)</td>
-<td>=INT(4*(T/100)^(2/9))</td>
-<td>3</td>
-</tr>
-</tbody>
-</table>
-<section id="residual-cross-product-matrix" class="level3">
-<h3 class="anchored" data-anchor-id="residual-cross-product-matrix">1. Residual cross-product matrix</h3>
-<p>ขั้นตอนแรกคือการสร้าง Matrix <img src="https://latex.codecogs.com/png.latex?e_ie_j"> จาก Model residual ได้เป็น Symmetric matrix ขนาด T × T (59 × 59) สร้างได้จาก Column residual × Row residual เขียนเป็นสูตร Excel ได้ตามด้านล่าง ใน Excel 365 สูตรจะ Spill ออกมาเป็น Matrix ให้อัตโนมัติ ส่วน Excel รุ่นเก่าต้องเลือก Range ขนาด 59 × 59 แล้วกด Ctrl+Shift+Enter</p>
-<pre class="excel"><code>=MMULT(residual, TRANSPOSE(residual))</code></pre>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 13%">
-<col style="width: 13%">
-<col style="width: 13%">
-<col style="width: 13%">
-<col style="width: 13%">
-<col style="width: 13%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Residuals</th>
-<th>1</th>
-<th>2</th>
-<th>3</th>
-<th>4</th>
-<th>5</th>
-<th>6</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1</td>
-<td>0.0057</td>
-<td>0.0010</td>
-<td>-0.0004</td>
-<td>-0.0028</td>
-<td>-0.0030</td>
-<td>-0.0005</td>
-</tr>
-<tr class="even">
-<td>2</td>
-<td>0.0010</td>
-<td>0.0002</td>
-<td>-0.0001</td>
-<td>-0.0005</td>
-<td>-0.0005</td>
-<td>-0.0001</td>
-</tr>
-<tr class="odd">
-<td>3</td>
-<td>-0.0004</td>
-<td>-0.0001</td>
-<td>0.0000</td>
-<td>0.0002</td>
-<td>0.0002</td>
-<td>0.0000</td>
-</tr>
-<tr class="even">
-<td>4</td>
-<td>-0.0028</td>
-<td>-0.0005</td>
-<td>0.0002</td>
-<td>0.0013</td>
-<td>0.0014</td>
-<td>0.0002</td>
-</tr>
-<tr class="odd">
-<td>5</td>
-<td>-0.0030</td>
-<td>-0.0005</td>
-<td>0.0002</td>
-<td>0.0014</td>
-<td>0.0015</td>
-<td>0.0003</td>
-</tr>
-<tr class="even">
-<td>6</td>
-<td>-0.0005</td>
-<td>-0.0001</td>
-<td>0.0000</td>
-<td>0.0002</td>
-<td>0.0003</td>
-<td>0.0000</td>
-</tr>
-<tr class="odd">
-<td>7</td>
-<td>-0.0023</td>
-<td>-0.0004</td>
-<td>0.0002</td>
-<td>0.0011</td>
-<td>0.0012</td>
-<td>0.0002</td>
-</tr>
-<tr class="even">
-<td>8</td>
-<td>-0.0002</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0001</td>
-<td>0.0001</td>
-<td>0.0000</td>
-</tr>
-<tr class="odd">
-<td>9</td>
-<td>0.0028</td>
-<td>0.0005</td>
-<td>-0.0002</td>
-<td>-0.0013</td>
-<td>-0.0014</td>
-<td>-0.0002</td>
-</tr>
-<tr class="even">
-<td>10</td>
-<td>0.0024</td>
-<td>0.0004</td>
-<td>-0.0002</td>
-<td>-0.0012</td>
-<td>-0.0013</td>
-<td>-0.0002</td>
-</tr>
-<tr class="odd">
-<td>11</td>
-<td>-0.0001</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0001</td>
-<td>0.0001</td>
-<td>0.0000</td>
-</tr>
-<tr class="even">
-<td>12</td>
-<td>0.0006</td>
-<td>0.0001</td>
-<td>0.0000</td>
-<td>-0.0003</td>
-<td>-0.0003</td>
-<td>-0.0001</td>
-</tr>
-<tr class="odd">
-<td>13</td>
-<td>-0.0016</td>
-<td>-0.0003</td>
-<td>0.0001</td>
-<td>0.0008</td>
-<td>0.0008</td>
-<td>0.0001</td>
-</tr>
-<tr class="even">
-<td>14</td>
-<td>0.0020</td>
-<td>0.0003</td>
-<td>-0.0001</td>
-<td>-0.0010</td>
-<td>-0.0011</td>
-<td>-0.0002</td>
-</tr>
-<tr class="odd">
-<td>…</td>
-<td>…</td>
-<td>…</td>
-<td>…</td>
-<td>…</td>
-<td>…</td>
-<td>…</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="weighted-matrix-w" class="level3">
-<h3 class="anchored" data-anchor-id="weighted-matrix-w">2. Weighted matrix (W)</h3>
-<p>สิ่งที่แตกต่างระหว่าง OLS และ HAC คือสูตร Covariance matrix ของ Coefficient โดย OLS ใช้สูตร</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathrm%7BVar%7D%7D_%7BOLS%7D(%5Chat%7B%5Cbeta%7D)%20=%20s%5E2%20(X'X)%5E%7B-1%7D%0A"></p>
-<p>ส่วน HAC (Newey–West Estimator) ใช้สูตร</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathrm%7BVar%7D%7D_%7BHAC%7D(%5Chat%7B%5Cbeta%7D)%20=%20(X'X)%5E%7B-1%7D%20X'WX%20(X'X)%5E%7B-1%7D%0A"></p>
-<p>ตัวที่ยังขาดอยู่คือ Matrix W ซึ่งสร้างจาก Residual cross-product matrix คูณกับ Bartlett weight โดย i และ j คือลำดับ Observation ของ Row และ Column</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0AW_%7Bij%7D%20=%20%5Cbegin%7Bcases%7D%20e_i%20e_j%20%5Cleft(%201%20-%20%5Cdfrac%7B%7Ci-j%7C%7D%7BL+1%7D%20%5Cright)%20&amp;%20%5Ctext%7Bif%20%7D%20%7Ci-j%7C%20%5Cle%20L%20%5C%5C%200%20&amp;%20%5Ctext%7Bif%20%7D%20%7Ci-j%7C%20%3E%20L%20%5Cend%7Bcases%7D%0A"></p>
-<p>เขียนเป็นสูตร Excel ได้ตามด้านล่าง โดยใส่เลขลำดับ 1 ถึง 59 ไว้ที่ Header ของ Row (i) และ Column (j) ของ Matrix</p>
-<pre class="excel"><code>=IF(ABS(i-j)&gt;lags, 0, eiej*(1-ABS(i-j)/(lags+1)))</code></pre>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Weights</th>
-<th>1</th>
-<th>2</th>
-<th>3</th>
-<th>4</th>
-<th>5</th>
-<th>6</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1</td>
-<td>0.0057</td>
-<td>0.0007</td>
-<td>-0.0002</td>
-<td>-0.0007</td>
-<td>0.0000</td>
-<td>0.0000</td>
-</tr>
-<tr class="even">
-<td>2</td>
-<td>0.0007</td>
-<td>0.0002</td>
-<td>0.0000</td>
-<td>-0.0002</td>
-<td>-0.0001</td>
-<td>0.0000</td>
-</tr>
-<tr class="odd">
-<td>3</td>
-<td>-0.0002</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0001</td>
-<td>0.0001</td>
-<td>0.0000</td>
-</tr>
-<tr class="even">
-<td>4</td>
-<td>-0.0007</td>
-<td>-0.0002</td>
-<td>0.0001</td>
-<td>0.0013</td>
-<td>0.0011</td>
-<td>0.0001</td>
-</tr>
-<tr class="odd">
-<td>5</td>
-<td>0.0000</td>
-<td>-0.0001</td>
-<td>0.0001</td>
-<td>0.0011</td>
-<td>0.0015</td>
-<td>0.0002</td>
-</tr>
-<tr class="even">
-<td>6</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0001</td>
-<td>0.0002</td>
-<td>0.0000</td>
-</tr>
-<tr class="odd">
-<td>7</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0003</td>
-<td>0.0006</td>
-<td>0.0002</td>
-</tr>
-<tr class="even">
-<td>8</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-</tr>
-<tr class="odd">
-<td>9</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>-0.0001</td>
-</tr>
-<tr class="even">
-<td>10</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-</tr>
-<tr class="odd">
-<td>11</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-</tr>
-<tr class="even">
-<td>12</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-</tr>
-<tr class="odd">
-<td>13</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-</tr>
-<tr class="even">
-<td>14</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-<td>0.0000</td>
-</tr>
-<tr class="odd">
-<td>…</td>
-<td>…</td>
-<td>…</td>
-<td>…</td>
-<td>…</td>
-<td>…</td>
-<td>…</td>
-</tr>
-</tbody>
-</table>
-<p>ผลลัพธ์ที่ได้คือ Matrix ที่มีค่าเฉพาะแถบรอบ Diagonal กว้าง L ช่องทั้งด้านบนและด้านล่าง ส่วน Cell ที่ห่างจาก Diagonal มากกว่า L จะเป็น 0 ทั้งหมด ที่ lags = 3 Weight จะลดลงตามระยะห่างจาก Diagonal หากดูที่ตารางตัวอย่างที่ Weights = 1 Cell จะมีค่าทั้งหมด 3 ช่องทางด้านขวาและด้านล่างจาก Weights = 1 เมื่อ Weights = 2 Cell จะมีค่าทั้งหมด 3 ช่องจากทางด้านขวาและด้านล่างเช่นกัน</p>
-</section>
-<section id="hac-covariance-matrix" class="level3">
-<h3 class="anchored" data-anchor-id="hac-covariance-matrix">3. HAC covariance matrix</h3>
-<p>เมื่อได้ Matrix W แล้ว สามารถผูกสูตรหา HAC covariance matrix ขนาด k × k (3 × 3) ได้ตามสูตร Excel ด้านล่าง โดย X คือ Range ของ Columns Intercept, GDP_C_lg12 และ MPI_C_lg12</p>
-<pre class="excel"><code>=MMULT(MMULT(MINVERSE(MMULT(TRANSPOSE(X),X)),MMULT(MMULT(TRANSPOSE(X),W),X)),MINVERSE(MMULT(TRANSPOSE(X),X)))</code></pre>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>HAC</th>
-<th>Intercept</th>
-<th>GDP_C_lg12</th>
-<th>MPI_C_lg12</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Intercept</td>
-<td>0.0007</td>
-<td>-0.0187</td>
-<td>0.0051</td>
-</tr>
-<tr class="even">
-<td>GDP_C_lg12</td>
-<td>-0.0187</td>
-<td>0.5444</td>
-<td>-0.1323</td>
-</tr>
-<tr class="odd">
-<td>MPI_C_lg12</td>
-<td>0.0051</td>
-<td>-0.1323</td>
-<td>0.0477</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="hac-regression-result" class="level3">
-<h3 class="anchored" data-anchor-id="hac-regression-result">4. HAC regression result</h3>
-<p>จากนั้นสร้างตาราง HAC regression result จากการคำนวณทั้งหมด โดย Coefficient มีค่าเท่าเดิมกับผลลัพธ์ของ OLS ส่วนที่เปลี่ยนคือ Standard error, t-stat และ P-Value</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 53%">
-<col style="width: 30%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>ค่า</th>
-<th>วิธีคำนวณ</th>
-<th>Excel</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Standard error</td>
-<td>Square root ของ Diagonal ใน HAC covariance matrix</td>
-<td>=SQRT(INDEX(HAC, n, n))</td>
-</tr>
-<tr class="even">
-<td>t-stat</td>
-<td>Coefficient ÷ Standard error</td>
-<td>=coefficient/standard_error</td>
-</tr>
-<tr class="odd">
-<td>P-Value</td>
-<td>Two-tailed t-test ที่ Degrees of freedom = T − k</td>
-<td>=T.DIST.2T(ABS(t_stat), df)</td>
-</tr>
-</tbody>
-</table>
-<p>โดย n คือลำดับของตัวแปรใน X (1 = Intercept, 2 = GDP_C_lg12, 3 = MPI_C_lg12)</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ตัวเลขที่ได้จะตรงกับผลลัพธ์จาก Statsmodels ทุกตำแหน่ง เพราะใช้ Bartlett weight แบบเดียวกัน</p>
-</div>
-</div>
-</section>
-</section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ถ้า P-Value หลังจาก HAC Adjustment ยังต่ำกว่า Significance level ตัวแปรนั้นยังมีนัยสำคัญทางสถิติและใช้งานได้</p>
-</div>
-</div>
-<p>วิธีการสรุปผลจากการทำ HAC Adjustment สิ่งที่ต้องการรู้คือตัวแปรในโมเดลยังสามารถใช้งานได้หรือไม่ เมื่อเกิดปัญหา Autocorrelation วิธีการคือเปรียบเทียบ Regression summary จากทั้งสองโมเดล คือ OLS ปกติ (Covariance Type: nonrobust) และ OLS หลัง HAC Adjustment (Covariance Type: HAC) หลังจากทำ HAC Adjustment แล้ว ค่า Coefficient ยังคงเท่าเดิม สิ่งที่เปลี่ยนไปในตาราง Summary คือ Standard error, T-Statistic และ P-Value เท่านั้น จากตัวอย่างที่ Significance level 5% ค่า P-Value ของแต่ละตัวแปรเปลี่ยนไปดังนี้</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Variable</th>
-<th>P-Value (OLS)</th>
-<th>P-Value (HAC)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Intercept</td>
-<td>ไม่มีการเปลี่ยนแปลง</td>
-<td>ไม่มีการเปลี่ยนแปลง</td>
-</tr>
-<tr class="even">
-<td>GDP_C_lg12</td>
-<td>0.003</td>
-<td>0.011</td>
-</tr>
-<tr class="odd">
-<td>MPI_C_lg12</td>
-<td>0.016</td>
-<td>0.022</td>
-</tr>
-</tbody>
-</table>
-<p>โดยที่โมเดลหลังจาก HAC Adjustment ยังให้ค่า P-Value ที่น้อยกว่า 5% ดังนั้นหมายความว่า Independent variables ทั้งสองตัวยังมีนัยสำคัญทางสถิติและใช้งานได้ใน Linear model นี้ ในทางกลับกันถ้า P-Value หลังจาก HAC Adjustment มีค่ามากกว่า 5% หมายความว่าตัวแปรนั้นไม่มีนัยสำคัญเมื่อคำนึงถึง Autocorrelation แล้ว ควรพิจารณาทบทวนโมเดลนี้ใหม่</p>
-</section>
-<section id="takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
-<ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/HACAdjustment.ipynb">GitHub: HAC Adjustment</a></li>
-</ul>
-
-
-</section>
-
- ]]></description>
-  <category>Statistic</category>
-  <guid>https://naenumtou.github.io/posts/newey-west-hac/</guid>
-  <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://naenumtou.github.io/posts/newey-west-hac/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
 </item>
 </channel>
 </rss>

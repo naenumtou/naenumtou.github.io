@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/chi-squared-test/index.html",
       "/posts/pd-cohort-lifetime/index.html",
       "/posts/pd-cohort-forward-looking/index.html",
       "/posts/pd-cohort-unbias/index.html",
@@ -27,6 +28,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/chi-squared-test/index.html",
       "/posts/pd-cohort-lifetime/index.html",
       "/posts/pd-cohort-forward-looking/index.html",
       "/posts/pd-cohort-unbias/index.html",
