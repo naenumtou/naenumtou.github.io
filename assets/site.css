@@ -1845,7 +1845,7 @@ body.quarto-dark .nav-footer-right .footer-items .nav-link:hover { background: r
 /* ---------- Liquid glass refraction (Chromium only, html.lg-refract set by site.js) ----------
    The glass gets clearer so the bent edge reads; panels that hold text keep a frosted centre and leave a
    clearer rim, where the bending shows */
-html.lg-refract #quarto-header { -webkit-backdrop-filter: blur(1.5px) saturate(185%) brightness(1.05) !important; backdrop-filter: blur(1.5px) saturate(185%) brightness(1.05) !important; }
+html.lg-refract #quarto-header { --lg-shift: 16; --lg-bezel: 28; -webkit-backdrop-filter: blur(4px) saturate(190%) brightness(1.06) !important; backdrop-filter: blur(4px) saturate(190%) brightness(1.06) !important; }
 html.lg-refract body.quarto-dark #quarto-header { backdrop-filter: blur(2px) saturate(160%) brightness(.85) !important; }
 html.lg-refract .back-to-top { backdrop-filter: blur(1px) saturate(185%) brightness(1.06) !important; }
 html.lg-refract .aa-DetachedContainer, html.lg-refract body.quarto-dark .aa-DetachedContainer {

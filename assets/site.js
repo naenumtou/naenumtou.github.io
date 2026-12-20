@@ -813,8 +813,8 @@
         nx *= Math.sign(px) || 1; ny *= Math.sign(py) || 1;
         const dist = -sdf, i = (y * W + x) * 4;
         let ox = 0, oy = 0;
-        if (dist < B) { const t = 1 - Math.max(dist, 0) / B, m = S * t * t; ox = -nx * m; oy = -ny * m; }
-        d[i] = 128 + Math.round(127 * ox / S); d[i + 1] = 128 + Math.round(127 * oy / S); d[i + 2] = 128; d[i + 3] = 255;
+        if (dist < B && S > 0) { const t = 1 - Math.max(dist, 0) / B, m = S * t * t * (3 - 2 * t) * t; ox = -nx * m; oy = -ny * m; }
+        d[i] = 128 + Math.round(127 * ox / (S || 1)); d[i + 1] = 128 + Math.round(127 * oy / (S || 1)); d[i + 2] = 128; d[i + 3] = 255;
       }
       ctx.putImageData(img, 0, 0);
       return { url: cv.toDataURL(), W, H };
@@ -841,16 +841,20 @@
       const w = el.offsetWidth, h = el.offsetHeight;
       if (!w || !h) return;
       el.style.removeProperty("backdrop-filter");
-      const base = getComputedStyle(el).backdropFilter;
-      const key = w + "x" + h + "|" + base;
+      const cs = getComputedStyle(el);
+      const base = cs.backdropFilter;
+      // the bend can be tuned from CSS: --lg-shift (px the edge content is pulled in) and --lg-bezel (rim width)
+      const num = (v, d) => { const n = parseFloat(cs.getPropertyValue(v)); return isFinite(n) ? n : d; };
+      const o = Object.assign({}, p.o, { shift: num("--lg-shift", p.o.shift), bezel: num("--lg-bezel", p.o.bezel) });
+      const key = w + "x" + h + "|" + base + "|" + o.shift + "|" + o.bezel;
       if (key !== p.key) {
         p.key = key;
-        const m = drawMap(w, h, p.o);
+        const m = drawMap(w, h, o);
         const [img, disp] = p.f.children;
         p.f.setAttribute("x", 0); p.f.setAttribute("y", 0); p.f.setAttribute("width", m.W); p.f.setAttribute("height", m.H);
         img.setAttribute("href", m.url); img.setAttribute("x", 0); img.setAttribute("y", 0);
         img.setAttribute("width", m.W); img.setAttribute("height", m.H);
-        disp.setAttribute("scale", 2 * p.o.shift);
+        disp.setAttribute("scale", 2 * o.shift);
         p.base = base;
       }
       el.style.setProperty("backdrop-filter", `url(#${p.id}) ${p.base && p.base !== "none" ? p.base : ""}`, "important");
@@ -858,7 +862,7 @@
     const redrawAll = () => panels.forEach((p, el) => { p.key = ""; draw(el); });
     new MutationObserver(redrawAll).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     const header = document.getElementById("quarto-header");
-    if (header) apply(header, { radius: 0, bezel: 28, shift: 24, open: ["top", "left", "right"] });
+    if (header) apply(header, { radius: 0, bezel: 28, shift: 16, open: ["top", "left", "right"] });
     const btt = document.querySelector(".back-to-top");
     if (btt) apply(btt, { radius: 999, bezel: 18, shift: 12, open: [] });
     const sheet = document.querySelector("body > #navbarCollapse");
