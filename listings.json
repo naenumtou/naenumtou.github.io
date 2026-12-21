@@ -27,6 +27,13 @@
     ]
   },
   {
+    "listing": "/en/index.html",
+    "items": [
+      "/en/posts/credit-scoring-evaluation-metrics/index.html",
+      "/en/posts/newey-west-hac/index.html"
+    ]
+  },
+  {
     "listing": "/blog.html",
     "items": [
       "/posts/optimum-binning-coarse-classing/index.html",
@@ -51,6 +58,13 @@
       "/posts/os-hybrid-loan/index.html",
       "/posts/credit-scoring-evaluation-metrics/index.html",
       "/posts/newey-west-hac/index.html"
+    ]
+  },
+  {
+    "listing": "/en/blog.html",
+    "items": [
+      "/en/posts/credit-scoring-evaluation-metrics/index.html",
+      "/en/posts/newey-west-hac/index.html"
     ]
   }
 ]

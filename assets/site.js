@@ -403,6 +403,50 @@
     return box;
   }
 
+  /* Two languages: the Thai site at the root, the English site under /en/ (same file names).
+     On English pages the site links (logo, Blog, Projects, About) point into /en/; a TH / EN
+     capsule in the header goes to the same page in the other language. For a post, seo_meta.py
+     writes hreflang links when both versions exist; a Thai post with no English version yet
+     switches to the English home page. */
+  const IS_EN = /^\/en(\/|$)/.test(location.pathname);
+  function initLanguages() {
+    if (IS_EN) {
+      const top = /^\/(index\.html|blog\.html|projects\.html|about\.html)?$/;
+      document.querySelectorAll("#quarto-header a[href], #navbarCollapse a[href], .nav-footer a[href]").forEach((a) => {
+        const u = new URL(a.getAttribute("href"), location.href);
+        if (u.origin === location.origin && top.test(u.pathname)) a.href = "/en" + (u.pathname === "/" ? "/" : u.pathname) + u.hash;
+      });
+    }
+    const alt = (lang) => document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
+    const path = (link) => new URL(link.href).pathname;
+    const here = location.pathname;
+    const other = IS_EN ? (here.replace(/^\/en/, "") || "/") : "/en" + (here === "/" ? "/" : here);
+    let thHref = alt("th") ? path(alt("th")) : (IS_EN ? other : here);
+    let enHref = alt("en") ? path(alt("en")) : (IS_EN ? here : (document.body.classList.contains("post-page") ? "/en/" : other));
+    // Same look as the theme toggle: a bezel capsule whose pearl knob shows the current language.
+    // The knob slides across first, then the page changes.
+    const tog = document.createElement("a");
+    tog.className = "theme-toggle lang-toggle" + (IS_EN ? " is-en" : "");
+    tog.href = IS_EN ? thHref : enHref;
+    tog.setAttribute("hreflang", IS_EN ? "th" : "en");
+    tog.setAttribute("aria-label", IS_EN ? "อ่านภาษาไทย" : "Read in English");
+    tog.title = IS_EN ? "ภาษาไทย" : "English";
+    tog.innerHTML =
+      '<span class="tt-side lt-th" aria-hidden="true">TH</span><span class="tt-side lt-en" aria-hidden="true">EN</span>' +
+      '<span class="tt-knob" aria-hidden="true"><span class="lt-knob-th">TH</span><span class="lt-knob-en">EN</span></span>';
+    tog.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      tog.classList.toggle("is-en");
+      const wait = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420;
+      setTimeout(() => { location.href = tog.href; }, wait);
+    });
+    // Back/forward cache: a page restored after the switch shows its own language again
+    addEventListener("pageshow", (e) => { if (e.persisted) tog.classList.toggle("is-en", IS_EN); });
+    const tools = document.querySelector("#quarto-header .quarto-navbar-tools");
+    if (tools) tools.prepend(tog);
+  }
+
   // End of the article: a labelled row of share buttons.
   function shareBlock() {
     const block = document.createElement("section");
@@ -548,7 +592,7 @@
     const tags = crumbs.textContent.split("·").map((t) => t.trim()).filter(Boolean);
     const here = location.pathname.replace(/index\.html$/, "");
 
-    fetch("/related.json", { cache: "no-cache" })
+    fetch(IS_EN ? "/en/related.json" : "/related.json", { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : []))
       .then((posts) => {
         const pool = posts.filter((p) => p.path !== here && p.tags.some((t) => tags.includes(t)));
@@ -1069,6 +1113,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    initLanguages();
     initHeroRise();
     if (!("onpagereveal" in window) || !window.__vt || window.__vt.revealed) startBlurFade();
     else window.__vt.cb = startBlurFade;
