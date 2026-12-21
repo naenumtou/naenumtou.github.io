@@ -375,8 +375,9 @@
     ];
     box.innerHTML = "" +
       // the network links are opened from script on click, so content blockers that hide "share" rows by
-      // their class names or sharer URLs leave the row alone
-      links.map(([name, icon], k) => `<a class="pl-btn" href="#" data-go="${k}" role="button" aria-label="Share on ${name}" title="Share on ${name}">${icon}</a>`).join("") +
+      // their class names or sharer URLs leave the row alone; labels are the bare network names because
+      // social-annoyance filter lists hide links titled "Share on Facebook" / "Share on LinkedIn"
+      links.map(([name, icon], k) => `<a class="pl-btn" href="#" data-go="${k}" role="button" aria-label="${name}" title="${name}">${icon}</a>`).join("") +
       `<button type="button" class="pl-btn pl-copy" aria-label="Copy link" title="Copy link">${icons.link}<span class="pl-copied" role="status"></span></button>` +
       // phones: the device's own share sheet, last in the row
       (navigator.share && matchMedia("(pointer: coarse)").matches

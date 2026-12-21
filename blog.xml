@@ -9,7 +9,7 @@
 <link>https://naenumtou.github.io/blog.html</link>
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
-<generator>quarto-1.11.9</generator>
+<generator>quarto-1.11.10</generator>
 <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
 <item>
   <title>Optimum binning ลดขั้นตอน Coarse-Classing ที่น่าเบื่อใน Credit scoring</title>
