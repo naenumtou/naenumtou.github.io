@@ -10,7 +10,862 @@
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Sun, 20 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Optimum binning ลดขั้นตอน Coarse-Classing ที่น่าเบื่อใน Credit scoring</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/optimum-binning-coarse-classing/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Optimum binning ใช้ Optimization จัด Bins ให้ WOE เรียงตาม Trend ที่กำหนดและแต่ละ Bin มีขนาดพอ แทนการรวม Bins ด้วยมือในขั้นตอน Coarse-Classing</p>
+</div>
+</div>
+<p>ขั้นตอนที่กินเวลาที่สุดขั้นหนึ่งของการพัฒนา Credit scoring model ไม่ว่าจะเป็น Application score หรือ Behaviour score คือ Coarse-Classing เพราะต้องใช้ Judgment ของคนในเรื่องของการจัด Binning ของแต่ละตัวแปร และมักต้องคุยกลับไปกลับมาหลายรอบ ทุกครั้งที่พัฒนา Scoring model จึงต้องเผื่อเวลาให้ขั้นตอนนี้เสมอ ซึ่งอาจจะนานกว่าการเลือกโมเดลในหลาย ๆ กรณี</p>
+<p>Blog ตอนนี้ใช้ Python library <code>OptBinning</code> ให้ Algorithm จัด Bins รอบแรกที่ดีที่สุดในเชิงตัวเลขก่อน แล้วค่อยใส่ Judgment ทีหลัง ข้อมูลที่ใช้ใน Blog ตอนนี้คือ Home Credit Default Risk (<code>application_train</code>)</p>
+</section>
+<section id="coarse-classing" class="level2">
+<h2 class="anchored" data-anchor-id="coarse-classing">Coarse-Classing</h2>
+<p>Coarse-Classing เป็นขั้นตอนสุดท้ายของ Feature engineering ก่อน Train model คือการรวม Bins ของแต่ละตัวแปรใหม่ให้ Score อ่านแล้วเข้าใจได้ Bin ที่ Bad rate สูงควรได้คะแนนน้อย และ Bin ที่ Bad rate ต่ำควรได้คะแนนมาก</p>
+<p>ค่าที่ใช้วัดแต่ละ Bin คือ Weight of Evidence (WOE) และค่าที่ใช้วัดทั้งตัวแปรคือ Information Value (IV)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BWOE%7D_i%20=%20%5Cln%5Cleft(%5Cfrac%7B%5C%25%5C,%5Ctext%7BNon-event%7D_i%7D%7B%5C%25%5C,%5Ctext%7BEvent%7D_i%7D%5Cright)%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BIV%7D%20=%20%5Csum_i%20%5Cleft(%5C%25%5C,%5Ctext%7BNon-event%7D_i%20-%20%5C%25%5C,%5Ctext%7BEvent%7D_i%5Cright)%20%5Ctimes%20%5Ctext%7BWOE%7D_i%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%5C%25%5C,%5Ctext%7BEvent%7D_i"> คือสัดส่วนของลูกค้า Default ทั้งหมดที่อยู่ใน Bin <img src="https://latex.codecogs.com/png.latex?i"> และ <img src="https://latex.codecogs.com/png.latex?%5C%25%5C,%5Ctext%7BNon-event%7D_i"> คือสัดส่วนของลูกค้าที่ไม่ Default ทั้งหมดที่อยู่ใน Bin เดียวกัน WOE สูงแปลว่าความเสี่ยงต่ำกว่าค่าเฉลี่ย และ WOE ติดลบแปลว่าเสี่ยงกว่าค่าเฉลี่ย</p>
+<p>ปัญหาคือ Pre-binning ไม่ว่าจะแบ่งเป็น Quartile หรือ Decile ไม่มีอะไรรับประกันว่า WOE จะเรียงเป็น Monotonic trend การรวม Bins ที่ WOE ใกล้กันเข้าด้วยกันจนเรียงตามลำดับคือ Coarse-Classing</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/optimum-binning-coarse-classing-concept.png" class="img-fluid figure-img" alt="แผนภาพตัวอย่าง ซ้ายคือ Pre-binning 10 Bins ที่ WOE ขึ้นลงสลับกัน Bin ที่ WOE ลดลงจาก Bin ก่อนหน้าเป็นสีม่วง ขวาคือหลัง Coarse-Classing รวมเหลือ 4 Bins (1–3, 4–6, 7–8, 9–10) ที่ WOE เพิ่มขึ้นตามลำดับ"></p>
+<figcaption>Coarse-classing concept</figcaption>
+</figure>
+</div>
+<p>ในงานจริงตัวแปรที่ต้องทำ Coarse-Classing อาจมีหลายสิบตัวหรืออาจถึงหลายร้อยตัว แต่ละตัวมีจำนวน Bins ต่างกัน และบางตัวเป็น Categorical ที่รวมกลุ่มยากกว่า Numerical วิธีที่ประหยัดเวลาคือให้ Algorithm จัดรอบแรกให้ออกมาดีที่สุดในเชิงตัวเลข แล้วค่อยใช้ Judgment ปรับเฉพาะตัวที่จำเป็น</p>
+</section>
+<section id="optbinning-and-binningprocess" class="level2">
+<h2 class="anchored" data-anchor-id="optbinning-and-binningprocess">OptBinning and BinningProcess</h2>
+<p>OptBinning เป็น Python library ที่หา Bins ที่ดีที่สุดด้วย Optimization ภายใต้เงื่อนไข เช่น ขนาดขั้นต่ำของ Bin หรือ Trend ของ WOE นอกจาก Binning แล้วยังมี Module สร้าง Scorecard ได้ทั้งกระบวนการ แต่ Blog ตอนนี้ใช้เฉพาะ <code>BinningProcess</code> ซึ่งจัด Bins ให้ทุกตัวแปรพร้อมกัน และใช้งานคล้าย scikit-learn คือ <code>.fit()</code> แล้ว <code>.transform()</code></p>
+<p>Parameters ที่ใช้บ่อยในการทำ Credit scoring</p>
+<ul>
+<li><code>variable_names</code>: รายชื่อตัวแปรทั้งหมดที่จะจัด Bins</li>
+<li><code>categorical_variables</code>: ตัวแปรที่ให้จัด Bins แบบ Categorical</li>
+<li><code>min_bin_size</code>: สัดส่วนขั้นต่ำของแต่ละ Bin ใช้ 5% ของ Train</li>
+<li><code>max_n_bins</code>: จำนวน Bins สูงสุด ใช้ 8 หรืออาจมากกว่านั้นตามความเหมาะสม</li>
+<li><code>selection_criteria</code>: เงื่อนไขคัดเลือกตัวแปร เช่น IV ขั้นต่ำ ทำให้ Single factor analysis อยู่ในขั้นตอนเดียวกับการจัด Bins</li>
+<li><code>binning_fit_params</code>: ตั้งค่ารายตัวแปร ใช้กับ <code>special_codes</code> และ <code>monotonic_trend</code></li>
+<li><code>n_jobs = -1</code>: รันแบบ Parallel</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Fit a BinningProcess with the settings of this post</span></span>
+<span id="cb1-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> fit_binning(X, y, trends <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>, selection_criteria <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>):</span>
+<span id="cb1-3"></span>
+<span id="cb1-4">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Combine special codes and trend of each feature</span></span>
+<span id="cb1-5">  params <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {}</span>
+<span id="cb1-6">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> col <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> X.columns:</span>
+<span id="cb1-7">    param <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {}</span>
+<span id="cb1-8">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> col <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> specialCodes:</span>
+<span id="cb1-9">      param[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"special_codes"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> specialCodes[col]</span>
+<span id="cb1-10">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> trends <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">and</span> col <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> trends:</span>
+<span id="cb1-11">      param[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"monotonic_trend"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> trends[col]</span>
+<span id="cb1-12">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> param:</span>
+<span id="cb1-13">      params[col] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> param</span>
+<span id="cb1-14"></span>
+<span id="cb1-15">  process <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> BinningProcess(</span>
+<span id="cb1-16">    <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">list</span>(X.columns),</span>
+<span id="cb1-17">    categorical_variables <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [c <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> c <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> catsFeature <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> c <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> X.columns],</span>
+<span id="cb1-18">    min_bin_size <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.05</span>,</span>
+<span id="cb1-19">    max_n_bins <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>,</span>
+<span id="cb1-20">    binning_fit_params <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> params,</span>
+<span id="cb1-21">    selection_criteria <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> selection_criteria,</span>
+<span id="cb1-22">    n_jobs <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb1-23">  )</span>
+<span id="cb1-24">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> process.fit(X, y)</span></code></pre></div></div>
+</section>
+<section id="dataset" class="level2">
+<h2 class="anchored" data-anchor-id="dataset">Dataset</h2>
+<p>ข้อมูลคือ <code>application_train</code> จาก Home Credit Default Risk บน Kaggle มี 307,511 แถว 122 คอลัมน์ ไม่มี ID ซ้ำ และ Default rate 8.07% Features แยกเป็น Numerical 104 ตัวและ Categorical 16 ตัว โดยนับเฉพาะคอลัมน์ที่ไม่ใช่ตัวเลขเป็น Categorical ส่วนตัวแปรที่เป็นจำนวนนับหรือระยะเวลาเก็บเป็น Numerical เพื่อให้ Bins เป็นช่วงที่เรียงลำดับได้</p>
+<p>ในข้อมูลมี Placeholder ซ่อนอยู่ 2 แบบที่ไม่นับเป็น Missing</p>
+<ul>
+<li><code>DAYS_EMPLOYED = 365243</code> (ประมาณ 1,000 ปี) ส่วนใหญ่เป็นผู้รับบำนาญ ตั้งเป็น Special code ให้ได้ Bin ของตัวเอง แทนที่จะปนกับค่าจริง</li>
+<li><code>"XNA"</code> ในคอลัมน์ข้อความ แปลงเป็น Missing</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Features and target</span></span>
+<span id="cb2-2">X <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df.drop(columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"SK_ID_CURR"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"TARGET"</span>])</span>
+<span id="cb2-3">y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"TARGET"</span>]</span>
+<span id="cb2-4"></span>
+<span id="cb2-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Only non-numeric columns are categorical</span></span>
+<span id="cb2-6">catsFeature <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X.select_dtypes(exclude <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"number"</span>).columns.tolist()</span>
+<span id="cb2-7"></span>
+<span id="cb2-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Boolean to text, "XNA" to missing</span></span>
+<span id="cb2-9">X[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"EMERGENCYSTATE_MODE"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"EMERGENCYSTATE_MODE"</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">map</span>({<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>: <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Yes"</span>, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>: <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"No"</span>})</span>
+<span id="cb2-10">X[catsFeature] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X[catsFeature].astype(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">object</span>).replace(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"XNA"</span>, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>)</span>
+<span id="cb2-11">X[catsFeature] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X[catsFeature].where(X[catsFeature].notna(), <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>)</span>
+<span id="cb2-12"></span>
+<span id="cb2-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Special codes</span></span>
+<span id="cb2-14">specialCodes <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"DAYS_EMPLOYED"</span>: [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">365243</span>]}</span>
+<span id="cb2-15"></span>
+<span id="cb2-16"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Split with the same default rate</span></span>
+<span id="cb2-17">XTrain, XTest, yTrain, yTest <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> train_test_split(X, y, test_size <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.3</span>, stratify <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> y, random_state <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span>)</span></code></pre></div></div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>WOE Transformer
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Bins และ WOE ใช้ Target ในการคำนวณ จึงต้องเรียนรู้จาก Train เท่านั้น ห้าม Fit ใหม่กับข้อมูล Test เด็ดขาด</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Train และ Test</caption>
+<thead>
+<tr class="header">
+<th>Sample</th>
+<th>Rows</th>
+<th>Default rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Train</td>
+<td>215,257</td>
+<td>8.07%</td>
+</tr>
+<tr class="even">
+<td>Test</td>
+<td>92,254</td>
+<td>8.07%</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="iv-selection" class="level2">
+<h2 class="anchored" data-anchor-id="iv-selection">IV Selection</h2>
+<p>รอบแรกให้ <code>BinningProcess</code> จัด Bins ทุกตัวแปรและคัดด้วย IV ขั้นต่ำ 0.02 ผ่าน <code>selection_criteria</code> โดยไม่ตั้งเพดาน IV เพื่อให้เห็นตัวที่ IV สูงผิดปกติ</p>
+<table class="caption-top table">
+<caption>เกณฑ์ IV</caption>
+<thead>
+<tr class="header">
+<th>IV</th>
+<th>Predictive power</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>&lt; 0.02</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td>0.02–0.1</td>
+<td>Weak</td>
+</tr>
+<tr class="odd">
+<td>0.1–0.3</td>
+<td>Medium</td>
+</tr>
+<tr class="even">
+<td>0.3–0.5</td>
+<td>Strong</td>
+</tr>
+<tr class="odd">
+<td>&gt; 0.5</td>
+<td>Suspicious, check for leakage</td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Screening with minimum IV</span></span>
+<span id="cb3-2">screening <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> fit_binning(XTrain, yTrain, selection_criteria <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"iv"</span>: {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"min"</span>: <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.02</span>}})</span>
+<span id="cb3-3">screeningSummary <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> screening.summary().sort_values(by <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"iv"</span>, ascending <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)</span></code></pre></div></div>
+<p>ทุกตัวแปรได้สถานะ <code>OPTIMAL</code> ผ่านเกณฑ์ 57 จาก 120 ตัว และไม่มีตัวไหน IV เกิน 0.5</p>
+<table class="caption-top table">
+<caption>10 Features ที่ IV สูงสุดจากรอบ Screening (Train)</caption>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Type</th>
+<th>Bins</th>
+<th>IV</th>
+<th>Gini</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EXT_SOURCE_3</td>
+<td>Numerical</td>
+<td>8</td>
+<td>0.3345</td>
+<td>0.3142</td>
+</tr>
+<tr class="even">
+<td>EXT_SOURCE_2</td>
+<td>Numerical</td>
+<td>8</td>
+<td>0.3197</td>
+<td>0.3072</td>
+</tr>
+<tr class="odd">
+<td>EXT_SOURCE_1</td>
+<td>Numerical</td>
+<td>7</td>
+<td>0.1470</td>
+<td>0.1785</td>
+</tr>
+<tr class="even">
+<td>DAYS_EMPLOYED</td>
+<td>Numerical</td>
+<td>8</td>
+<td>0.1192</td>
+<td>0.1897</td>
+</tr>
+<tr class="odd">
+<td>AMT_GOODS_PRICE</td>
+<td>Numerical</td>
+<td>8</td>
+<td>0.0941</td>
+<td>0.1636</td>
+</tr>
+<tr class="even">
+<td>DAYS_BIRTH</td>
+<td>Numerical</td>
+<td>8</td>
+<td>0.0870</td>
+<td>0.1650</td>
+</tr>
+<tr class="odd">
+<td>OCCUPATION_TYPE</td>
+<td>Categorical</td>
+<td>6</td>
+<td>0.0819</td>
+<td>0.1529</td>
+</tr>
+<tr class="even">
+<td>ORGANIZATION_TYPE</td>
+<td>Categorical</td>
+<td>8</td>
+<td>0.0775</td>
+<td>0.1528</td>
+</tr>
+<tr class="odd">
+<td>NAME_INCOME_TYPE</td>
+<td>Categorical</td>
+<td>4</td>
+<td>0.0631</td>
+<td>0.1268</td>
+</tr>
+<tr class="even">
+<td>AMT_CREDIT</td>
+<td>Numerical</td>
+<td>8</td>
+<td>0.0595</td>
+<td>0.1323</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="removing-redundant-features" class="level2">
+<h2 class="anchored" data-anchor-id="removing-redundant-features">Removing redundant features</h2>
+<p>ตัวแปรเกี่ยวกับอาคารมี 3 เวอร์ชัน (<code>_AVG</code>, <code>_MODE</code>, <code>_MEDI</code>) ที่เก็บข้อมูลเกือบเหมือนกัน ถ้าเก็บไว้ทั้งหมดโมเดลจะได้ข้อมูลซ้ำ จึงไล่จาก IV สูงสุดลงมา และเก็บตัวแปรไว้เฉพาะเมื่อ WOE ของมันมี Correlation กับตัวที่เก็บไว้แล้วไม่เกิน 0.7</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Keep the feature with the highest IV of each correlated group</span></span>
+<span id="cb4-2">ivRank <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> screeningSummary.loc[screeningSummary[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"selected"</span>], <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"name"</span>].tolist()</span>
+<span id="cb4-3">corr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> transform_woe(screening, XTrain)[ivRank].corr().<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>()</span>
+<span id="cb4-4"></span>
+<span id="cb4-5">factors, dropped <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [], []</span>
+<span id="cb4-6"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> factor <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> ivRank:</span>
+<span id="cb4-7">  related <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> corr.loc[factor, factors]</span>
+<span id="cb4-8">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(related) <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">and</span> related.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.7</span>:</span>
+<span id="cb4-9">    dropped.append({<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"dropped"</span>: factor, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"kept"</span>: related.idxmax(), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"corr"</span>: related.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>()})</span>
+<span id="cb4-10">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span>:</span>
+<span id="cb4-11">    factors.append(factor)</span></code></pre></div></div>
+<p>เหลือ 25 ตัว ตัดออก 32 ตัว ส่วนใหญ่เป็นตัวแปรอาคารที่ซ้ำกับ <code>FLOORSMAX_AVG</code></p>
+<table class="caption-top table">
+<caption>ตัวอย่างตัวแปรที่ถูกตัดเพราะ WOE ซ้ำกับตัวที่ IV สูงกว่า</caption>
+<thead>
+<tr class="header">
+<th>Drop</th>
+<th>Keep</th>
+<th>Correlation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AMT_CREDIT</td>
+<td>AMT_GOODS_PRICE</td>
+<td>0.7791</td>
+</tr>
+<tr class="even">
+<td>REGION_RATING_CLIENT</td>
+<td>REGION_RATING_CLIENT_W_CITY</td>
+<td>0.9538</td>
+</tr>
+<tr class="odd">
+<td>FLOORSMAX_MEDI</td>
+<td>FLOORSMAX_AVG</td>
+<td>0.9965</td>
+</tr>
+<tr class="even">
+<td>FLAG_EMP_PHONE</td>
+<td>NAME_INCOME_TYPE</td>
+<td>0.7649</td>
+</tr>
+<tr class="odd">
+<td>LANDAREA_AVG</td>
+<td>LANDAREA_MEDI</td>
+<td>0.9972</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="re-binning-with-trend" class="level2">
+<h2 class="anchored" data-anchor-id="re-binning-with-trend">Re-binning with trend</h2>
+<p>ค่าเริ่มต้นของ <code>monotonic_trend</code> ใน OptBinning คือ <code>"auto"</code> ซึ่งเลือก Trend ที่เหมาะกับข้อมูลให้เอง อาจเป็น Ascending, Descending, Peak หรือ Valley ผลรอบ Screening จึงไม่ได้กระจัดกระจายแบบ Pre-binning แต่ Peak กับ Valley อ่านเป็น Score ได้ยากกว่า รอบนี้จึงกำหนด Trend เอง</p>
+<ul>
+<li>Numerical: <code>"auto_asc_desc"</code> ให้ความเสี่ยงขึ้นหรือลงทางเดียว</li>
+<li><code>AMT_GOODS_PRICE</code> และ <code>AMT_ANNUITY</code>: <code>"peak"</code> เพราะ Default rate สูงสุดช่วงกลาง ถ้าบังคับ Monotonic จะเสีย IV ไปประมาณครึ่งหนึ่ง</li>
+<li>Categorical: ไม่ต้องกำหนด เพราะ OptBinning เรียงกลุ่มตาม Default rate อยู่แล้ว</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Trend of numerical features</span></span>
+<span id="cb5-2">trendFeature <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {f: <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"auto_asc_desc"</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> f <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> factors <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> f <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">not</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> catsFeature}</span>
+<span id="cb5-3"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> factor <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"AMT_GOODS_PRICE"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"AMT_ANNUITY"</span>]:</span>
+<span id="cb5-4">  trendFeature[factor] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"peak"</span></span>
+<span id="cb5-5"></span>
+<span id="cb5-6">binningProcess <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> fit_binning(XTrain[factors], yTrain, trends <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> trendFeature)</span></code></pre></div></div>
+<p>จาก 25 ตัว มี 3 ตัวที่ IV เปลี่ยน ที่เหลือ <code>"auto"</code> เลือก Trend ทางเดียวอยู่แล้ว</p>
+<table class="caption-top table">
+<caption>Features ที่ IV เปลี่ยนหลังกำหนด Trend</caption>
+<colgroup>
+<col style="width: 38%">
+<col style="width: 20%">
+<col style="width: 15%">
+<col style="width: 13%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Trend</th>
+<th>IV before</th>
+<th>IV after</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>REGION_POPULATION_RELATIVE</td>
+<td>auto_asc_desc</td>
+<td>0.0336</td>
+<td>0.0297</td>
+<td>−11.56%</td>
+</tr>
+<tr class="even">
+<td>LANDAREA_MEDI</td>
+<td>auto_asc_desc</td>
+<td>0.0217</td>
+<td>0.0200</td>
+<td>−7.73%</td>
+</tr>
+<tr class="odd">
+<td>OWN_CAR_AGE</td>
+<td>auto_asc_desc</td>
+<td>0.0230</td>
+<td>0.0229</td>
+<td>−0.43%</td>
+</tr>
+</tbody>
+</table>
+<p>IV ที่ลดลงคือราคาของการทำให้ Bins อ่านง่าย ส่วนนี้คือจุดที่ต้องใช้ Judgment ว่ายอมเสีย IV แลกกับ Score ที่อธิบายได้หรือไม่ ขั้นตอนนี้ถือเป็น Coarse-Classing เหมือนกัน แต่ Algorithm เป็นผู้จัด Bins ส่วนคนเป็นผู้กำหนด Trend</p>
+</section>
+<section id="example-features" class="level2">
+<h2 class="anchored" data-anchor-id="example-features">Example features</h2>
+<p>ดูรายละเอียดราย Feature ได้จาก <code>.get_binned_variable(name).binning_table.build()</code> Default rate กับ WOE เป็นภาพสะท้อนกัน Bin ที่ Default rate สูงกว่าค่าเฉลี่ยจะได้ WOE ติดลบ</p>
+<p><strong>EXT_SOURCE_3</strong> คะแนนจากแหล่งภายนอกยิ่งสูงยิ่งเสี่ยงต่ำ WOE เพิ่มขึ้นทุก Bin จาก −1.17 ถึง +0.95 ส่วน Missing (19.8% ของ Train) ได้ Bin ของตัวเอง</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/optimum-binning-coarse-classing-ext-source-3.png" class="img-fluid figure-img" alt="กราฟแท่งคู่ของ EXT_SOURCE_3 ซ้ายคือ Default rate ลดลงจาก 22.0% ใน Bin ต่ำสุดถึง 3.3% ใน Bin สูงสุด ขวาคือ WOE เพิ่มขึ้นจาก −1.17 ถึง +0.95 Bin Missing เป็นสีเทา Default rate 9.3% WOE −0.16"></p>
+<figcaption>EXT_SOURCE_3 bins</figcaption>
+</figure>
+</div>
+<p><strong>AMT_GOODS_PRICE</strong> ใช้ Trend แบบ Peak Default rate สูงสุดที่ช่วง 407,363–451,283 (13.9%) แล้วลดลงทั้งสองฝั่ง</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/optimum-binning-coarse-classing-amt-goods-price.png" class="img-fluid figure-img" alt="กราฟแท่งคู่ของ AMT_GOODS_PRICE Default rate ขึ้นจาก 6.5% ถึงสูงสุด 13.9% ที่ช่วง 407,363 ถึง 451,283 แล้วลดลงเหลือ 4.3% ใน Bin สูงสุด WOE ต่ำสุด −0.61 ที่ช่วงเดียวกัน"></p>
+<figcaption>AMT_GOODS_PRICE bins</figcaption>
+</figure>
+</div>
+<p><strong>DAYS_EMPLOYED</strong> เป็นค่าติดลบนับจากวันสมัคร ยิ่งทำงานนานยิ่งเสี่ยงต่ำ ส่วน Special code 365243 (ผู้รับบำนาญ 17.9% ของ Train) ได้ Bin แยก Default rate 5.3% ถ้าไม่แยกไว้ ค่านี้จะไปรวมกับ Bin ปลายสุดที่เสี่ยงที่สุด</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/optimum-binning-coarse-classing-days-employed.png" class="img-fluid figure-img" alt="กราฟแท่งคู่ของ DAYS_EMPLOYED Default rate เพิ่มจาก 4.1% สำหรับคนที่ทำงานนานที่สุดถึง 11.2% สำหรับคนที่เพิ่งเริ่มงาน Bin Special สีเทาของผู้รับบำนาญมี Default rate 5.3% WOE +0.45"></p>
+<figcaption>DAYS_EMPLOYED bins</figcaption>
+</figure>
+</div>
+<p><strong>OCCUPATION_TYPE</strong> เป็น Categorical OptBinning รวมอาชีพที่ Default rate ใกล้กันไว้ด้วยกัน เหลือ 6 กลุ่มบวก Missing</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/optimum-binning-coarse-classing-occupation-type.png" class="img-fluid figure-img" alt="กราฟแท่งคู่ของ OCCUPATION_TYPE กลุ่ม Accountants และ IT staff Default rate ต่ำสุด 5.5% WOE +0.41 กลุ่ม Waiters/barmen staff และ Drivers สูงสุด 11.9% WOE −0.43 Missing 6.5%"></p>
+<figcaption>OCCUPATION_TYPE bins</figcaption>
+</figure>
+</div>
+</section>
+<section id="validation" class="level2">
+<h2 class="anchored" data-anchor-id="validation">Validation</h2>
+<p>ขั้นสุดท้ายคือแปลงค่าจริงเป็น WOE เพื่อใช้ Train model ด้วย <code>.transform(X, metric = "woe")</code></p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>WOE of missing and special values
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ค่าเริ่มต้นของ <code>.transform()</code> ให้ WOE ของ Missing และ Special code เป็น 0 แม้ใน Train จะมี WOE ของตัวเอง เช่น ผู้รับบำนาญใน DAYS_EMPLOYED มี WOE +0.45 ต้องตั้ง <code>metric_missing = "empirical"</code> และ <code>metric_special = "empirical"</code> เพื่อใช้ WOE ที่เกิดจริงใน Train</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Transform features to WOE</span></span>
+<span id="cb6-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> transform_woe(process, X):</span>
+<span id="cb6-3">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> process.transform(</span>
+<span id="cb6-4">    X,</span>
+<span id="cb6-5">    metric <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"woe"</span>,</span>
+<span id="cb6-6">    metric_missing <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"empirical"</span>,</span>
+<span id="cb6-7">    metric_special <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"empirical"</span></span>
+<span id="cb6-8">  )</span>
+<span id="cb6-9"></span>
+<span id="cb6-10">XTrainWOE <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> transform_woe(binningProcess, XTrain[factors])</span>
+<span id="cb6-11">XTestWOE <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> transform_woe(binningProcess, XTest[factors])</span></code></pre></div></div>
+<p>ตรวจ Bins บน Test ด้วย 2 ค่า</p>
+<ul>
+<li><strong>Gini ราย Feature:</strong> ถ้า Test ต่ำกว่า Train มาก แปลว่า Bins Overfit</li>
+<li><strong>PSI ราย Feature:</strong> ต่ำกว่า 0.1 ถือว่า Stable การแบ่งแบบสุ่มควรได้ใกล้ 0</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/optimum-binning-coarse-classing-gini.png" class="img-fluid figure-img" alt="Dot plot ของ Gini ราย Feature 25 ตัว จุดสีม่วงคือ Train จุดสีฟ้าคือ Test ส่วนใหญ่อยู่ใกล้กัน ห่างมากสุดที่ ORGANIZATION_TYPE จาก 0.1528 เป็น 0.1285"></p>
+<figcaption>Gini train vs test</figcaption>
+</figure>
+</div>
+<p>ตารางด้านล่างเลือกมา 6 ตัวจาก 25 ตัว</p>
+<ul>
+<li><strong>2 ตัวแรกคือ</strong> Features ที่ IV สูงสุด ซึ่ง Gini บน Test แทบไม่เปลี่ยนจาก Train</li>
+<li><strong>4 ตัวหลังคือ</strong> ตัวที่ Gini บน Test ลดลงมากที่สุด ซึ่งเป็นตัวที่ควรกลับไปดู Bins ซ้ำ ตัวที่เหลือดูได้จากกราฟด้านบน</li>
+</ul>
+<table class="caption-top table">
+<caption>Gini และ PSI ของ Features ตัวอย่างบน Train และ Test</caption>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Gini train</th>
+<th>Gini test</th>
+<th>Difference</th>
+<th>PSI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EXT_SOURCE_3</td>
+<td>0.3142</td>
+<td>0.3106</td>
+<td>−0.0036</td>
+<td>0.0001</td>
+</tr>
+<tr class="even">
+<td>EXT_SOURCE_2</td>
+<td>0.3072</td>
+<td>0.3064</td>
+<td>−0.0008</td>
+<td>0.0001</td>
+</tr>
+<tr class="odd">
+<td>DAYS_EMPLOYED</td>
+<td>0.1897</td>
+<td>0.1776</td>
+<td>−0.0121</td>
+<td>0.0001</td>
+</tr>
+<tr class="even">
+<td>ORGANIZATION_TYPE</td>
+<td>0.1528</td>
+<td>0.1285</td>
+<td>−0.0244</td>
+<td>0.0001</td>
+</tr>
+<tr class="odd">
+<td>FLOORSMAX_AVG</td>
+<td>0.1016</td>
+<td>0.0854</td>
+<td>−0.0162</td>
+<td>0.0001</td>
+</tr>
+<tr class="even">
+<td>LANDAREA_MEDI</td>
+<td>0.0698</td>
+<td>0.0537</td>
+<td>−0.0161</td>
+<td>0.0001</td>
+</tr>
+</tbody>
+</table>
+<p>PSI ทุกตัวไม่เกิน 0.0003 ซึ่งคาดการณ์ได้เพราะแบ่งแบบสุ่ม ส่วน Gini ลดลงมากที่สุดคือ ORGANIZATION_TYPE (−0.0244) เป็น Categorical ที่มีหลายกลุ่ม ควรดูซ้ำตอนใส่ Judgment</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>นอกจาก WOE แล้วยังแปลงเป็นชื่อ Bin ได้ด้วย <code>.transform(X, metric = "bins")</code> ใช้ต่อกับ One-Hot Encoding ได้</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Transform to bin labels</span></span>
+<span id="cb7-2">XTrainBins <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> binningProcess.transform(XTrain[factors], metric <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bins"</span>, show_digits <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>)</span></code></pre></div></div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>Coarse-Classing คือการรวม Pre-bins ให้ WOE เรียงตามลำดับเพื่อให้ Score อธิบายได้ และเป็นขั้นตอนที่ใช้เวลามากเพราะต้องทำทีละตัวแปร <code>BinningProcess</code> ของ OptBinning ช่วยทำรอบแรกให้ทุกตัวแปรพร้อมกัน โดยกำหนดขนาด Bin ขั้นต่ำ จำนวน Bins สูงสุด Special code และ Trend ได้ในที่เดียว จึงเป็นจุดเริ่มที่ดีสำหรับ Coarse-Classing แต่ Judgment ยังจำเป็นสำหรับตัวที่ต้องแลก IV กับความเข้าใจง่าย</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/optimumBinning.ipynb">GitHub: Optimum binning</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Credit Risk</category>
+  <guid>https://naenumtou.github.io/posts/optimum-binning-coarse-classing/</guid>
+  <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/optimum-binning-coarse-classing/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>ทดสอบความสัมพันธ์ของ Categorical variable ด้วย Chi-squared test</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
@@ -12180,977 +13035,6 @@ font-style: inherit;">True</span></span>
   <guid>https://naenumtou.github.io/posts/os-hybrid-loan/</guid>
   <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/os-hybrid-loan/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
-</item>
-<item>
-  <title>Credit scoring / Rating model evaluation metrics</title>
-  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
-  <link>https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<section id="introduction" class="level2">
-<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>การประเมิน Credit scoring/rating model ต้องพิจารณาอย่างน้อย 3 ด้าน คือ 1) Model classification ability 2) Model risk driver accuracy 3) Model stability</p>
-</div>
-</div>
-<p>Blog ตอนนี้เป็นเรื่องการ Evaluate model สำหรับ Credit scoring/rating model ซึ่งเป็นขั้นตอนวัดประสิทธิภาพของโมเดลหลังจากพัฒนาเสร็จ หรือหลังจากใช้งานไปแล้วระยะหนึ่ง แม้ว่า Core model ของ Credit scoring/rating model จะเป็น Classification model แต่ Metric ที่ใช้ต่างจาก Classification model ทั่วไปที่ดู Accuracy หรือ F1 score เพราะการประเมินทำที่ระดับ Score band และระดับ Risk factor โดยหลักแล้วมี 3 Aspects ที่ต้องพิจารณา</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 27%">
-<col style="width: 42%">
-<col style="width: 30%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Aspect</th>
-<th>คำถามที่ตอบ</th>
-<th>Metrics</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Model classification ability</td>
-<td>โมเดลแบ่งคนดีออกจากคนแย่ได้ดีแค่ไหน</td>
-<td>AUC, GINI, KS และ Visual checks</td>
-</tr>
-<tr class="even">
-<td>Model risk driver accuracy</td>
-<td>Risk factor แต่ละตัวยังมี Predictive power หรือไม่</td>
-<td>WOE และ IV</td>
-</tr>
-<tr class="odd">
-<td>Model stability</td>
-<td>Population ที่ใช้งานจริงยังเหมือนตอนพัฒนาโมเดลหรือไม่</td>
-<td>PSI และ CSI</td>
-</tr>
-</tbody>
-</table>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Validation thresholds
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>แยกเป็นอีก 1 หัวข้อสุดท้าย สำหรับเกณฑ์การประเมินผลลัพธ์โมเดล</p>
-</div>
-</div>
-</section>
-<section id="model-classification-ability" class="level2">
-<h2 class="anchored" data-anchor-id="model-classification-ability">Model classification ability</h2>
-<p>ไม่ว่าจะเป็น Credit scoring/rating model หรือไม่ Classification model ทุกตัวต้องถูกวัด Discriminatory power หรือความสามารถในการแบ่ง Events ออกจาก Non-events ในมุมของ Credit risk คือการแบ่งคนดีออกจากคนแย่</p>
-<p>ข้อมูลตัวอย่างเป็น Summary ของ Scoring model ที่แบ่งออกเป็น 9 Score bands โดย B1 คือลูกหนี้ชั้นดีและ B9 คือลูกหนี้ที่ใกล้ Default ตารางเรียงจาก Band ที่แย่ที่สุดไปดีที่สุด เพราะการสะสมค่า Cumulative ต้องเริ่มจากกลุ่มที่เสี่ยงที่สุด</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Band</th>
-<th>N</th>
-<th>Bad</th>
-<th>Bad rate</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>B9</td>
-<td>173,402</td>
-<td>5,782</td>
-<td>3.33%</td>
-</tr>
-<tr class="even">
-<td>B8</td>
-<td>363,116</td>
-<td>4,366</td>
-<td>1.20%</td>
-</tr>
-<tr class="odd">
-<td>B7</td>
-<td>558,965</td>
-<td>3,110</td>
-<td>0.56%</td>
-</tr>
-<tr class="even">
-<td>B6</td>
-<td>1,167,112</td>
-<td>2,212</td>
-<td>0.19%</td>
-</tr>
-<tr class="odd">
-<td>B5</td>
-<td>1,089,056</td>
-<td>876</td>
-<td>0.08%</td>
-</tr>
-<tr class="even">
-<td>B4</td>
-<td>871,794</td>
-<td>326</td>
-<td>0.04%</td>
-</tr>
-<tr class="odd">
-<td>B3</td>
-<td>709,425</td>
-<td>137</td>
-<td>0.02%</td>
-</tr>
-<tr class="even">
-<td>B2</td>
-<td>600,909</td>
-<td>87</td>
-<td>0.01%</td>
-</tr>
-<tr class="odd">
-<td>B1</td>
-<td>264,135</td>
-<td>18</td>
-<td>0.01%</td>
-</tr>
-</tbody>
-</table>
-<p>โค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว</p>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> modelClass(df):</span>
-<span id="cb1-2">  table <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df.copy()</span>
-<span id="cb1-3">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Good'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'N'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bad'</span>]</span>
-<span id="cb1-4">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'badRate'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bad'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'N'</span>]</span>
-<span id="cb1-5">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'goodRate'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Good'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'N'</span>]</span>
-<span id="cb1-6">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'%Bad'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bad'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bad'</span>].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>()</span>
-<span id="cb1-7">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">%G</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">ood'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Good'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Good'</span>].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>()</span>
-<span id="cb1-8">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'BGOdds'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bad'</span>].cumsum() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Good'</span>].cumsum()</span>
-<span id="cb1-9">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'GBOdds'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Good'</span>].cumsum() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bad'</span>].cumsum()</span>
-<span id="cb1-10">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'cumBad'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bad'</span>].cumsum() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bad'</span>].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>()</span>
-<span id="cb1-11">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'cumGood'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Good'</span>].cumsum() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Good'</span>].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>()</span>
-<span id="cb1-12">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'ROC'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'cumGood'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'cumGood'</span>].shift(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, fill_value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>)) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">\</span></span>
-<span id="cb1-13">                 (table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'cumBad'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'cumBad'</span>].shift(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, fill_value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>)) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.5</span></span>
-<span id="cb1-14">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'KS'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'cumGood'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'cumBad'</span>])</span>
-<span id="cb1-15">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> table</span>
-<span id="cb1-16"></span>
-<span id="cb1-17">classDevResult <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> modelClass(scoreDev)</span>
-<span id="cb1-18">AUC <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> classDevResult[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'ROC'</span>].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>()</span>
-<span id="cb1-19">GINI <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> AUC <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span></span>
-<span id="cb1-20">KS <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> classDevResult[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'KS'</span>].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>()</span></code></pre></div></div>
-</details>
-<section id="auc-area-under-roc-curve" class="level3">
-<h3 class="anchored" data-anchor-id="auc-area-under-roc-curve">AUC: Area Under (ROC) Curve</h3>
-<p>AUC คือพื้นที่ใต้ ROC curve ที่ Plot ระหว่าง %Cumulative good และ %Cumulative bad ค่าอยู่ระหว่าง 0.5 (Random model) ถึง 1 (Perfect model) เมื่อข้อมูลอยู่ในรูปของ Score band สามารถคำนวณ %Cumulative ได้จาก</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7B%5C%25Cum%20good%7D_i%20=%20%5Cfrac%7B%5Ctext%7BGoods%20until%20Band%20%7D%20i%7D%7B%5Ctext%7BTotal%20goods%7D%7D,%20%5Cqquad%0A%5Ctext%7B%5C%25Cum%20bad%7D_i%20=%20%5Cfrac%7B%5Ctext%7BBads%20until%20Band%20%7D%20i%7D%7B%5Ctext%7BTotal%20bads%7D%7D%0A"></p>
-<p>จากนั้นคำนวณพื้นที่ของแต่ละ Band ด้วยรูปสี่เหลี่ยมคางหมู (Trapezoid)</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BAUC%7D_i%20=%20%5Cfrac%7B1%7D%7B2%7D%20%5Cleft(%20%5Ctext%7B%5C%25Cum%20good%7D_i%20-%20%5Ctext%7B%5C%25Cum%20good%7D_%7Bi-1%7D%20%5Cright)%20%5Cleft(%20%5Ctext%7B%5C%25Cum%20bad%7D_i%20+%20%5Ctext%7B%5C%25Cum%20bad%7D_%7Bi-1%7D%20%5Cright)%0A"></p>
-<p>และ AUC ของทั้ง Portfolio คือผลรวมของทุก Band</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BAUC%7D%20=%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Ctext%7BAUC%7D_i%0A"></p>
-</section>
-<section id="gini-gini-coefficient" class="level3">
-<h3 class="anchored" data-anchor-id="gini-gini-coefficient">GINI: GINI Coefficient</h3>
-<p>GINI คืออัตราส่วนของพื้นที่ระหว่างโมเดลกับ Random model เทียบกับพื้นที่ระหว่าง Perfect model กับ Random model ค่าอยู่ระหว่าง 0 (Random model) ถึง 1 (Perfect model) และคำนวณได้โดยตรงจาก AUC</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BGINI%7D%20=%202%20%5Ctimes%20%5Ctext%7BAUC%7D%20-%201%0A"></p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/roc-curve.png" class="img-fluid figure-img" alt="ROC curve ของ Model ที่โค้งอยู่เหนือเส้นทแยงของ Random model พร้อมค่า AUC และ GINI"></p>
-<figcaption>ROC Curve</figcaption>
-</figure>
-</div>
-</section>
-<section id="ks-kolmogorovsmirnov-statistic" class="level3">
-<h3 class="anchored" data-anchor-id="ks-kolmogorovsmirnov-statistic">KS: Kolmogorov–Smirnov statistic</h3>
-<p>KS คือระยะห่างที่มากที่สุดระหว่าง %Cumulative good และ %Cumulative bad ยิ่งโมเดลแบ่งคนได้ดีเท่าไร ระยะห่างระหว่าง 2 กลุ่มยิ่งมากขึ้นเท่านั้น</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BKS%7D%20=%20%5Cmax%20%5Cleft%7C%20%5Ctext%7B%5C%25Cum%20good%7D_i%20-%20%5Ctext%7B%5C%25Cum%20bad%7D_i%20%5Cright%7C%0A"></p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/ks-curve.png" class="img-fluid figure-img" alt="กราฟสะสมของ Good และ Bad ตาม Score band โดยระยะห่างสูงสุดระหว่างสองเส้นคือค่า KS"></p>
-<figcaption>KS Curve</figcaption>
-</figure>
-</div>
-</section>
-<section id="visual-checks" class="level3">
-<h3 class="anchored" data-anchor-id="visual-checks">Visual checks</h3>
-<p>นอกจาก Metric ข้างต้น ยังมี Plot ที่ใช้ดูคุณภาพของโมเดลอย่างง่ายได้อีก 3 แบบ</p>
-<ul>
-<li><strong>Distribution plot:</strong> จำนวน Account ในแต่ละ Score band คู่กับ %Bad ใช้ดูว่า Default กระจุกอยู่ใน Band ที่แย่ และลดลงเมื่อ Band ดีขึ้น รวมถึงไม่มี Band ไหนที่ Account กระจุกตัวมากเกินไป</li>
-<li><strong>Odds area:</strong> Cumulative bad/good odds และ Cumulative good/bad odds ตาม Score band ใช้ดูว่า Odds เปลี่ยนแปลงอย่างต่อเนื่องเมื่อ Band เปลี่ยน</li>
-<li><strong>Percentage plot:</strong> Bad rate และ Good rate ในแต่ละ Band ใช้ดูว่า Bad rate เป็น Monotonic ตาม Score band</li>
-</ul>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/visual-checks.png" class="img-fluid figure-img" alt="กราฟ 3 ช่องที่ใช้ตรวจ Model ด้วยสายตา ได้แก่ การกระจายของ Score, Bad rate และจำนวนตาม Score band"></p>
-<figcaption>Visual checks</figcaption>
-</figure>
-</div>
-</section>
-</section>
-<section id="model-risk-driver-accuracy" class="level2">
-<h2 class="anchored" data-anchor-id="model-risk-driver-accuracy">Model risk driver accuracy</h2>
-<p>Credit scoring/rating model ประกอบขึ้นจาก Risk factor หลายตัวที่ทำหน้าที่เป็น Features หัวข้อนี้เป็นการประเมินในระดับที่ลึกลงไป จากเดิมที่ Classification ability วิเคราะห์ที่ Score band level ส่วน Risk driver accuracy วัดประสิทธิภาพของ Risk factor แต่ละตัว</p>
-<p>ข้อมูลตัวอย่างมี Risk factor 6 ตัว (A ถึง F) แต่ละตัวมีจำนวน Bin ไม่เท่ากันระหว่าง 3 ถึง 5 Bins</p>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Factor binning
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ผลรวมของ N ในทุก Factor ต้องเท่ากัน จากตัวอย่างนี้คือ 5,797,914 Accounts ถ้าไม่เท่ากันต้องหาสาเหตุ</p>
-</div>
-</div>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Variable</th>
-<th>Bin</th>
-<th>N</th>
-<th>Bad</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>A</td>
-<td>1</td>
-<td>4,522,324</td>
-<td>7,681</td>
-</tr>
-<tr class="even">
-<td>A</td>
-<td>2</td>
-<td>774,007</td>
-<td>2,941</td>
-</tr>
-<tr class="odd">
-<td>A</td>
-<td>3</td>
-<td>501,583</td>
-<td>6,292</td>
-</tr>
-<tr class="even">
-<td>B</td>
-<td>1</td>
-<td>4,244,180</td>
-<td>4,968</td>
-</tr>
-<tr class="odd">
-<td>B</td>
-<td>2</td>
-<td>1,341,768</td>
-<td>6,658</td>
-</tr>
-</tbody>
-</table>
-<p>โค้ดสำหรับคำนวณ Metric ทั้งหมดในหัวข้อนี้อยู่ใน Function เดียว</p>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> oddsAnalysis(df):</span>
-<span id="cb2-2">  table <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df.copy()</span>
-<span id="cb2-3">  table <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table.sort_values(by <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Variable'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bin'</span>])</span>
-<span id="cb2-4">  badRate <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">list</span>(table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bad'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'N'</span>])</span>
-<span id="cb2-5">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Good'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'N'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bad'</span>]</span>
-<span id="cb2-6">  table <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table.groupby([<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Variable'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bin'</span>]).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">\</span></span>
-<span id="cb2-7">          table.groupby([<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Variable'</span>]).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>().drop([<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bin'</span>], axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb2-8">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'WOE'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.log(table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Good'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bad'</span>])</span>
-<span id="cb2-9">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'IV'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'WOE'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> (table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Good'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bad'</span>])</span>
-<span id="cb2-10">  table[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'badRate'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> badRate</span>
-<span id="cb2-11">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> table.reset_index()</span>
-<span id="cb2-12"></span>
-<span id="cb2-13"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> IV(df):</span>
-<span id="cb2-14">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> df.groupby([<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Variable'</span>], as_index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'IV'</span>].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>()</span></code></pre></div></div>
-</details>
-<section id="log-odds-analysis-woe" class="level3">
-<h3 class="anchored" data-anchor-id="log-odds-analysis-woe">Log-odds analysis (WOE)</h3>
-<p>Log-odds analysis หรือ WOE analysis ใช้ดูแนวโน้มของ Predictive power ในแต่ละ Bin ของ Risk factor คนที่ทำงานสาย Credit risk ต้องคุ้นเคยกับ Weight of Evidence เป็นอย่างดี เพราะมักใช้แปลง Bin ของ Feature ให้เป็นตัวเลขก่อนใส่เข้าโมเดล</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BWOE%7D_i%20=%20%5Cln%20%5Cleft(%20%5Cfrac%7B%5Ctext%7B%5C%25Good%7D_i%7D%7B%5Ctext%7B%5C%25Bad%7D_i%7D%20%5Cright)%0A"></p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/odds-analysis.png" class="img-fluid figure-img" alt="กราฟ Log-odds ตาม Score band ที่ควรเรียงเป็นเส้นตรง แสดงว่า Score แยก Good และ Bad ได้สม่ำเสมอ"></p>
-<figcaption>Log-odds analysis</figcaption>
-</figure>
-</div>
-<p>สิ่งที่คาดหวังคือ WOE และ Bad rate เป็น Monotonic ตาม Bin เช่น Factor A ที่ WOE ลดลงจาก 0.54 ใน Bin 1 เป็น −1.47 ใน Bin 3 ขณะที่ Bad rate เพิ่มจาก 0.17% เป็น 1.25%</p>
-</section>
-<section id="iv-information-value" class="level3">
-<h3 class="anchored" data-anchor-id="iv-information-value">IV: Information Value</h3>
-<p>IV มักคำนวณคู่กับ WOE เสมอ และเป็น Process ที่ทำตั้งแต่ Model development เพราะบอกว่า Factor นั้นแบ่งคนดีและคนแย่ออกจากกันได้มากน้อยแค่ไหน IV ของ Factor คือผลรวม WOE ของทุก Bin</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BIV%7D%20=%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Cleft(%20%5Ctext%7B%5C%25Good%7D_i%20-%20%5Ctext%7B%5C%25Bad%7D_i%20%5Cright)%20%5Ctimes%20%5Ctext%7BWOE%7D_i%0A"></p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/iv-plot.png" class="img-fluid figure-img" alt="กราฟแท่ง Information Value ของแต่ละตัวแปรในโมเดล เรียงจากค่ามากไปน้อย"></p>
-<figcaption>Information Value</figcaption>
-</figure>
-</div>
-</section>
-</section>
-<section id="model-stability" class="level2">
-<h2 class="anchored" data-anchor-id="model-stability">Model stability</h2>
-<p>ขั้นตอนปกติของ Model development มักแบ่งข้อมูลเป็น Development และ Validation การวัด Model stability คือการดูว่าโมเดลยังเสถียรเมื่อนำไปใช้กับข้อมูลที่ไม่ใช่ Development dataset หรือไม่ โดยเทียบ Distribution ของ Population ระหว่าง 2 ชุดข้อมูล (หรือช่วงเวลา) หรือในกรณีของการทำ Validation ข้อมูลที่สามารถนำมาใช้ทดสอบเทียบได้คือข้อมูลนอกช่วงเวลา หรือ Out-of-time</p>
-<p>ข้อมูล Out-of-time ตัวอย่างเป็น Summary ของ Scoring model ที่แบ่ง Bands แบบเดิม แต่ข้อมูลภายในเปลี่ยนไป</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Band</th>
-<th>N</th>
-<th>Bad</th>
-<th>Bad rate</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>B9</td>
-<td>102,115</td>
-<td>5,936</td>
-<td>5.81%</td>
-</tr>
-<tr class="even">
-<td>B8</td>
-<td>255,195</td>
-<td>5,541</td>
-<td>2.17%</td>
-</tr>
-<tr class="odd">
-<td>B7</td>
-<td>397,493</td>
-<td>4,300</td>
-<td>1.08%</td>
-</tr>
-<tr class="even">
-<td>B6</td>
-<td>818,480</td>
-<td>3,739</td>
-<td>0.46%</td>
-</tr>
-<tr class="odd">
-<td>B5</td>
-<td>829,249</td>
-<td>2,226</td>
-<td>0.27%</td>
-</tr>
-<tr class="even">
-<td>B4</td>
-<td>584,136</td>
-<td>1,138</td>
-<td>0.19%</td>
-</tr>
-<tr class="odd">
-<td>B3</td>
-<td>406,596</td>
-<td>544</td>
-<td>0.13%</td>
-</tr>
-<tr class="even">
-<td>B2</td>
-<td>396,638</td>
-<td>391</td>
-<td>0.10%</td>
-</tr>
-<tr class="odd">
-<td>B1</td>
-<td>168,201</td>
-<td>84</td>
-<td>0.05%</td>
-</tr>
-</tbody>
-</table>
-<section id="psi-population-stability-index" class="level3">
-<h3 class="anchored" data-anchor-id="psi-population-stability-index">PSI: Population Stability Index</h3>
-<p>PSI ใช้ดูว่า Distribution ของ Score band ระหว่าง 2 ชุดข้อมูลต่างกันมากน้อยแค่ไหน</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BPSI%7D%20=%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Cleft(%20%5Ctext%7B%5C%25N%7D%5E%7BVal%7D_i%20-%20%5Ctext%7B%5C%25N%7D%5E%7BDev%7D_i%20%5Cright)%20%5Ctimes%20%5Cln%20%5Cleft(%20%5Cfrac%7B%5Ctext%7B%5C%25N%7D%5E%7BVal%7D_i%7D%7B%5Ctext%7B%5C%25N%7D%5E%7BDev%7D_i%7D%20%5Cright)%0A"></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> PSI(df1, df2):</span>
-<span id="cb3-2">  valTime <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df1[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'N'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> df1[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'N'</span>].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>()</span>
-<span id="cb3-3">  inTime <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df2[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'N'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> df2[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'N'</span>].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>()</span>
-<span id="cb3-4">  result <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (valTime <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> inTime) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> np.log(valTime <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> inTime)</span>
-<span id="cb3-5">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(result)</span></code></pre></div></div>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/psi.png" class="img-fluid figure-img" alt="กราฟเทียบสัดส่วนประชากรตาม Score band ระหว่างช่วงพัฒนา Model และช่วง Validation พร้อมค่า PSI"></p>
-<figcaption>Population Stability Index</figcaption>
-</figure>
-</div>
-</section>
-<section id="csi-characteristic-stability-index" class="level3">
-<h3 class="anchored" data-anchor-id="csi-characteristic-stability-index">CSI: Characteristic Stability Index</h3>
-<p>CSI ใช้หลักการเดียวกับ PSI แต่เปลี่ยนจาก Population ของ Score band level เป็น Factor level โดยคำนวณแยกแต่ละ Risk factor</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BCSI%7D_%7Bfactor%7D%20=%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Cleft(%20%5Ctext%7B%5C%25N%7D%5E%7BVal%7D_%7Bfactor,i%7D%20-%20%5Ctext%7B%5C%25N%7D%5E%7BDev%7D_%7Bfactor,i%7D%20%5Cright)%20%5Ctimes%20%5Cln%20%5Cleft(%20%5Cfrac%7B%5Ctext%7B%5C%25N%7D%5E%7BVal%7D_%7Bfactor,i%7D%7D%7B%5Ctext%7B%5C%25N%7D%5E%7BDev%7D_%7Bfactor,i%7D%7D%20%5Cright)%0A"></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> CSI(df1, df2):</span>
-<span id="cb4-2">  valTime <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df1.copy()</span>
-<span id="cb4-3">  inTime <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df2.copy()</span>
-<span id="cb4-4">  valTime <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> valTime.groupby([<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Variable'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bin'</span>]).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">\</span></span>
-<span id="cb4-5">            valTime.groupby([<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Variable'</span>]).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>().drop([<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bin'</span>], axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb4-6">  valTime <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> valTime[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'N'</span>].rename(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'%Validation'</span>)</span>
-<span id="cb4-7">  inTime <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> inTime.groupby([<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Variable'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bin'</span>]).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">\</span></span>
-<span id="cb4-8">           inTime.groupby([<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Variable'</span>]).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>().drop([<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Bin'</span>], axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb4-9">  inTime <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> inTime[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'N'</span>].rename(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'%Development'</span>)</span>
-<span id="cb4-10">  result <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> pd.concat([valTime, inTime], axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb4-11">  result[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'CSI'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (result[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'%Validation'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> result[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'%Development'</span>]) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">\</span></span>
-<span id="cb4-12">                  np.log(result[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'%Validation'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> result[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'%Development'</span>])</span>
-<span id="cb4-13">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> result.reset_index()</span></code></pre></div></div>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/csi.png" class="img-fluid figure-img" alt="กราฟ Characteristic Stability Index ของแต่ละตัวแปร เทียบช่วงพัฒนา Model กับช่วง Validation"></p>
-<figcaption>Characteristic Stability Index</figcaption>
-</figure>
-</div>
-</section>
-</section>
-<section id="validation-period" class="level2">
-<h2 class="anchored" data-anchor-id="validation-period">Validation period</h2>
-<p>เมื่อมีข้อมูลช่วง Validation แล้ว สามารถนำมาวัด Model classification ability และ Model risk driver accuracy ซ้ำ เพื่อเทียบกับผลลัพธ์ช่วง Development ถือเป็นการทำ Model validation หลังจากโมเดลเริ่มใช้งานอีกวิธีหนึ่ง โค้ดและ Logic ใช้แบบเดิมได้ทั้งหมด เปลี่ยนแปลงแค่ Input data</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/roc-ks-compare.png" class="img-fluid figure-img" alt="ROC curve และ KS curve วางคู่กัน เทียบความสามารถในการจำแนกของ Model ระหว่างช่วงพัฒนาและช่วง Validation"></p>
-<figcaption>Model classification ability comparison</figcaption>
-</figure>
-</div>
-<section id="iv-changed" class="level3">
-<h3 class="anchored" data-anchor-id="iv-changed">IV Changed</h3>
-<p>สำหรับ Model risk driver accuracy นอกเหนือจากการทำซ้ำแล้ว ช่วง Validation สามารถความสามารถของโมเดลเพิ่มเติม ได้จาก IV Changed หรือการเปลี่ยนแปลงของ IV เมื่อเทียบกับช่วง Development</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BIV%20Changed%7D%20=%20%5Cfrac%7B%5Ctext%7BIV%7D%5E%7BVal%7D%7D%7B%5Ctext%7BIV%7D%5E%7BDev%7D%7D%20-%201%0A"></p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/iv-change.png" class="img-fluid figure-img" alt="กราฟเปอร์เซ็นต์การเปลี่ยนแปลงของ Information Value แต่ละตัวแปร จากช่วงพัฒนา Model ไปยังช่วง Validation"></p>
-<figcaption>IV Changed</figcaption>
-</figure>
-</div>
-<p>IV ของ Factor ส่วนใหญ่ลดลงระหว่าง 23% ถึง 53% ยกเว้น Factor D ที่เพิ่มขึ้น แต่ค่า IV ของ D ยังต่ำมากทั้ง 2 ช่วงเวลา ส่วน Factor อื่นแม้ IV ลดลงแต่ยังมี Predictive power อยู่</p>
-</section>
-</section>
-<section id="validation-thresholds-1" class="level2">
-<h2 class="anchored" data-anchor-id="validation-thresholds-1">Validation thresholds</h2>
-<p>ถึงตรงนี้จะเห็นว่าการวัดประสิทธิภาพของ Credit scoring/rating model มี Metric ให้คำนวณค่อนข้างเยอะ ทั้ง AUC, GINI, KS, IV, PSI และ CSI แต่ตัวเลขเพียงอย่างเดียวยังตอบไม่ได้ว่าโมเดล “ดี” หรือ “ไม่ดี” ถ้าคำนวณออกมาครบทุกอย่างแต่ไม่มีเกณฑ์ตัดสิน ผลลัพธ์ที่ได้ก็นำไปใช้ตัดสินใจต่อไม่ได้</p>
-<p>ดังนั้น Section นี้จึงรวบรวมเกณฑ์ (Thresholds) ของทุกการทดสอบไว้ในที่เดียว เพื่อให้แปลผลได้ทันทีว่าโมเดลยังใช้งานได้ ควรติดตามใกล้ชิด หรือควรพิจารณาพัฒนาใหม่ เกณฑ์เหล่านี้เป็นค่าที่ใช้กันทั่วไปในอุตสาหกรรม ในทางปฏิบัติแต่ละองค์กรอาจกำหนดเกณฑ์ของตัวเองให้เข้มงวดหรือผ่อนปรนกว่านี้ ขึ้นอยู่กับ Model risk appetite และประเภทของ Portfolio</p>
-<section id="model-classification-ability-1" class="level3">
-<h3 class="anchored" data-anchor-id="model-classification-ability-1">Model classification ability</h3>
-<table class="threshold-table caption-top table">
-<colgroup>
-<col style="width: 40%">
-<col style="width: 13%">
-<col style="width: 15%">
-<col style="width: 15%">
-<col style="width: 15%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Result</th>
-<th>Criteria</th>
-<th>AUC</th>
-<th>GINI</th>
-<th>KS</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><span class="result pass">Pass</span></td>
-<td>&gt;</td>
-<td>70%</td>
-<td>40%</td>
-<td>43%</td>
-</tr>
-<tr class="even">
-<td><span class="result monitor">Monitor</span></td>
-<td>Between</td>
-<td>60% – 70%</td>
-<td>20% – 40%</td>
-<td>34% – 43%</td>
-</tr>
-<tr class="odd">
-<td><span class="result fail">Fail</span></td>
-<td>≤</td>
-<td>60%</td>
-<td>20%</td>
-<td>34%</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="model-risk-driver-accuracy-and-model-stability" class="level3">
-<h3 class="anchored" data-anchor-id="model-risk-driver-accuracy-and-model-stability">Model risk driver accuracy and Model stability</h3>
-<table class="threshold-table caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 16%">
-<col style="width: 14%">
-<col style="width: 18%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Result</th>
-<th>Criteria</th>
-<th>PSI / CSI</th>
-<th>IV Decreased</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><span class="result inconclusive">Inconclusive</span></td>
-<td>N less than</td>
-<td>30</td>
-<td></td>
-</tr>
-<tr class="even">
-<td><span class="result pass">Pass</span></td>
-<td>≤</td>
-<td>10%</td>
-<td>25%</td>
-</tr>
-<tr class="odd">
-<td><span class="result monitor">Monitor</span></td>
-<td>Between</td>
-<td>10% – 25%</td>
-<td>25% – 50%</td>
-</tr>
-<tr class="even">
-<td><span class="result fail">Fail</span></td>
-<td>&gt;</td>
-<td>25%</td>
-<td>50%</td>
-</tr>
-</tbody>
-</table>
-</section>
-</section>
-<section id="takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
-<ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/creditrisk/blob/main/scoringEvaluationMetrics.ipynb">GitHub: Credit scoring/rating model evaluation metrics</a></li>
-</ul>
-
-
-</section>
-
- ]]></description>
-  <category>Credit Risk</category>
-  <guid>https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/</guid>
-  <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://naenumtou.github.io/posts/credit-scoring-evaluation-metrics/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
 </item>
 </channel>
 </rss>

@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/optimum-binning-coarse-classing/index.html",
       "/posts/chi-squared-test/index.html",
       "/posts/pd-cohort-lifetime/index.html",
       "/posts/pd-cohort-forward-looking/index.html",
@@ -28,6 +29,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/optimum-binning-coarse-classing/index.html",
       "/posts/chi-squared-test/index.html",
       "/posts/pd-cohort-lifetime/index.html",
       "/posts/pd-cohort-forward-looking/index.html",
