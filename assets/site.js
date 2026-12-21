@@ -113,20 +113,36 @@
     });
   }
 
+  // Phones: a card comes up in pieces (the picture first, then the date, title, summary and tags one after
+  // another) when it scrolls in, when a tag is picked, on "Load more" and when a page with cards opens
+  const isPhone = () => matchMedia("(max-width: 991.98px)").matches;
+  function cardPieces(card) {
+    if (card.classList.contains("pr")) return;
+    card.classList.add("pr");
+    const cover = card.querySelector(".cover");
+    if (cover) cover.classList.add("pr-img");
+    const body = card.querySelector(".post-body");
+    if (body) [...body.children].forEach((c, k) => { c.classList.add("pr-txt"); c.style.setProperty("--pr-i", k); });
+  }
+
   /* Post grids: tag filter tabs, plus "Load more" paging where the listing
      sits inside an element with data-page-size (the home page: 6 at a time).
      Cards that appear fade in with the same blur-fade as on scroll. */
   function fadeIn(cards, target) {
     if (!cards.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const phone = isPhone();
     // jump (no transition) back to the hidden state first
-    cards.forEach((card) => { card.classList.add("bf", "bf-reset"); card.classList.remove("bf-in"); });
+    cards.forEach((card) => {
+      if (phone) { cardPieces(card); card.classList.add("pr-reset"); card.classList.remove("pr-in"); }
+      else { card.classList.add("bf", "bf-reset"); card.classList.remove("bf-in"); }
+    });
     void target.offsetWidth;
-    cards.forEach((card) => card.classList.remove("bf-reset"));
-    // wait two frames so the hidden state is painted, then fade in one after another
+    cards.forEach((card) => card.classList.remove("bf-reset", "pr-reset"));
+    // wait two frames so the hidden state is painted, then bring them in one after another
     requestAnimationFrame(() => requestAnimationFrame(() => {
       cards.forEach((card, i) => {
-        card.style.setProperty("--bf-delay", `${Math.min(i, 8) * 60}ms`);
-        card.classList.add("bf-in");
+        card.style.setProperty("--bf-delay", `${Math.min(i, 8) * (phone ? 120 : 60)}ms`);
+        card.classList.add(phone ? "pr-in" : "bf-in");
       });
     }));
   }
@@ -577,10 +593,12 @@
     const items = document.querySelectorAll(
       ".post-card, .project-card, .section-head, .related-grid > *, .page-head, .about-grid > *"
     );
+    const phone = isPhone();
+    const pieces = cardPieces;
     const io = new IntersectionObserver((entries) => {
       entries.filter((e) => e.isIntersecting).forEach((e, i) => {
         e.target.style.setProperty("--bf-delay", `${Math.min(i, 5) * 80}ms`);
-        e.target.classList.add("bf-in");
+        e.target.classList.add(e.target.classList.contains("pr") ? "pr-in" : "bf-in");
         io.unobserve(e.target);
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
@@ -588,9 +606,21 @@
     // whole, so what is on screen shows at once (two animations at the same
     // time look jerky). Items further down still fade in on scroll.
     const arriving = !!(window.__vt && window.__vt.arrival);
+    let shownOnArrival = 0;
     items.forEach((el) => {
+      const inView = el.getBoundingClientRect().top < innerHeight;
+      if (phone && el.classList.contains("post-card")) {
+        pieces(el);
+        if (arriving && inView) {
+          // opening a page (Blog, View all): the cards on screen come up in turn as well
+          // start as the page transition (0.4 s) settles, so the pieces are seen coming in
+          el.style.setProperty("--bf-delay", `${300 + Math.min(shownOnArrival++, 5) * 120}ms`);
+          requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("pr-in")));
+        } else io.observe(el);
+        return;
+      }
       el.classList.add("bf");
-      if (arriving && el.getBoundingClientRect().top < innerHeight) {
+      if (arriving && inView) {
         el.classList.add("bf-reset", "bf-in");
         requestAnimationFrame(() => el.classList.remove("bf-reset"));
       } else io.observe(el);

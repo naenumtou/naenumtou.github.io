@@ -1890,3 +1890,15 @@ html.hr-pending .hero:not(.hr-ready) > * { opacity: 0; animation: hr-show 0s 1.5
 .hero .eyebrow:not(.tw-done) .tw-caret { animation: none; }
 @keyframes tw-blink { 50% { opacity: 0; } }
 html.hr-pending .hero.hr-ready .eyebrow { opacity: 1; }
+
+/* ---------- Phones: cards come up in pieces as they scroll in, on a tag change and when a page opens
+   (site.js cardPieces): picture first, then date, title, summary and tags one after another.
+   Keyframe animations rather than transitions, so they also play on a page that opens through a page transition */
+@media (max-width: 991.98px) {
+  .post-card.pr:not(.pr-in) .pr-img, .post-card.pr:not(.pr-in) .pr-txt { opacity: 0; }
+  .post-card.pr.pr-in .pr-img { animation: pr-img .9s cubic-bezier(.2,.8,.2,1) var(--bf-delay, 0ms) both; }
+  .post-card.pr.pr-in .pr-txt { animation: pr-txt .8s cubic-bezier(.2,.8,.2,1) calc(var(--bf-delay, 0ms) + 450ms + var(--pr-i, 0) * 110ms) both; }
+}
+@keyframes pr-img { from { opacity: 0; transform: translateY(36px) scale(.97); clip-path: inset(18% 0 0 0 round 16px); }
+  60% { opacity: 1; } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 16px); } }
+@keyframes pr-txt { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
