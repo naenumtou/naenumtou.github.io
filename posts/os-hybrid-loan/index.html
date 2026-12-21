@@ -161,6 +161,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/os-hybrid-loan/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/os-hybrid-loan/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/os-hybrid-loan/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/os-hybrid-loan/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/os-hybrid-loan/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -486,7 +489,7 @@ window.Quarto = {
 <p>เพื่อเข้าถึงลูกค้าได้ง่ายขึ้นและแข่งขันกับธนาคารรายใหญ่ได้ ธุรกิจ Nano-Finance จึงนิยมออก Hybrid loan ซึ่งรวมลักษณะของ Term loan และ Revolving product ไว้ในสินเชื่อเดียว</p>
 <p>Hybrid loan มี Limit amount (วงเงิน) ที่ใช้ร่วมกันได้ทุก Account ภายใต้วงเงินนั้น (Shared limit) หากเป็น Term loan ลูกหนี้ต้องกู้เงินทั้งก้อนในครั้งเดียว แต่ Hybrid loan ลูกหนี้ “ทยอย” เบิกใช้ได้ภายใต้วงเงินเหมือน Revolving product และเลือกได้เองว่าแต่ละครั้งที่เบิกจะเป็น Term loan หรือ Revolving product</p>
 <p>หลังจากเบิกแล้ว การจ่ายคืนเป็นไปตามประเภทของ Account นั้น Term loan จ่าย Installment ตามงวดที่กำหนด ส่วน Revolving product สามารถจ่ายแค่ Minimum payment ได้ ส่วนวงเงินที่ยังไม่ได้เบิกเรียกว่า Undrawn portion หรือ Available limit</p>
-<p>นอกจากนี้ เงินลูกหนี้จ่ายคืนจะกลับไปเติม Available limit ในเดือนถัดไป ทำให้ลูกหนี้มีวงเงินใช้จ่ายเพิ่มขึ้น โดยไม่่ต้องรอให้เต็ม Limit ความยืดหยุ่นนี้ช่วยให้ลูกค้าที่ต้องการเงินด่วนแต่ไม่ได้ต้องการวงเงินก้อนใหญ่เข้าถึงสินเชื่อได้ง่ายขึ้น แต่ก็ทำให้ความเสี่ยงด้าน Credit สูงขึ้นตามไปด้วย</p>
+<p>นอกจากนี้ เงินลูกหนี้จ่ายคืนจะกลับไปเติม Available limit ในเดือนถัดไป ทำให้ลูกหนี้มีวงเงินใช้จ่ายเพิ่มขึ้น โดยไม่ต้องรอให้เต็ม Limit ความยืดหยุ่นนี้ช่วยให้ลูกค้าที่ต้องการเงินด่วนแต่ไม่ได้ต้องการวงเงินก้อนใหญ่เข้าถึงสินเชื่อได้ง่ายขึ้น แต่ก็ทำให้ความเสี่ยงด้าน Credit สูงขึ้นตามไปด้วย</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img loading="lazy" decoding="async" src="available-limit.webp" class="img-fluid figure-img" alt="กราฟแท่งซ้อนวงเงิน 100 แสดงยอดคงค้างของ Term loan และ Revolving กับ Available limit ก่อนและหลังวันที่รายงาน"></p>
@@ -520,7 +523,7 @@ window.Quarto = {
 <p>การจ่ายขั้นต่ำเป็นสิ่งที่ต้องระวัง เพราะทำให้เงินต้นลดลงช้ามาก และอาจต้องจ่ายยอดคงเหลือก้อนใหญ่ตอนครบกำหนด</p>
 </div>
 </div>
-<p>แต่ Hybrid loan มีวันหมดอายุวงเงิน (Limit maturity) เข้ามาเกี่ยวข้อง เป็นวันที่ต้องเคลียร์หนี้ให้จบ ไม่สามารถเลื่อนออกไปได้ เมื่อเกิดการผิดนัดชำระ แต่เลื่อน Maturity date ออกไปไม่ได้ ยอดหนี้ที่เหลือทั้งหมดต้องจ่ายในงวดสุดท้าย การ Amortization แบบนี้เรียกว่า Truncate หรือ Truncation แต่ระยะหลังมีการนำ Minimum payment ที่เคยใช้เฉพาะในการใช้จ่ายของบัตรเครดิต มาใช้กับการจ่ายเงินคือของ Product ประเภทนี้ ทำให้ความซับซ้อนในการคำนวณเพิ่มขึ้น</p>
+<p>แต่ Hybrid loan มีวันหมดอายุวงเงิน (Limit maturity) เข้ามาเกี่ยวข้อง เป็นวันที่ต้องเคลียร์หนี้ให้จบ ไม่สามารถเลื่อนออกไปได้ เมื่อเกิดการผิดนัดชำระ แต่เลื่อน Maturity date ออกไปไม่ได้ ยอดหนี้ที่เหลือทั้งหมดต้องจ่ายในงวดสุดท้าย การ Amortization แบบนี้เรียกว่า Truncate หรือ Truncation แต่ระยะหลังมีการนำ Minimum payment ที่เคยใช้เฉพาะในการใช้จ่ายของบัตรเครดิต มาใช้กับการจ่ายเงินคืนของ Product ประเภทนี้ ทำให้ความซับซ้อนในการคำนวณเพิ่มขึ้น</p>
 <p>แต่ Blog ตอนนี้กำหนดให้ Lifetime ของทุก Account สิ้นสุดที่ Maturity ตามสัญญา เพื่อให้เห็นผลของการ Truncate ได้ชัดเจน ซึ่งหากอ้างอิงตามมาตรฐานแล้ว อาจยาวกว่าอายุตามสัญญา ดังนั้นก่อนนำไปใช้งานจริง ควรพิสูจน์ก่อนว่า Maturity ตามสัญญาสะท้อนช่วงเวลาที่มีความเสี่ยงจริงของ Portfolio</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -548,7 +551,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ข้อมูล Mock-up 25 Accounts ภายใต้ 5 Limits เพื่อให้มีหลายเตัวอยย่างำหรับอธิบายผลลัพธ์</p>
+<p>ข้อมูล Mock-up 25 Accounts ภายใต้ 5 Limits เพื่อให้มีหลายตัวอย่างสำหรับอธิบายผลลัพธ์</p>
 </div>
 </div>
 <p>ตัวอย่างข้อมูล</p>
@@ -677,7 +680,7 @@ window.Quarto = {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Model paramters
+<span class="screen-reader-only">Important</span>Model parameters
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -820,7 +823,7 @@ Show code
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ความน่ากลัวของการจ่ายขั้นต่ำ จะทำให้โดยดอกเบี้ยเยอะกว่าที่ควรจะเป็น แสดงให้ดูในตัวอย่าง</p>
+<p>ความน่ากลัวของการจ่ายขั้นต่ำ จะทำให้โดนดอกเบี้ยเยอะกว่าที่ควรจะเป็น แสดงให้ดูในตัวอย่าง</p>
 </div>
 </div>
 <section id="case-1-1" class="level3">
@@ -1036,7 +1039,7 @@ Show code
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/ECL/ECLLimitLevel_Truncate.ipynb">GitHub: EAD Hybird loan</a></li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/ECL/ECLLimitLevel_Truncate.ipynb">GitHub: EAD Hybrid loan</a></li>
 </ul>
 
 

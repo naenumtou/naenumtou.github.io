@@ -29,6 +29,10 @@
   {
     "listing": "/en/index.html",
     "items": [
+      "/en/posts/heteroscedasticity-test/index.html",
+      "/en/posts/generator-matrix/index.html",
+      "/en/posts/normality-test/index.html",
+      "/en/posts/os-hybrid-loan/index.html",
       "/en/posts/credit-scoring-evaluation-metrics/index.html",
       "/en/posts/newey-west-hac/index.html"
     ]
@@ -63,6 +67,10 @@
   {
     "listing": "/en/blog.html",
     "items": [
+      "/en/posts/heteroscedasticity-test/index.html",
+      "/en/posts/generator-matrix/index.html",
+      "/en/posts/normality-test/index.html",
+      "/en/posts/os-hybrid-loan/index.html",
       "/en/posts/credit-scoring-evaluation-metrics/index.html",
       "/en/posts/newey-west-hac/index.html"
     ]

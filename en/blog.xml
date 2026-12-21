@@ -10,7 +10,2487 @@
 <atom:link href="https://naenumtou.github.io/en/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Tue, 01 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sat, 05 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Heteroscedasticity tests for a linear regression model in Python</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/heteroscedasticity-test/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Charts only give a first look at heteroscedasticity. To draw a conclusion, use a statistical test whose assumptions fit the residuals, because some tests need normal residuals and can give different results.</p>
+</div>
+</div>
+<p>This post stays with linear regression model assumptions, following on from the <a href="../normality-test/">Normality test</a> post. This time it tests heteroscedasticity, one of the assumptions that make the OLS estimator BLUE (Best Linear Unbiased Estimator).</p>
+</section>
+<section id="homoscedasticity" class="level2">
+<h2 class="anchored" data-anchor-id="homoscedasticity">Homoscedasticity</h2>
+<p>A linear regression model must be homoscedastic, meaning the variance of the residuals (errors) must be constant at every level of the independent variables (X)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BVar%7D(%5Cvarepsilon_i%20%5Cmid%20X)%20=%20%5Csigma%5E2%0A"></p>
+<p>On the other hand, if the variance is not constant but changes with X, it is called heteroscedasticity</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BVar%7D(%5Cvarepsilon_i%20%5Cmid%20X)%20=%20%5Csigma_i%5E2%20=%20f(X_i)%0A"></p>
+<p>When a model is heteroscedastic, the OLS coefficients are still unbiased but no longer the most efficient. More importantly, the usual standard errors are calculated wrongly, which makes the t-tests and p-values of the coefficients unreliable. So a variable that looks significant at α may not really be significant.</p>
+</section>
+<section id="model" class="level2">
+<h2 class="anchored" data-anchor-id="model">Model</h2>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Forward-looking model
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The model is still the same IFRS 9 forward-looking model. You can use the model from the <a href="../normality-test/">Normality</a> post (2 macroeconomic variables, <code>GDP_C_lg12</code> and <code>MPI_C_lg12</code>).</p>
+</div>
+</div>
+<p>Heteroscedasticity can be tested in 2 ways, like the <a href="../normality-test/">Normality test</a></p>
+<ul>
+<li><strong>Graphical method:</strong> use charts to look at how the residuals spread. It is easy, but it depends on each person’s eye, so it suits a first look at the data. These are <strong>residual vs fitted</strong> and <strong>residual over time</strong></li>
+<li><strong>Statistical method:</strong> use hypothesis tests that give a clear conclusion. These are <strong>Breusch-Pagan, White</strong> and <strong>Goldfeld-Quandt</strong></li>
+</ul>
+</section>
+<section id="graphical-method" class="level2">
+<h2 class="anchored" data-anchor-id="graphical-method">Graphical method</h2>
+<section id="residual-vs-fitted" class="level3">
+<h3 class="anchored" data-anchor-id="residual-vs-fitted">Residual vs Fitted</h3>
+<p>The easiest method is to plot the fitted values on the X axis and the residuals on the Y axis, then see whether the width of the spread changes with the fitted value.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/heteroscedasticity-test/residual-patterns.png" class="img-fluid figure-img" alt="Three panels of simulated data showing residuals that spread wider in a funnel shape, narrower, and evenly across the fitted values"></p>
+<figcaption>Residual patterns</figcaption>
+</figure>
+</div>
+<p>Of the common examples, the first 2 are heteroscedastic, because the width of the residuals changes with the fitted value, either growing wider (a funnel shape) or narrower. The last one is homoscedastic, because the residuals spread evenly throughout.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/heteroscedasticity-test/residual-fitted.png" class="img-fluid figure-img" alt="Scatter of residuals against fitted values where most points cluster between −3.06 and −2.88, making the variance pattern hard to judge from the chart"></p>
+<figcaption>Residual fitted</figcaption>
+</figure>
+</div>
+<p>For the example model, most fitted values cluster in a narrow range, about −3.06 to −2.88, with only a few points further away, so it is hard to tell from the chart whether the variance is constant.</p>
+</section>
+<section id="residual-over-time" class="level3">
+<h3 class="anchored" data-anchor-id="residual-over-time">Residual over time</h3>
+<p>For a regression on time-series data, another method is to plot the residuals over time. If the residuals in some periods are clearly larger than in others, the variance may not be constant.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/heteroscedasticity-test/residual-time.png" class="img-fluid figure-img" alt="Line chart of monthly residuals from 2014 to 2018, larger in late 2017 to 2018 than in other periods"></p>
+<figcaption>Residual in time series</figcaption>
+</figure>
+</div>
+<p>This chart is still hard to read. The residuals in late 2017 to 2018 are larger than in other periods, but not clearly enough to draw a conclusion. When the graphical method cannot give a conclusion (which happens often), a statistical method is needed.</p>
+</section>
+</section>
+<section id="statistical-method" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-method">Statistical method</h2>
+<p>The problem with judging by charts is human bias, so statistical tests are recommended. The tests in this post share the same hypotheses</p>
+<ul>
+<li><strong>H0:</strong> the residuals are homoscedastic (constant variance)</li>
+<li><strong>H1:</strong> the residuals are heteroscedastic</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A p-value &gt; 5% (α) is what tells you this model meets the residual homoscedasticity assumption.</p>
+</div>
+</div>
+<p>At a 5% significance level (α), if the p-value ≤ α, reject H0: the residuals are heteroscedastic. If the p-value &gt; α, H0 cannot be rejected, and the conclusion is that the residuals are homoscedastic.</p>
+<section id="breusch-pagan" class="level3">
+<h3 class="anchored" data-anchor-id="breusch-pagan">Breusch-Pagan</h3>
+<p>Breusch-Pagan regresses the squared residuals, which stand in for the variance, on the explanatory variables (called an auxiliary regression). If those variables explain the squared residuals well, the variance changes with the variables, which is heteroscedasticity. The statistic is the Lagrange multiplier (LM)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ALM%20=%20n%20%5Ctimes%20R%5E2_%7Baux%7D%20%5Csim%20%5Cchi%5E2_%7Bk%7D%0A"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?n"> is the number of observations, <img src="https://latex.codecogs.com/png.latex?R%5E2_%7Baux%7D"> is the R² of the auxiliary regression and <img src="https://latex.codecogs.com/png.latex?k"> is the number of variables in the auxiliary regression (excluding the intercept).</p>
+<p>Breusch-Pagan tests whether the variance is a linear function of the model’s variables, with an auxiliary regression of the squared residuals on the model’s original variables</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ae_i%5E2%20=%20%5Cgamma_0%20+%20%5Cgamma_1%20%5Ctext%7BGDP%7D_i%20+%20%5Cgamma_2%20%5Ctext%7BMPI%7D_i%20+%20v_i%0A"></p>
+<p>Breusch-Pagan comes in 2 forms that can give different results</p>
+<ul>
+<li><strong>Original Breusch-Pagan:</strong> assumes the residuals are <strong>normally distributed</strong>, which gives <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BVar%7D(e%5E2)%20=%202%5Csigma%5E4">, and uses this value to calculate LM</li>
+<li><strong>Koenker:</strong> a studentized version that uses <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BVar%7D(e%5E2)"> estimated from the actual data instead, so it does not need normal residuals and gives <img src="https://latex.codecogs.com/png.latex?LM%20=%20n%20%5Ctimes%20R%5E2_%7Baux%7D"> directly</li>
+</ul>
+<p>The relationship between the 2 forms depends on the kurtosis (<img src="https://latex.codecogs.com/png.latex?%5Ckappa">) of the residuals</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ALM_%7BBP%7D%20=%20LM_%7BKoenker%7D%20%5Ctimes%20%5Cfrac%7B%5Ckappa%20-%201%7D%7B2%7D%0A"></p>
+<p>If the residuals really are normal (<img src="https://latex.codecogs.com/png.latex?%5Ckappa%20=%203">), both forms give the same value. But if the residuals have heavier tails than normal (<img src="https://latex.codecogs.com/png.latex?%5Ckappa%20%3E%203">), the original form gives too high an LM and rejects H0 more easily than it should.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Caution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>het_breuschpagan()</code> in Statsmodels uses the Koenker form by default (<code>robust = True</code>). For the original form, set <code>robust = False</code>.</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Breusch-Pagan test (Koenker, studentized)</span></span>
+<span id="cb1-2">bpKoenker <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> het_breuschpagan(result.resid, X, robust <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span>
+<span id="cb1-3"></span>
+<span id="cb1-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return test statistic -&gt; bpKoenker[0]</span></span>
+<span id="cb1-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return p-value -&gt; bpKoenker[1]</span></span>
+<span id="cb1-6"></span>
+<span id="cb1-7"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Breusch-Pagan test (original)</span></span>
+<span id="cb1-8">bpClassic <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> het_breuschpagan(result.resid, X, robust <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)</span>
+<span id="cb1-9"></span>
+<span id="cb1-10"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return test statistic -&gt; bpClassic[0]</span></span>
+<span id="cb1-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return p-value -&gt; bpClassic[1]</span></span></code></pre></div></div>
+<pre><code>Breusch-Pagan (Koenker) statistic: 4.1140
+Breusch-Pagan (Koenker) p-value: 0.1278
+Residuals are homoscedastic
+
+Breusch-Pagan (original) statistic: 6.9527
+Breusch-Pagan (original) p-value: 0.0309
+Residuals are heteroscedastic</code></pre>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The residuals of this model have a kurtosis of 4.38, which makes the LM of the original form 1.69 times that of the Koenker form (<img src="https://latex.codecogs.com/png.latex?(4.38%20-%201)%20/%202%20=%201.69">), enough to change the conclusion from homoscedasticity to heteroscedasticity.</p>
+</div>
+</div>
+</section>
+<section id="white" class="level3">
+<h3 class="anchored" data-anchor-id="white">White</h3>
+<p>The <strong>White test</strong> still uses an auxiliary regression, but it does not assume the variance is a linear function of the variables. It adds squared terms and interactions (cross products) to the auxiliary regression, so it can catch non-linear patterns. For a model with 2 variables, the auxiliary regression has 5 variables in total</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ae_i%5E2%20=%20%5Cgamma_0%20+%20%5Cgamma_1%20%5Ctext%7BGDP%7D_i%20+%20%5Cgamma_2%20%5Ctext%7BMPI%7D_i%20+%20%5Cgamma_3%20%5Ctext%7BGDP%7D_i%5E2%20+%20%5Cgamma_4%20%5Ctext%7BMPI%7D_i%5E2%20+%20%5Cgamma_5%20%5Ctext%7BGDP%7D_i%20%5Ctext%7BMPI%7D_i%20+%20v_i%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ALM%20=%20n%20%5Ctimes%20R%5E2_%7Baux%7D%20%5Csim%20%5Cchi%5E2_%7B5%7D%0A"></p>
+<p>The White test uses an <img src="https://latex.codecogs.com/png.latex?n%20%5Ctimes%20R%5E2"> LM like Koenker, so it does not need normal residuals. But because it covers a wider range of patterns, the White test is also sensitive to model misspecification, such as leaving out a squared term that should be there.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># White test</span></span>
+<span id="cb3-2">white <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> het_white(result.resid, X)</span>
+<span id="cb3-3"></span>
+<span id="cb3-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return test statistic -&gt; white[0]</span></span>
+<span id="cb3-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return p-value -&gt; white[1]</span></span></code></pre></div></div>
+<p><strong>White specification test.</strong> Statsmodels has another function, <code>spec_white()</code>, which is also a White test, using the same variables and the same df = 5. The only difference is how it estimates the variance of the squared residuals used as the divisor. Let <img src="https://latex.codecogs.com/png.latex?z_i"> be the 5 variables of observation <img src="https://latex.codecogs.com/png.latex?i">. Both forms start from the same sum, neither needs normal residuals, and they give close results when there is plenty of data.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ad%20=%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20z_i%20%5Cleft(%20e_i%5E2%20-%20%5Cbar%7Be%5E2%7D%20%5Cright)%0A"></p>
+<ul>
+<li><strong><code>het_white()</code></strong> assumes the variance of the squared residuals is constant across the whole dataset, so it uses a single average as the divisor, which gives the same result as <img src="https://latex.codecogs.com/png.latex?n%20%5Ctimes%20R%5E2_%7Baux%7D"></li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0ALM%20=%20%5Cfrac%7Bd%5E%5Ctop%20%5Cleft%5B%20%5Csum_%7Bi%7D%20(z_i%20-%20%5Cbar%7Bz%7D)(z_i%20-%20%5Cbar%7Bz%7D)%5E%5Ctop%20%5Cright%5D%5E%7B-1%7D%20d%7D%7B%5Cfrac%7B1%7D%7Bn%7D%20%5Csum_%7Bi%7D%20%5Cleft(%20e_i%5E2%20-%20%5Cbar%7Be%5E2%7D%20%5Cright)%5E2%7D%0A"></p>
+<ul>
+<li><strong><code>spec_white()</code></strong> does not make this assumption, but weights each observation by its own <img src="https://latex.codecogs.com/png.latex?(e_i%5E2%20-%20%5Cbar%7Be%5E2%7D)%5E2">, which is White’s original form</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0AW%20=%20d%5E%5Ctop%20%5Cleft%5B%20%5Csum_%7Bi%7D%20(z_i%20-%20%5Cbar%7Bz%7D)(z_i%20-%20%5Cbar%7Bz%7D)%5E%5Ctop%20%5Cleft(%20e_i%5E2%20-%20%5Cbar%7Be%5E2%7D%20%5Cright)%5E2%20%5Cright%5D%5E%7B-1%7D%20d%20%5Csim%20%5Cchi%5E2_%7B5%7D%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># White specification test</span></span>
+<span id="cb4-2">specWhite <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> spec_white(result.resid, X)</span>
+<span id="cb4-3"></span>
+<span id="cb4-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return test statistic -&gt; specWhite[0]</span></span>
+<span id="cb4-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return p-value -&gt; specWhite[1]</span></span></code></pre></div></div>
+<pre><code>White statistic: 6.9122
+White p-value: 0.2273
+Residuals are homoscedastic
+
+White (spec_white) statistic: 6.4371
+White (spec_white) p-value: 0.2660
+Residuals are homoscedastic</code></pre>
+<p><strong>White test with fitted values.</strong> The number of variables in the White test’s auxiliary regression grows very fast with the number of variables in the model; a 5-variable model, for example, gives 20 in the auxiliary regression, which costs many degrees of freedom when data is limited. The alternative is to use the fitted value and the fitted value² to stand in for all the variables, which always gives just 2</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ae_i%5E2%20=%20%5Cdelta_0%20+%20%5Cdelta_1%20%5Chat%7By%7D_i%20+%20%5Cdelta_2%20%5Chat%7By%7D_i%5E2%20+%20v_i,%20%5Cqquad%20LM%20=%20n%20%5Ctimes%20R%5E2_%7Baux%7D%20%5Csim%20%5Cchi%5E2_%7B2%7D%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define auxiliary regression LM test</span></span>
+<span id="cb6-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> auxiliaryTest(resid, Z):</span>
+<span id="cb6-3">  aux <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.OLS(resid <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, sm.add_constant(Z)).fit() <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Regress squared residuals on Z</span></span>
+<span id="cb6-4">  lm <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> aux.nobs <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> aux.rsquared <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#LM = n * R-squared</span></span>
+<span id="cb6-5">  df <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Z.shape[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]</span>
+<span id="cb6-6">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"LM"</span>: lm, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"LM p-value"</span>: chi2.sf(lm, df), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"R-squared"</span>: aux.rsquared, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"df"</span>: df}</span>
+<span id="cb6-7"></span>
+<span id="cb6-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># White test using fitted values</span></span>
+<span id="cb6-9">ZFitted <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(</span>
+<span id="cb6-10">  {</span>
+<span id="cb6-11">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Fitted"</span>: result.fittedvalues,</span>
+<span id="cb6-12">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Fitted^2"</span>: result.fittedvalues <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span></span>
+<span id="cb6-13">  }</span>
+<span id="cb6-14">)</span>
+<span id="cb6-15">whiteFitted <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> auxiliaryTest(result.resid, ZFitted)</span>
+<span id="cb6-16"></span>
+<span id="cb6-17"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return test statistic -&gt; whiteFitted["LM"]</span></span>
+<span id="cb6-18"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return p-value -&gt; whiteFitted["LM p-value"]</span></span></code></pre></div></div>
+<pre><code>White (fitted) statistic: 2.4665
+White (fitted) p-value: 0.2913
+Residuals are homoscedastic</code></pre>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The statistic differs from the usual White test, but the conclusion stays the same.</p>
+</div>
+</div>
+</section>
+<section id="goldfeld-quandt" class="level3">
+<h3 class="anchored" data-anchor-id="goldfeld-quandt">Goldfeld-Quandt</h3>
+<p>Goldfeld-Quandt takes a different approach: it measures what the graphical method looks at, but with statistics. Sort the data by the variable suspected of changing the variance, split it into 2 groups, fit a regression on each, then compare the residual variance of the 2 groups with an F-test</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AF%20=%20%5Cfrac%7BSSR_2%20/%20(n_2%20-%20k)%7D%7BSSR_1%20/%20(n_1%20-%20k)%7D%20%5Csim%20F_%7Bn_2%20-%20k,%20%5C;%20n_1%20-%20k%7D%0A"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?SSR"> is the sum of squared residuals of each group and <img src="https://latex.codecogs.com/png.latex?k"> is the number of model parameters (including the intercept). If the variance is constant, F should be close to 1.</p>
+<p>This F-test gives a correct p-value only when the residuals are normally distributed. The example splits the data in half (29 and 30 months) and uses a two-sided test, because no direction was set in advance. It runs 3 versions: sorted by time (the data’s original order), sorted by <code>GDP_C_lg12</code> and sorted by <code>MPI_C_lg12</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define Goldfeld-Quandt test</span></span>
+<span id="cb8-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> gqTest(y, X, sortBy <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>):</span>
+<span id="cb8-3">  idx <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> sortBy <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">is</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> X.columns.get_loc(sortBy) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#None = keep time order</span></span>
+<span id="cb8-4">  F, pValue, _ <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> het_goldfeldquandt(y, X, idx <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> idx, alternative <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"two-sided"</span>)</span>
+<span id="cb8-5">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> F, pValue</span>
+<span id="cb8-6"></span>
+<span id="cb8-7">gqResults <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {}</span>
+<span id="cb8-8"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> sortBy <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> [<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"GDP_C_lg12"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"MPI_C_lg12"</span>]:</span>
+<span id="cb8-9">  name <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"Goldfeld-Quandt (</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>sortBy <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">or</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Time'</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">)"</span></span>
+<span id="cb8-10">  gqResults[name] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> gqTest(y, X, sortBy)</span>
+<span id="cb8-11">  testResult(name, <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span>gqResults[name])</span></code></pre></div></div>
+<pre><code>Goldfeld-Quandt (Time) statistic: 2.1565
+Goldfeld-Quandt (Time) p-value: 0.0537
+Residuals are homoscedastic
+
+Goldfeld-Quandt (GDP_C_lg12) statistic: 4.1036
+Goldfeld-Quandt (GDP_C_lg12) p-value: 0.0006
+Residuals are heteroscedastic
+
+Goldfeld-Quandt (MPI_C_lg12) statistic: 5.5425
+Goldfeld-Quandt (MPI_C_lg12) p-value: 0.0000
+Residuals are heteroscedastic</code></pre>
+<p>Sorted by time, the p-value of 0.0537 is close to the threshold, which matches the residual-over-time chart, where the later residuals are larger. Sorted by the variables, the variance of the group with high values is about 4 to 5.5 times that of the group with low values, so H0 is rejected.</p>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The tests that do not need normal residuals agree that this model is homoscedastic, while the tests that need normal residuals reject H0, because the residuals have heavier tails than normal.</p>
+</div>
+</div>
+<p>The graphical method gives a first picture, but conclusions need statistical tests, and the tests must be chosen so their assumptions fit the data. If the residuals are not clearly normal, use the Koenker form of Breusch-Pagan or the White test, and know which form your library calculates.</p>
+<table class="caption-top table">
+<caption>Heteroscedasticity test results of the residuals (α = 5%)</caption>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 19%">
+<col style="width: 20%">
+<col style="width: 9%">
+<col style="width: 7%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Variance changes with</th>
+<th>Needs normal residuals</th>
+<th>Statistic</th>
+<th>p-value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Breusch-Pagan (Koenker)</td>
+<td>Linear in X</td>
+<td>No</td>
+<td>4.1140</td>
+<td>0.1278</td>
+<td>Homoscedasticity</td>
+</tr>
+<tr class="even">
+<td>Breusch-Pagan (original)</td>
+<td>Linear in X</td>
+<td>Yes</td>
+<td>6.9527</td>
+<td>0.0309</td>
+<td>Heteroscedasticity</td>
+</tr>
+<tr class="odd">
+<td>White</td>
+<td>X, X², Cross product</td>
+<td>No</td>
+<td>6.9122</td>
+<td>0.2273</td>
+<td>Homoscedasticity</td>
+</tr>
+<tr class="even">
+<td>White (spec_white)</td>
+<td>X, X², Cross product</td>
+<td>No</td>
+<td>6.4371</td>
+<td>0.2660</td>
+<td>Homoscedasticity</td>
+</tr>
+<tr class="odd">
+<td>White (fitted)</td>
+<td>Fitted, Fitted²</td>
+<td>No</td>
+<td>2.4665</td>
+<td>0.2913</td>
+<td>Homoscedasticity</td>
+</tr>
+<tr class="even">
+<td>Goldfeld-Quandt (Time)</td>
+<td>2 groups by time</td>
+<td>Yes</td>
+<td>2.1565</td>
+<td>0.0537</td>
+<td>Homoscedasticity</td>
+</tr>
+<tr class="odd">
+<td>Goldfeld-Quandt (GDP_C_lg12)</td>
+<td>2 groups by GDP</td>
+<td>Yes</td>
+<td>4.1036</td>
+<td>0.0006</td>
+<td>Heteroscedasticity</td>
+</tr>
+<tr class="even">
+<td>Goldfeld-Quandt (MPI_C_lg12)</td>
+<td>2 groups by MPI</td>
+<td>Yes</td>
+<td>5.5425</td>
+<td>0.0000</td>
+<td>Heteroscedasticity</td>
+</tr>
+</tbody>
+</table>
+<p>The results fall into 2 groups by the tests’ assumptions</p>
+<ul>
+<li><strong>Tests that do not need normal residuals</strong> (Koenker Breusch-Pagan and all 3 White versions) agree that the residuals are homoscedastic</li>
+<li><strong>Tests that need normal residuals</strong> (original Breusch-Pagan and Goldfeld-Quandt) all reject H0, except Goldfeld-Quandt sorted by time, which is close to the threshold</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For a forward-looking model in IFRS 9, use methods that do not need normal residuals, and <a href="../normality-test/">test normality</a> separately.</p>
+</div>
+</div>
+<p>Of course, if you want to fix heteroscedasticity, you can use the HAC adjustment, explained in <a href="../newey-west-hac/">this post</a>.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/heteroTest.ipynb">GitHub: Residual heteroscedasticity tests</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/en/posts/heteroscedasticity-test/</guid>
+  <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/heteroscedasticity-test/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
+<item>
+  <title>A generator migration matrix for PD Model</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/generator-matrix/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A fractional power of a migration matrix, such as <img src="https://latex.codecogs.com/png.latex?P%5E%7B2.5%7D">, is not guaranteed to be a valid migration matrix. The way out is to find a generator matrix, which gives PD at any horizon.</p>
+</div>
+</div>
+<p>Finding cumulative PD from an annual migration matrix at whole-year horizons is straightforward: multiply the matrix, e.g.&nbsp;<img src="https://latex.codecogs.com/png.latex?P%5E2"> or <img src="https://latex.codecogs.com/png.latex?P%5E3">, then take the default rate to use in the ECL calculation. But in IFRS 9 lifetime ECL, the horizon needed is often not a whole number, whether it is a contract with a remaining term of 2.5 years or a monthly ECL calculation that needs a 1-month PD. Besides adjusting the amortization method, the model itself can also be adjusted to give PD at the horizon needed.</p>
+<p>The problem is that <img src="https://latex.codecogs.com/png.latex?P%5E%7B2.5%7D"> or <img src="https://latex.codecogs.com/png.latex?P%5E%7B1/12%7D"> is in general not a valid migration matrix, because a fractional power of a matrix can give negative probabilities or even complex numbers. This post is about solving that problem with a generator matrix.</p>
+<p>The data in this post is an annual migration matrix of 7 ratings plus default (D), which is an absorbing state.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/generator-matrix/annual-migration-matrix.png" class="img-fluid figure-img" alt="8×8 annual migration matrix from rating AAA to D. Diagonal values range from 62.15% at C to 91.50% at AAA and A. Moves to neighbouring ratings are more likely than moves to distant ones. The 1-year PD in column D rises with risk, from 0.01% at AAA to 0.18% at BBB, 3.50% at B and 25.00% at C. Row D is 100% because it is an absorbing state"></p>
+<figcaption>Annual migration matrix</figcaption>
+</figure>
+</div>
+</section>
+<section id="key-logic" class="level2">
+<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
+<p>The main idea is to view rating migration as a continuous-time Markov chain instead of a chain that changes state once a year. Here, what drives rating changes is the generator matrix <img src="https://latex.codecogs.com/png.latex?Q">, which holds the intensity of moving from one rating to another per unit of time, and the migration matrix at any horizon is calculated from</p>
+<p><img src="https://latex.codecogs.com/png.latex?P(t)%20=%20%5Cexp(tQ),%20%5Cqquad%20t%20%5Cge%200"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?%5Cexp(%5Ccdot)"> is the matrix exponential and <img src="https://latex.codecogs.com/png.latex?t"> can be any value, <img src="https://latex.codecogs.com/png.latex?1/12"> or <img src="https://latex.codecogs.com/png.latex?2.5"> alike. <img src="https://latex.codecogs.com/png.latex?P(t)"> is always a valid migration matrix if <img src="https://latex.codecogs.com/png.latex?Q"> is a valid generator, which must have these properties</p>
+<ul>
+<li>Off-diagonal entries must not be negative (<img src="https://latex.codecogs.com/png.latex?q_%7Bij%7D%20%5Cge%200"> for <img src="https://latex.codecogs.com/png.latex?i%20%5Cne%20j">), because a negative intensity has no meaning</li>
+<li>Each row must sum to zero (<img src="https://latex.codecogs.com/png.latex?%5Csum_j%20q_%7Bij%7D%20=%200">)</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>So the problem changes from “find <img src="https://latex.codecogs.com/png.latex?P%5E%7B2.5%7D">” to “find <img src="https://latex.codecogs.com/png.latex?Q"> such that <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q)%20=%20P">”. Once <img src="https://latex.codecogs.com/png.latex?Q"> is found, PD at every horizon comes from the same model.</p>
+</div>
+</div>
+</section>
+<section id="log-series-generator" class="level2">
+<h2 class="anchored" data-anchor-id="log-series-generator">Log series generator</h2>
+<p>If <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q)%20=%20P">, then <img src="https://latex.codecogs.com/png.latex?Q%20=%20%5Cmathrm%7BLog%7D(P)">, which can be calculated with the log series</p>
+<p><img src="https://latex.codecogs.com/png.latex?Q_e%20=%20%5Csum_%7Bk%20%5Cge%201%7D%20%5Cfrac%7B(-1)%5E%7Bk+1%7D%20(P%20-%20I)%5Ek%7D%7Bk%7D"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?I"> is the identity matrix. The series converges when <img src="https://latex.codecogs.com/png.latex?S%20=%20%5Cmax_%5Clambda%20%7C%5Clambda%20-%201%7C%5E2%20%3C%201"> for every eigenvalue <img src="https://latex.codecogs.com/png.latex?%5Clambda"> of <img src="https://latex.codecogs.com/png.latex?P">. An easier condition to check is that every diagonal entry <img src="https://latex.codecogs.com/png.latex?p_%7Bii%7D%20%3E%200.5">, and most rating matrices pass it, because most borrowers stay in the same rating.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> log_series_generator(P, tol <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1e-12</span>, max_terms <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1000</span>):</span>
+<span id="cb1-2">    n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> P.shape[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb1-3">    a <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> P.values <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> np.eye(n)</span>
+<span id="cb1-4">    power, q <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.eye(n), np.zeros((n, n))</span>
+<span id="cb1-5">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> k <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, max_terms <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>):</span>
+<span id="cb1-6">        power <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> power <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> a</span>
+<span id="cb1-7">        term <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ((<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> (k <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> power <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> k</span>
+<span id="cb1-8">        q <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+=</span> term</span>
+<span id="cb1-9">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>(np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(term)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> tol: <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Stop when the latest term is negligible</span></span>
+<span id="cb1-10">            <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">break</span></span>
+<span id="cb1-11">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.DataFrame(q, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> P.index, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> P.columns)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/generator-matrix/unadjusted-generator.png" class="img-fluid figure-img" alt="8×8 heatmap of the unadjusted generator Q_e = Log(P). Diagonal values are negative in every row except D, from −0.0892 at AAA to −0.4839 at C. Off-diagonal intensities are non-negative except the highlighted cell from C to AAA, at −1.4e-05, the only negative value that needs adjusting. The largest off-diagonal intensity is from C to D at 0.3126. Row D is all zeros"></p>
+<figcaption>Unadjusted generator</figcaption>
+</figure>
+</div>
+<p>For the sample data, the series converges within 28 terms, and <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q_e)"> gives back <img src="https://latex.codecogs.com/png.latex?P"> almost perfectly, with an L1 error of about <img src="https://latex.codecogs.com/png.latex?5.7%20%5Ctimes%2010%5E%7B-13%7D">. But <img src="https://latex.codecogs.com/png.latex?Q_e"> has one negative off-diagonal entry, the intensity from C to AAA, at about <img src="https://latex.codecogs.com/png.latex?-1.4%20%5Ctimes%2010%5E%7B-5%7D">. Using <img src="https://latex.codecogs.com/png.latex?Q_e"> as it is at a short <img src="https://latex.codecogs.com/png.latex?t">, such as 1 month, would give a negative probability.</p>
+</section>
+<section id="diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="diagnostics">Diagnostics</h2>
+<p>Before fixing the negative value, the question to answer is whether the problem can be avoided. There are 2 theorems to check this</p>
+<ul>
+<li><strong>Does an exact generator exist?</strong> By Theorem 3(c), if rating <img src="https://latex.codecogs.com/png.latex?j"> can be reached from <img src="https://latex.codecogs.com/png.latex?i"> through other ratings but <img src="https://latex.codecogs.com/png.latex?p_%7Bij%7D%20=%200">, then no valid generator gives <img src="https://latex.codecogs.com/png.latex?P"> exactly. The reason is that in continuous time, if C can move to B, B can move to A, and so on up to AAA, then within 1 year there must be some chance, however small, that C reaches AAA. But the data records <img src="https://latex.codecogs.com/png.latex?p_%7B%5Ctext%7BC,AAA%7D%7D%20=%200">, so the data contradicts the continuous-time chain assumption itself. This is normal for an empirical rating matrix, because very distant migrations almost never happen and are recorded as zero.</li>
+<li><strong>Is <img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> the only candidate?</strong> A matrix logarithm can have several branches. If another branch is valid, adjusting <img src="https://latex.codecogs.com/png.latex?Q_e"> would worsen the fit for no reason. By Theorem 4(c), if the eigenvalues of <img src="https://latex.codecogs.com/png.latex?P"> are all distinct and <img src="https://latex.codecogs.com/png.latex?%5Cdet%20P%20%3E%20e%5E%7B-%5Cpi%7D">, then <img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> is the only candidate.</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 33%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Result</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Log series converge (<img src="https://latex.codecogs.com/png.latex?S%20%3C%201">)</td>
+<td><img src="https://latex.codecogs.com/png.latex?S%20=%200.1695"></td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td><img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> is the only candidate (Thm 4c)</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cdet%20P%20=%200.2794%20%3E%20e%5E%7B-%5Cpi%7D%20=%200.0432"></td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>Exact generator exists (Thm 3c)</td>
+<td><img src="https://latex.codecogs.com/png.latex?p_%7B%5Ctext%7BC,AAA%7D%7D%20=%200"> but reachable</td>
+<td>Adjustment required</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Why diagnostics matter?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The adjustment is needed because it can be proven that no exact generator exists and <img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> has no other branch to choose. So the adjustment is not a shortcut but the only way, and that is the explanation a model validator wants to see.</p>
+</div>
+</div>
+</section>
+<section id="adjust-negative-intensities" class="level2">
+<h2 class="anchored" data-anchor-id="adjust-negative-intensities">Adjust negative intensities</h2>
+<p>The principle is to set negative off-diagonal entries to zero, then offset the difference so the row still sums to zero. There are 2 ways to do this, which differ in where the offset goes</p>
+<ul>
+<li><strong>Eq. (2):</strong> put the whole offset on the diagonal. It is easy, but if the negative values are large, the probability of staying in the same rating changes noticeably.</li>
+<li><strong>Eq. (20) (the method this post uses):</strong> spread the offset across every entry in the row in proportion to its size, so large values take more and small values take less, and the row keeps its structure. Eq. (20) for row <img src="https://latex.codecogs.com/png.latex?i"> is</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?q_%7Bij%7D%20=%20q%5Ee_%7Bij%7D%20-%20%5Cfrac%7BB_i%20%5C,%20%7Cq%5Ee_%7Bij%7D%7C%7D%7BG_i%7D"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?G_i%20=%20%7Cq%5Ee_%7Bii%7D%7C%20+%20%5Csum_%7Bj%20%5Cne%20i%7D%20%5Cmax(q%5Ee_%7Bij%7D,%200)"> is the total size of the non-negative entries and <img src="https://latex.codecogs.com/png.latex?B_i%20=%20%5Csum_%7Bj%20%5Cne%20i%7D%20%5Cmax(-q%5Ee_%7Bij%7D,%200)"> is the total of the negative values. The negative entries are set to zero.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> adjust_generator_eq20(Q):</span>
+<span id="cb2-2">    q <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Q.values</span>
+<span id="cb2-3">    n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> q.shape[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb2-4">    off <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>np.eye(n, dtype <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">bool</span>)</span>
+<span id="cb2-5">    g <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(np.diag(q)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> np.where(off, np.maximum(q, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>), <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb2-6">    b <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.where(off, np.maximum(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>q, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>), <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb2-7">    ratio <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.divide(b, g, out <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.zeros(n), where <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> g <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb2-8">    adjusted <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> q <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> ratio[:, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(q)</span>
+<span id="cb2-9">    adjusted[off <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&amp;</span> (q <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb2-10">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.DataFrame(adjusted, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Q.index, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Q.columns)</span></code></pre></div></div>
+</section>
+<section id="pd-term-structure" class="level2">
+<h2 class="anchored" data-anchor-id="pd-term-structure">PD term structure</h2>
+<p>With a valid <img src="https://latex.codecogs.com/png.latex?Q">, the cumulative PD at horizon <img src="https://latex.codecogs.com/png.latex?t"> is the default column of <img src="https://latex.codecogs.com/png.latex?%5Cexp(tQ)">, calculated with <code>scipy.linalg.expm</code>, which is accurate at every horizon.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> cumulative_pd(Q, horizons):</span>
+<span id="cb3-2">    data <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {t: expm(t <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> Q.values)[:, <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> t <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> horizons} <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Default is the last state</span></span>
+<span id="cb3-3">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.DataFrame(data, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Q.index)</span>
+<span id="cb3-4"></span>
+<span id="cb3-5">cum_pd <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> cumulative_pd(Q, [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.0</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.0</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3.0</span>])</span></code></pre></div></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Rating</th>
+<th>1M</th>
+<th>1Y</th>
+<th>2Y</th>
+<th>2.5Y</th>
+<th>3Y</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AAA</td>
+<td>0.0005%</td>
+<td>0.0100%</td>
+<td>0.0283%</td>
+<td>0.0409%</td>
+<td>0.0557%</td>
+</tr>
+<tr class="even">
+<td>AA</td>
+<td>0.0007%</td>
+<td>0.0200%</td>
+<td>0.0646%</td>
+<td>0.0958%</td>
+<td>0.1326%</td>
+</tr>
+<tr class="odd">
+<td>A</td>
+<td>0.0037%</td>
+<td>0.0600%</td>
+<td>0.1577%</td>
+<td>0.2221%</td>
+<td>0.2973%</td>
+</tr>
+<tr class="even">
+<td>BBB</td>
+<td>0.0082%</td>
+<td>0.1800%</td>
+<td>0.5189%</td>
+<td>0.7410%</td>
+<td>0.9952%</td>
+</tr>
+<tr class="odd">
+<td>BB</td>
+<td>0.0420%</td>
+<td>0.8000%</td>
+<td>2.1460%</td>
+<td>2.9778%</td>
+<td>3.8936%</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>0.2185%</td>
+<td>3.5000%</td>
+<td>8.1429%</td>
+<td>10.6288%</td>
+<td>13.1381%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>2.5546%</td>
+<td>24.9996%</td>
+<td>40.9321%</td>
+<td>46.6768%</td>
+<td>51.3626%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/generator-matrix/cumulative-pd-term-structure.png" class="img-fluid figure-img" alt="Line chart of cumulative PD on a log scale for 7 ratings from AAA to C over horizons from 1 month to 3 years, marked at 1 month, 1 year, 2 years, 2.5 years and 3 years. The lines never cross, so a worse rating has a higher PD at every horizon. At 1 month PD ranges from 0.0005% at AAA to 2.55% at C, and at 3 years it rises to 0.056% at AAA and 51.36% at C"></p>
+<figcaption>Cumulative PD term structure</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span><img src="https://latex.codecogs.com/png.latex?%5Cexp(nQ)"> vs <img src="https://latex.codecogs.com/png.latex?P%5En">
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In theory <img src="https://latex.codecogs.com/png.latex?%5Cexp(nQ)%20=%20%5Cexp(Q)%5En"> always, but because <img src="https://latex.codecogs.com/png.latex?Q"> has been adjusted, <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q)"> is close to <img src="https://latex.codecogs.com/png.latex?P"> but not exactly equal. The difference at 1–3 years is about <img src="https://latex.codecogs.com/png.latex?10%5E%7B-5%7D">, or 0.001 percentage point, which has no material effect on ECL.</p>
+</div>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>A generator matrix solves PD at horizons that are not whole years within a single model, at the cost of a very small difference in fit at whole years. It rests on time homogeneity, meaning a single generator assumes the migration intensities stay constant over time, so it is a through-the-cycle term structure that still needs a forward-looking adjustment for IFRS 9.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/generatorMatrix.ipynb">GitHub: Generator matrix</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>PD</category>
+  <guid>https://naenumtou.github.io/en/posts/generator-matrix/</guid>
+  <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/generator-matrix/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
+<item>
+  <title>Normality tests for a linear regression model in Python</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/normality-test/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Charts only give a first look at residual normality. To draw a conclusion, use a statistical test whose p-value accounts for the mean and SD being estimated from the data itself.</p>
+</div>
+</div>
+<p>One of the assumptions of a linear regression model is that the residuals (errors) follow a normal distribution. Linear regression is a basic model used very often in credit risk and other fields, because it is simple and gives fairly good results on many kinds of data. Most importantly, its results are easy to explain in business terms.</p>
+<p>For IFRS 9, many places use linear regression in the forward-looking model to forecast future PD from its relationship with macroeconomic variables. Before the model is used, its assumptions must be fully checked.</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Forward-looking model
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This post does not cover the forward-looking model, because there is a lot of detail, so it gets a separate post.</p>
+</div>
+</div>
+</section>
+<section id="the-model" class="level2">
+<h2 class="anchored" data-anchor-id="the-model">The model</h2>
+<p>This example uses a multiple linear regression of logit ODR on 2 macroeconomic variables, <code>GDP_C_lg12</code> and <code>MPI_C_lg12</code>, from 59 months of monthly data, and tests the residuals from the model.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Linear regression model</span></span>
+<span id="cb1-2">y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> logit(odr[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ODR"</span>])</span>
+<span id="cb1-3">X <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.add_constant(mev[[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"GDP_C_lg12"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"MPI_C_lg12"</span>]])</span>
+<span id="cb1-4"></span>
+<span id="cb1-5">result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.OLS(y, X).fit()</span></code></pre></div></div>
+<p>Residual normality can be tested in 2 main ways</p>
+<ul>
+<li><strong>Graphical method:</strong> use charts to judge whether the residuals are normally distributed. It is easy, but it depends on each person’s eye (human judgement), so it suits a first look at the data and should not be used to draw a conclusion. These are the <strong>histogram, box plot</strong> and <strong>Q-Q plot</strong></li>
+<li><strong>Statistical method:</strong> use hypothesis tests backed by theory, which give a universal result and reduce human bias, so they can be used to draw a conclusion. These are <strong>Shapiro-Wilk, Anderson-Darling, Kolmogorov-Smirnov</strong> and <strong>Cramér-von Mises</strong></li>
+</ul>
+</section>
+<section id="graphical-method" class="level2">
+<h2 class="anchored" data-anchor-id="graphical-method">Graphical method</h2>
+<section id="histogram" class="level3">
+<h3 class="anchored" data-anchor-id="histogram">Histogram</h3>
+<p>The histogram is the most direct method. Plot the residuals from <code>result.resid</code> and see whether the shape is a bell curve like a normal distribution.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/normality-test/residual-histogram.png" class="img-fluid figure-img" alt="Histogram of the residuals with a shape close to a bell curve and fairly symmetric around zero"></p>
+<figcaption>Residual histogram</figcaption>
+</figure>
+</div>
+</section>
+<section id="box-plot" class="level3">
+<h3 class="anchored" data-anchor-id="box-plot">Box plot</h3>
+<p>The box plot is just as easy to look at, but it has to be read correctly. Normal data is symmetric: the median sits in the middle of the box, the two whiskers are about the same length, and there are not unusually many outliers.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/normality-test/residual-boxplot.png" class="img-fluid figure-img" alt="Box plot of the residuals with the median near zero, whiskers of similar length on both sides and a few outliers"></p>
+<figcaption>Residual Box plot</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Caution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The residuals of OLS with an intercept always have a mean of 0, so comparing the mean with the median is the same as checking whether the median is close to 0. That only says something about symmetry; it does not confirm normality.</p>
+</div>
+</div>
+</section>
+<section id="q-q-plot-quantile-quantile-plot" class="level3">
+<h3 class="anchored" data-anchor-id="q-q-plot-quantile-quantile-plot">Q-Q plot: Quantile-Quantile plot</h3>
+<p>The Q-Q plot compares the quantiles of the residuals with the quantiles of a normal distribution. If the points stay close to the straight line, the residuals “may” be normally distributed.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/normality-test/residual-qqplot.png" class="img-fluid figure-img" alt="Q-Q plot where most residual points follow the straight line of a normal distribution, with slight departures at both ends"></p>
+<figcaption>Residual Q-Q plot</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="statistical-method" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-method">Statistical method</h2>
+<p>All 3 charts lead to the conclusion that the residuals “may” be normal, and that “may” is the human bias that lets different people reach different conclusions. Statistical methods help everyone reach the same conclusion. All 4 tests share the same hypotheses</p>
+<ul>
+<li><strong>H0:</strong> the residuals are normally distributed</li>
+<li><strong>H1:</strong> the residuals are not normally distributed</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A p-value &gt; 5% (α) is what tells you this model meets the residual normality assumption.</p>
+</div>
+</div>
+<p>At a 5% significance level (α), if the p-value ≤ α, reject H0: the residuals are not normal. If the p-value &gt; α, H0 cannot be rejected, and the conclusion is that the residuals are normal.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Mean and SD
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The key thing to know first is that the mean and SD of the normal distribution being tested are not known in advance, but estimated from the residuals themselves. The p-value of each test must take this estimation into account.</p>
+</div>
+</div>
+<section id="shapiro-wilk" class="level3">
+<h3 class="anchored" data-anchor-id="shapiro-wilk">Shapiro-Wilk</h3>
+<p>Shapiro-Wilk measures how closely the residuals, sorted from smallest to largest, match the values a normal distribution should give (expected order statistics). In other words, it measures how straight the Q-Q plot is. The closer W is to 1, the more normal the data.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AW%20=%20%5Cfrac%7B%5Cleft(%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20a_i%20%5C,%20x_%7B(i)%7D%20%5Cright)%5E2%7D%7B%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Cleft(%20x_i%20-%20%5Cbar%7Bx%7D%20%5Cright)%5E2%7D%0A"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?x_%7B(i)%7D"> is the <img src="https://latex.codecogs.com/png.latex?i">-th sorted residual and <img src="https://latex.codecogs.com/png.latex?a_i"> are constants calculated from the expected order statistics of a normal distribution.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Shapiro-Wilk</span></span>
+<span id="cb2-2">swTest <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> shapiro(result.resid)</span>
+<span id="cb2-3"></span>
+<span id="cb2-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return -&gt; [swTest.statistic, swTest.pvalue]</span></span></code></pre></div></div>
+<p>Shapiro-Wilk is the test with the highest overall power for small to medium samples. SciPy supports 3 to 5,000 observations, so it suits a forward-looking model built on monthly data, which never has more observations than the test can take.</p>
+</section>
+<section id="kolmogorov-smirnov" class="level3">
+<h3 class="anchored" data-anchor-id="kolmogorov-smirnov">Kolmogorov-Smirnov</h3>
+<p>Kolmogorov-Smirnov is the simplest EDF (empirical distribution function) test. It uses only the single largest distance between the empirical CDF and the CDF of a normal distribution, so it is sensitive to differences in the middle of the distribution but poor at catching problems in the tails.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AD%20=%20%5Cmax_%7Bx%7D%20%5Cleft%7C%20F_n(x)%20-%20F(x)%20%5Cright%7C%0A"></p>
+</section>
+<section id="cramér-von-mises" class="level3">
+<h3 class="anchored" data-anchor-id="cramér-von-mises">Cramér-von Mises</h3>
+<p>Cramér-von Mises squares the CDF distance at every point and adds them up, with equal weight along the whole curve. So it uses the whole dataset, unlike Kolmogorov-Smirnov, which looks at one point, and unlike Anderson-Darling, which puts more weight on the tails.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AW%5E2%20=%20%5Cfrac%7B1%7D%7B12n%7D%20+%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Cleft(%20F%5Cleft(%20x_%7B(i)%7D%20%5Cright)%20-%20%5Cfrac%7B2i%20-%201%7D%7B2n%7D%20%5Cright)%5E2%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Kolmogorov-Smirnov</span></span>
+<span id="cb3-2">ksTest <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> goodness_of_fit(</span>
+<span id="cb3-3">    norm,</span>
+<span id="cb3-4">    result.resid,</span>
+<span id="cb3-5">    statistic <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ks"</span>,</span>
+<span id="cb3-6">    n_mc_samples <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> N_SIMULATION,</span>
+<span id="cb3-7">    rng <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.random.default_rng(SEED)</span>
+<span id="cb3-8">)</span>
+<span id="cb3-9"></span>
+<span id="cb3-10"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return -&gt; [ksTest.statistic, ksTest.pvalue]</span></span>
+<span id="cb3-11"></span>
+<span id="cb3-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Cramér-von Mises</span></span>
+<span id="cb3-13">cvmTest <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> goodness_of_fit(</span>
+<span id="cb3-14">    norm,</span>
+<span id="cb3-15">    result.resid,</span>
+<span id="cb3-16">    statistic <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"cvm"</span>,</span>
+<span id="cb3-17">    n_mc_samples <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> N_SIMULATION,</span>
+<span id="cb3-18">    rng <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.random.default_rng(SEED)</span>
+<span id="cb3-19">)</span>
+<span id="cb3-20"></span>
+<span id="cb3-21"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Return -&gt; [cvmTest.statistic, cvmTest.pvalue]</span></span></code></pre></div></div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>p-values of Kolmogorov-Smirnov and Cramér-von Mises
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The standard p-values assume the mean and SD are known in advance, but here they are estimated from the residuals themselves, so the p-value has to be recalculated with Monte Carlo simulation.</p>
+</div>
+</div>
+<p>When the mean and SD are estimated from the data, the distribution of the statistic under H0 has no closed-form formula, so it is simulated with these steps</p>
+<ol type="1">
+<li>Estimate the mean and SD from the residuals, then calculate the statistic of the real data</li>
+<li>Draw normal data of the same size (n = 59) from the estimated mean and SD</li>
+<li>Re-estimate the mean and SD from the drawn data, then calculate the statistic the same way as in step 1</li>
+<li>Repeat steps 2–3 <code>n_mc_samples</code> times</li>
+<li>The p-value is the share of runs whose statistic is greater than or equal to that of the real data</li>
+</ol>
+<p>So <code>n_mc_samples</code> sets the precision of the p-value. The error is about √(p(1 − p) / N); at p ≈ 0.12 and 10,000 runs, it is about ±0.003, which is enough for a decision at α = 5% unless the p-value is very close to 0.05. <code>rng</code> must also be set to fix the seed, so that re-running gives the same p-value.</p>
+</section>
+<section id="anderson-darling" class="level3">
+<h3 class="anchored" data-anchor-id="anderson-darling">Anderson-Darling</h3>
+<p>Anderson-Darling belongs to the EDF test group, which measures the distance between the cumulative distribution of the residuals (empirical CDF) and the CDF of a normal distribution. What sets it apart is that it puts more weight on the tails of the distribution than on the middle, so it is sensitive to tails that are too heavy or too thin.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AA%5E2%20=%20-n%20-%20%5Cfrac%7B1%7D%7Bn%7D%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20(2i%20-%201)%20%5Cleft%5B%20%5Cln%20F%5Cleft(%20x_%7B(i)%7D%20%5Cright)%20+%20%5Cln%20%5Cleft(%201%20-%20F%5Cleft(%20x_%7B(n+1-i)%7D%20%5Cright)%20%5Cright)%20%5Cright%5D%0A"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?F"> is the CDF of a normal distribution using the mean and SD of the residuals.</p>
+<p>Converting <img src="https://latex.codecogs.com/png.latex?A%5E2"> into a p-value uses the method of D’Agostino and Stephens (1986), starting with an adjustment for small samples (adjusted statistic)</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Today there is no need to write this formula yourself, because <code>normal_ad()</code> in Statsmodels uses the same method and returns the p-value directly.</p>
+</div>
+</div>
+<p><img src="https://latex.codecogs.com/png.latex?%0AA%5E%7B2*%7D%20=%20A%5E2%20%5Cleft(%201%20+%20%5Cfrac%7B0.75%7D%7Bn%7D%20+%20%5Cfrac%7B2.25%7D%7Bn%5E2%7D%20%5Cright)%0A"></p>
+<p>Then calculate the p-value according to the range of <img src="https://latex.codecogs.com/png.latex?A%5E%7B2*%7D"></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 68%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Condition</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><img src="https://latex.codecogs.com/png.latex?A%5E%7B2*%7D%20%5Cge%200.6"></td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cexp(1.2937%20-%205.709A%5E%7B2*%7D%20+%200.0186(A%5E%7B2*%7D)%5E2)"></td>
+</tr>
+<tr class="even">
+<td><img src="https://latex.codecogs.com/png.latex?0.34%20%3C%20A%5E%7B2*%7D%20%3C%200.6"></td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cexp(0.9177%20-%204.279A%5E%7B2*%7D%20-%201.38(A%5E%7B2*%7D)%5E2)"></td>
+</tr>
+<tr class="odd">
+<td><img src="https://latex.codecogs.com/png.latex?0.2%20%3C%20A%5E%7B2*%7D%20%5Cle%200.34"></td>
+<td><img src="https://latex.codecogs.com/png.latex?1%20-%20%5Cexp(-8.318%20+%2042.796A%5E%7B2*%7D%20-%2059.938(A%5E%7B2*%7D)%5E2)"></td>
+</tr>
+<tr class="even">
+<td><img src="https://latex.codecogs.com/png.latex?A%5E%7B2*%7D%20%5Cle%200.2"></td>
+<td><img src="https://latex.codecogs.com/png.latex?1%20-%20%5Cexp(-13.436%20+%20101.14A%5E%7B2*%7D%20-%20223.73(A%5E%7B2*%7D)%5E2)"></td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Anderson-Darling</span></span>
+<span id="cb4-2">adStatistic, adPvalueLib <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> normal_ad(result.resid)</span></code></pre></div></div>
+</section>
+</section>
+<section id="shapiro-wilk-vs-edf-tests" class="level2">
+<h2 class="anchored" data-anchor-id="shapiro-wilk-vs-edf-tests">Shapiro-Wilk vs EDF tests</h2>
+<p>The 4 tests fall into 2 groups by principle. Shapiro-Wilk looks at how straight the Q-Q plot is, while the other 3 are EDF tests that compare CDFs and differ only in how they add up the distance.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 16%">
+<col style="width: 20%">
+<col style="width: 19%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspect</th>
+<th>Shapiro-Wilk</th>
+<th>Kolmogorov-Smirnov</th>
+<th>Cramér-von Mises</th>
+<th>Anderson-Darling</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Principle</td>
+<td>Straightness of Q-Q plot</td>
+<td>Single largest CDF distance</td>
+<td>CDF distance², equal weight</td>
+<td>CDF distance², tail-weighted</td>
+</tr>
+<tr class="even">
+<td>Sensitive to</td>
+<td>Overall departures</td>
+<td>The middle</td>
+<td>The whole curve equally</td>
+<td>The tails</td>
+</tr>
+<tr class="odd">
+<td>Works for other distributions</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Power in general</td>
+<td>Highest</td>
+<td>Lowest</td>
+<td>Medium</td>
+<td>High</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>Charts such as the histogram, box plot and Q-Q plot give a first picture, but conclusions should come from statistical tests with clear criteria, taking care that the p-value accounts for the mean and SD being estimated from the data itself. For the residuals of a forward-looking model, where there is not much data, Shapiro-Wilk can be the main test, with Anderson-Darling as a second check when outliers in the tails are a concern.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Statistic</th>
+<th>p-value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shapiro-Wilk</td>
+<td>0.9680</td>
+<td>0.1219</td>
+<td>Normal</td>
+</tr>
+<tr class="even">
+<td>Anderson-Darling</td>
+<td>0.6105</td>
+<td>0.1074</td>
+<td>Normal</td>
+</tr>
+<tr class="odd">
+<td>Kolmogorov-Smirnov</td>
+<td>0.1026</td>
+<td>0.1226</td>
+<td>Normal</td>
+</tr>
+<tr class="even">
+<td>Cramér-von Mises</td>
+<td>0.0925</td>
+<td>0.1394</td>
+<td>Normal</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/normalityTest.ipynb">GitHub: Residual normality tests</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/en/posts/normality-test/</guid>
+  <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/normality-test/thumbnail.jpg" medium="image" type="image/jpeg" height="96" width="144"/>
+</item>
+<item>
+  <title>Outstanding balance of a hybrid loan, calculated in full detail</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/os-hybrid-loan/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The EAD of a hybrid loan needs an amortization for each account, truncated by stage, then rolled up to limit level together with the undrawn limit multiplied by CCF.</p>
+</div>
+</div>
+<p>This post is about calculating the outstanding balance, one of the components of a bank’s provision, known as ECL (Expected Credit Loss). Everything here follows the IFRS 9 accounting standard, which is different from calculating capital requirements under Basel.</p>
+<p>Before the calculation, the post goes through the product features, then loan amortization, and then the EAD calculation under IFRS 9. That makes this post fairly long, because there is quite a lot of detail.</p>
+</section>
+<section id="the-banks-product" class="level2">
+<h2 class="anchored" data-anchor-id="the-banks-product">The Bank’s product</h2>
+<p>A bank’s loan products fall into 2 broad types</p>
+<ul>
+<li><strong>Term loan:</strong> a lump-sum loan where the contract sets the instalment, the term and the interest rate, such as a mortgage, a car loan or a personal loan</li>
+<li><strong>Revolving product:</strong> a revolving loan where the borrower can draw on the limit at any time, with no fixed repayment term, and interest is charged only on the amount drawn, such as a credit card, a cash card or a top-up loan</li>
+</ul>
+<p>These 2 types used to be clearly separate, until nano-finance businesses came in and the line between the 2 products began to fade.</p>
+</section>
+<section id="hybrid-loan" class="level2">
+<h2 class="anchored" data-anchor-id="hybrid-loan">Hybrid loan</h2>
+<p>To reach customers more easily and compete with the big banks, nano-finance businesses often offer hybrid loans, which combine the features of a term loan and a revolving product in one loan.</p>
+<p>A hybrid loan has a limit amount that every account under it can share (shared limit). With a term loan, the borrower takes the whole amount at once, but with a hybrid loan the borrower draws “bit by bit” within the limit, like a revolving product, and chooses whether each drawdown is a term loan or a revolving product.</p>
+<p>After a drawdown, repayment follows the type of that account. A term loan pays its instalments on schedule, while a revolving product can pay just the minimum payment. The part of the limit not yet drawn is called the undrawn portion, or available limit.</p>
+<p>On top of that, money the borrower repays goes back into the available limit the next month, so the borrower has more to spend without waiting for the full limit to be restored. This flexibility makes credit easier to reach for customers who need money quickly but do not need a large limit, but it also raises the credit risk.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/available-limit.png" class="img-fluid figure-img" alt="Stacked bars of a limit of 100 showing term loan and revolving outstanding and the available limit before and after the reporting date"></p>
+<figcaption>Available limit after reporting date</figcaption>
+</figure>
+</div>
+</section>
+<section id="amortization" class="level2">
+<h2 class="anchored" data-anchor-id="amortization">Amortization</h2>
+<p>Loan amortization is paying back a loan bit by bit, both principal and interest. The bank takes the interest first, and the rest goes to reduce the principal. In the normal case, the instalment comes from the PMT formula using the balance, the interest rate and the remaining term, and at the last instalment the balance falls to exactly 0.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/loan-amortization.png" class="img-fluid figure-img" alt="Monthly instalment bars with an outstanding balance line that falls to zero following the loan's amortization schedule"></p>
+<figcaption>Loan amortization</figcaption>
+</figure>
+</div>
+</section>
+<section id="truncation" class="level2">
+<h2 class="anchored" data-anchor-id="truncation">Truncation</h2>
+<p>In many cases loan amortization does not follow the schedule in the contract. For example, a term loan that misses a payment and does not pay back that 1 overdue instalment has its end date pushed back by 1 instalment, or by more if it misses more than 1.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Minimum payment
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Paying only the minimum needs care, because the principal falls very slowly and a large balance may be left to pay at maturity.</p>
+</div>
+</div>
+<p>But a hybrid loan also has a limit maturity, the date by which the debt must be cleared, and it cannot be pushed back. When a borrower misses payments but the maturity date cannot move, all of the remaining balance has to be paid in the last instalment. This kind of amortization is called truncate, or truncation. More recently, the minimum payment that used to apply only to credit card spending has also been applied to repayments of this type of product, which makes the calculation more complex.</p>
+<p>In this post, the lifetime of every account ends at its contractual maturity, so that the effect of truncation is clear. Under the standard, the lifetime may be longer than the contractual term, so before using this in practice, you should first show that the contractual maturity reflects the period the portfolio is really exposed to risk.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In practice, IFRS 9 (paragraphs 5.5.20 and B5.5.39–B5.5.40) requires loans with a revolving limit, including the revolving part of a hybrid loan, to use the period over which the bank is really exposed to credit risk, based on past behaviour and the bank’s credit risk management (behavioural life).</p>
+</div>
+</div>
+</section>
+<section id="dataset" class="level2">
+<h2 class="anchored" data-anchor-id="dataset">Dataset</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Mock-up data of 25 accounts under 5 limits, so there are several examples to explain the results.</p>
+</div>
+</div>
+<p>Sample data</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 9%">
+<col style="width: 8%">
+<col style="width: 9%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 12%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Limit ID</th>
+<th>Account ID</th>
+<th>Loan type</th>
+<th>Limit</th>
+<th>Outstanding</th>
+<th>Installment</th>
+<th>EIR</th>
+<th>Stage</th>
+<th>Limit maturity</th>
+<th>Account maturity</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>999999999999941</td>
+<td>611267004</td>
+<td>TL</td>
+<td>574,225.24</td>
+<td>167,028.16</td>
+<td>10,443.93</td>
+<td>6.58%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2024-01-31</td>
+</tr>
+<tr class="even">
+<td>999999999999941</td>
+<td>611267005</td>
+<td>RP</td>
+<td>574,225.24</td>
+<td>83,661.58</td>
+<td>—</td>
+<td>9.06%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2025-12-31</td>
+</tr>
+<tr class="odd">
+<td>999999999999941</td>
+<td>611267006</td>
+<td>RP</td>
+<td>574,225.24</td>
+<td>18,832.65</td>
+<td>—</td>
+<td>7.34%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2025-06-30</td>
+</tr>
+<tr class="even">
+<td>999999999999941</td>
+<td>611267007</td>
+<td>TL</td>
+<td>574,225.24</td>
+<td>56,400.00</td>
+<td>3,460.97</td>
+<td>5.23%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2023-12-31</td>
+</tr>
+<tr class="odd">
+<td>999999999999941</td>
+<td>611267008</td>
+<td>TL</td>
+<td>574,225.24</td>
+<td>24,890.00</td>
+<td>1,346.45</td>
+<td>5.26%</td>
+<td>1</td>
+<td>2025-12-31</td>
+<td>2023-08-31</td>
+</tr>
+</tbody>
+</table>
+<p>The data needed to calculate the EAD of a hybrid loan at 1 reporting date is as follows</p>
+<ul>
+<li><strong>Limit ID:</strong> the main key that controls the whole limit, though models may be split by account type</li>
+<li><strong>Account ID:</strong> all accounts open under that limit, both term loans and revolving products sharing the same limit</li>
+<li><strong>Loan type:</strong> TL (term loan) or RP (revolving product), because the calculation differs</li>
+<li><strong>Limit:</strong> the total limit, the same for every account</li>
+<li><strong>Outstanding:</strong> the balance of each account drawn from the limit</li>
+<li><strong>Installment:</strong> the payment per instalment. A revolving product has no clear payment schedule; when a minimum payment applies, it is usually set as an amount (the minimum) or as a % of outstanding</li>
+<li><strong>EIR:</strong> the interest rate charged on the outstanding</li>
+<li><strong>Stage:</strong> the IFRS 9 stage, which sets the risk horizon to amortize over</li>
+<li><strong>Limit maturity:</strong> the end date of the limit’s contract</li>
+<li><strong>Account maturity:</strong> the end date of the account’s contract, which can come before the limit maturity but not after it</li>
+</ul>
+</section>
+<section id="amortization-function" class="level2">
+<h2 class="anchored" data-anchor-id="amortization-function">Amortization function</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ECL needs an amortization from the reporting date to the end of the contract, so the remaining term has to be found first. In practice, amortization should be calculated monthly, because repayments are made monthly.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Model parameters
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Even though a model such as PD is on a yearly (12-month) basis, that does not mean the amortization has to be yearly. They are not the same concept, but there are ways to put them on the same basis.</p>
+</div>
+</div>
+<p>Start with a function for next month’s outstanding (next balance): take the outstanding, add the interest on it, then subtract the instalment paid. Interest is recognised first, and then the principal is reduced.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BBalance%7D_%7Bt+1%7D%20=%20%5Ctext%7BBalance%7D_t%20%5Ctimes%20%5Cleft(%201%20+%20%5Cfrac%7B%5Ctext%7BEIR%7D%7D%7B12%7D%20%5Cright)%20-%20%5Ctext%7BInstallment%7D_t%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define next balance function</span></span>
+<span id="cb1-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> balances(rate, payment, os):</span>
+<span id="cb1-3">  interestAmount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> os <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> rate <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span></span>
+<span id="cb1-4">  nextBalance <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> os <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> interestAmount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> payment</span>
+<span id="cb1-5">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> nextBalance</span></code></pre></div></div>
+<p>Then use <code>balances()</code> to write the amortization function <code>AMT()</code>, which truncates and works by stage</p>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define amortization function</span></span>
+<span id="cb2-2">MIN_PAYMENT_AMOUNT <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">200</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Minimum payment of revolving product at least 200</span></span>
+<span id="cb2-3">MIN_PAYMENT_RATE <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.02</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Minimum payment of revolving product at 2% of outstanding</span></span>
+<span id="cb2-4"></span>
+<span id="cb2-5"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> minimumPayment(os, rate <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> MIN_PAYMENT_RATE, amount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> MIN_PAYMENT_AMOUNT):</span>
+<span id="cb2-6">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>(amount, rate <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> os)</span>
+<span id="cb2-7"></span>
+<span id="cb2-8"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> AMT(inputData, stage, tenor):</span>
+<span id="cb2-9">  rate, amount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> inputData[[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'EIR'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>]].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb2-10">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> inputData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'LoanType'</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'RP'</span>:</span>
+<span id="cb2-11">    minRate <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> inputData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'MinPaymentRate'</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>] <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'MinPaymentRate'</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> inputData <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> MIN_PAYMENT_RATE</span>
+<span id="cb2-12">    getPayment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">lambda</span> os: minimumPayment(os, minRate)</span>
+<span id="cb2-13">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span>:</span>
+<span id="cb2-14">    installment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> inputData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Installment'</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb2-15">    getPayment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">lambda</span> os: installment</span>
+<span id="cb2-16">  payment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> getPayment(amount)</span>
+<span id="cb2-17"></span>
+<span id="cb2-18">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Outstanding less than payment: reporting date is the last month</span></span>
+<span id="cb2-19">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> amount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> payment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>:</span>
+<span id="cb2-20">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> inputData.assign(Installment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> payment, DiscountTime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb2-21"></span>
+<span id="cb2-22">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Amortization horizon: stage 1 for 12 months, stage 2 for remaining life</span></span>
+<span id="cb2-23">  horizon <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> stage <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">and</span> tenor <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> tenor</span>
+<span id="cb2-24">  amortization <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [amount] <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Outstanding at reporting date</span></span>
+<span id="cb2-25">  payments <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [payment]</span>
+<span id="cb2-26">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> _ <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(horizon <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>):</span>
+<span id="cb2-27">    amount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> balances(rate, payment, amount)</span>
+<span id="cb2-28">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> amount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>:</span>
+<span id="cb2-29">      <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">break</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Loan is closed before horizon</span></span>
+<span id="cb2-30">    payment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> getPayment(amount)</span>
+<span id="cb2-31">    amortization.append(amount)</span>
+<span id="cb2-32">    payments.append(payment)</span>
+<span id="cb2-33"></span>
+<span id="cb2-34">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Last payment closes outstanding when loan is closed or reaches maturity</span></span>
+<span id="cb2-35">  newPayment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.array(payments)</span>
+<span id="cb2-36">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(amortization) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> horizon <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">or</span> horizon <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> tenor:</span>
+<span id="cb2-37">    newPayment[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> amortization[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]</span>
+<span id="cb2-38"></span>
+<span id="cb2-39">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># To DataFrame</span></span>
+<span id="cb2-40">  scheduleTable <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> inputData.loc[inputData.index.repeat(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(amortization))].reset_index(drop <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span>
+<span id="cb2-41">  scheduleTable[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> amortization</span>
+<span id="cb2-42">  scheduleTable[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Installment'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> newPayment</span>
+<span id="cb2-43">  scheduleTable[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'DiscountTime'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.arange(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(amortization) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb2-44">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> scheduleTable</span></code></pre></div></div>
+</details>
+<ul>
+<li><strong>Stage 1:</strong> 12-month ECL. If the remaining term is longer than 12 months, amortize only 12 months. If the remaining term is 12 months or less, amortize over the remaining term, and the last instalment must pay the whole remaining balance (truncate)</li>
+<li><strong>Stage 2:</strong> lifetime ECL, so amortize over the full remaining term, and the last instalment must pay the whole remaining balance</li>
+<li><strong>Stage 3:</strong> already a credit-impaired asset, so there is no amortization. The balance at the reporting date is used as it is, so it does not go through <code>AMT()</code></li>
+</ul>
+<p>Every stage shares 2 conditions</p>
+<ul>
+<li>If the outstanding at the reporting date is less than the instalment, this month is the account’s last month, so there is no amortization</li>
+<li>If the balance is paid off before the end of the amortization period, stop at once, and the last instalment equals the remaining balance</li>
+</ul>
+<p>The outstanding at the reporting date already counts as the first month (month-end report), so the loop runs <code>horizon - 1</code> more times. The result is a long table where the outstanding falls month by month, with the instalment of each month.</p>
+</section>
+<section id="example-term-loan-cases" class="level2">
+<h2 class="anchored" data-anchor-id="example-term-loan-cases">Example term loan cases</h2>
+<section id="case-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-1">Case 1</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-1.png" class="img-fluid figure-img" alt="Amortization table of a Stage 1 term loan with 13 months left, cut off at 12 months"></p>
+<figcaption>Stage 1 with a remaining term of 13 months, so only 12 months are amortized</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-2" class="level3">
+<h3 class="anchored" data-anchor-id="case-2">Case 2</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-2.png" class="img-fluid figure-img" alt="Amortization of a Stage 1 term loan with 8 months left, where the last instalment is higher than the others"></p>
+<figcaption>Stage 1 with a remaining term of 8 months, so only 8 months are amortized. Even in Stage 1 it does not need the full 12 months, because the contract is shorter. In month 8 all of the principal and interest must be repaid, so the last instalment is higher</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-3" class="level3">
+<h3 class="anchored" data-anchor-id="case-3">Case 3</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-3.png" class="img-fluid figure-img" alt="Amortization of a Stage 1 term loan that closes early, with 4 instalments left and the last one equal to the whole outstanding"></p>
+<figcaption>Stage 1 with a remaining term of 21 months, but the account can be closed earlier, so it is amortized over the actual 4 months and the last instalment equals the remaining balance</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-4" class="level3">
+<h3 class="anchored" data-anchor-id="case-4">Case 4</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-4.png" class="img-fluid figure-img" alt="Amortization of a Stage 1 term loan with exactly 12 months left, where the last instalment includes all remaining principal and interest"></p>
+<figcaption>Stage 1 with a remaining term of exactly 12 months, so 12 months are amortized. If the contract cannot be finished within 12 months, the last instalment must repay all of the principal and interest (similar to Case 2)</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-5" class="level3">
+<h3 class="anchored" data-anchor-id="case-5">Case 5</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-5.png" class="img-fluid figure-img" alt="Amortization of a Stage 2 term loan with 43 months left, paid over the contract life or until the account closes"></p>
+<figcaption>Stage 2 with a remaining term of 43 months, so it is amortized over the lifetime, but if it can be closed earlier, it is amortized over the actual period</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="example-revolving-product-cases" class="level2">
+<h2 class="anchored" data-anchor-id="example-revolving-product-cases">Example revolving product cases</h2>
+<p>A revolving product has no fixed instalment, but a minimum payment must be paid every month. Here the minimum payment is 2% of that month’s balance or 200</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BMinimum%20payment%7D_t%20=%20%5Cmax%20%5Cleft(%20200,%5C%202%5C%25%20%5Ctimes%20%5Ctext%7BOutstanding%7D_t%20%5Cright)%0A"></p>
+<p>So the minimum payment is recalculated every month and falls with the balance. The instalments of a revolving product are therefore not the same every month like a term loan, and once the balance falls below 10,000 baht, the 200-baht minimum takes over from the 2%.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Minimum payment
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The danger of paying only the minimum is that you pay far more interest than you should. The examples show this.</p>
+</div>
+</div>
+<section id="case-1-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-1-1">Case 1</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/revolving-case-1.png" class="img-fluid figure-img" alt="Amortization of a Stage 1 revolving account with 36 months left, cut off at 12 months, paying the minimum every month"></p>
+<figcaption>Stage 1 with a remaining term of 36 months, so only 12 months are amortized</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-2-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-2-1">Case 2</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/revolving-case-2.png" class="img-fluid figure-img" alt="Amortization of a Stage 2 revolving account with 3 months left, where the last instalment pays all of the remaining outstanding"></p>
+<figcaption>Stage 2 with a remaining term of 3 months, so it is amortized over the remaining term, and if the contract cannot be finished within 3 months, the last instalment must repay all of the principal and interest</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-3-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-3-1">Case 3</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/revolving-case-3.png" class="img-fluid figure-img" alt="Amortization of a Stage 2 revolving account with 39 months left, paying the minimum to the end and clearing the rest in the last instalment"></p>
+<figcaption>Stage 2 with a remaining term of 39 months, so it is amortized over the lifetime, and if the contract cannot be finished within 39 months, the last instalment must repay all of the principal and interest</figcaption>
+</figure>
+</div>
+</section>
+<section id="case-4-1" class="level3">
+<h3 class="anchored" data-anchor-id="case-4-1">Case 4</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/revolving-case-4.png" class="img-fluid figure-img" alt="Amortization of the same account as Case 3 with a higher minimum payment rate, leaving a much smaller balance in the last instalment"></p>
+<figcaption>The same account as Case 3, but the minimum payment is changed to the higher of 200 baht and 5% of the balance. The balance falls faster than in Case 3 but is still not paid off within 39 months, so the last instalment must pay all of the rest, which is much less than in Case 3 (15,906 baht compared with 51,490 baht)</figcaption>
+</figure>
+</div>
+<p>The danger of paying only the minimum, for the borrower, is being hit with a very large amount of principal and interest at the end of the contract. That danger is mirrored on the bank’s side: once these borrowers are classified as Stage 2, the bank may have to hold a high provision on them for a very long time.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Behavioural life
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>All of these examples assume the borrower must pay off the debt by the contract’s maturity date. If a behavioural life is used, repayment takes much longer than this.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="ead-exposure-at-default" class="level2">
+<h2 class="anchored" data-anchor-id="ead-exposure-at-default">EAD: Exposure At Default</h2>
+<p>Next is the EAD of a hybrid loan, which needs one more step on top of the account-level amortization, because the limit is shared across accounts and affects how much more can be drawn under the whole limit.</p>
+<p>For example, 1 limit has 3 accounts sharing a total limit of 100 baht. Their balances are 25, 25 and 10 baht, so 40 baht of the limit is still available. After 1 month, the 3 accounts repay 3, 3 and 6 baht of principal, the balances fall to 22, 22 and 4 baht, and the available limit rises to 52 baht.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BAvailable%20limit%7D_t%20=%20%5Cmax%20%5Cleft(%20%5Ctext%7BLimit%7D%20-%20%5Csum_%7Ba%7D%20%5Ctext%7BOutstanding%7D_%7Ba,t%7D,%5C%200%20%5Cright)%0A"></p>
+<section id="ccf-credit-conversion-factor" class="level3">
+<h3 class="anchored" data-anchor-id="ccf-credit-conversion-factor">CCF: Credit Conversion Factor</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>There are many ways to build a CCF model, which this post does not cover.</p>
+</div>
+</div>
+<p>Why include the undrawn limit as well? The answer is credit risk. When a borrower can still draw more, the risk rises too, so IFRS 9 has to cover money the borrower has not used yet but may use. CCF estimates what share of the remaining limit the borrower is likely to draw before defaulting. The EAD of each month is then</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BEAD%7D_t%20=%20%5Csum_%7Ba%7D%20%5Ctext%7BOutstanding%7D_%7Ba,t%7D%20+%20%5Ctext%7BCCF%7D%20%5Ctimes%20%5Ctext%7BAvailable%20limit%7D_t%0A"></p>
+<p>Including the limit that can still be drawn reflects the real risk best and prevents the provision from being too low (underestimate).</p>
+</section>
+<section id="calculation" class="level3">
+<h3 class="anchored" data-anchor-id="calculation">Calculation</h3>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1">OUTPUT_COLUMNS <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [</span>
+<span id="cb3-2">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AsOfDate'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'LimitID'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Limit'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Stage'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'DiscountTime'</span>,</span>
+<span id="cb3-3">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Installment'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'EIR'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AvailableLimit'</span></span>
+<span id="cb3-4">]</span>
+<span id="cb3-5"></span>
+<span id="cb3-6"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> limitSchedule(loanData):</span>
+<span id="cb3-7">  stage <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>(loanData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Stage'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>()) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Limit stage follows the worst account</span></span>
+<span id="cb3-8">  keys <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AsOfDate'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'LimitID'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Limit'</span>]</span>
+<span id="cb3-9">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Revolving product: minimum payment at reporting date</span></span>
+<span id="cb3-10">  loanData <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> loanData.assign(</span>
+<span id="cb3-11">      Installment <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.where(</span>
+<span id="cb3-12">          loanData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'LoanType'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'RP'</span>,</span>
+<span id="cb3-13">          np.maximum(MIN_PAYMENT_AMOUNT, MIN_PAYMENT_RATE <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> loanData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>]),</span>
+<span id="cb3-14">          loanData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Installment'</span>]</span>
+<span id="cb3-15">      )</span>
+<span id="cb3-16">  )</span>
+<span id="cb3-17"></span>
+<span id="cb3-18">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> stage <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>:</span>
+<span id="cb3-19">    schedule <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> loanData.groupby(keys, as_index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)[[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Installment'</span>]].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb3-20">    schedule[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'DiscountTime'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb3-21">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span>:</span>
+<span id="cb3-22">    accountSchedule <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.concat(</span>
+<span id="cb3-23">        [AMT(account, stage, account[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AccountTenor'</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>])</span>
+<span id="cb3-24">         <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> _, account <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> loanData.groupby(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AccountID'</span>, sort <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)],</span>
+<span id="cb3-25">        ignore_index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span></span>
+<span id="cb3-26">    )</span>
+<span id="cb3-27">    schedule <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> accountSchedule.groupby(</span>
+<span id="cb3-28">        keys <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'DiscountTime'</span>],</span>
+<span id="cb3-29">        as_index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span></span>
+<span id="cb3-30">    )[[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Installment'</span>]].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb3-31"></span>
+<span id="cb3-32">  schedule[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Stage'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> stage</span>
+<span id="cb3-33">  schedule[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'EIR'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.average(loanData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'EIR'</span>], weights <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> loanData[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>]) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Weighted EIR</span></span>
+<span id="cb3-34">  schedule[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AvailableLimit'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (schedule[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Limit'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> schedule[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Outstanding'</span>]).clip(lower <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb3-35">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> schedule[OUTPUT_COLUMNS]</span>
+<span id="cb3-36"></span>
+<span id="cb3-37">ECL <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.concat(</span>
+<span id="cb3-38">    [limitSchedule(loanData) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> _, loanData <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> df.groupby(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'LimitID'</span>, sort <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)],</span>
+<span id="cb3-39">    ignore_index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span></span>
+<span id="cb3-40">)</span></code></pre></div></div>
+</details>
+<p>The code puts every step together: amortize each account (account level), then roll up to limit level. Amounts can simply be added up, while the EIR uses an average weighted by outstanding so its effect is spread in proportion. The stage of a limit is the worst stage among the accounts under it, and the minimum payment of a revolving product is the higher of 200 baht and 2% of the balance each month.</p>
+</section>
+</section>
+<section id="result" class="level2">
+<h2 class="anchored" data-anchor-id="result">Result</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Assume CCF = 30% to show how the available limit and the chance of further drawdowns change. The outstanding plus the part expected to be drawn is the EAD used to calculate the provision.</p>
+</div>
+</div>
+<section id="stage-1" class="level3">
+<h3 class="anchored" data-anchor-id="stage-1">Stage 1</h3>
+<p>The Stage 1 limit has both term loans and revolving products, so it is amortized over 12 months. In months 8 and 12, a term loan reaches maturity and must repay its whole balance, so the instalment is higher in those months and the outstanding falls the month after, while the available limit grows with the principal repaid.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/ead-stage-1.png" class="img-fluid figure-img" alt="Monthly EAD of a Stage 1 limit over 12 months, split into outstanding and the CCF × available limit part"></p>
+<figcaption>Stage 1</figcaption>
+</figure>
+</div>
+</section>
+<section id="stage-2-term-loan-and-revolving-product" class="level3">
+<h3 class="anchored" data-anchor-id="stage-2-term-loan-and-revolving-product">Stage 2 (Term loan and Revolving product)</h3>
+<p>The Stage 2 limit has no available limit left at the reporting date, because it is fully drawn. As it amortizes, the principal repaid refills the available limit every month. Near the end of the contract, little outstanding is left and almost the whole limit is available again, so the EAD at the end comes mainly from the part expected to be drawn.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/ead-stage-2.png" class="img-fluid figure-img" alt="Monthly EAD of a Stage 2 limit over its lifetime, split into outstanding and the CCF × available limit part"></p>
+<figcaption>Stage 2</figcaption>
+</figure>
+</div>
+</section>
+<section id="stage-2-revolving-product-only" class="level3">
+<h3 class="anchored" data-anchor-id="stage-2-revolving-product-only">Stage 2 (Revolving product only)</h3>
+<p>For the Stage 2 limit with only revolving products, the outstanding falls in steps, because a 2% minimum payment reduces the balance slowly. The balance only drops by a large amount in the month when an account reaches maturity and must repay everything, such as month 3.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/ead-stage-2-rp.png" class="img-fluid figure-img" alt="Monthly EAD of a Stage 2 limit with revolving accounts only, using behavioural life instead of contractual life"></p>
+<figcaption>Stage 2</figcaption>
+</figure>
+</div>
+</section>
+<section id="stage-3" class="level3">
+<h3 class="anchored" data-anchor-id="stage-3">Stage 3</h3>
+<p>The Stage 3 limit is not amortized, because it is already a credit-impaired asset. Its EAD is the whole balance at the reporting date plus the available limit multiplied by CCF.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/ead-stage-3.png" class="img-fluid figure-img" alt="EAD of a Stage 3 limit with no amortization, equal to the outstanding at the reporting date"></p>
+<figcaption>Stage 3</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The EAD of a hybrid loan is not just today’s balance, but the balance amortized forward plus the limit the borrower may still draw.</p>
+</div>
+</div>
+<p>What makes a hybrid loan hard is that several accounts share one limit, so the EAD has to be calculated at 2 levels. The first is account level, where each account is amortized by loan type and stage. The second is limit level, where all balances are added up to see how much of the limit is left.</p>
+<p>The whole approach can be summed up as follows</p>
+<ul>
+<li>Amortization by stage: Stage 1 is amortized over 12 months, Stage 2 over the contract’s lifetime, and Stage 3 uses the balance at the reporting date as it is.</li>
+<li>Truncate: at maturity, the remaining balance must be paid in full in the last instalment, and if it is paid off earlier, the amortization stops at once.</li>
+<li>Monthly payment: a term loan pays a fixed instalment, while a revolving product pays a minimum payment recalculated every month, which falls with the balance, so the balance falls slowly and often leaves a large amount at maturity.</li>
+<li>CCF: the undrawn limit also carries risk, so it is multiplied by CCF and added to the EAD, so that the provision is not too low.</li>
+</ul>
+<p>What stands out in the results is that as the loan amortizes, the balance falls but the available limit grows. Near the end of the contract, the EAD comes mainly from the chance of further drawdowns, so the CCF has a bigger effect on the provision of a hybrid loan than you might expect.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/ECL/ECLLimitLevel_Truncate.ipynb">GitHub: EAD Hybrid loan</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>ECL</category>
+  <guid>https://naenumtou.github.io/en/posts/os-hybrid-loan/</guid>
+  <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/os-hybrid-loan/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
+</item>
 <item>
   <title>Credit scoring / Rating model evaluation metrics</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
