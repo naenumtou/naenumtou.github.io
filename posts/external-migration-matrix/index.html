@@ -153,7 +153,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
-<link rel="stylesheet" href="../../assets/site.css?v=eec32379">
+<link rel="stylesheet" href="../../assets/site.css?v=74ac171e">
 <meta property="og:title" content="สร้าง Migration matrix model จาก External rating – Credit Risk Diary">
 <meta property="og:description" content="การนำ External rating มาสร้าง PD Migration model สำหรับ Limited default">
 <meta property="og:image" content="https://naenumtou.github.io/posts/external-migration-matrix/thumbnail.jpg">
@@ -433,7 +433,7 @@ window.Quarto = {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
     </div>
 <!-- main -->
-<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -1652,7 +1652,7 @@ PD'_j = \frac{1}{1 + e^{-(\text{logit}(\widehat{PD}_j) + c)}} \qquad \text{s.t.}
 </div>
 </div>
 </section>
-<section id="matrix-adjustment" class="level2 page-columns page-full">
+<section id="matrix-adjustment" class="level2">
 <h2 class="anchored" data-anchor-id="matrix-adjustment">Matrix adjustment</h2>
 <p>Calibrated PD ของทุก Moody’s rating ถูกใส่แทน Default column เดิมใน Migration matrix เมื่อ Default column เปลี่ยน ผลรวมของ Row จะไม่เท่ากับ 100% จึงต้อง Rescale คอลัมน์อื่นให้รวมกันเท่ากับ 1 − Calibrated PD</p>
 <p><span class="math display">\[
@@ -1670,9 +1670,9 @@ p'_{ij} = p_{ij} \times \frac{1 - PD'_i}{1 - PD_i} \quad (j \neq D) \qquad p'_{i
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Add Default row back (absorbing state)</span></span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>matrixAdj <span class="op">=</span> pd.concat([matrixAdj, externalMatrix[<span class="op">-</span><span class="dv">1</span>:]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="quarto-figure quarto-figure-center page-columns page-full">
-<figure class="figure page-columns page-full">
-<p class="page-columns page-full"><img loading="lazy" decoding="async" src="external-migration-matrix-heatmap.webp" class="img-fluid figure-img column-page" alt="Heatmap 2 ช่องเทียบ Moody's migration matrix กับ Matrix ที่ Adjust แล้ว ตัวเลขใน Default column สูงขึ้น เช่น C จาก 23.3% เป็น 47.7%"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="external-migration-matrix-heatmap.webp" class="img-fluid figure-img" alt="Heatmap 2 ช่องเทียบ Moody's migration matrix กับ Matrix ที่ Adjust แล้ว ตัวเลขใน Default column สูงขึ้น เช่น C จาก 23.3% เป็น 47.7%"></p>
 <figcaption>Migration matrix ก่อนและหลัง Adjustment</figcaption>
 </figure>
 </div>

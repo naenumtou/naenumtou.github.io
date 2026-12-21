@@ -1918,3 +1918,11 @@ html.hr-pending .hero.hr-ready .eyebrow { opacity: 1; }
 .hero .eyebrow .tw-ch:not(.on) { visibility: hidden; }
 .hero .eyebrow .tw-caret { display: inline !important; width: 0 !important; height: auto !important; margin: 0 !important; position: relative; background: none !important; }
 .hero .eyebrow .tw-caret::after { content: ""; position: absolute; left: 1px; top: -0.05em; height: 1.2em; width: 2px; border-radius: 1px; background: currentColor; }
+
+/* Guard: a wide column class (.column-page / .column-screen …) inside a post turns Quarto's page grid on
+   for the whole article, which pushes the title block under the left TOC. Keep posts at text width. */
+.post-page main.content.page-columns,
+.post-page main.content .page-columns { display: block; }
+.post-page main.content.page-full { grid-column: body-content-start / body-content-end !important; }
+.post-page main.content [class*="column-page"],
+.post-page main.content [class*="column-screen"] { width: auto; max-width: 100%; margin-left: 0; margin-right: 0; }
