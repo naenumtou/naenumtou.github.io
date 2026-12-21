@@ -1394,6 +1394,7 @@ body.quarto-dark .post-card .cover .project-label {
 #quarto-header .quarto-color-scheme-toggle.theme-toggle,
 #quarto-header #quarto-search .aa-DetachedSearchButton,
 body > #navbarCollapse .drawer-close,
+.lightbox-close,
 .back-to-top {
   --bz: 3px;
   --bz-rim: conic-gradient(from 200deg,
@@ -1413,6 +1414,7 @@ body > #navbarCollapse .drawer-close,
 #quarto-header .quarto-color-scheme-toggle.theme-toggle::after,
 #quarto-header #quarto-search .aa-DetachedSearchButton::after,
 body > #navbarCollapse .drawer-close::after,
+.lightbox-close::after,
 .back-to-top::after {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: 2;
   padding: var(--bz); background: var(--bz-rim);
@@ -1424,6 +1426,7 @@ body > #navbarCollapse .drawer-close::after,
 #quarto-header .quarto-color-scheme-toggle.theme-toggle:hover,
 #quarto-header #quarto-search .aa-DetachedSearchButton:hover,
 body > #navbarCollapse .drawer-close:hover,
+.lightbox-close:hover,
 .back-to-top:hover {
   border-color: color-mix(in srgb, var(--brand) 45%, transparent) !important;
   background: radial-gradient(130% 120% at 30% 12%, rgba(255,255,255,.72), rgba(255,255,255,.24) 58%, color-mix(in srgb, var(--brand) 12%, rgba(255,255,255,.12)) 100%) !important;
@@ -1442,6 +1445,7 @@ body > #navbarCollapse .drawer-close:hover,
 body.quarto-dark #quarto-header .quarto-color-scheme-toggle.theme-toggle,
 body.quarto-dark #quarto-header #quarto-search .aa-DetachedSearchButton,
 body.quarto-dark > #navbarCollapse .drawer-close,
+body.quarto-dark .lightbox-close,
 body.quarto-dark .back-to-top {
   --bz-rim: conic-gradient(from 200deg,
       rgba(255,255,255,.55) 0deg, rgba(210,200,255,.40) 50deg, rgba(255,255,255,.50) 95deg,
@@ -1464,6 +1468,7 @@ body.quarto-dark .back-to-top { color: color-mix(in srgb, var(--brand) 35%, #fff
 #quarto-header .quarto-color-scheme-toggle.theme-toggle,
 #quarto-header #quarto-search .aa-DetachedSearchButton,
 body > #navbarCollapse .drawer-close,
+.lightbox-close,
 .back-to-top {
   background:
     radial-gradient(120% 110% at 30% 10%, rgba(255,255,255,.42), rgba(255,255,255,.06) 55%, color-mix(in srgb, var(--brand) 5%, transparent) 100%) !important;
@@ -1472,12 +1477,14 @@ body > #navbarCollapse .drawer-close,
 #quarto-header .quarto-color-scheme-toggle.theme-toggle:hover,
 #quarto-header #quarto-search .aa-DetachedSearchButton:hover,
 body > #navbarCollapse .drawer-close:hover,
+.lightbox-close:hover,
 .back-to-top:hover {
   background: radial-gradient(120% 110% at 30% 10%, rgba(255,255,255,.52), rgba(255,255,255,.10) 55%, color-mix(in srgb, var(--brand) 9%, transparent) 100%) !important;
 }
 body.quarto-dark #quarto-header .quarto-color-scheme-toggle.theme-toggle,
 body.quarto-dark #quarto-header #quarto-search .aa-DetachedSearchButton,
 body.quarto-dark > #navbarCollapse .drawer-close,
+body.quarto-dark .lightbox-close,
 body.quarto-dark .back-to-top {
   background: radial-gradient(120% 110% at 30% 10%, rgba(255,255,255,.12), rgba(20,16,36,.18) 60%, color-mix(in srgb, var(--brand) 10%, rgba(10,8,20,.25)) 100%) !important;
   -webkit-backdrop-filter: blur(2.5px) saturate(170%) brightness(.92) !important; backdrop-filter: blur(2.5px) saturate(170%) brightness(.92) !important;
@@ -1486,6 +1493,7 @@ body.quarto-dark .back-to-top {
 #quarto-header .quarto-color-scheme-toggle.theme-toggle,
 #quarto-header #quarto-search .aa-DetachedSearchButton,
 body > #navbarCollapse .drawer-close,
+.lightbox-close,
 .back-to-top {
   --bz-stops:
       rgba(255,255,255,.98) 0deg, rgba(240,235,255,.95) 40deg, rgba(255,255,255,.98) 80deg,
@@ -1497,10 +1505,12 @@ body > #navbarCollapse .drawer-close,
 #quarto-header .quarto-color-scheme-toggle.theme-toggle::after,
 #quarto-header #quarto-search .aa-DetachedSearchButton::after,
 body > #navbarCollapse .drawer-close::after,
+.lightbox-close::after,
 .back-to-top::after { background: conic-gradient(from 200deg, var(--bz-stops)); }
 body.quarto-dark #quarto-header .quarto-color-scheme-toggle.theme-toggle,
 body.quarto-dark #quarto-header #quarto-search .aa-DetachedSearchButton,
 body.quarto-dark > #navbarCollapse .drawer-close,
+body.quarto-dark .lightbox-close,
 body.quarto-dark .back-to-top {
   --bz-stops:
       rgba(255,255,255,.60) 0deg, rgba(210,200,255,.40) 40deg, rgba(255,255,255,.55) 80deg,
@@ -1510,7 +1520,8 @@ body.quarto-dark .back-to-top {
 }
 
 body > #navbarCollapse .drawer-close { position: relative; color: color-mix(in srgb, var(--brand) 75%, var(--ink)); }
-body.quarto-dark > #navbarCollapse .drawer-close { color: color-mix(in srgb, var(--brand) 35%, #fff); }
+.lightbox-close { width: 38px; height: 38px; color: color-mix(in srgb, var(--brand) 75%, var(--ink)); }
+body.quarto-dark > #navbarCollapse .drawer-close, body.quarto-dark .lightbox-close { color: color-mix(in srgb, var(--brand) 35%, #fff); }
 
 /* ---------- Reading progress in the back-to-top arrow (phones, articles) ---------- */
 .back-to-top .read-ring { display: none !important; }
