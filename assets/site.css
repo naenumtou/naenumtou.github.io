@@ -1902,3 +1902,8 @@ html.hr-pending .hero.hr-ready .eyebrow { opacity: 1; }
 @keyframes pr-img { from { opacity: 0; transform: translateY(36px) scale(.97); clip-path: inset(18% 0 0 0 round 16px); }
   60% { opacity: 1; } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 16px); } }
 @keyframes pr-txt { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+/* the typed eyebrow keeps its final layout from the start: all letters placed but hidden, revealed in turn;
+   the cursor takes no width, so revealing never shifts the line */
+.hero .eyebrow .tw-ch:not(.on) { visibility: hidden; }
+.hero .eyebrow .tw-caret { display: inline !important; width: 0 !important; height: auto !important; margin: 0 !important; position: relative; background: none !important; }
+.hero .eyebrow .tw-caret::after { content: ""; position: absolute; left: 1px; top: -0.05em; height: 1.2em; width: 2px; border-radius: 1px; background: currentColor; }

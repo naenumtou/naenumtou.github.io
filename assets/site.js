@@ -639,10 +639,17 @@
     if (eyebrow) {
       const full = eyebrow.textContent.trim();
       eyebrow.setAttribute("aria-label", full);
-      eyebrow.innerHTML = '<span class="tw-text" aria-hidden="true"></span><span class="tw-caret" aria-hidden="true"></span>';
-      const out = eyebrow.querySelector(".tw-text");
+      // every letter is laid out from the start (hidden), so the line wraps exactly where it finally will and
+      // nothing below moves; typing just reveals the letters one by one, with a zero-width cursor after the last
+      eyebrow.innerHTML = "";
+      const chars = [...full].map((ch) => {
+        const c = document.createElement("span"); c.className = "tw-ch"; c.setAttribute("aria-hidden", "true");
+        c.textContent = ch; eyebrow.appendChild(c); return c;
+      });
+      const caret = document.createElement("span"); caret.className = "tw-caret"; caret.setAttribute("aria-hidden", "true");
+      eyebrow.insertBefore(caret, eyebrow.firstChild);
       const START = 150, STEP = 38;
-      [...full].forEach((ch, k) => setTimeout(() => { out.textContent += ch; }, START + k * STEP));
+      chars.forEach((c, k) => setTimeout(() => { c.classList.add("on"); c.after(caret); }, START + k * STEP));
       typeEnd = START + full.length * STEP;
       setTimeout(() => eyebrow.classList.add("tw-done"), typeEnd);
     }
