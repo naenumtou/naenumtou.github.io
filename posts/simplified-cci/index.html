@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-2608596a51214d3b8866dabb22c79d87.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-d174bb096d4602d7c9644b513996dec6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-ddba5004fd6612a0d6e16df807b2de81.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-d174bb096d4602d7c9644b513996dec6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -161,6 +161,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/simplified-cci/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/simplified-cci/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/simplified-cci/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/simplified-cci/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/simplified-cci/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -557,7 +560,7 @@ window.Quarto = {
 </section>
 <section id="ddp-downgrade-or-default-probability" class="level2">
 <h2 class="anchored" data-anchor-id="ddp-downgrade-or-default-probability">DDP: Downgrade or Default Probability</h2>
-<p>Migration matrix เป็นข้อมูลหลายมิติ หมายถึงว่ามีทั้งการ Upgrade ไปอยู่ในชั้น Risk grade ที่ดีกว่า หรือ Downgrade ไปอยุ่ใน Risk grade ที่แย่กว่า จึงต้องมีตัวแปรมิติเดียวที่สะท้อนความเสี่ยงของทั้ง Portfolio ในแต่ละเดือน ตัวแปรนี้คือ DDP ซึ่งแบ่งลูกหนี้ออกเป็น 2 กลุ่ม</p>
+<p>Migration matrix เป็นข้อมูลหลายมิติ หมายถึงว่ามีทั้งการ Upgrade ไปอยู่ในชั้น Risk grade ที่ดีกว่า หรือ Downgrade ไปอยู่ใน Risk grade ที่แย่กว่า จึงต้องมีตัวแปรมิติเดียวที่สะท้อนความเสี่ยงของทั้ง Portfolio ในแต่ละเดือน ตัวแปรนี้คือ DDP ซึ่งแบ่งลูกหนี้ออกเป็น 2 กลุ่ม</p>
 <ul>
 <li><strong>Downgrade or default:</strong> Aging ณ เดือนที่ 12 แย่กว่า Aging ณ เดือนที่สังเกต</li>
 <li><strong>คงที่หรือดีขึ้น:</strong> Aging ณ เดือนที่ 12 เท่าเดิมหรือดีกว่าเดิม</li>
@@ -673,7 +676,7 @@ CCI_t = -\frac{\Phi^{-1}(DDP_t) - \mu}{\sigma}
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Ever-default เป็นหลักการที่ว่าเมื่อลูกหนี้เกิด Default ขึ้นในระหว่าง Observing period ในที่นี่คือ 12 เดือน จะถือว่าลูกหนี้จะมีสถานะ Default ไปจนจบ Observing period ส่วนเรื่องของเหตุผล จะเขียนใน Blog ตอนอื่นที่มีรายละเอียดมากกว่านี้</p>
+<p>Ever-default เป็นหลักการที่ว่าเมื่อลูกหนี้เกิด Default ขึ้นในระหว่าง Observing period ในที่นี้คือ 12 เดือน จะถือว่าลูกหนี้จะมีสถานะ Default ไปจนจบ Observing period ส่วนเรื่องของเหตุผล จะเขียนใน Blog ตอนอื่นที่มีรายละเอียดมากกว่านี้</p>
 </div>
 </div>
 <section id="thresholds" class="level3">

@@ -10,7 +10,2827 @@
 <atom:link href="https://naenumtou.github.io/en/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Sat, 05 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Wed, 09 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Credit Cycle Index (CCI) simplified version</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/simplified-cci/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>The Credit Cycle Index (CCI) is a model that finds a proxy for the economic conditions hidden in the migration matrix of each period. The idea comes from the one-factor model that Belkin, Suchower and Forest (1998) used to explain migration matrices, with 2 values of interest</p>
+<ul>
+<li><strong>Z (CCI):</strong> the economic conditions in each period. A positive value means a good economy and a negative value a bad one. This relationship runs opposite to PD</li>
+<li><strong>ρ (Rho):</strong> the portfolio’s sensitivity to economic conditions, seen as a single correlation</li>
+</ul>
+<p>The full version uses optimisation to find Z for every month and ρ together, but this post describes a simplified version where Z is calculated directly from a formula, so only one parameter, ρ, has to be optimised.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The full version will be a separate end-to-end project post on this blog as well.</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Credit Cycle Index full version compared with simplified version</caption>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Full version</th>
+<th>Simplified version</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Z</td>
+<td>Optimised month by month</td>
+<td>Calculated from DDP</td>
+</tr>
+<tr class="even">
+<td>ρ</td>
+<td>Optimise</td>
+<td>Optimise</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="dataset" class="level2">
+<h2 class="anchored" data-anchor-id="dataset">Dataset</h2>
+<p>The data is a long-format table counting the number of borrowers (N) in each month (Month) by aging at the observation month (Aging) and aging 12 months later (Aging12). There are 40 months, with 15,327 to 40,614 borrowers per month. Aging 4 is default.</p>
+<table class="caption-top table">
+<caption>Sample input data</caption>
+<thead>
+<tr class="header">
+<th>Month</th>
+<th>N</th>
+<th>Aging</th>
+<th>Aging12</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>13,109</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>322</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>71</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>23</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>230</td>
+<td>0</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This data is the input for counting the migration matrix. This post may not cover the migration matrix itself yet, but it will be explained in detail in the end-to-end project.</p>
+</div>
+</div>
+</section>
+<section id="ddp-downgrade-or-default-probability" class="level2">
+<h2 class="anchored" data-anchor-id="ddp-downgrade-or-default-probability">DDP: Downgrade or Default Probability</h2>
+<p>A migration matrix is multidimensional data, meaning it has both upgrades to a better risk grade and downgrades to a worse one. So a one-dimensional variable is needed to reflect the risk of the whole portfolio in each month. That variable is DDP, which splits the borrowers into 2 groups</p>
+<ul>
+<li><strong>Downgrade or default:</strong> the aging at month 12 is worse than the aging at the observation month</li>
+<li><strong>Same or better:</strong> the aging at month 12 is the same as or better than before</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0ADDP_t%20=%20%5Cfrac%7B%5Ctext%7BNumber%20of%20downgrade%20or%20default%20borrowers%7D_t%7D%7B%5Ctext%7BTotal%20number%20of%20borrowers%7D_t%7D%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Downgrade or default flag</span></span>
+<span id="cb1-2">df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"downgrade"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Aging12"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Aging"</span>]).astype(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>)</span>
+<span id="cb1-3"></span>
+<span id="cb1-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># DDP by month</span></span>
+<span id="cb1-5">ddp <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (</span>
+<span id="cb1-6">    df.loc[df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"downgrade"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>].groupby(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Month"</span>)[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"N"</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span></span>
+<span id="cb1-7">    df.groupby(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Month"</span>)[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"N"</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb1-8">).rename(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ddp"</span>)</span></code></pre></div></div>
+</section>
+<section id="cci-credit-cycle-index" class="level2">
+<h2 class="anchored" data-anchor-id="cci-credit-cycle-index">CCI: Credit Cycle Index</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The simplified CCI calculates Z directly from DDP, so ρ is the only parameter left to optimise, using an SSE weighted by the number of borrowers as the cost function.</p>
+</div>
+</div>
+<p>In the simplified version, the CCI does not come from optimisation but from the Z-score of the inverse normal of DDP, with the sign flipped so that a positive CCI means a good economy (low DDP)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ACCI_t%20=%20-%5Cfrac%7B%5CPhi%5E%7B-1%7D(DDP_t)%20-%20%5Cmu%7D%7B%5Csigma%7D%0A"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?%5Cmu"> and <img src="https://latex.codecogs.com/png.latex?%5Csigma"> are the mean and standard deviation of <img src="https://latex.codecogs.com/png.latex?%5CPhi%5E%7B-1%7D(DDP_t)"> over all months.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># CCI</span></span>
+<span id="cb2-2">ddp_inverse <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> norm.ppf(ddp)</span>
+<span id="cb2-3">cci <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.Series(</span>
+<span id="cb2-4">    <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>(ddp_inverse <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> ddp_inverse.mean()) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> ddp_inverse.std(),</span>
+<span id="cb2-5">    index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ddp.index,</span>
+<span id="cb2-6">    name <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"cci"</span></span>
+<span id="cb2-7">)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/simplified-cci/ddp-cci.png" class="img-fluid figure-img" alt="Two stacked panels. The top shows monthly DDP, lowest at about 4.7% in month 7 and then gradually rising to about 7.7% in month 33. The bottom shows CCI moving opposite to DDP, highest at 2.28 in month 7 and lowest at −1.60 in month 33"></p>
+<figcaption>Monthly DDP and CCI</figcaption>
+</figure>
+</div>
+</section>
+<section id="migration-matrix" class="level2">
+<h2 class="anchored" data-anchor-id="migration-matrix">Migration matrix</h2>
+<p>Two things are needed from the migration matrix</p>
+<ul>
+<li><strong>Average migration matrix:</strong> used to build the thresholds of each aging</li>
+<li><strong>Monthly migration matrix:</strong> used to compare with the fitted matrix in the cost function</li>
+</ul>
+<p>Both exclude borrowers already in default at the observation month (Aging 4), because these borrowers cannot move on (ever-default). So the matrix has 4 rows (Aging 0 to 3) and 5 columns (Aging12 0 to 4).</p>
+<table class="caption-top table">
+<caption>Average migration matrix</caption>
+<thead>
+<tr class="header">
+<th>Aging</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>94.72%</td>
+<td>2.30%</td>
+<td>0.63%</td>
+<td>0.30%</td>
+<td>2.05%</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>43.20%</td>
+<td>23.60%</td>
+<td>5.11%</td>
+<td>2.62%</td>
+<td>25.47%</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>20.95%</td>
+<td>9.19%</td>
+<td>5.87%</td>
+<td>3.33%</td>
+<td>60.67%</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>7.05%</td>
+<td>3.22%</td>
+<td>2.45%</td>
+<td>2.35%</td>
+<td>84.93%</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Ever-default is the principle that once a borrower defaults during the observing period, here 12 months, the borrower is treated as in default until the end of the observing period. The reasons will be covered in another, more detailed post.</p>
+</div>
+</div>
+<section id="thresholds" class="level3">
+<h3 class="anchored" data-anchor-id="thresholds">Thresholds</h3>
+<p>Assume each borrower has a latent credit quality that follows a standard normal distribution, where lower values are worse. The thresholds split the x axis into a range for each aging, so that the area under the curve in each range equals the migration rate in the average migration matrix</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ax_%7Bij%7D%20=%20%5CPhi%5E%7B-1%7D%5Cleft(1%20-%20%5Csum_%7Bk%20%3C%20j%7D%20p_%7Bik%7D%5Cright),%20%5Cquad%20j%20=%201,%20%5Cdots,%204%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?p_%7Bik%7D">:</strong> the average migration rate from aging <img src="https://latex.codecogs.com/png.latex?i"> to aging <img src="https://latex.codecogs.com/png.latex?k"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5CPhi(x_%7Bij%7D)">:</strong> the probability that a borrower in aging <img src="https://latex.codecogs.com/png.latex?i"> moves to aging <img src="https://latex.codecogs.com/png.latex?j"> or worse</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/simplified-cci/thresholds.png" class="img-fluid figure-img" alt="Standard normal curve split by 4 dashed lines at the thresholds of Aging 1. The leftmost area is default at 25.47%, followed by Aging 3 and 2 together at 7.73%, Aging 1 at 23.60%, and the rightmost area is Aging 0 at 43.20%"></p>
+<figcaption>Thresholds of Aging 1</figcaption>
+</figure>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Thresholds of aging 1 to 4</span></span>
+<span id="cb3-2">probability_worse <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> average_matrix.cumsum(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>).shift(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>).iloc[:, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>:]</span>
+<span id="cb3-3">thresholds <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> norm.ppf(probability_worse.clip(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>))</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Thresholds from the average migration matrix</caption>
+<thead>
+<tr class="header">
+<th>Aging</th>
+<th><img src="https://latex.codecogs.com/png.latex?x_1"></th>
+<th><img src="https://latex.codecogs.com/png.latex?x_2"></th>
+<th><img src="https://latex.codecogs.com/png.latex?x_3"></th>
+<th><img src="https://latex.codecogs.com/png.latex?x_4"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>−1.6186</td>
+<td>−1.8836</td>
+<td>−1.9858</td>
+<td>−2.0430</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>0.1713</td>
+<td>−0.4343</td>
+<td>−0.5801</td>
+<td>−0.6597</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>0.8083</td>
+<td>0.5206</td>
+<td>0.3583</td>
+<td>0.2706</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>1.4720</td>
+<td>1.2661</td>
+<td>1.1397</td>
+<td>1.0334</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="conditional-migration-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="conditional-migration-matrix">Conditional migration matrix</h3>
+<p>A borrower’s latent credit quality has 2 parts: the economic conditions <img src="https://latex.codecogs.com/png.latex?Z_t"> shared by everyone, and a part specific to each borrower. Once <img src="https://latex.codecogs.com/png.latex?Z_t"> is known, the thresholds shift by <img src="https://latex.codecogs.com/png.latex?%5Crho%20Z_t"> and are divided by <img src="https://latex.codecogs.com/png.latex?%5Csqrt%7B1%20-%20%5Crho%5E2%7D">, giving the probability of moving from aging <img src="https://latex.codecogs.com/png.latex?i"> to aging <img src="https://latex.codecogs.com/png.latex?j"> as</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AP(i,%20j%20%5Cmid%20Z_t)%20=%20%5CPhi%5Cleft(%5Cfrac%7Bx_%7Bij%7D%20-%20%5Crho%20Z_t%7D%7B%5Csqrt%7B1%20-%20%5Crho%5E2%7D%7D%5Cright)%20-%20%5CPhi%5Cleft(%5Cfrac%7Bx_%7Bi,j+1%7D%20-%20%5Crho%20Z_t%7D%7B%5Csqrt%7B1%20-%20%5Crho%5E2%7D%7D%5Cright)%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?P(i,%20j%20%5Cmid%20Z_t)">:</strong> the probability that a borrower in aging <img src="https://latex.codecogs.com/png.latex?i"> moves to aging <img src="https://latex.codecogs.com/png.latex?j"> given the economic conditions <img src="https://latex.codecogs.com/png.latex?Z_t"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?x_%7Bij%7D">:</strong> the threshold of aging <img src="https://latex.codecogs.com/png.latex?i"> from the average migration matrix, with <img src="https://latex.codecogs.com/png.latex?%5CPhi(x_%7Bi0%7D)%20=%201"> and <img src="https://latex.codecogs.com/png.latex?%5CPhi(x_%7Bi5%7D)%20=%200"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?Z_t">:</strong> the CCI of month <img src="https://latex.codecogs.com/png.latex?t"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Crho">:</strong> sensitivity to economic conditions, between 0 and 1</li>
+</ul>
+<p>When <img src="https://latex.codecogs.com/png.latex?Z_t"> is positive, the thresholds shift down, so the chance of downgrade and default falls. When <img src="https://latex.codecogs.com/png.latex?Z_t"> is negative, the opposite happens. <img src="https://latex.codecogs.com/png.latex?%5Crho"> sets how far they shift.</p>
+</section>
+</section>
+<section id="sign-convention" class="level2">
+<h2 class="anchored" data-anchor-id="sign-convention">Sign convention</h2>
+<p>DDP moves in the same direction as PD: a bad economy means a higher DDP. The CCI flips the sign of DDP once, so it moves opposite to PD. The minus sign in the conditional migration matrix equation flips the direction again, so the end result moves the same way as PD.</p>
+<p>For example, in a bad economy <img src="https://latex.codecogs.com/png.latex?Z_t%20=%20-2"> gives <img src="https://latex.codecogs.com/png.latex?x_%7Bij%7D%20-%20%5Crho(-2)%20=%20x_%7Bij%7D%20+%202%5Crho">. The threshold rises, so <img src="https://latex.codecogs.com/png.latex?%5CPhi"> rises, and the chance of downgrade increases.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AZ'_t%20=%20%5Cfrac%7B%5CPhi%5E%7B-1%7D(DDP_t)%20-%20%5Cmu%7D%7B%5Csigma%7D%20=%20-CCI_t%0A"></p>
+<p>and then change the sign in the equation to plus</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AP(i,%20j%20%5Cmid%20Z'_t)%20=%20%5CPhi%5Cleft(%5Cfrac%7Bx_%7Bij%7D%20+%20%5Crho%20Z'_t%7D%7B%5Csqrt%7B1%20-%20%5Crho%5E2%7D%7D%5Cright)%20-%20%5CPhi%5Cleft(%5Cfrac%7Bx_%7Bi,j+1%7D%20+%20%5Crho%20Z'_t%7D%7B%5Csqrt%7B1%20-%20%5Crho%5E2%7D%7D%5Cright)%0A"></p>
+<p>Both forms give the same <img src="https://latex.codecogs.com/png.latex?%5Crho"> and the same matrix in every cell. The only difference is the sign of the MEVs: GDP growth, for example, which is positive against CCI, becomes negative against DDP, and the unemployment rate works the other way round.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Sign with MEV
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Flip the sign in one place only. Using <img src="https://latex.codecogs.com/png.latex?Z'"> but keeping the minus sign in the equation, or using CCI and changing it to plus, gives the wrong direction: the economy gets worse but PD falls. <img src="https://latex.codecogs.com/png.latex?%5Cmu">, <img src="https://latex.codecogs.com/png.latex?%5Csigma">, <img src="https://latex.codecogs.com/png.latex?%5Crho"> and the thresholds must also be the same set from calibration through to forecasting.</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> conditional_matrix(</span>
+<span id="cb4-2">    thresholds: np.ndarray,</span>
+<span id="cb4-3">    rho: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>,</span>
+<span id="cb4-4">    z: np.ndarray</span>
+<span id="cb4-5">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> np.ndarray:</span>
+<span id="cb4-6"></span>
+<span id="cb4-7">    z <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.atleast_1d(z)[:, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>]</span>
+<span id="cb4-8">    probability_worse <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> norm.cdf((thresholds[<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> rho <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> z) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> np.sqrt(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> rho <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>))</span>
+<span id="cb4-9">    ones <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.ones(probability_worse.shape[:<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>,))</span>
+<span id="cb4-10">    zeros <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.zeros(probability_worse.shape[:<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>,))</span>
+<span id="cb4-11">    probability_worse <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.concatenate([ones, probability_worse, zeros], axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb4-12"></span>
+<span id="cb4-13">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> probability_worse[..., :<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> probability_worse[..., <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>:]</span></code></pre></div></div>
+</section>
+<section id="rho-optimisation" class="level2">
+<h2 class="anchored" data-anchor-id="rho-optimisation">Rho optimisation</h2>
+<p><img src="https://latex.codecogs.com/png.latex?%5Crho"> is found by making the conditional migration matrix as close as possible to the monthly migration matrix. The cost function is the sum of squared errors (SSE) over every cell, every aging and every month, weighted by the number of borrowers</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BCost%7D(%5Crho)%20=%20%5Csum_%7Bt%7D%20%5Csum_%7Bi%7D%20N_%7Bt,i%7D%20%5Csum_%7Bj%7D%20%5Cleft(p_%7Bt,ij%7D%20-%20%5Chat%7Bp%7D_%7Bt,ij%7D(%5Crho)%5Cright)%5E2%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?p_%7Bt,ij%7D">:</strong> the actual migration rate from aging <img src="https://latex.codecogs.com/png.latex?i"> to aging <img src="https://latex.codecogs.com/png.latex?j"> in month <img src="https://latex.codecogs.com/png.latex?t"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Chat%7Bp%7D_%7Bt,ij%7D(%5Crho)">:</strong> the migration rate from the conditional migration matrix</li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?N_%7Bt,i%7D">:</strong> the number of borrowers in aging <img src="https://latex.codecogs.com/png.latex?i"> in month <img src="https://latex.codecogs.com/png.latex?t"></li>
+</ul>
+<p>Why the weighting is needed</p>
+<ul>
+<li><strong>Rates from small groups swing a lot:</strong> the variance of a measured migration rate is about <img src="https://latex.codecogs.com/png.latex?p(1%20-%20p)%20/%20N">. Aging 3 has only 46 to 193 borrowers per month, so a single borrower moving differently can change the rate by about 2 percentage points. Most of the swing is noise, not the effect of the economy</li>
+<li><strong>Give every borrower equal weight:</strong> without weighting, Aging 1 to 3, which together are less than 4% of the portfolio, would weigh as much as Aging 0. The optimiser would raise ρ to chase the noise of the small groups, making ρ too high</li>
+<li><strong>Use the error of every cell:</strong> every Aging12 in the row is counted, and no cell’s error is dropped</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> weighted_sse(</span>
+<span id="cb5-2">    rho: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>,</span>
+<span id="cb5-3">    thresholds: np.ndarray,</span>
+<span id="cb5-4">    z: np.ndarray,</span>
+<span id="cb5-5">    rates: np.ndarray,</span>
+<span id="cb5-6">    borrowers: np.ndarray</span>
+<span id="cb5-7">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>:</span>
+<span id="cb5-8"></span>
+<span id="cb5-9">    fitted <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> conditional_matrix(thresholds, rho, z)</span>
+<span id="cb5-10">    squared_error <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ((rates <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> fitted) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb5-11"></span>
+<span id="cb5-12">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>((borrowers <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> squared_error).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>())</span></code></pre></div></div>
+<p>With Z already fixed, the cost function is a function of ρ alone, so a bounded <code>minimize_scalar</code> can be used without random starting points, and the result is the same every time it runs</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Find rho</span></span>
+<span id="cb6-2">result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> minimize_scalar(</span>
+<span id="cb6-3">    weighted_sse,</span>
+<span id="cb6-4">    bounds <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.99</span>),</span>
+<span id="cb6-5">    method <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bounded"</span>,</span>
+<span id="cb6-6">    args <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (thresholds, cci.to_numpy(), monthly_rates, borrowers),</span>
+<span id="cb6-7">    options <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"xatol"</span>: <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1e-8</span>}</span>
+<span id="cb6-8">)</span>
+<span id="cb6-9">rho <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(result.x)</span></code></pre></div></div>
+<div id="tbl-rho" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rho-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Result of finding ρ
+</figcaption>
+<div aria-describedby="tbl-rho-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ρ</td>
+<td>0.0897</td>
+</tr>
+<tr class="even">
+<td>Weighted SSE at fitted ρ</td>
+<td>394.17</td>
+</tr>
+<tr class="odd">
+<td>Weighted SSE at ρ = 0</td>
+<td>579.91</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="fitted-matrix" class="level2">
+<h2 class="anchored" data-anchor-id="fitted-matrix">Fitted matrix</h2>
+<p>Putting the fitted ρ and the CCI of the month needed into the conditional migration matrix equation gives the fitted matrix of that month. For example, the first month (CCI = 0.4161)</p>
+<table class="caption-top table">
+<caption>Actual migration matrix of the first month</caption>
+<thead>
+<tr class="header">
+<th>Aging</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>95.30%</td>
+<td>2.34%</td>
+<td>0.52%</td>
+<td>0.17%</td>
+<td>1.67%</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>62.74%</td>
+<td>21.61%</td>
+<td>2.91%</td>
+<td>1.39%</td>
+<td>11.36%</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>39.22%</td>
+<td>13.79%</td>
+<td>5.60%</td>
+<td>5.60%</td>
+<td>35.78%</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>15.48%</td>
+<td>7.14%</td>
+<td>0.00%</td>
+<td>2.38%</td>
+<td>75.00%</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<caption>Fitted migration matrix of the first month</caption>
+<thead>
+<tr class="header">
+<th>Aging</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>95.18%</td>
+<td>2.13%</td>
+<td>0.58%</td>
+<td>0.27%</td>
+<td>1.84%</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>44.65%</td>
+<td>23.56%</td>
+<td>5.03%</td>
+<td>2.57%</td>
+<td>24.20%</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>21.94%</td>
+<td>9.43%</td>
+<td>5.99%</td>
+<td>3.38%</td>
+<td>59.26%</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>7.49%</td>
+<td>3.38%</td>
+<td>2.55%</td>
+<td>2.44%</td>
+<td>84.14%</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Fitted matrix
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Aging 0 is very close to the actual values, but Aging 1 to 3 in the first month differ quite a lot, because every month’s fitted matrix is built from the thresholds of the average migration matrix and every row is shifted by the same ρ. In months where some agings differ a lot from the average, a single ρ cannot follow them all, which is a limitation of the model.</p>
+</div>
+</div>
+<p>The fitted DDP involves no extra fitting. It uses the fitted ρ and each month’s CCI to build the fitted matrix, then adds up the probabilities of downgrade or default of each aging, weighted by the actual number of borrowers, with the same denominator as DDP</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7BDDP%7D_t%20=%20%5Cfrac%7B%5Csum_i%20N_%7Bt,i%7D%20%5Csum_%7Bj%20%3E%20i%7D%20%5Chat%7Bp%7D_%7Bt,ij%7D%7D%7B%5Ctext%7BTotal%20number%20of%20borrowers%7D_t%7D%0A"></p>
+<p>Because Z is calculated directly from DDP, the direction of the fitted DDP already follows the actual DDP whatever ρ is. What needs checking is the size of the swings, which depends on ρ.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/simplified-cci/fitted-ddp.png" class="img-fluid figure-img" alt="Line chart of actual DDP and fitted DDP over 40 months with an RMSE of 0.36 percentage points. Fitted DDP is higher than actual in the first month and when DDP is high, such as month 33 at 8.38% compared with 7.66%"></p>
+<figcaption>Actual DDP compared with fitted DDP</figcaption>
+</figure>
+</div>
+<p>The fitted DDP swings more strongly than the actual values when DDP is high, and the first month is higher than actual for the same reason as the fitted matrix above.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<ul>
+<li><strong>Strengths:</strong> easy to explain, Z comes from a formula, the optimisation has a single variable, and the result is the same every run.</li>
+<li><strong>Limitations:</strong> DDP counts only downgrades and defaults, not upgrades, so the information from borrowers who improve is not used to calculate Z, and a single ρ shifts every aging together.</li>
+<li><strong>Next use:</strong> use the CCI to build a forward-looking model with economic variables, forecast future CCI, then put it back into the conditional transition matrix equation to build a predicted transition matrix and calculate lifetime PD.</li>
+</ul>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/simplifiedCCI.ipynb">GitHub: Simplified CCI</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>PD</category>
+  <guid>https://naenumtou.github.io/en/posts/simplified-cci/</guid>
+  <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/simplified-cci/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
+</item>
+<item>
+  <title>Nelson-Siegel fitting curve for Lifetime PD</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/nelson-siegel-lifetime-pd/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Nelson-Siegel can extrapolate marginal PD for both humped and downward curves, finding β with OLS at each value of τ, but the extrapolated part must always be checked, because the curve converges to β0.</p>
+</div>
+</div>
+<p>Under IFRS 9, borrowers in Stage 2 need lifetime ECL, which means calculating PD over the remaining life of the contract. But the data for building lifetime PD is often limited. For example, there may be only 10 years of history, while some loans, such as mortgages, have contracts of 20 to 30 years. PD for years beyond the available data has to be extrapolated. This post describes how to extrapolate lifetime PD with the Nelson-Siegel model.</p>
+</section>
+<section id="nelson-siegel-model" class="level2">
+<h2 class="anchored" data-anchor-id="nelson-siegel-model">Nelson-Siegel model</h2>
+<p>Nelson-Siegel was proposed by Charles Nelson and Andrew Siegel in 1987 to fit bond yield curves. Its strength is that it uses only 4 parameters (parsimonious) yet can produce many curve shapes: upward, downward and humped. Svensson (1994) later added a fifth and sixth term so the curve can have 2 humps, known as Nelson-Siegel-Svensson. Both are widely used by central banks; most central banks that report yield curve data to the BIS use Nelson-Siegel or Svensson.</p>
+<p>In lifetime PD work, the shape of the equation is used to extrapolate marginal PD, because marginal PD often looks like a yield curve: it rises early on and then gradually falls towards a long-term level. It has nothing to do with yields directly. Nelson-Siegel is used more often than Svensson, because marginal PD has a single hump, so the extra parameters are not needed.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ay(t)%20=%20%5Cbeta_0%20+%20%5Cbeta_1%20%5Cleft%5B%5Cfrac%7B1%20-%20e%5E%7B-t/%5Ctau%7D%7D%7Bt/%5Ctau%7D%5Cright%5D%20+%20%5Cbeta_2%20%5Cleft%5B%5Cfrac%7B1%20-%20e%5E%7B-t/%5Ctau%7D%7D%7Bt/%5Ctau%7D%20-%20e%5E%7B-t/%5Ctau%7D%5Cright%5D%0A"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?t"> is the year (1, 2, …, n) and each term in brackets is called a factor loading</p>
+<ul>
+<li><strong>β0 (Level):</strong> its loading is always 1. As t grows, the loadings of β1 and β2 fall towards zero, so the curve converges to β0. β0 is therefore the long-term level of marginal PD</li>
+<li><strong>β1 (Slope):</strong> its loading starts at 1 and falls towards zero, setting the difference between the early years and the long term</li>
+<li><strong>β2 (Curvature):</strong> its loading starts at 0, rises to a peak and then falls, giving the curve its hump</li>
+<li><strong>τ (Decay):</strong> sets how fast the loadings of β1 and β2 fall. A small τ means the loadings fall fast</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/ns-loadings.png" class="img-fluid figure-img" alt="Three factor loading lines at τ equal to 0.4353: level constant at 1, slope falling from 1 towards zero, and curvature peaking around 0.3 in the first year and then falling"></p>
+<figcaption>Factor loadings of Nelson-Siegel</figcaption>
+</figure>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> nelson_siegel_loadings(</span>
+<span id="cb1-2">    t: np.ndarray,</span>
+<span id="cb1-3">    tau: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span></span>
+<span id="cb1-4">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> np.ndarray:</span>
+<span id="cb1-5"></span>
+<span id="cb1-6">    x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> t <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> tau</span>
+<span id="cb1-7">    slope <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> np.exp(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>x)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> x</span>
+<span id="cb1-8"></span>
+<span id="cb1-9">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> np.column_stack([np.ones_like(t, dtype <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>), slope, slope <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> np.exp(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>x)])</span></code></pre></div></div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Watch the order of division in the code
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The term <img src="https://latex.codecogs.com/png.latex?%5Cfrac%7B1%20-%20e%5E%7B-t/%5Ctau%7D%7D%7Bt/%5Ctau%7D"> must be written as <code>(1 - np.exp(-t / tau)) / (t / tau)</code>. Writing <code>(1 - np.exp(-t / tau)) / t / tau</code> divides by <img src="https://latex.codecogs.com/png.latex?t%20%5Ctimes%20%5Ctau"> instead. In β2, <img src="https://latex.codecogs.com/png.latex?e%5E%7B-t/%5Ctau%7D"> must also sit inside the brackets multiplied by β2. A wrong equation can still fit 10 data points closely, because it has 4 parameters, but the values it gives will not be Nelson-Siegel parameters.</p>
+</div>
+</div>
+</section>
+<section id="lifetime-pd" class="level2">
+<h2 class="anchored" data-anchor-id="lifetime-pd">Lifetime PD</h2>
+<p>The sample data is the 10-year cumulative PD of the Aging 1 group (1 to 30 DPD), the far end of Stage 1, about to become Stage 2. Risk of this kind gives the most humped curve.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0APD%5E%7Bmar%7D_t%20=%20PD%5E%7Bcum%7D_t%20-%20PD%5E%7Bcum%7D_%7Bt-1%7D,%20%5Cqquad%20PD%5E%7Bcum%7D_0%20=%200%0A"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/lifetime-pd.png" class="img-fluid figure-img" alt="Two lines: cumulative PD rising from 3.83% to 25.26% in year 10, and marginal PD peaking at 4.29% in year 2 and then gradually falling to 1.58%"></p>
+<figcaption>Cumulative PD and marginal PD</figcaption>
+</figure>
+</div>
+<p>Marginal PD peaks in year 2 and then gradually falls. This shape is called a humped curve, similar to the yield curves Nelson-Siegel was built to fit.</p>
+</section>
+<section id="fitting" class="level2">
+<h2 class="anchored" data-anchor-id="fitting">Fitting</h2>
+<p>The straightforward way is to optimise all 4 parameters together to minimise the sum of squared errors (SSE), but this is very sensitive to the starting point. Some starting values send the optimiser to values in the thousands or millions. A more stable way uses the property that once τ is fixed, the equation is linear in all three β, so the β can be found directly with OLS</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Chat%7B%5Cboldsymbol%7B%5Cbeta%7D%7D(%5Ctau)%20=%20(X_%5Ctau%5E%5Ctop%20X_%5Ctau)%5E%7B-1%7D%20X_%5Ctau%5E%5Ctop%20%5Cmathbf%7By%7D%0A"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?X_%5Ctau"> is the matrix of factor loadings at that τ. Then search for the τ that minimises SSE, which is a one-variable search: scan τ on a grid first, then search finely around the best value.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> fit_nelson_siegel(</span>
+<span id="cb2-2">    t: np.ndarray,</span>
+<span id="cb2-3">    y: np.ndarray,</span>
+<span id="cb2-4">    tau_grid: np.ndarray</span>
+<span id="cb2-5">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>:</span>
+<span id="cb2-6"></span>
+<span id="cb2-7">    <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> sse_at(tau):</span>
+<span id="cb2-8">        x_mat <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> nelson_siegel_loadings(t, tau)</span>
+<span id="cb2-9">        betas <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.linalg.lstsq(x_mat, y, rcond <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>)[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb2-10">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>((x_mat <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> betas <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> y) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)), betas</span>
+<span id="cb2-11"></span>
+<span id="cb2-12">    grid_sse <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [sse_at(tau)[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>] <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> tau <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> tau_grid]</span>
+<span id="cb2-13">    step <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> tau_grid[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> tau_grid[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb2-14">    tau_start <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> tau_grid[<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>(np.argmin(grid_sse))]</span>
+<span id="cb2-15">    result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> minimize_scalar(</span>
+<span id="cb2-16">        <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">lambda</span> tau: sse_at(tau)[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>],</span>
+<span id="cb2-17">        bounds <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>(tau_start <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> step, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1e-3</span>), tau_start <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> step),</span>
+<span id="cb2-18">        method <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bounded"</span>,</span>
+<span id="cb2-19">        options <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"xatol"</span>: <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1e-8</span>}</span>
+<span id="cb2-20">    )</span>
+<span id="cb2-21">    sse, betas <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sse_at(result.x)</span>
+<span id="cb2-22"></span>
+<span id="cb2-23">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {</span>
+<span id="cb2-24">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"beta0"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(betas[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]),</span>
+<span id="cb2-25">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"beta1"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(betas[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]),</span>
+<span id="cb2-26">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"beta2"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(betas[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>]),</span>
+<span id="cb2-27">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"tau"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(result.x),</span>
+<span id="cb2-28">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sse"</span>: sse</span>
+<span id="cb2-29">    }</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Nelson-Siegel parameters (Aging 1, 1-30 DPD)</caption>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>β0</td>
+<td>0.0069</td>
+</tr>
+<tr class="even">
+<td>β1</td>
+<td>−0.2302</td>
+</tr>
+<tr class="odd">
+<td>β2</td>
+<td>0.4176</td>
+</tr>
+<tr class="even">
+<td>τ</td>
+<td>0.4353</td>
+</tr>
+<tr class="odd">
+<td>SSE</td>
+<td>2.61 × 10⁻⁶</td>
+</tr>
+</tbody>
+</table>
+<p>β0 equals 0.69%, meaning marginal PD gradually falls towards 0.69% a year in the long run. β1 and β2 have opposite signs and work together to create the hump in the early years, so neither value has a direct meaning on its own. The fitted values differ from the actual values by no more than 0.08 percentage point in every year.</p>
+</section>
+<section id="extrapolation" class="level2">
+<h2 class="anchored" data-anchor-id="extrapolation">Extrapolation</h2>
+<p>Use the same parameters to calculate the marginal PD of years 11 to 20, then accumulate it on top of the year-10 cumulative PD</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0APD%5E%7Bcum%7D_t%20=%20PD%5E%7Bcum%7D_%7B10%7D%20+%20%5Csum_%7Bk=11%7D%5E%7Bt%7D%20%5Chat%7By%7D(k),%20%5Cqquad%20t%20=%2011,%20%5Cdots,%2020%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> extend_lifetime_pd(</span>
+<span id="cb3-2">    cumulative: pd.Series,</span>
+<span id="cb3-3">    params: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>,</span>
+<span id="cb3-4">    n_extend: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span></span>
+<span id="cb3-5">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> pd.DataFrame:</span>
+<span id="cb3-6"></span>
+<span id="cb3-7">    n_obs <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(cumulative)</span>
+<span id="cb3-8">    years <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.arange(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, n_obs <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> n_extend <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb3-9">    fitted <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> nelson_siegel_loadings(years.astype(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>), params[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"tau"</span>]) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> np.array(</span>
+<span id="cb3-10">        [params[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"beta0"</span>], params[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"beta1"</span>], params[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"beta2"</span>]]</span>
+<span id="cb3-11">    )</span>
+<span id="cb3-12">    actual_marginal <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> cumulative.diff().fillna(cumulative.iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]).to_numpy()</span>
+<span id="cb3-13">    extended_cumulative <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.concatenate([</span>
+<span id="cb3-14">        cumulative.to_numpy(),</span>
+<span id="cb3-15">        cumulative.iloc[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> np.cumsum(fitted[n_obs:])</span>
+<span id="cb3-16">    ])</span>
+<span id="cb3-17"></span>
+<span id="cb3-18">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.DataFrame(</span>
+<span id="cb3-19">      {</span>
+<span id="cb3-20">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"actual_marginal"</span>: np.concatenate([actual_marginal, np.full(n_extend, np.nan)]),</span>
+<span id="cb3-21">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"fitted_marginal"</span>: fitted,</span>
+<span id="cb3-22">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"cumulative_pd"</span>: extended_cumulative,</span>
+<span id="cb3-23">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"extrapolated"</span>: years <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> n_obs</span>
+<span id="cb3-24">      },</span>
+<span id="cb3-25">      index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.Index(years, name <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"year"</span>)</span>
+<span id="cb3-26">    )</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/ns-fit.png" class="img-fluid figure-img" alt="Actual marginal PD for years 1 to 10 with the Nelson-Siegel line following the actual values, continuing as a dashed line in years 11 to 20 that gradually falls from 1.43% to 1.10%"></p>
+<figcaption>Fitted and extrapolated marginal PD</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>Extrapolation results (Aging 1, 1-30 DPD)</caption>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th>Marginal PD</th>
+<th>Cumulative PD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>11</td>
+<td>1.43%</td>
+<td>26.69%</td>
+</tr>
+<tr class="even">
+<td>15</td>
+<td>1.23%</td>
+<td>31.88%</td>
+</tr>
+<tr class="odd">
+<td>20</td>
+<td>1.10%</td>
+<td>37.61%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/cumulative-extended.png" class="img-fluid figure-img" alt="Cumulative PD for years 1 to 10 from actual data, continuing as a dashed line in years 11 to 20 extrapolated up to 37.61% in year 20"></p>
+<figcaption>20-year cumulative PD</figcaption>
+</figure>
+</div>
+<p>The extrapolated marginal PD keeps falling along the existing trend towards β0, so the cumulative PD rises at a slower and slower rate, reaching 37.61% in year 20.</p>
+</section>
+<section id="other-curves-extrapolation" class="level2">
+<h2 class="anchored" data-anchor-id="other-curves-extrapolation">Other curves extrapolation</h2>
+<p>Nelson-Siegel is often described as working only for marginal PD with a humped curve. So this post tries the same method on every aging group, from good borrowers in Stage 1 with DPD = 0 to borrowers close to default in Stage 2 at 61-90 DPD.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/aging-groups.png" class="img-fluid figure-img" alt="Four panels of marginal PD for aging groups 0 to 3, where Nelson-Siegel follows the actual values in every group. Aging 0 and 1 are humped, while Aging 2 and 3 fall throughout, and the extrapolated part of Aging 2 rises instead"></p>
+<figcaption>Marginal PD of each aging group</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>Fitting and extrapolation results of each aging group</caption>
+<colgroup>
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 9%">
+<col style="width: 12%">
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aging</th>
+<th>β0</th>
+<th>τ</th>
+<th>Max error</th>
+<th>Marginal PD Y10</th>
+<th>Marginal PD Y20</th>
+<th>Cumulative PD Y20</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>1.09%</td>
+<td>2.4605</td>
+<td>0.01 pp</td>
+<td>1.75%</td>
+<td>1.46%</td>
+<td>31.39%</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>0.69%</td>
+<td>0.4353</td>
+<td>0.08 pp</td>
+<td>1.58%</td>
+<td>1.10%</td>
+<td>37.61%</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>3.71%</td>
+<td>2.6545</td>
+<td>0.32 pp</td>
+<td>1.40%</td>
+<td>2.33%</td>
+<td>53.96%</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>0.04%</td>
+<td>0.4963</td>
+<td>0.13 pp</td>
+<td>0.92%</td>
+<td>0.43%</td>
+<td>62.76%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Aging 0 and 1:</strong> humped curves, and the extrapolation is reasonable</li>
+<li><strong>Aging 3:</strong> marginal PD falls throughout with no hump, but Nelson-Siegel still fits well, because β1 and β2 adjust so the curve can simply fall, and the extrapolated part keeps falling reasonably</li>
+<li><strong>Aging 2:</strong> it fits the actual data, but the extrapolated part rises from 1.40% in year 10 to 2.33% in year 20, because β0 comes out at 3.71%, above the current level, so the curve climbs back up towards β0</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Limitation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The limitation of Nelson-Siegel is not that the curve must be humped, but that the extrapolated part is set by β0, which is estimated only from the early data. If β0 is not reasonable, the extrapolation will not be reasonable either.</p>
+</div>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Nelson-Siegel fits marginal PD closely for both humped and downward curves. What needs checking is β0 and whether the extrapolated part is still reasonable.</p>
+</div>
+</div>
+<p>The steps can be summed up in 4 steps</p>
+<ol type="1">
+<li>Turn cumulative PD into marginal PD</li>
+<li>Fit Nelson-Siegel with OLS for β at each value of τ, then search for the τ with the lowest SSE, which is more stable than optimising all 4 parameters together</li>
+<li>Extrapolate marginal PD and accumulate it on top of the last year’s cumulative PD</li>
+<li>Check β0 and the shape of the extrapolated part, making sure it falls or stays flat reasonably and does not climb back up</li>
+</ol>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/NelsonSiegelCurve.ipynb">GitHub: Nelson-Siegel Curve</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>PD</category>
+  <guid>https://naenumtou.github.io/en/posts/nelson-siegel-lifetime-pd/</guid>
+  <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/thumbnail.jpg" medium="image" type="image/jpeg" height="96" width="144"/>
+</item>
+<item>
+  <title>Understanding the ARIMA model in practice</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/arima-model/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="what-is-the-arima" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-the-arima">What is the ARIMA?</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For ARIMA, find d from a stationary test first, then read p and q from the ACF/PACF of the differenced data, confirm with BIC and Ljung-Box, and then measure the result against a naive forecast.</p>
+</div>
+</div>
+<p>A time series is data with time on the X axis, whether daily, monthly or yearly, such as stock prices, oil prices or macroeconomic variables. To model this kind of data, one of the most popular choices is the ARIMA model.</p>
+<p>ARIMA stands for <strong>A</strong>uto <strong>R</strong>egressive <strong>I</strong>ntegrated <strong>M</strong>oving <strong>A</strong>verage and has 3 parts</p>
+<ul>
+<li><strong>AR (p):</strong> the current value is explained by its own values over the past p periods</li>
+<li><strong>I (d):</strong> the number of times the data must be differenced to become stationary</li>
+<li><strong>MA (q):</strong> the current value is explained by the errors of the past q periods</li>
+</ul>
+<p>Together the 3 values are called the order, written ARIMA(p, d, q). With <img src="https://latex.codecogs.com/png.latex?y'_t"> as the data differenced d times, the model is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ay'_t%20=%20c%20+%20%5Cphi_1%20y'_%7Bt-1%7D%20+%20%5Cdots%20+%20%5Cphi_p%20y'_%7Bt-p%7D%20+%20%5Ctheta_1%20%5Cvarepsilon_%7Bt-1%7D%20+%20%5Cdots%20+%20%5Ctheta_q%20%5Cvarepsilon_%7Bt-q%7D%20+%20%5Cvarepsilon_t%0A"></p>
+<p>The order is found with the Box-Jenkins steps: find d first, then p and q in turn, then check the residuals and measure the forecast, which is about putting the model to use.</p>
+</section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>This post uses simulated data instead of real data: a monthly index over 120 months (10 years), Jan-2013 to Dec-2022. The point is to show clearly whether each step leads to the right order, and to see the effect of p and q directly.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Real-world data like this is hard to find; otherwise we would all be predicting stock prices by now.</p>
+</div>
+</div>
+<p>The data is split by time into 2 periods</p>
+<ul>
+<li><strong>Training set:</strong> Jan 2013 to Dec 2020 (96 months), used to find the order and estimate the model</li>
+<li><strong>Testing set:</strong> Jan 2021 to Dec 2022 (24 months), used only to measure the forecast</li>
+</ul>
+<p>Every step in finding the order uses only the training set, so no future data leaks into the model.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/arima-model/index-series.png" class="img-fluid figure-img" alt="Two panels of the simulated monthly index from 2013 to 2022, moving up and down over long stretches with no constant mean"></p>
+<figcaption>Simulated data</figcaption>
+</figure>
+</div>
+</section>
+<section id="integrated-d" class="level2">
+<h2 class="anchored" data-anchor-id="integrated-d">Integrated (d)</h2>
+<p>ARIMA needs stationary data, where the mean, variance and autocorrelation do not change over time. The index in levels moves up and down over long stretches without returning to its mean, so it cannot be used yet. It has to be differenced first, and the number of differences is d.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/arima-model/index-diff.png" class="img-fluid figure-img" alt="First difference swinging around zero in continuous waves"></p>
+<figcaption>First difference of the simulated data</figcaption>
+</figure>
+</div>
+<p>Test with 2 tests whose hypotheses are the opposite of each other</p>
+<ul>
+<li><strong>Augmented Dickey-Fuller (ADF):</strong> H0 is a unit root (non-stationary). If the p-value ≤ 0.05, conclude it is stationary</li>
+<li><strong>KPSS:</strong> H0 is stationary. If the p-value ≤ 0.05, conclude it is non-stationary</li>
+</ul>
+<p>ADF tests whether <img src="https://latex.codecogs.com/png.latex?%5Cgamma%20=%200"> in this equation</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5CDelta%20y_t%20=%20%5Calpha%20+%20%5Cgamma%20y_%7Bt-1%7D%20+%20%5Csum_%7Bi=1%7D%5E%7Bk%7D%20%5Cdelta_i%20%5CDelta%20y_%7Bt-i%7D%20+%20%5Cvarepsilon_t%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define stationary test function</span></span>
+<span id="cb1-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> stationaryTest(series):</span>
+<span id="cb1-3">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">"""Return ADF and KPSS statistics and p-values"""</span></span>
+<span id="cb1-4">  adfStat, adfP <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> adfuller(series, autolag <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"AIC"</span>)[:<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>]</span>
+<span id="cb1-5">  kpssStat, kpssP <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> kpss(series, regression <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"c"</span>, nlags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"auto"</span>)[:<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>]</span>
+<span id="cb1-6">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.Series({</span>
+<span id="cb1-7">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ADF statistic"</span>: adfStat,</span>
+<span id="cb1-8">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ADF p-value"</span>: adfP,</span>
+<span id="cb1-9">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"KPSS statistic"</span>: kpssStat,</span>
+<span id="cb1-10">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"KPSS p-value"</span>: kpssP</span>
+<span id="cb1-11">  })</span>
+<span id="cb1-12"></span>
+<span id="cb1-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Level and first difference (Training set only)</span></span>
+<span id="cb1-14">pd.DataFrame(</span>
+<span id="cb1-15">  {</span>
+<span id="cb1-16">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Level"</span>: stationaryTest(train),</span>
+<span id="cb1-17">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"First difference"</span>: stationaryTest(train.diff().dropna())</span>
+<span id="cb1-18">  }</span>
+<span id="cb1-19">)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Stationary test results</caption>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Level</th>
+<th>First difference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ADF statistic</td>
+<td>−0.0366</td>
+<td>−4.1983</td>
+</tr>
+<tr class="even">
+<td>ADF p-value</td>
+<td>0.9554</td>
+<td>0.0007</td>
+</tr>
+<tr class="odd">
+<td>KPSS statistic</td>
+<td>1.3452</td>
+<td>0.2468</td>
+</tr>
+<tr class="even">
+<td>KPSS p-value</td>
+<td>0.0100</td>
+<td>0.1000</td>
+</tr>
+</tbody>
+</table>
+<p>The levels are not stationary in either test, while the first difference is stationary in both, so <strong>d = 1</strong>, matching the simulated data (the KPSS p-value is capped between 0.01 and 0.10).</p>
+</section>
+<section id="auto-regressive-p-and-moving-average-q" class="level2">
+<h2 class="anchored" data-anchor-id="auto-regressive-p-and-moving-average-q">Auto Regressive (p) and Moving Average (q)</h2>
+<p>With d found, read p and q from the autocorrelation of the <strong>differenced</strong> data, not the levels, because the ACF of data that still has a unit root always decays slowly (with no cycle), and nothing can be read from it.</p>
+<ul>
+<li><strong>ACF (autocorrelation function):</strong> the correlation between today’s value and the value k periods earlier</li>
+<li><strong>PACF (partial autocorrelation function):</strong> the correlation between today’s value and the value k periods earlier, after removing the effect of lags 1 to k − 1</li>
+</ul>
+<p>A significant lag is one whose absolute value exceeds the bound <img src="https://latex.codecogs.com/png.latex?%5Cpm%201.96%20/%20%5Csqrt%7Bn%7D">. The order is read from 2 patterns</p>
+<ul>
+<li><strong>Cut off:</strong> significant up to some lag, then every lag after it is inside the bound at once</li>
+<li><strong>Tail off:</strong> decays towards zero bit by bit (possibly alternating in sign), with no lag where it clearly stops</li>
+</ul>
+<table class="caption-top table">
+<caption>ACF and PACF patterns of each model</caption>
+<colgroup>
+<col style="width: 6%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 68%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>ACF</th>
+<th>PACF</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AR(p)</td>
+<td>Tail off</td>
+<td>Cut off after lag p</td>
+<td>Today depends on yesterday, which depends on the day before, and so on, so the ACF decays slowly. But the direct effect lasts only p lags, so once the PACF removes the indirect effects, only p lags remain</td>
+</tr>
+<tr class="even">
+<td>MA(q)</td>
+<td>Cut off after lag q</td>
+<td>Tail off</td>
+<td>One shock affects only q periods, so the correlation after lag q is zero. But an MA can be written as an AR with infinitely many lags, so the PACF decays slowly</td>
+</tr>
+<tr class="odd">
+<td>ARMA(p, q)</td>
+<td>Tail off</td>
+<td>Tail off</td>
+<td>It has both parts, so neither side cuts off clearly, and the next step is needed to find the order</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In short: where the PACF cuts off gives p, where the ACF cuts off gives q, and if neither side cuts off, it is an ARMA (0,0).</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define significant lag function</span></span>
+<span id="cb2-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> significantLags(values, n, z <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.96</span>):</span>
+<span id="cb2-3">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">"""Return lags with absolute correlation above the 95% bound"""</span></span>
+<span id="cb2-4">  bound <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> z <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> np.sqrt(n)</span>
+<span id="cb2-5">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> [lag <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> lag <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(values)) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(values[lag]) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> bound], bound</span>
+<span id="cb2-6"></span>
+<span id="cb2-7">diffTrain <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> train.diff().dropna()</span>
+<span id="cb2-8">acfLags, bound <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> significantLags(acf(diffTrain, nlags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span>), <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(diffTrain))</span>
+<span id="cb2-9">pacfLags, _ <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> significantLags(pacf(diffTrain, nlags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span>, method <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'ywm'</span>), <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(diffTrain))</span></code></pre></div></div>
+<pre><code>95% bound: ±0.201
+Significant ACF lags: [1, 2, 3]
+Significant PACF lags: [1, 2, 4]</code></pre>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/arima-model/acf-pacf.png" class="img-fluid figure-img" alt="ACF that decays from 0.82 at lag 1 until it falls inside the bound after lag 3, and a PACF that is strongly positive at lag 1, negative at lag 2, then decays"></p>
+<figcaption>ACF and PACF of the first difference</figcaption>
+</figure>
+</div>
+<p>Neither the ACF nor the PACF cuts off clearly at any lag, so this is the pattern of an <strong>ARMA</strong> with both p and q. In this case the order cannot be read directly from a cut-off point, but there are 2 more things to read (highlighted in purple).</p>
+<section id="acf-autocorrelation-function" class="level3">
+<h3 class="anchored" data-anchor-id="acf-autocorrelation-function">ACF: Autocorrelation Function</h3>
+<p>The ACF seems to decay at a steady rate from lag 2. ARMA(1, 1) has the property that from lag 2 onwards, the ACF falls by a constant ratio equal to φ (which is why lag 3 is compared too)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Crho_k%20=%20%5Cphi%20%5C,%20%5Crho_%7Bk-1%7D%20%5Cquad%20%5Ctext%7Bfor%20%7D%20k%20%5Cge%202%0A"></p>
+<table class="caption-top table">
+<caption>Decay rate of the ACF</caption>
+<thead>
+<tr class="header">
+<th>Lag</th>
+<th>ACF</th>
+<th>Ratio to previous lag</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.821</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>0.546</td>
+<td>0.67</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0.313</td>
+<td>0.57</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Finding p:</strong> each ACF lag is about 0.6 to 0.7 times the previous one (0.821 → 0.546 → 0.313). Falling by a constant ratio like this is the signature of an AR with one term, because each month passes on the same share of its effect to the next, so <strong>p = 1</strong>, and this ratio is a rough estimate of φ</li>
+<li><strong>Finding q:</strong> for a pure AR(1), the ACF at lag 1 would equal the decay ratio, about 0.6 to 0.7, but the value is 0.821, higher than the decay ratio. The excess comes from MA(1), because last month’s error affects this month directly through a second route, raising the ACF at lag 1 only, so <strong>q = 1</strong></li>
+</ul>
+</section>
+<section id="pacf-partial-autocorrelation-function" class="level3">
+<h3 class="anchored" data-anchor-id="pacf-partial-autocorrelation-function">PACF: Partial Autocorrelation Function</h3>
+<p>For the PACF, check whether it cuts off after lag 1</p>
+<ul>
+<li>For a pure AR(1), the PACF would be significant only at lag 1 and cut off at once</li>
+<li>But the PACF at lag 2 is still significant (−0.392) and decays while alternating in sign (falling outside the bound again at lag 4, at −0.213), which means there is an MA mixed in. The smallest order is <strong>q = 1</strong>, which confirms it to some degree</li>
+</ul>
+<p>From the charts, ARIMA(1, 1, 1) is the starting order. Another candidate is ARIMA(2, 1, 0), because the PACF is significant at lags 1 and 2 and disappears at lag 3 (0.042), while lag 4 is only just outside the bound (±0.201). Looking at 12 lags at the 5% level, about 1 lag falls outside by chance even with no real structure. If lag 4 is treated as noise, the PACF looks like it cuts off after lag 2, which is the pattern of an AR(2).</p>
+<p>Both candidates explain the short-lag pattern about equally well, because ARMA(1, 1) can be written as an AR with infinitely many lags whose weights fall quickly, so AR(2) approximates ARMA(1, 1) with its first 2 terms.</p>
+<p>Larger orders, such as ARIMA(3, 1, 1), have no support from the charts. The PACF at lag 3 is almost zero, so there is no reason to add a third AR term. The principle is to choose the smallest order that explains the significant lags (parsimony), because every added parameter has to be estimated from the same data, which makes the estimates less precise. The next step uses an information criterion to decide between these candidates.</p>
+</section>
+</section>
+<section id="order" class="level2">
+<h2 class="anchored" data-anchor-id="order">Order</h2>
+<p>Confirm the order with a grid search that fits every order and compares an information criterion; the lower the better</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AAIC%20=%202k%20-%202%5Cln(L),%20%5Cqquad%20BIC%20=%20k%5Cln(n)%20-%202%5Cln(L)%0A"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?k"> is the number of parameters and <img src="https://latex.codecogs.com/png.latex?L"> is the likelihood of the model. BIC penalises the number of parameters more heavily than AIC, so it picks simpler models.</p>
+<p>The key point is to <strong>fix d at the value from the stationary test</strong> and search only p and q, because the likelihoods of models with different d are calculated on different data, so AIC cannot be compared across d.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define order search function</span></span>
+<span id="cb4-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> orderSearch(series, d, maxOrder <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> MAX_ORDER):</span>
+<span id="cb4-3">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">"""Fit ARIMA(p, d, q) for all p, q up to maxOrder and return AIC and BIC"""</span></span>
+<span id="cb4-4">  rows <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> []</span>
+<span id="cb4-5">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> p, q <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> itertools.product(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(maxOrder <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>), repeat <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>):</span>
+<span id="cb4-6">    result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ARIMA(series, order <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (p, d, q)).fit()</span>
+<span id="cb4-7">    rows.append({<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Order'</span>: (p, d, q), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AIC'</span>: result.aic, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'BIC'</span>: result.bic})</span>
+<span id="cb4-8">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.DataFrame(rows)</span>
+<span id="cb4-9"></span>
+<span id="cb4-10"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Order search with d = 1 (fixed from stationary test)</span></span>
+<span id="cb4-11">orders <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> orderSearch(train, d <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>The 5 orders with the lowest BIC</caption>
+<thead>
+<tr class="header">
+<th>Order</th>
+<th>AIC</th>
+<th>BIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(1, 1, 1)</td>
+<td><strong>33.15</strong></td>
+<td><strong>40.81</strong></td>
+</tr>
+<tr class="even">
+<td>(2, 1, 0)</td>
+<td>34.84</td>
+<td>42.51</td>
+</tr>
+<tr class="odd">
+<td>(2, 1, 1)</td>
+<td>35.00</td>
+<td>45.22</td>
+</tr>
+<tr class="even">
+<td>(1, 1, 2)</td>
+<td>35.03</td>
+<td>45.24</td>
+</tr>
+<tr class="odd">
+<td>(3, 1, 0)</td>
+<td>36.31</td>
+<td>46.52</td>
+</tr>
+</tbody>
+</table>
+<p>Both AIC and BIC choose <strong>ARIMA(1, 1, 1)</strong>, the order used to simulate the data, with ARIMA(2, 1, 0) from the PACF reading in second place. Both models have the same number of parameters, so their BIC differs only in the likelihood, and ARIMA(1, 1, 1) explains the data better (40.81 compared with 42.51).</p>
+<p>The larger orders confirm they are not needed. ARIMA(3, 1, 1) has a much higher BIC of 49.60, and the added second and third AR terms are not significant (p-values 0.914 and 0.804).</p>
+</section>
+<section id="diagnostic" class="level2">
+<h2 class="anchored" data-anchor-id="diagnostic">Diagnostic</h2>
+<p>If the model captures the full structure of the data, the residuals must be white noise, with no autocorrelation left. Check with the Ljung-Box test, whose H0 is that the residuals have no autocorrelation up to lag h</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AQ%20=%20n(n+2)%20%5Csum_%7Bk=1%7D%5E%7Bh%7D%20%5Cfrac%7B%5Chat%7B%5Crho%7D_k%5E2%7D%7Bn-k%7D%20%5Csim%20%5Cchi%5E2_%7Bh%7D%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define Ljung-Box function</span></span>
+<span id="cb5-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> ljungBox(result, lags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span>]):</span>
+<span id="cb5-3">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">"""Return Ljung-Box statistic and p-value of residuals"""</span></span>
+<span id="cb5-4">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> acorr_ljungbox(result.resid.iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>:], lags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> lags) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Drop first residual (diffuse initialization)</span></span></code></pre></div></div>
+<p>Compare ARIMA(1, 1, 1) with the models that drop p or q (4 combinations) to see what each part does</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/arima-model/residual-acf.png" class="img-fluid figure-img" alt="Four panels of residual ACF. The random walk exceeds the bound at lags 1 to 3, ARIMA(1,1,0) at lags 1 and 5, ARIMA(0,1,1) at lags 1 and 2, while ARIMA(1,1,1) stays inside the bound at every lag"></p>
+<figcaption>Residual ACF of 4 models</figcaption>
+</figure>
+</div>
+<p>The clearest effects of p and q</p>
+<ul>
+<li><strong>ARIMA(0, 1, 0):</strong> a random walk still leaves very high autocorrelation (0.82 at lag 1)</li>
+<li><strong>ARIMA(1, 1, 0):</strong> only AR(1); it cuts the autocorrelation a lot, but some is left at lag 1 that MA(1) should capture</li>
+<li><strong>ARIMA(0, 1, 1):</strong> only MA(1); autocorrelation is left at lags 1 and 2, because it lacks the long memory of AR(1)</li>
+<li><strong>ARIMA(1, 1, 1):</strong> both AR(1) and MA(1), so the residuals pass Ljung-Box</li>
+</ul>
+</section>
+<section id="forecast" class="level2">
+<h2 class="anchored" data-anchor-id="forecast">Forecast</h2>
+<section id="one-step-ahead" class="level3">
+<h3 class="anchored" data-anchor-id="one-step-ahead">One-step-ahead</h3>
+<p>Test on the testing set using the parameters from the training set, forecasting one month at a time (once last month’s actual value is known), and compare with a naive forecast, which predicts next month equals this month. If the model does not beat naive, the model adds nothing.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define one-step-ahead forecast function</span></span>
+<span id="cb6-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> oneStepForecast(result, series, start):</span>
+<span id="cb6-3">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">"""Apply fitted parameters to the full series and return one-step-ahead forecast from start"""</span></span>
+<span id="cb6-4">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> result.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">apply</span>(series).predict(start <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> start, end <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(series) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb6-5"></span>
+<span id="cb6-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define accuracy function</span></span>
+<span id="cb6-7"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> accuracy(actual, predicted):</span>
+<span id="cb6-8">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">"""Return RMSE and MAE"""</span></span>
+<span id="cb6-9">  error <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> predicted <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> actual</span>
+<span id="cb6-10">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.Series({<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'RMSE'</span>: np.sqrt((error <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>).mean()), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'MAE'</span>: error.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>().mean()})</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/arima-model/test-forecast.png" class="img-fluid figure-img" alt="Line chart of actual values against naive and ARIMA(1,1,1) in 2021 to 2022, where ARIMA tracks the actual values more closely and naive lags one month behind throughout"></p>
+<figcaption>One-step-ahead forecast on the testing set</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>Accuracy of the one-step-ahead forecast on the testing set</caption>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>RMSE</th>
+<th>MAE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Naive(0, 1, 0)</td>
+<td>0.4707</td>
+<td>0.4026</td>
+</tr>
+<tr class="even">
+<td>ARIMA(1, 1, 0)</td>
+<td>0.3299</td>
+<td>0.2797</td>
+</tr>
+<tr class="odd">
+<td>ARIMA(0, 1, 1)</td>
+<td>0.2950</td>
+<td>0.2526</td>
+</tr>
+<tr class="even">
+<td>ARIMA(1, 1, 1)</td>
+<td><strong>0.2715</strong></td>
+<td><strong>0.2307</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Naive:</strong> predicts next month equals this month, i.e.&nbsp;that the change is always zero. Naive is ARIMA(0, 1, 0). But this data changes in continuous runs, and a month that rises is usually followed by another rise, so naive lags one month behind the actual values throughout, too low on the way up and too high on the way down</li>
+<li><strong>ARIMA(1, 1, 1):</strong> predicts the change from 2 parts of the latest data: last month’s change (AR) and how far last month was from its forecast (error, MA)</li>
+</ul>
+</section>
+<section id="multi-step" class="level3">
+<h3 class="anchored" data-anchor-id="multi-step">Multi-step</h3>
+<p>Some forecasts have to go several periods ahead without knowing the actual values along the way. For ARIMA(1, 1, 1), each part has a different effect</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5CDelta%20%5Chat%7By%7D_%7BT+1%7D%20=%20%5Cphi%20%5C,%20%5CDelta%20y_T%20+%20%5Ctheta%20%5C,%20%5Chat%7B%5Cvarepsilon%7D_T,%20%5Cqquad%20%5CDelta%20%5Chat%7By%7D_%7BT+h%7D%20=%20%5Cphi%20%5C,%20%5CDelta%20%5Chat%7By%7D_%7BT+h-1%7D%20%5Cquad%20%5Ctext%7Bfor%20%7D%20h%20%5Cge%202%0A"></p>
+<ul>
+<li><strong>MA (θ):</strong> affects only the first month, because after that every future error has an expected value of 0</li>
+<li><strong>AR (φ):</strong> passes the change on and on, with each month’s forecast change equal to φ times the previous month’s. The φ estimated in the order section is 0.7192, so the change shrinks to about 0.72 times each month. For example, if the first month is forecast to rise by 0.358, the second month rises by 0.72 × 0.358 = 0.257, and so on</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/arima-model/multistep-forecast.png" class="img-fluid figure-img" alt="Forecast of ARIMA(1,1,1) from December 2020, curving up at first and then flattening around 86, with a 95% confidence interval that keeps widening and actual values inside the interval for all 24 months"></p>
+<figcaption>Multi-step forecast of ARIMA(1,1,1)</figcaption>
+</figure>
+</div>
+<p>The further the forecast, the closer it gets to a straight line. What is really useful for long forecasts is the confidence interval, which shows how wide the uncertainty is.</p>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>When the data really has an ARIMA structure, the stationary test, ACF/PACF, BIC and Ljung-Box lead back to the ARIMA(1, 1, 1) used to simulate the data, and the forecast on the testing set is 42% better than naive.</p>
+</div>
+</div>
+<p>The ARIMA steps can be summed up in 5 steps</p>
+<ol type="1">
+<li><strong>Find d</strong> from a stationary test, using ADF together with KPSS</li>
+<li><strong>Read p and q</strong> from the ACF and PACF of the differenced data</li>
+<li><strong>Choose the order</strong> with AIC or BIC, keeping d fixed at the value found</li>
+<li><strong>Check the residuals</strong> with Ljung-Box for white noise; if they fail, go back to step 3</li>
+<li><strong>Measure</strong> on the testing set, always against a naive forecast, because a one-step-ahead chart that seems to “follow” the actual values does not mean the model is good</li>
+</ol>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/ARIMAModel.ipynb">GitHub: ARIMA Model</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/en/posts/arima-model/</guid>
+  <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/arima-model/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
+</item>
+<item>
+  <title>Random sampling for a credit scoring model</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/credit-scoring-random-sampling/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Splitting a dataset into a training set and a testing set is a standard step in building a model, to test whether the model still works well on data it has never seen and to catch overfitting.</p>
+<p>For a credit scoring model, sampling needs a little more care than usual, especially for a behaviour score (B-Score), where the data is monthly transactions. This post shares a way to do random sampling with several conditions and to make the sampling fast when it has to handle large amounts of data.</p>
+</section>
+<section id="data-preparation" class="level2">
+<h2 class="anchored" data-anchor-id="data-preparation">Data preparation</h2>
+<p>The data is monthly transactions with behaviour variables about the borrowers’ payments already built. Before the train/test split, create the target and remove the data not used to build the B-Score. Why it is removed is not covered in detail in this post.</p>
+<ul>
+<li><strong>Target:</strong> <code>everDefault6</code> is an account that is 60+ DPD at least once in the next 6 months (6-month performance window)</li>
+<li><strong>Exclusion:</strong>
+<ul>
+<li>Accounts with MOB below 12 months, because the variables need 12 months of history</li>
+<li>Transactions already in default at the observation point</li>
+<li>Transactions without a full 6-month performance window ahead</li>
+<li>The last transaction of each account, which has no next-month data</li>
+</ul></li>
+</ul>
+<p>After the exclusions, the average default rate of the whole dataset is 4.24%.</p>
+</section>
+<section id="srs-simple-random-sampling" class="level2">
+<h2 class="anchored" data-anchor-id="srs-simple-random-sampling">SRS: Simple Random Sampling</h2>
+<p>Scikit-learn has <code>train_test_split()</code>, which splits the data in one command. Set the testing set to 30% and use <code>stratify</code> on the target, so that the share of defaults in train and test equals that of the source data.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Normal train/test split</span></span>
+<span id="cb1-2">train, test <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> train_test_split(</span>
+<span id="cb1-3">    transaction,</span>
+<span id="cb1-4">    test_size <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> TEST_SIZE,</span>
+<span id="cb1-5">    stratify <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> transaction[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"everDefault6"</span>],</span>
+<span id="cb1-6">    random_state <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">101</span></span>
+<span id="cb1-7">)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Results of simple random sampling (SRS)</caption>
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th>Rows</th>
+<th>Default rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Total</td>
+<td>419,710</td>
+<td>4.24%</td>
+</tr>
+<tr class="even">
+<td>Train</td>
+<td>293,797</td>
+<td>4.24%</td>
+</tr>
+<tr class="odd">
+<td>Test</td>
+<td>125,913</td>
+<td>4.24%</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>B-Score data is monthly transactions, so the train/test split has to sample at account level and control the default rate both overall and by month. Using <code>stratify</code> on the target alone is not enough.</p>
+</div>
+</div>
+<p>Looking at the overall default rate, there is no problem. But there are 2 more things <code>stratify</code> does not take care of</p>
+<section id="accounts-in-both-train-and-test" class="level3">
+<h3 class="anchored" data-anchor-id="accounts-in-both-train-and-test">Accounts in both train and test</h3>
+<p>B-Score data is monthly transactions, so 1 account has many rows, one per month. But <code>train_test_split()</code> samples row by row, so it does not check that the same account stays in one dataset.</p>
+<p>For example, account A has almost all of its transactions in the training set, but some months slip into the testing set. This account’s behaviour is then used in both train and test. If account A is a good borrower, the test results look better than they really are, or the opposite can happen. This problem is called data leakage.</p>
+<p>Every account can be checked by finding the accounts that appear in both datasets</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Define check overlap function</span></span>
+<span id="cb2-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> checkOverlap(trainset, testset, key <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Br_Con"</span>):</span>
+<span id="cb2-3">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">"""Return number of accounts found in both datasets and total accounts"""</span></span>
+<span id="cb2-4">  overlap <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.intersect1d(trainset[key].unique(), testset[key].unique())</span>
+<span id="cb2-5">  total <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.union1d(trainset[key].unique(), testset[key].unique())</span>
+<span id="cb2-6">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> overlap.size, total.size</span></code></pre></div></div>
+<pre><code>Accounts in both datasets: 16,574 of 17,772 (93.3%)</code></pre>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Data leakage
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Almost every account has data in both datasets.</p>
+</div>
+</div>
+</section>
+<section id="monthly-default-rate-is-not-stable" class="level3">
+<h3 class="anchored" data-anchor-id="monthly-default-rate-is-not-stable">Monthly default rate is not stable</h3>
+<p>Even though the overall default rate is the same in all 3 datasets (train, test and total), that does not guarantee the default rate of each month will be close. The testing set swings far from the total, especially in the early months, where test reaches 15.38% while total is 11.11%.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/credit-scoring-random-sampling/monthly-rate-normal.png" class="img-fluid figure-img" alt="Line chart of the monthly default rate from 2015 to 2019 where test swings far from total, especially in the first month, where it reaches 15.38%"></p>
+<figcaption>Monthly default rate from simple random sampling</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="modified-sampling" class="level2">
+<h2 class="anchored" data-anchor-id="modified-sampling">Modified sampling</h2>
+<p>To fix all of these problems, the sampling has to meet 3 conditions</p>
+<ol type="1">
+<li><strong>Account level:</strong> sample at account level, not transaction level, so each account is in either train or test only</li>
+<li><strong>Overall default rate:</strong> the overall default rate of train and test must not differ from total by more than a threshold</li>
+<li><strong>Monthly default rate:</strong> the monthly default rate of train and test must not differ from the total of the same month by more than a threshold</li>
+</ol>
+<p>The straightforward way is to sample accounts again, filter the transactions into train/test, and recalculate the default rates over and over until every condition is met. It works, but it is very slow, for 2 reasons</p>
+<ul>
+<li><strong>It needs many draws:</strong> the first month has only 45 observations, so the testing set gets about 13 observations for that month, and the default rate easily jumps to 0%, 7.7% or 15.4%. About half of the draws fail condition 3 because of this one month alone</li>
+<li><strong>Each draw is heavy:</strong> every draw has to filter the whole transaction table, with hundreds of columns, again</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/credit-scoring-random-sampling/observations-per-month.png" class="img-fluid figure-img" alt="Line chart of the number of observations per month, starting from only 45 in the first month and rising to over 11,000 in 2019"></p>
+<figcaption>Number of observations per month</figcaption>
+</figure>
+</div>
+</section>
+<section id="modified-sampling-make-it-fast" class="level2">
+<h2 class="anchored" data-anchor-id="modified-sampling-make-it-fast">Modified sampling (Make it fast!)</h2>
+<p>The key observation is that the default rate of train and test is calculated from only 2 values, the number of observations and the number of defaults in each month, so there is no need to filter the transaction table on every draw.</p>
+<ol type="1">
+<li>Aggregate the data once into an account × month table, giving the number of observations <img src="https://latex.codecogs.com/png.latex?N_%7Bi,t%7D"> and the number of defaults <img src="https://latex.codecogs.com/png.latex?B_%7Bi,t%7D"> of account <img src="https://latex.codecogs.com/png.latex?i"> in month <img src="https://latex.codecogs.com/png.latex?t"></li>
+<li>Draw many account splits at once. Let <img src="https://latex.codecogs.com/png.latex?m_%7Bk,i%7D%20=%201"> if account <img src="https://latex.codecogs.com/png.latex?i"> is in the testing set of split <img src="https://latex.codecogs.com/png.latex?k">, sampling the accounts that have ever defaulted and those that never have separately so their shares are equal (stratify at account level)</li>
+<li>The observations and defaults of the testing set of every split come from a single matrix multiplication, and the training set is total minus test</li>
+</ol>
+<p><img src="https://latex.codecogs.com/png.latex?%0AN%5E%7Btest%7D_%7Bk,t%7D%20=%20%5Csum_%7Bi%7D%20m_%7Bk,i%7D%20N_%7Bi,t%7D,%20%5Cqquad%20B%5E%7Btest%7D_%7Bk,t%7D%20=%20%5Csum_%7Bi%7D%20m_%7Bk,i%7D%20B_%7Bi,t%7D%0A"></p>
+<ol start="4" type="1">
+<li>Calculate the default rates of every split, then choose the one with the lowest total difference (overall + monthly) among those that pass the thresholds</li>
+<li>Filter the real transaction table only once, with the chosen split</li>
+</ol>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Train/Test Split custom function</span></span>
+<span id="cb4-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> modified_train_test(</span>
+<span id="cb4-3">    data: pd.DataFrame,</span>
+<span id="cb4-4">    id_col: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">str</span>,</span>
+<span id="cb4-5">    default_col: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">str</span>,</span>
+<span id="cb4-6">    period_col: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">str</span>,</span>
+<span id="cb4-7">    test_size: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>,</span>
+<span id="cb4-8">    threshold1: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>,</span>
+<span id="cb4-9">    threshold2: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>,</span>
+<span id="cb4-10">    max_iter: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2000</span>,</span>
+<span id="cb4-11">    random_state: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>,</span>
+<span id="cb4-12">    batch_size: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">500</span>,</span>
+<span id="cb4-13">    patience: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1000</span></span>
+<span id="cb4-14">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">tuple</span>[pd.DataFrame, pd.DataFrame, <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>]:</span>
+<span id="cb4-15"></span>
+<span id="cb4-16">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Contract x period matrix of observations and defaults</span></span>
+<span id="cb4-17">    grp <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> data.groupby([id_col, period_col])[default_col].agg([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"size"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sum"</span>])</span>
+<span id="cb4-18">    n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> grp[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"size"</span>].unstack(fill_value <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb4-19">    bad <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> grp[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sum"</span>].unstack(fill_value <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb4-20">    contracts <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> n.index.to_numpy()</span>
+<span id="cb4-21">    n, bad <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> n.to_numpy(np.float64), bad.to_numpy(np.float64)</span>
+<span id="cb4-22">    ever_bad <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> bad.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb4-23"></span>
+<span id="cb4-24">    total_n, total_bad <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> n.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>), bad.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb4-25">    total_odr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> total_bad.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> total_n.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb4-26">    monthly_odr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> total_bad <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> total_n</span>
+<span id="cb4-27"></span>
+<span id="cb4-28">    rng <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.random.default_rng(random_state)</span>
+<span id="cb4-29">    strata <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [np.flatnonzero(ever_bad), np.flatnonzero(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>ever_bad)]</span>
+<span id="cb4-30">    n_test <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">round</span>(test_size <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> s.size)) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> s <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> strata]</span>
+<span id="cb4-31"></span>
+<span id="cb4-32">    best <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"score"</span>: np.inf}</span>
+<span id="cb4-33">    no_improve, iterations <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb4-34"></span>
+<span id="cb4-35">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> batch_start <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, max_iter, batch_size):</span>
+<span id="cb4-36">        size <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">min</span>(batch_size, max_iter <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> batch_start)</span>
+<span id="cb4-37"></span>
+<span id="cb4-38">        <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Candidate test masks, stratified by ever-default contract</span></span>
+<span id="cb4-39">        masks <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.zeros((size, contracts.size), dtype <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">bool</span>)</span>
+<span id="cb4-40">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> idx, k <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">zip</span>(strata, n_test):</span>
+<span id="cb4-41">            pick <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.argsort(rng.random((size, idx.size)), axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)[:, :k]</span>
+<span id="cb4-42">            masks[np.arange(size)[:, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>], idx[pick]] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span></span>
+<span id="cb4-43"></span>
+<span id="cb4-44">        <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Train and test counts of every candidate</span></span>
+<span id="cb4-45">        test_n, test_bad <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> masks <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> n, masks <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> bad</span>
+<span id="cb4-46">        train_n, train_bad <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> total_n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> test_n, total_bad <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> test_bad</span>
+<span id="cb4-47"></span>
+<span id="cb4-48">        <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Overall ODR difference</span></span>
+<span id="cb4-49">        train_odr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> train_bad.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> train_n.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb4-50">        test_odr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> test_bad.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> test_n.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb4-51">        d_total <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>(</span>
+<span id="cb4-52">            [np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(total_odr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> train_odr), np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(total_odr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> test_odr), np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(train_odr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> test_odr)],</span>
+<span id="cb4-53">            axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb4-54">        )</span>
+<span id="cb4-55"></span>
+<span id="cb4-56">        <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Monthly ODR difference (Empty period is not allowed)</span></span>
+<span id="cb4-57">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">with</span> np.errstate(invalid <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ignore"</span>, divide <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ignore"</span>):</span>
+<span id="cb4-58">            train_monthly, test_monthly <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> train_bad <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> train_n, test_bad <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> test_n</span>
+<span id="cb4-59">            d_monthly <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>(</span>
+<span id="cb4-60">                [np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(monthly_odr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> train_monthly), np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(monthly_odr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> test_monthly), np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(train_monthly <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> test_monthly)],</span>
+<span id="cb4-61">                axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb4-62">            )</span>
+<span id="cb4-63">        d_monthly <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.nan_to_num(d_monthly, nan <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.inf).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb4-64"></span>
+<span id="cb4-65">        score <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> d_total <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> d_monthly</span>
+<span id="cb4-66">        passed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (d_total <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> threshold1) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&amp;</span> (d_monthly <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> threshold2)</span>
+<span id="cb4-67">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> passed.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">any</span>():</span>
+<span id="cb4-68">            score <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.where(passed, score, np.inf) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Keep only candidates that meet thresholds</span></span>
+<span id="cb4-69"></span>
+<span id="cb4-70">        iterations <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+=</span> size</span>
+<span id="cb4-71">        i <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>(score.argmin())</span>
+<span id="cb4-72">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> score[i] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> best[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"score"</span>]:</span>
+<span id="cb4-73">            best <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {</span>
+<span id="cb4-74">                <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"score"</span>: score[i], <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"d_total"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(d_total[i]), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"d_monthly"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(d_monthly[i]),</span>
+<span id="cb4-75">                <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"passed"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">bool</span>(passed[i]), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mask"</span>: masks[i]</span>
+<span id="cb4-76">            }</span>
+<span id="cb4-77">            no_improve <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb4-78">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span>:</span>
+<span id="cb4-79">            no_improve <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+=</span> size</span>
+<span id="cb4-80"></span>
+<span id="cb4-81">        <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Early stopping</span></span>
+<span id="cb4-82">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> passed.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">any</span>() <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">or</span> no_improve <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> patience:</span>
+<span id="cb4-83">            <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">break</span></span>
+<span id="cb4-84"></span>
+<span id="cb4-85">    test_mask <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> data[id_col].isin(contracts[best[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mask"</span>]])</span>
+<span id="cb4-86">    info <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"iterations"</span>: iterations, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"d_total"</span>: best[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"d_total"</span>], <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"d_monthly"</span>: best[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"d_monthly"</span>], <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"passed"</span>: best[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"passed"</span>]}</span>
+<span id="cb4-87"></span>
+<span id="cb4-88">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> data[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>test_mask], data[test_mask], info</span></code></pre></div></div>
+</details>
+<p>Set the overall threshold at 0.007 and the monthly threshold at 0.07 as before, and set <code>random_state</code> so that re-running gives the same result</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Conditional train/test split</span></span>
+<span id="cb5-2">trainNew, testNew, info <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> modified_train_test(</span>
+<span id="cb5-3">    data <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> transaction,</span>
+<span id="cb5-4">    id_col <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Br_Con"</span>,</span>
+<span id="cb5-5">    default_col <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"everDefault6"</span>,</span>
+<span id="cb5-6">    period_col <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Monthkey"</span>,</span>
+<span id="cb5-7">    test_size <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> TEST_SIZE,</span>
+<span id="cb5-8">    threshold1 <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.007</span>,</span>
+<span id="cb5-9">    threshold2 <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.07</span>,</span>
+<span id="cb5-10">    max_iter <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2000</span>,</span>
+<span id="cb5-11">    random_state <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> SEED</span>
+<span id="cb5-12">)</span></code></pre></div></div>
+<pre><code>Candidate splits evaluated: 500
+Overall ODR difference: 0.0018
+Monthly ODR difference: 0.0101
+Meet thresholds: True
+Training size: 292509
+Testing size: 127201
+Wall time: 932 ms</code></pre>
+<p>The first batch of 500 splits has splits that pass both thresholds, so it stops and picks the best split in that batch. The whole run takes less than 1 second, compared with about 0.75 seconds per single draw with the old method.</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Threshold
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The thresholds can be low but cannot be set to 0, because no dataset gives the same default rate in every month after sampling. For this dataset, the monthly difference can go down to about 1 percentage point at best, because the first month has only 45 observations. If the threshold is set lower than that, the function returns the best split it can find, with <code>passed = False</code>.</p>
+</div>
+</div>
+</section>
+<section id="results" class="level2">
+<h2 class="anchored" data-anchor-id="results">Results</h2>
+<table class="caption-top table">
+<caption>Comparison of simple random sampling and modified sampling</caption>
+<colgroup>
+<col style="width: 49%">
+<col style="width: 28%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Comparison</th>
+<th>Simple random sampling</th>
+<th>Modified sampling</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Train default rate</td>
+<td>4.24%</td>
+<td>4.29%</td>
+</tr>
+<tr class="even">
+<td>Test default rate</td>
+<td>4.24%</td>
+<td>4.12%</td>
+</tr>
+<tr class="odd">
+<td>Max monthly difference from Total (Train)</td>
+<td>1.74 pp</td>
+<td>0.43 pp</td>
+</tr>
+<tr class="even">
+<td>Max monthly difference from Total (Test)</td>
+<td>4.27 pp</td>
+<td>0.67 pp</td>
+</tr>
+<tr class="odd">
+<td>Accounts in both datasets</td>
+<td>16,574</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/credit-scoring-random-sampling/monthly-rate-modified.png" class="img-fluid figure-img" alt="Line chart of the monthly default rate where train and test follow the total line throughout, never more than 0.67 percentage point apart"></p>
+<figcaption>Monthly default rate from modified sampling</figcaption>
+</figure>
+</div>
+<p>The overall default rate of modified sampling is slightly further from total, but still within the threshold set. The monthly default rates are clearly closer to total, including the early months that used to be a problem, and most importantly, no account is in both datasets.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p><code>train_test_split()</code> with <code>stratify</code> is enough for data where 1 row is 1 customer, which may suit an A-Score. But for the monthly transaction data of a B-Score, 2 more things need to be controlled: each account must be in only one dataset, and the monthly default rate must be stable between train and test. This helps the resulting model work consistently on data it has never seen.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/creditrisk/blob/main/modifySampling.ipynb">GitHub: Modify sampling</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Credit Risk</category>
+  <guid>https://naenumtou.github.io/en/posts/credit-scoring-random-sampling/</guid>
+  <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/credit-scoring-random-sampling/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>Heteroscedasticity tests for a linear regression model in Python</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>

@@ -7852,7 +7852,7 @@ font-style: inherit;">=</span> extrapolated.columns</span>
 </section>
 <section id="ddp-downgrade-or-default-probability" class="level2">
 <h2 class="anchored" data-anchor-id="ddp-downgrade-or-default-probability">DDP: Downgrade or Default Probability</h2>
-<p>Migration matrix เป็นข้อมูลหลายมิติ หมายถึงว่ามีทั้งการ Upgrade ไปอยู่ในชั้น Risk grade ที่ดีกว่า หรือ Downgrade ไปอยุ่ใน Risk grade ที่แย่กว่า จึงต้องมีตัวแปรมิติเดียวที่สะท้อนความเสี่ยงของทั้ง Portfolio ในแต่ละเดือน ตัวแปรนี้คือ DDP ซึ่งแบ่งลูกหนี้ออกเป็น 2 กลุ่ม</p>
+<p>Migration matrix เป็นข้อมูลหลายมิติ หมายถึงว่ามีทั้งการ Upgrade ไปอยู่ในชั้น Risk grade ที่ดีกว่า หรือ Downgrade ไปอยู่ใน Risk grade ที่แย่กว่า จึงต้องมีตัวแปรมิติเดียวที่สะท้อนความเสี่ยงของทั้ง Portfolio ในแต่ละเดือน ตัวแปรนี้คือ DDP ซึ่งแบ่งลูกหนี้ออกเป็น 2 กลุ่ม</p>
 <ul>
 <li><strong>Downgrade or default:</strong> Aging ณ เดือนที่ 12 แย่กว่า Aging ณ เดือนที่สังเกต</li>
 <li><strong>คงที่หรือดีขึ้น:</strong> Aging ณ เดือนที่ 12 เท่าเดิมหรือดีกว่าเดิม</li>
@@ -8022,7 +8022,7 @@ font-style: inherit;">"cci"</span></span>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Ever-default เป็นหลักการที่ว่าเมื่อลูกหนี้เกิด Default ขึ้นในระหว่าง Observing period ในที่นี่คือ 12 เดือน จะถือว่าลูกหนี้จะมีสถานะ Default ไปจนจบ Observing period ส่วนเรื่องของเหตุผล จะเขียนใน Blog ตอนอื่นที่มีรายละเอียดมากกว่านี้</p>
+<p>Ever-default เป็นหลักการที่ว่าเมื่อลูกหนี้เกิด Default ขึ้นในระหว่าง Observing period ในที่นี้คือ 12 เดือน จะถือว่าลูกหนี้จะมีสถานะ Default ไปจนจบ Observing period ส่วนเรื่องของเหตุผล จะเขียนใน Blog ตอนอื่นที่มีรายละเอียดมากกว่านี้</p>
 </div>
 </div>
 <section id="thresholds" class="level3">
@@ -9013,7 +9013,7 @@ font-style: inherit;">"year"</span>)</span>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Nelson-Siegel ไม่ได้อยู่ที่ Curve ต้องเป็น Humped แต่อยู่ที่ส่วน Extrapolate ถูกกำหนดด้วย β0 ซึ่งประมาณจากข้อมูลช่วงต้นเท่านั้น ถ้า β0 ไม่สมเหตุสมผล Extrapolation จะไม่สมเหตุสมผลตามไปด้วย</p>
+<p>ข้อจำกัดของ Nelson-Siegel ไม่ได้อยู่ที่ Curve ต้องเป็น Humped แต่อยู่ที่ส่วน Extrapolate ถูกกำหนดด้วย β0 ซึ่งประมาณจากข้อมูลช่วงต้นเท่านั้น ถ้า β0 ไม่สมเหตุสมผล Extrapolation จะไม่สมเหตุสมผลตามไปด้วย</p>
 </div>
 </div>
 </section>
@@ -9094,7 +9094,7 @@ font-style: inherit;">"year"</span>)</span>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>Blog ตอนนี้ใช้ข้อมูลจำลอง (Simulated data) แทนข้อมูลจริง เป็น Index รายเดือน 120 เดือน (10 ปี) (Jan-2013 ถึง Dec-2022) เพราะต้องการแสดงให้เห็นได้ชัดว่าแต่ละขั้นตอนจนถึง Order ที่ถูกหรือไม่ และเห็น Effect ของ p และ q ได้ตรง ๆ</p>
+<p>Blog ตอนนี้ใช้ข้อมูลจำลอง (Simulated data) แทนข้อมูลจริง เป็น Index รายเดือน 120 เดือน (10 ปี) (Jan-2013 ถึง Dec-2022) เพราะต้องการแสดงให้เห็นได้ชัดว่าแต่ละขั้นตอนนำไปสู่ Order ที่ถูกหรือไม่ และเห็น Effect ของ p และ q ได้ตรง ๆ</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -9373,7 +9373,7 @@ Significant PACF lags: [1, 2, 4]</code></pre>
 <figcaption>ACF และ PACF ของ First difference</figcaption>
 </figure>
 </div>
-<p>ทั้ง ACF และ PACF ไม่ได้ตัดชัดที่ lag ใด จึงเป็นรูปแบบของ <strong>ARMA</strong> ที่มีทั้ง p และ q กรณีนี้อ่าน Order จากจุดตัดตรง ๆ ไม่ได้ แต่ยังอ่านต่อได้อีก 2 จุด (ไฮไลท์สีัม่วง)</p>
+<p>ทั้ง ACF และ PACF ไม่ได้ตัดชัดที่ lag ใด จึงเป็นรูปแบบของ <strong>ARMA</strong> ที่มีทั้ง p และ q กรณีนี้อ่าน Order จากจุดตัดตรง ๆ ไม่ได้ แต่ยังอ่านต่อได้อีก 2 จุด (ไฮไลท์สีม่วง)</p>
 <section id="acf-autocorrelation-function" class="level3">
 <h3 class="anchored" data-anchor-id="acf-autocorrelation-function">ACF: Autocorrelation Function</h3>
 <p>ACF ดูมีอัตราการลดตั้งแต่ lag 2 ARMA(1, 1) มีคุณสมบัติว่าตั้งแต่ lag 2 เป็นต้นไป ACF ลดลงด้วยสัดส่วนคงที่เท่ากับ φ (เลยต้องเทียบที่ Lag 3 ด้วย)</p>
@@ -9427,7 +9427,7 @@ Significant PACF lags: [1, 2, 4]</code></pre>
 <p>ยืนยัน Order ด้วย Grid search ที่ Fit ทุก Order แล้วเทียบ Information criterion ค่ายิ่งต่ำยิ่งดี</p>
 <p><img src="https://latex.codecogs.com/png.latex?%0AAIC%20=%202k%20-%202%5Cln(L),%20%5Cqquad%20BIC%20=%20k%5Cln(n)%20-%202%5Cln(L)%0A"></p>
 <p>โดย <img src="https://latex.codecogs.com/png.latex?k"> คือจำนวน Parameters และ <img src="https://latex.codecogs.com/png.latex?L"> คือ Likelihood ของโมเดล BIC ลงโทษจำนวน Parameters หนักกว่า AIC จึงเลือกโมเดลที่เรียบง่ายกว่า</p>
-<p>จุดสำคัญคือต้อง <strong>ยึง d ไว้ที่ค่าจาก Stationary test</strong> แล้วค้นหาแค่ p และ q เพราะ Likelihood ของโมเดลที่ d ต่างกันคำนวณบนข้อมูลคนละชุด AIC จึงเทียบข้าม d ไม่ได้</p>
+<p>จุดสำคัญคือต้อง <strong>ยึด d ไว้ที่ค่าจาก Stationary test</strong> แล้วค้นหาแค่ p และ q เพราะ Likelihood ของโมเดลที่ d ต่างกันคำนวณบนข้อมูลคนละชุด AIC จึงเทียบข้าม d ไม่ได้</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;"># Define order search function</span></span>
@@ -9678,7 +9678,7 @@ font-style: inherit;">abs</span>().mean()})</span></code></pre></div></div>
 </section>
 <section id="multi-step" class="level3">
 <h3 class="anchored" data-anchor-id="multi-step">Multi-step</h3>
-<p>บางการ Forecast ไปข้างหน้า อาต้องทำหลายช่วงเวลาโดยไม่รู้ค่าจริงระหว่างทาง สำหรับ ARIMA(1, 1, 1) ผลของแต่ละส่วนต่างกัน</p>
+<p>บางการ Forecast ไปข้างหน้า อาจต้องทำหลายช่วงเวลาโดยไม่รู้ค่าจริงระหว่างทาง สำหรับ ARIMA(1, 1, 1) ผลของแต่ละส่วนต่างกัน</p>
 <p><img src="https://latex.codecogs.com/png.latex?%0A%5CDelta%20%5Chat%7By%7D_%7BT+1%7D%20=%20%5Cphi%20%5C,%20%5CDelta%20y_T%20+%20%5Ctheta%20%5C,%20%5Chat%7B%5Cvarepsilon%7D_T,%20%5Cqquad%20%5CDelta%20%5Chat%7By%7D_%7BT+h%7D%20=%20%5Cphi%20%5C,%20%5CDelta%20%5Chat%7By%7D_%7BT+h-1%7D%20%5Cquad%20%5Ctext%7Bfor%20%7D%20h%20%5Cge%202%0A"></p>
 <ul>
 <li><strong>MA (θ):</strong> มีผลแค่เดือนแรก เพราะหลังจากนั้น Error ในอนาคตทุกตัวมีค่าคาดหมายเป็น 0</li>
@@ -9712,7 +9712,7 @@ font-style: inherit;">abs</span>().mean()})</span></code></pre></div></div>
 <ol type="1">
 <li><strong>หา d</strong> จาก Stationary test โดยใช้ ADF คู่กับ KPSS</li>
 <li><strong>อ่าน p และ q</strong> จาก ACF และ PACF ของข้อมูลที่ Difference แล้ว</li>
-<li><strong>เลือก Order</strong> ด้วย AIC หรือ BIC โดยยึดถือที่หามาได้ d ไว้</li>
+<li><strong>เลือก Order</strong> ด้วย AIC หรือ BIC โดยยึด d ที่หาได้ไว้</li>
 <li><strong>ตรวจ Residual</strong> ด้วย Ljung-Box ว่าเป็น White noise ถ้าไม่ผ่านให้กลับไปขั้นที่ 3</li>
 <li><strong>วัดผล</strong> บน Testing set เทียบกับ Naive forecast เสมอ เพราะกราฟ One-step-ahead ที่ดู “วิ่งตาม” ค่าจริงไม่ได้แปลว่าโมเดลดี</li>
 </ol>

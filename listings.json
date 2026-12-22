@@ -29,6 +29,10 @@
   {
     "listing": "/en/index.html",
     "items": [
+      "/en/posts/simplified-cci/index.html",
+      "/en/posts/nelson-siegel-lifetime-pd/index.html",
+      "/en/posts/arima-model/index.html",
+      "/en/posts/credit-scoring-random-sampling/index.html",
       "/en/posts/heteroscedasticity-test/index.html",
       "/en/posts/generator-matrix/index.html",
       "/en/posts/normality-test/index.html",
@@ -67,6 +71,10 @@
   {
     "listing": "/en/blog.html",
     "items": [
+      "/en/posts/simplified-cci/index.html",
+      "/en/posts/nelson-siegel-lifetime-pd/index.html",
+      "/en/posts/arima-model/index.html",
+      "/en/posts/credit-scoring-random-sampling/index.html",
       "/en/posts/heteroscedasticity-test/index.html",
       "/en/posts/generator-matrix/index.html",
       "/en/posts/normality-test/index.html",

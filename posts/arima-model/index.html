@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-2608596a51214d3b8866dabb22c79d87.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-d174bb096d4602d7c9644b513996dec6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-ddba5004fd6612a0d6e16df807b2de81.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-d174bb096d4602d7c9644b513996dec6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -161,6 +161,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/arima-model/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/arima-model/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/arima-model/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/arima-model/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/arima-model/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -479,7 +482,7 @@ y'_t = c + \phi_1 y'_{t-1} + \dots + \phi_p y'_{t-p} + \theta_1 \varepsilon_{t-1
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>Blog ตอนนี้ใช้ข้อมูลจำลอง (Simulated data) แทนข้อมูลจริง เป็น Index รายเดือน 120 เดือน (10 ปี) (Jan-2013 ถึง Dec-2022) เพราะต้องการแสดงให้เห็นได้ชัดว่าแต่ละขั้นตอนจนถึง Order ที่ถูกหรือไม่ และเห็น Effect ของ p และ q ได้ตรง ๆ</p>
+<p>Blog ตอนนี้ใช้ข้อมูลจำลอง (Simulated data) แทนข้อมูลจริง เป็น Index รายเดือน 120 เดือน (10 ปี) (Jan-2013 ถึง Dec-2022) เพราะต้องการแสดงให้เห็นได้ชัดว่าแต่ละขั้นตอนนำไปสู่ Order ที่ถูกหรือไม่ และเห็น Effect ของ p และ q ได้ตรง ๆ</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -657,7 +660,7 @@ Significant PACF lags: [1, 2, 4]</code></pre>
 <figcaption>ACF และ PACF ของ First difference</figcaption>
 </figure>
 </div>
-<p>ทั้ง ACF และ PACF ไม่ได้ตัดชัดที่ lag ใด จึงเป็นรูปแบบของ <strong>ARMA</strong> ที่มีทั้ง p และ q กรณีนี้อ่าน Order จากจุดตัดตรง ๆ ไม่ได้ แต่ยังอ่านต่อได้อีก 2 จุด (ไฮไลท์สีัม่วง)</p>
+<p>ทั้ง ACF และ PACF ไม่ได้ตัดชัดที่ lag ใด จึงเป็นรูปแบบของ <strong>ARMA</strong> ที่มีทั้ง p และ q กรณีนี้อ่าน Order จากจุดตัดตรง ๆ ไม่ได้ แต่ยังอ่านต่อได้อีก 2 จุด (ไฮไลท์สีม่วง)</p>
 <section id="acf-autocorrelation-function" class="level3">
 <h3 class="anchored" data-anchor-id="acf-autocorrelation-function">ACF: Autocorrelation Function</h3>
 <p>ACF ดูมีอัตราการลดตั้งแต่ lag 2 ARMA(1, 1) มีคุณสมบัติว่าตั้งแต่ lag 2 เป็นต้นไป ACF ลดลงด้วยสัดส่วนคงที่เท่ากับ φ (เลยต้องเทียบที่ Lag 3 ด้วย)</p>
@@ -715,7 +718,7 @@ Significant PACF lags: [1, 2, 4]</code></pre>
 AIC = 2k - 2\ln(L), \qquad BIC = k\ln(n) - 2\ln(L)
 \]</span></p>
 <p>โดย <span class="math inline">\(k\)</span> คือจำนวน Parameters และ <span class="math inline">\(L\)</span> คือ Likelihood ของโมเดล BIC ลงโทษจำนวน Parameters หนักกว่า AIC จึงเลือกโมเดลที่เรียบง่ายกว่า</p>
-<p>จุดสำคัญคือต้อง <strong>ยึง d ไว้ที่ค่าจาก Stationary test</strong> แล้วค้นหาแค่ p และ q เพราะ Likelihood ของโมเดลที่ d ต่างกันคำนวณบนข้อมูลคนละชุด AIC จึงเทียบข้าม d ไม่ได้</p>
+<p>จุดสำคัญคือต้อง <strong>ยึด d ไว้ที่ค่าจาก Stationary test</strong> แล้วค้นหาแค่ p และ q เพราะ Likelihood ของโมเดลที่ d ต่างกันคำนวณบนข้อมูลคนละชุด AIC จึงเทียบข้าม d ไม่ได้</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define order search function</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> orderSearch(series, d, maxOrder <span class="op">=</span> MAX_ORDER):</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">"""Fit ARIMA(p, d, q) for all p, q up to maxOrder and return AIC and BIC"""</span></span>
@@ -852,7 +855,7 @@ Q = n(n+2) \sum_{k=1}^{h} \frac{\hat{\rho}_k^2}{n-k} \sim \chi^2_{h}
 </section>
 <section id="multi-step" class="level3">
 <h3 class="anchored" data-anchor-id="multi-step">Multi-step</h3>
-<p>บางการ Forecast ไปข้างหน้า อาต้องทำหลายช่วงเวลาโดยไม่รู้ค่าจริงระหว่างทาง สำหรับ ARIMA(1, 1, 1) ผลของแต่ละส่วนต่างกัน</p>
+<p>บางการ Forecast ไปข้างหน้า อาจต้องทำหลายช่วงเวลาโดยไม่รู้ค่าจริงระหว่างทาง สำหรับ ARIMA(1, 1, 1) ผลของแต่ละส่วนต่างกัน</p>
 <p><span class="math display">\[
 \Delta \hat{y}_{T+1} = \phi \, \Delta y_T + \theta \, \hat{\varepsilon}_T, \qquad \Delta \hat{y}_{T+h} = \phi \, \Delta \hat{y}_{T+h-1} \quad \text{for } h \ge 2
 \]</span></p>
@@ -888,7 +891,7 @@ Q = n(n+2) \sum_{k=1}^{h} \frac{\hat{\rho}_k^2}{n-k} \sim \chi^2_{h}
 <ol type="1">
 <li><strong>หา d</strong> จาก Stationary test โดยใช้ ADF คู่กับ KPSS</li>
 <li><strong>อ่าน p และ q</strong> จาก ACF และ PACF ของข้อมูลที่ Difference แล้ว</li>
-<li><strong>เลือก Order</strong> ด้วย AIC หรือ BIC โดยยึดถือที่หามาได้ d ไว้</li>
+<li><strong>เลือก Order</strong> ด้วย AIC หรือ BIC โดยยึด d ที่หาได้ไว้</li>
 <li><strong>ตรวจ Residual</strong> ด้วย Ljung-Box ว่าเป็น White noise ถ้าไม่ผ่านให้กลับไปขั้นที่ 3</li>
 <li><strong>วัดผล</strong> บน Testing set เทียบกับ Naive forecast เสมอ เพราะกราฟ One-step-ahead ที่ดู “วิ่งตาม” ค่าจริงไม่ได้แปลว่าโมเดลดี</li>
 </ol>
