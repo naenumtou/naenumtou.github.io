@@ -10,7 +10,2560 @@
 <atom:link href="https://naenumtou.github.io/en/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Sun, 13 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 17 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>[End-to-End: IFRS 9 PD Cohort model] Part 2: Unbias PD</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/pd-cohort-unbias/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>This is part 2 of the PD Cohort Model series. <a href="../pd-cohort-overview/">Part 1</a> ended with <code>cohort_count</code>, which shows how many contracts each segment and observation month has and in which month they defaulted. This post turns that table into a lifetime curve for each segment, in 5 steps</p>
+<ol type="1">
+<li><strong>Cohort table:</strong> combine observation months into cohort years, then calculate marginal and cumulative ODR</li>
+<li><strong>Run-off triangle:</strong> cohorts that start later are observed for a shorter time, so their later cumulative ODR has not happened yet, and the table takes the shape of a triangle</li>
+<li><strong>Chain-ladder:</strong> fill the cells not yet observed with development factors</li>
+<li><strong>Gamma fitting:</strong> build a parametric model of the lifetime curve with a gamma CDF to estimate the years beyond the actual data, and test it with a KS test</li>
+<li><strong>Unbias calibration:</strong> adjust the pool-level curve so the first year matches the 12-month ODR of each segment</li>
+</ol>
+</section>
+<section id="cohort-table" class="level2">
+<h2 class="anchored" data-anchor-id="cohort-table">Cohort table</h2>
+<p>The cohort table is built from <code>cohort_count</code> in 3 steps</p>
+<ul>
+<li><strong>Cohort year:</strong> combine the 12 monthly cohorts of the same year into 1 cohort year and group <code>times</code> into years, using only years with all 12 monthly cohorts</li>
+<li><strong>Marginal ODR:</strong> the number of defaults in year t divided by the number of contracts in that cohort</li>
+<li><strong>Cumulative ODR:</strong> the sum of the marginal ODR from year 1 to year t</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0AMarginal_%7Bc,t%7D%20=%20%5Cfrac%7BBad_%7Bc,t%7D%7D%7BN_c%7D%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ACumulative_%7Bc,t%7D%20=%20%5Csum_%7Bk=1%7D%5E%7Bt%7D%20Marginal_%7Bc,k%7D%0A"></p>
+<p>where c is the cohort year, t is the year after the observation point and <img src="https://latex.codecogs.com/png.latex?N_c"> is the number of contracts in cohort c</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>ODR Calculation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Because the denominator is the cohort’s starting number of contracts, contracts that do not default and are censored before year t stay in the denominator.</p>
+</div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-unbias/pd-cohort-part-2-unbias-lifetime-actual-cohort.png" class="img-fluid figure-img" alt="Actual cumulative ODR of 8 pools, one line per cohort year from 2014 to 2018. Every line rises with cohort age, and later cohorts have shorter lines. Segment 0 has a 2014 cohort, while the other pools start in 2015"></p>
+<figcaption>Actual cumulative ODR by cohort year</figcaption>
+</figure>
+</div>
+<p>Each cohort year may have a different starting point. Segment 0 has a 2014 cohort, while the other segments start in 2015, following the first month each segment appears in the data.</p>
+</section>
+<section id="run-off-triangle" class="level2">
+<h2 class="anchored" data-anchor-id="run-off-triangle">Run-off triangle</h2>
+<p>Cohorts that start earlier can be followed longer than cohorts that start later. Putting the cumulative ODR of every cohort in one table gives a triangle-shaped table, called a run-off triangle.</p>
+<p>The data before exclusion is monthly snapshots from 2014-01 to 2020-02, but the last 12 snapshots (2019-03 to 2020-02) were removed in the exclusion step of <a href="../pd-cohort-overview/">part 1</a>, because their forward performance cannot be followed for a full 12 months. So the observation points actually used are 2014-01 to 2019-02, and the data after the last observation point can still be used to track defaults up to 2020-02.</p>
+<p>The length each cohort can be observed (stable period) is set by 2 rules</p>
+<ol type="1">
+<li><strong>Count by month:</strong> start from the latest observation point (2019-02), which can be observed for exactly 12 months under the performance window, then go back one month at a time. Each observation point one month older can be observed one month longer, up to the first observation point (2014-01), which can be observed for 73 months</li>
+<li><strong>Convert to years:</strong> combine all 12 monthly cohorts of the same year into one cohort year, then use the stable period of December, the shortest in that year, divided by 12 and rounded down. For example, December 2014 can be observed for 62 months, so 2014 gets 5 full years. Any part beyond full years is not used, because some monthly cohorts in the same year have not been observed that long yet; including it would give an ODR from an incomplete year of cohorts</li>
+</ol>
+<p>An example from Segment 0, which has observation points from 2014-01 to 2019-02</p>
+<table class="caption-top table">
+<caption>Monthly stable period of Segment 0</caption>
+<thead>
+<tr class="header">
+<th>Observation month</th>
+<th>Stable period (months)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2019-02</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>2019-01</td>
+<td>13</td>
+</tr>
+<tr class="odd">
+<td>2018-12</td>
+<td>14</td>
+</tr>
+<tr class="even">
+<td>2018-01</td>
+<td>25</td>
+</tr>
+<tr class="odd">
+<td>2017-12</td>
+<td>26</td>
+</tr>
+<tr class="even">
+<td>2016-12</td>
+<td>38</td>
+</tr>
+<tr class="odd">
+<td>2015-12</td>
+<td>50</td>
+</tr>
+<tr class="even">
+<td>2014-12</td>
+<td>62</td>
+</tr>
+<tr class="odd">
+<td>2014-01</td>
+<td>73</td>
+</tr>
+</tbody>
+</table>
+<p>A cohort year uses the shortest stable period among its 12 monthly cohorts (December), divided by 12 and rounded down, to give the number of fully observed years</p>
+<table class="caption-top table">
+<caption>Yearly stable period of Segment 0</caption>
+<colgroup>
+<col style="width: 15%">
+<col style="width: 19%">
+<col style="width: 39%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Cohort year</th>
+<th>Monthly cohort</th>
+<th>Shortest stable period (months)</th>
+<th>Fully observed years</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2014</td>
+<td>12</td>
+<td>62</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>2015</td>
+<td>12</td>
+<td>50</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>2016</td>
+<td>12</td>
+<td>38</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>2017</td>
+<td>12</td>
+<td>26</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>2018</td>
+<td>12</td>
+<td>14</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>2019</td>
+<td>2</td>
+<td>12</td>
+<td>Not used</td>
+</tr>
+</tbody>
+</table>
+<p>2019 has only 2 monthly cohorts, so it is not used to build a cohort year. The other segments start in 2015, following the first month each segment appears in the data.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-unbias/pd-cohort-part-2-unbias-lifetime-stable-period.png" class="img-fluid figure-img" alt="Monthly compared with yearly stable period of Segment 0. Monthly, each observation point can be observed from 73 down to 12 months. Yearly, it is cut at each year's December cohort, giving 5, 4, 3, 2 and 1 years for 2014 to 2018, with 2019 not used"></p>
+<figcaption>Monthly compared with yearly stable period (Segment 0)</figcaption>
+</figure>
+</div>
+<p>Turning the stable period count back into a table gives a triangle cut downwards, called a run-off triangle.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-unbias/pd-cohort-part-2-unbias-lifetime-runoff-triangle.png" class="img-fluid figure-img" alt="Run-off triangle of Segment 0. Rows are cohort years 2014 to 2018 and columns are years 1 to 5. The 2014 cohort is observed for all 5 years, from 4.41% to 14.55%. Later cohorts are observed one year shorter each, down to the 2018 cohort with only year 1 at 3.41%. Cells not yet observed have dashed borders"></p>
+<figcaption>Run-off triangle of Segment 0</figcaption>
+</figure>
+</div>
+<p>The empty cells in the triangle are cumulative ODR that has not happened yet. Averaging only the cells with data would leave just a few old cohorts in the later years, and the curve would not reflect the whole portfolio. So the gaps are filled first with chain-ladder.</p>
+</section>
+<section id="chain-ladder" class="level2">
+<h2 class="anchored" data-anchor-id="chain-ladder">Chain-Ladder</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Pooling
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Segments with few contracts, such as segment_3 and segment_11, have cohort tables that swing. So the 12 segments are combined into 8 pools to build the lifetime curves, then split back into the original segments in the unbias calibration step, to keep the cohort curves stable.</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Pools for building the lifetime curves</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Pool</th>
+<th>Segment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td>segment_0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td>segment_1, segment_2, segment_3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td>segment_4</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td>segment_5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">4</td>
+<td>segment_6</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">5</td>
+<td>segment_7, segment_8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">6</td>
+<td>segment_9</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">7</td>
+<td>segment_10, segment_11</td>
+</tr>
+</tbody>
+</table>
+<p>Chain-ladder fills the gaps of the run-off triangle with development factors, the rate at which cumulative ODR grows from one year to the next, calculated from the cohorts observed in both years and weighted by the number of contracts</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Af_t%20=%20%5Cfrac%7B%5Csum_%7Bc%7D%20N_c%20%5C,%20Cumulative_%7Bc,t%7D%7D%7B%5Csum_%7Bc%7D%20N_c%20%5C,%20Cumulative_%7Bc,t-1%7D%7D%0A"></p>
+<p>A cell not yet observed takes the previous year’s value multiplied by that year’s development factor</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7BCumulative%7D_%7Bc,t%7D%20=%20%5Cwidehat%7BCumulative%7D_%7Bc,t-1%7D%20%5Ctimes%20f_t%0A"></p>
+<p>Once every cell is filled, average all cohorts weighted by the number of contracts to get one curve per pool</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Coverline%7BCumulative%7D_t%20=%20%5Cfrac%7B%5Csum_%7Bc%7D%20N_c%20%5C,%20%5Cwidehat%7BCumulative%7D_%7Bc,t%7D%7D%7B%5Csum_%7Bc%7D%20N_c%7D%0A"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-unbias/pd-cohort-part-2-unbias-lifetime-chain-ladder.png" class="img-fluid figure-img" alt="Cumulative ODR of 8 pools after chain-ladder filling. The observed part is solid lines with filled dots, the chain-ladder part dashed lines with hollow dots, in the colour of each cohort year. Every cohort is the same length, 4 or 5 years"></p>
+<figcaption>Chain-Ladder cumulative ODR</figcaption>
+</figure>
+</div>
+<p>After chain-ladder, every cohort in a pool is the same length, but the maximum length is still that of the oldest cohort: 5 years for Segment 0 and 4 years for the other segments.</p>
+</section>
+<section id="gamma-fitting" class="level2">
+<h2 class="anchored" data-anchor-id="gamma-fitting">Gamma fitting</h2>
+<p>The curves after chain-ladder are at most 4 to 5 years long, but lifetime PD must cover the whole life of the contract, which may be longer than the observed data. This is a notable point about the cohort model, because the historical data sets the length of lifetime the model can give. So the observed curve is turned into a parametric model with a gamma CDF multiplied by a constant, to estimate the years beyond the actual data. This example extrapolates to 10 years.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>IFRS 9 paragraph 5.5.19:</strong> The maximum period to consider when measuring expected credit losses is the maximum contractual period (including extension options) over which the entity is exposed to credit risk and not a longer period, even if that longer period is consistent with business practice.</p>
+<p><strong>TFRS 9 paragraph 5.5.19</strong> (Thai Financial Reporting Standard 9) carries the same requirement in Thai.</p>
+</div>
+</div>
+<p>Under this standard, lifetime ECL must cover the default events that may happen over the expected life of the financial instrument, and the period measured can be at most the maximum contractual period over which the entity is still exposed to credit risk. So the lifetime PD curve must run to the maximum contractual term of the portfolio, even though the historical data covers a shorter time, and the years beyond the actual data have to be estimated from a model.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Chat%7BF%7D(t)%20=%20k%20%5Ccdot%20F_%7B%5CGamma%7D(t;%20%5Calpha,%20%5Cbeta)%0A"></p>
+<ul>
+<li><strong>α (shape):</strong> sets the shape of the curve, such as whether defaults cluster early or in the middle</li>
+<li><strong>β (scale):</strong> sets how fast the curve approaches its maximum</li>
+<li><strong>k (constant):</strong> the maximum level of lifetime ODR, because the gamma CDF converges to 1 but cumulative ODR does not reach 100%</li>
+</ul>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Curve distribution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>It does not have to be a gamma distribution; other distributions, such as Weibull, also work.</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Gamma parameters of each pool</caption>
+<thead>
+<tr class="header">
+<th>Pool</th>
+<th>Segment</th>
+<th>α</th>
+<th>β</th>
+<th>k</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>0</td>
+<td>1.7775</td>
+<td>1.2490</td>
+<td>0.1113</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1, 2, 3</td>
+<td>0.8798</td>
+<td>1.5637</td>
+<td>0.4007</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>4</td>
+<td>4.0539</td>
+<td>0.4536</td>
+<td>0.0049</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>5</td>
+<td>2.8365</td>
+<td>0.8404</td>
+<td>0.0216</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>6</td>
+<td>2.5990</td>
+<td>0.9279</td>
+<td>0.0464</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>7, 8</td>
+<td>1.8532</td>
+<td>0.9814</td>
+<td>0.1096</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td>9</td>
+<td>0.9569</td>
+<td>1.7131</td>
+<td>0.2685</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>10, 11</td>
+<td>0.5380</td>
+<td>1.7925</td>
+<td>0.4759</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-unbias/pd-cohort-part-2-unbias-lifetime-gamma-fitting.png" class="img-fluid figure-img" alt="Actual line from the chain-ladder weighted average against the 10-year gamma fitted line for 8 pools. The two lines almost overlap where there is data. The marginal line on the right axis falls towards zero before year 10 in every pool"></p>
+<figcaption>Gamma fitting</figcaption>
+</figure>
+</div>
+<p>Before the fitted curve is used further, back-testing should be done to check how close the fitted curve is to the actual values.</p>
+<p>The KS test checks whether the default timing of the fitted curve matches the actual curve. Both curves are normalised by their last observed year to become CDFs, then the largest distance is found. This test looks only at the shape; the level is adjusted in the unbias calibration step</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AD%20=%20%5Cmax_t%20%5Cleft%7C%20%5Cfrac%7B%5Coverline%7BCumulative%7D_t%7D%7B%5Coverline%7BCumulative%7D_T%7D%20-%20%5Cfrac%7B%5Chat%7BF%7D(t)%7D%7B%5Chat%7BF%7D(T)%7D%20%5Cright%7C%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AD_%7Bcritical%7D%20=%20%5Cfrac%7B1.358%7D%7B%5Csqrt%7Bn%7D%7D%0A"></p>
+<p>where T is the last observed year and n is the number of defaults actually observed. If D is below D-critical at the 5% significance level, the default timing follows the gamma fit.</p>
+<table class="caption-top table">
+<caption>KS test results</caption>
+<thead>
+<tr class="header">
+<th>Pool</th>
+<th>Segment</th>
+<th>n</th>
+<th>D</th>
+<th>D-Critical</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>0</td>
+<td>8,992</td>
+<td>0.0056</td>
+<td>0.0143</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1, 2, 3</td>
+<td>4,266</td>
+<td>0.0036</td>
+<td>0.0208</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>4</td>
+<td>168</td>
+<td>0.0268</td>
+<td>0.1048</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>5</td>
+<td>1,422</td>
+<td>0.0098</td>
+<td>0.0360</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>6</td>
+<td>1,690</td>
+<td>0.0136</td>
+<td>0.0330</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>7, 8</td>
+<td>7,573</td>
+<td>0.0040</td>
+<td>0.0156</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td>9</td>
+<td>5,907</td>
+<td>0.0052</td>
+<td>0.0177</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>10, 11</td>
+<td>11,066</td>
+<td>0.0041</td>
+<td>0.0129</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>n
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The same contract can be in many monthly cohorts, so its default can be counted more than once. n is the number of default events across all snapshots, not the number of contracts.</p>
+</div>
+</div>
+</section>
+<section id="unbias-calibration" class="level2">
+<h2 class="anchored" data-anchor-id="unbias-calibration">Unbias calibration</h2>
+<p>The gamma curves so far are at pool level, but lifetime PD is needed at segment level, and the first year must match the 12-month ODR of each segment from <a href="../pd-cohort-overview/">part 1</a>. To meet both requirements, the curves are adjusted with odds calibration. Going back to <a href="../pd-cohort-overview/">part 1</a>, these 2 values come from different ways of tracking default</p>
+<ul>
+<li><strong>12-month ODR:</strong> from <code>ever_default_12</code> of every observation point in each segment</li>
+<li><strong>The first year of the lifetime curve:</strong> from <code>lifetime_flag</code> and <code>times</code>, grouped into cohort years at pool level, then through chain-ladder and gamma fitting</li>
+</ul>
+<p>So the two values are not equal. For example, the first year of Pool 0’s gamma curve is 2.79%, but the 12-month ODR of segment_0 is 2.87%. This step makes the first year of every segment equal to its 12-month ODR.</p>
+<p>Odds calibration assumes that the ratio of the odds between year t and the first year of a segment equals that of its pool. In other words, the segment uses the same shape as the pool but starts at its own level</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0APD_s(t)%20=%20%5Cfrac%7BODR_s%20%5Ccdot%20%5Cfrac%7B%5Chat%7BF%7D(t)%7D%7B%5Chat%7BF%7D(1)%7D%7D%7BODR_s%20%5Ccdot%20%5Cfrac%7B%5Chat%7BF%7D(t)%7D%7B%5Chat%7BF%7D(1)%7D%20+%20%5Cfrac%7B1%20-%20%5Chat%7BF%7D(t)%7D%7B1%20-%20%5Chat%7BF%7D(1)%7D%20%5Ccdot%20(1%20-%20ODR_s)%7D%0A"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?ODR_s"> is the 12-month ODR of segment s and <img src="https://latex.codecogs.com/png.latex?%5Chat%7BF%7D(t)"> is the gamma curve of the pool that segment belongs to. At t = 1 the formula gives exactly <img src="https://latex.codecogs.com/png.latex?PD_s(1)%20=%20ODR_s">.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-unbias/pd-cohort-part-2-unbias-lifetime-unbias-calibration.png" class="img-fluid figure-img" alt="Pool-level lifetime ODR as grey dashed lines against segment-level unbias lines as solid lines in 8 pools. Pools with one segment almost overlap, while pools with several segments split apart by 12-month ODR, such as Segment 3 above 90% and Segment 1 below 35%"></p>
+<figcaption>Unbias calibration</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The calibration formula does not always have to be this one. It could be a simple scalar or another formula, but the point is that it must split the segments out of the pool and make the 12-month ODR on the curve equal the 12-month unbias ODR.</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Unbias cumulative lifetime ODR of each segment</caption>
+<thead>
+<tr class="header">
+<th>Segment</th>
+<th>Pool</th>
+<th>Year 1</th>
+<th>Year 5</th>
+<th>Year 10</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>segment_0</td>
+<td>0</td>
+<td>2.87%</td>
+<td>10.67%</td>
+<td>11.43%</td>
+</tr>
+<tr class="even">
+<td>segment_1</td>
+<td>1</td>
+<td>17.29%</td>
+<td>32.79%</td>
+<td>33.93%</td>
+</tr>
+<tr class="odd">
+<td>segment_2</td>
+<td>1</td>
+<td>46.51%</td>
+<td>66.99%</td>
+<td>68.11%</td>
+</tr>
+<tr class="even">
+<td>segment_3</td>
+<td>1</td>
+<td>86.60%</td>
+<td>93.78%</td>
+<td>94.08%</td>
+</tr>
+<tr class="odd">
+<td>segment_4</td>
+<td>2</td>
+<td>0.09%</td>
+<td>0.53%</td>
+<td>0.54%</td>
+</tr>
+<tr class="even">
+<td>segment_5</td>
+<td>3</td>
+<td>0.32%</td>
+<td>2.14%</td>
+<td>2.26%</td>
+</tr>
+<tr class="odd">
+<td>segment_6</td>
+<td>4</td>
+<td>0.75%</td>
+<td>4.54%</td>
+<td>4.84%</td>
+</tr>
+<tr class="even">
+<td>segment_7</td>
+<td>5</td>
+<td>1.86%</td>
+<td>5.93%</td>
+<td>6.13%</td>
+</tr>
+<tr class="odd">
+<td>segment_8</td>
+<td>5</td>
+<td>5.44%</td>
+<td>16.09%</td>
+<td>16.55%</td>
+</tr>
+<tr class="even">
+<td>segment_9</td>
+<td>6</td>
+<td>12.31%</td>
+<td>25.28%</td>
+<td>26.53%</td>
+</tr>
+<tr class="odd">
+<td>segment_10</td>
+<td>7</td>
+<td>31.35%</td>
+<td>45.14%</td>
+<td>46.06%</td>
+</tr>
+<tr class="even">
+<td>segment_11</td>
+<td>7</td>
+<td>48.04%</td>
+<td>62.49%</td>
+<td>63.36%</td>
+</tr>
+</tbody>
+</table>
+<p>Year 1 of every segment equals the 12-month ODR from part 1, while the growth after the first year depends on the shape of the pool. For example, segment_2 (Pool 1) starts lower than segment_11 (Pool 7) but is higher in year 10, because Pool 1 has more defaults continuing after the first year.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>At the end of this part, the result is an unbias model. The next part is another big topic in IFRS 9: building the forward-looking model that links ODR to macroeconomic variables.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/pd_cohort_model/blob/main/notebooks/03_base_cohort.ipynb">GitHub: 03 Base cohort</a></li>
+<li>End-to-End Project <a href="https://github.com/naenumtou/pd_cohort_model">GitHub: IFRS 9 PD Models Framework via Cohort Approach</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>PD</category>
+  <guid>https://naenumtou.github.io/en/posts/pd-cohort-unbias/</guid>
+  <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/pd-cohort-unbias/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
+<item>
+  <title>[End-to-End: IFRS 9 PD Cohort model] Part 1: Overview</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/pd-cohort-overview/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="pd-cohort-model-series" class="level2">
+<h2 class="anchored" data-anchor-id="pd-cohort-model-series">PD Cohort model series</h2>
+<p>This is the first post of the PD Cohort Model series. The series goes from monthly data all the way to the lifetime marginal PiT PD used to calculate expected credit loss (ECL) under the IFRS 9 accounting standard.</p>
+<p>IFRS 9 splits provisioning into 2 levels. Assets whose risk has not increased significantly use 12-month ECL (Stage 1), while assets whose risk has increased significantly use lifetime ECL (Stage 2 and Stage 3). So a one-year PD (12-month PD) is not enough; we need to know the chance of default over the whole life of the contract.</p>
+<p>The cohort model approach answers this with actual data: group contracts at the same observation point, then follow when defaults happen. Of course, this blog wants to present detailed content that can be used end to end in practice, so it cannot all fit in one post. It is split into 4 parts as follows</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 6%">
+<col style="width: 93%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Default definition, cohort and segmentation</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Unbias lifetime curve: chain-ladder, gamma fitting, KS test and unbias calibration</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Forward-looking model: MEV transformation, feature selection and final model</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Lifetime PD and PiT calibration</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="default-definition-under-ifrs-9" class="level2">
+<h2 class="anchored" data-anchor-id="default-definition-under-ifrs-9">Default definition under IFRS 9</h2>
+<p>Let’s start with the basics: what default is, how it is tracked, which data can be used and how it is segmented.</p>
+<p>IFRS 9 does not set a fixed definition of default. The standard lets each institution use a definition consistent with its internal credit risk management and consider other qualitative indicators, such as breaches of contract, distressed restructuring, write-offs or anything else the institution uses to manage its loan portfolio.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>IFRS 9 paragraph B5.5.37:</strong> When defining default for the purposes of determining the risk of a default occurring, an entity shall apply a default definition that is consistent with the definition used for internal credit risk management purposes for the relevant financial instrument and consider qualitative indicators (for example, financial covenants) when appropriate. However, there is a rebuttable presumption that default does not occur later than when a financial asset is 90 days past due unless an entity has reasonable and supportable information to demonstrate that a more lagging default criterion is more appropriate. The definition of default used for these purposes shall be applied consistently to all financial instruments unless information becomes available that demonstrates that another default definition is more appropriate for a particular financial instrument.</p>
+<p><strong>TFRS 9 paragraph B5.5.37</strong> (Thai Financial Reporting Standard 9) carries the same requirement in Thai.</p>
+</div>
+</div>
+<p>What the standard does set is a rebuttable presumption that default occurs no later than 90 days past due (90+ DPD), unless there is reasonable and supportable information that a more lagging criterion is more appropriate. 90 DPD is therefore a backstop, not the only criterion.</p>
+<p>Default is also linked to Stage 3, because the standard’s definition of credit-impaired counts a default or past-due event as one of the pieces of evidence. An asset already in default therefore has PD = 100% without needing a PD model.</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Assumptions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The default definition in this project uses 90+ DPD, following the rebuttable presumption in IFRS 9 paragraph B5.5.37 (TFRS 9 paragraph B5.5.37) and the definition of a credit-impaired financial asset in Appendix A. It does not include qualitative indicators; only past-due status is considered.</p>
+</div>
+</div>
+<p>In the data, the past-due status is in the <code>del</code> column as a monthly aging bucket, and the default flag <code>def = 1</code> is set when <code>del ≥ 4</code></p>
+<table class="caption-top table">
+<caption>Delinquency bucket and default flag</caption>
+<thead>
+<tr class="header">
+<th>Aging</th>
+<th>DPD</th>
+<th>Default flag</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>Current</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1–30</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>31–60</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>61–90</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>≥ 4</td>
+<td>90+</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lifetime-default-and-ever-default" class="level2">
+<h2 class="anchored" data-anchor-id="lifetime-default-and-ever-default">Lifetime default and ever default</h2>
+<p>The default flag only shows the status of that month, but what the model needs is the future status from the observation point (t0). So <code>def</code> is followed forward month by month within the same contract, giving <code>def1</code>, <code>def2</code>, … to the end of the data. From this forward performance, 2 kinds of target can be built</p>
+<section id="lifetime-default" class="level3">
+<h3 class="anchored" data-anchor-id="lifetime-default">Lifetime default</h3>
+<p>Lifetime default is not limited to 12 months but follows the data to the end of what can be observed. The result is stored as 2 values</p>
+<ul>
+<li><strong><code>lifetime_flag</code>:</strong> 1 if there is a default in any month after the observation point, 0 if no default ever happens</li>
+<li><strong><code>times</code>:</strong> the first month in which default happens, or if there is no default, the number of months still observed (censored)</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7Btimes%7D%20=%20%5Cbegin%7Bcases%7D%20%5Cmin%5C%7Bk%20:%20def_%7Bt_0+k%7D%20=%201%5C%7D%20&amp;%20%5Ctext%7Bif%20%7D%20%5Ctext%7Blifetime%5C_flag%7D%20=%201%20%5C%5C%20%5Ctext%7Bnumber%20of%20observed%20months%7D%20&amp;%20%5Ctext%7Bif%20%7D%20%5Ctext%7Blifetime%5C_flag%7D%20=%200%20%5Cend%7Bcases%7D%0A"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-overview/pd-cohort-part-1-tracking-observation.png" class="img-fluid figure-img" alt="Tracking 2 contracts from observation point t0. The contract that defaults at def15 gets lifetime_flag equal to 1 and times equal to 15. The contract that does not default up to the last month of data at def16 gets lifetime_flag equal to 0 and times equal to 16"></p>
+<figcaption>Lifetime default tracking at one observation point</figcaption>
+</figure>
+</div>
+<p>Because the data is monthly snapshots, one contract has many rows, and each row is its own observation point. Comparing every snapshot from the same t0, <code>times</code> gets shorter by one month each time, because the default month or the last month of data stays fixed. Observing behaviour this way is called month after observed.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-overview/pd-cohort-part-1-tracking-snapshot.png" class="img-fluid figure-img" alt="Five snapshots of a defaulting contract starting from the same t0, with times falling from 41 to 37 up to the default month, and five snapshots of a non-defaulting contract, with times falling from 36 to 32 up to the last month of data"></p>
+<figcaption>Lifetime default tracking across snapshots</figcaption>
+</figure>
+</div>
+</section>
+<section id="ever-default-12-months" class="level3">
+<h3 class="anchored" data-anchor-id="ever-default-12-months">Ever default 12 months</h3>
+<p><code>ever_default_12</code> looks at the first 12 months after the observation point. If there is a default in any month, it is set to 1. This target is used to calculate the 12-month ODR of each segment, and it also serves as the 12-month unbias PD, because it is what actually happened in the portfolio.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7Bever%5C_default%7D_%7B12%7D%20=%20%5Cmax%5Cleft(def_%7Bt_0+1%7D,%20def_%7Bt_0+2%7D,%20%5Cldots,%20def_%7Bt_0+12%7D%5Cright)%0A"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-cohort-overview/pd-cohort-part-1-ever-default.png" class="img-fluid figure-img" alt="Four cases of a 12-month performance window from def1 to def12. Default in window and default then cure get ever_default_12 equal to 1, while default after window at def15 and no default get ever_default_12 equal to 0"></p>
+<figcaption>Ever default 12 months</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Default in window:</strong> default in month 6 gives flag = 1</li>
+<li><strong>Default then cure:</strong> default in months 4 to 5, then back to normal, still gives flag = 1</li>
+<li><strong>Default after window:</strong> default in month 15 is outside the window and gives 0, but still counts as a lifetime default with <code>times = 15</code></li>
+<li><strong>No default:</strong> gives flag = 0</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Ever good
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>When the ever-default principle is used, ever good is needed too. If an observation cannot be followed for a full 12 months and does not default in the period observed, it still counts as 1 observation, so the PD is not worse than it really is.</p>
+</div>
+</div>
+<p>Ever means that even a default that cures before 12 months is still counted as a default, for 2 reasons</p>
+<ul>
+<li><strong>PD measures an event, not the status at the end of the period:</strong> PD is the chance that a default event happens within 12 months. Once default happens, the contract moves to Stage 3 at once, even if it returns to normal later</li>
+<li><strong>Cure is reflected in LGD:</strong> the chance that a defaulted contract returns to normal is measured through the cure rate in LGD. If PD did not count contracts that cure, PD would be too low and the effect of cure would be counted twice</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Forward performance windows and ever default</span></span>
+<span id="cb1-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> ever_default_lifetime(df, id_col, default_col, n_lags, lifetime_lags):</span>
+<span id="cb1-3">  grouped <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df.groupby(id_col)[default_col]</span>
+<span id="cb1-4">  shifted <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {</span>
+<span id="cb1-5">    <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>default_col<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}{</span>i<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>: grouped.shift(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>i).astype(np.float16)</span>
+<span id="cb1-6">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> i <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, lifetime_lags)</span>
+<span id="cb1-7">  }</span>
+<span id="cb1-8">  df <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df.assign(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span>shifted)</span>
+<span id="cb1-9">  cols <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>default_col<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}{</span>i<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> i <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, n_lags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)]</span>
+<span id="cb1-10">  df[<span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"ever_default_</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>n_lags<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df[cols].eq(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">any</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>).astype(np.uint8)</span>
+<span id="cb1-11">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> df</span>
+<span id="cb1-12"></span>
+<span id="cb1-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Lifetime flag and times of event</span></span>
+<span id="cb1-14"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> lifetime_flag(df, default_col, lifetime_lags):</span>
+<span id="cb1-15">  cols <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>default_col<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}{</span>i<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> i <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, lifetime_lags)]</span>
+<span id="cb1-16">  window <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df[cols]</span>
+<span id="cb1-17">  any_default <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> window.eq(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">any</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb1-18">  df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lifetime_flag"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> any_default.astype(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>)</span>
+<span id="cb1-19">  df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"times"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.where(</span>
+<span id="cb1-20">    any_default,</span>
+<span id="cb1-21">    window.eq(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>).values.argmax(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># First month of default</span></span>
+<span id="cb1-22">    window.notna().<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Observed months (Censored)</span></span>
+<span id="cb1-23">  )</span>
+<span id="cb1-24">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> df</span></code></pre></div></div>
+</section>
+</section>
+<section id="cohort-type" class="level2">
+<h2 class="anchored" data-anchor-id="cohort-type">Cohort type</h2>
+<p>A cohort is a group of contracts that start being tracked at the same time, then we see how many default each month afterwards. There are 2 common types of cohort</p>
+<ul>
+<li><strong>Origination cohort (vintage):</strong> grouped by the month the contract was opened; each contract is in one cohort only</li>
+<li><strong>Observation cohort (after observation):</strong> grouped by monthly snapshot; each contract can be in many cohorts and may move segment according to its status that month</li>
+</ul>
+<p>This project uses the observation cohort, because lifetime PD must apply to the contracts in the portfolio at the reporting date, which have different months on book (MOB) and past-due statuses. Tracking from every observation point matches the moment the model is used at the reporting date to calculate ECL.</p>
+<p>Once every row has <code>times</code> and <code>lifetime_flag</code>, they are aggregated into <code>cohort_count</code> by segment, observation month and <code>times</code>, giving the number of contracts (<code>n</code>) and the number of defaults (<code>bad</code>)</p>
+<table class="caption-top table">
+<caption>Sample cohort_count of segment_0 at observation point 2014-01-31</caption>
+<thead>
+<tr class="header">
+<th>segment</th>
+<th>date</th>
+<th>times</th>
+<th>n</th>
+<th>bad</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>segment_0</td>
+<td>2014-01-31</td>
+<td>4</td>
+<td>9</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td>segment_0</td>
+<td>2014-01-31</td>
+<td>5</td>
+<td>19</td>
+<td>9</td>
+</tr>
+<tr class="odd">
+<td>segment_0</td>
+<td>2014-01-31</td>
+<td>12</td>
+<td>6</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>segment_0</td>
+<td>2014-01-31</td>
+<td>13</td>
+<td>9</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>segment_0</td>
+<td>2014-01-31</td>
+<td>24</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>segment_0</td>
+<td>2014-01-31</td>
+<td>25</td>
+<td>6</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="exclusion" class="level2">
+<h2 class="anchored" data-anchor-id="exclusion">Exclusion</h2>
+<p>Not every observation point can be used to develop the model. The observation points used must not yet be in default and must have full forward performance under the default definition. These 3 criteria are the basic exclusions from model development</p>
+<ol type="1">
+<li><strong>Existing default:</strong> observation points already at <code>def = 1</code>. PD is the chance that a performing contract becomes non-performing; a contract already in default is in Stage 3 and has PD = 100%</li>
+<li><strong>Last 12 months performance:</strong> observation points in the last 12 months of the data do not have a full 12 months of forward performance, so <code>ever_default_12</code> cannot be fully built. Keeping them would make the ODR lower than it really is</li>
+<li><strong>Last transaction:</strong> the last row of a contract (e.g.&nbsp;closed before the end of the data) has no next month to observe, so forward performance cannot be built</li>
+</ol>
+<table class="caption-top table">
+<caption>Exclusions from the model development data</caption>
+<thead>
+<tr class="header">
+<th>No.</th>
+<th>Criteria</th>
+<th>Excluded</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>Original</td>
+<td></td>
+<td>792,456</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>Existing default</td>
+<td>7,670</td>
+<td>784,786</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>Last 12 months performance</td>
+<td>188,629</td>
+<td>596,157</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>Last transaction</td>
+<td>4,729</td>
+<td>591,428</td>
+</tr>
+</tbody>
+</table>
+<p>Criterion 2 removes the most, because the portfolio keeps growing, so the last 12 months have many contracts. The final model development data covers observation points from 2014-01 to 2019-02.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Last 12 months performance
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The data runs to 2020-02, but from 2019-03 onwards the observations cannot be followed for a full 12 months, so the snapshots that can really be used to develop the model only go up to 2019-02.</p>
+</div>
+</div>
+</section>
+<section id="segmentation" class="level2">
+<h2 class="anchored" data-anchor-id="segmentation">Segmentation</h2>
+<p>Lifetime PD must be split by groups with different risk. This project uses 12 segments from 3 variables</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Segmentation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>CHAID is used as a guide, with the first split on DPD bucket and the next on B-score band, but the final segments are set by hand (manual override) so they are easy to explain. This segmentation is an example, not a full analysis.</p>
+</div>
+</div>
+<ul>
+<li><strong>MOB (month on book):</strong> contract age, split at 6 months</li>
+<li><strong>DPD bucket (<code>del</code>):</strong> used for contracts with MOB ≤ 6, because they do not have a behaviour score yet</li>
+<li><strong>B-score band (B1 to B8):</strong> used for contracts with MOB &gt; 6, which have enough payment history to calculate a score, and the score already reflects past-due status</li>
+</ul>
+<table class="caption-top table">
+<caption>Segmentation and 12-month ODR of each segment</caption>
+<colgroup>
+<col style="width: 16%">
+<col style="width: 6%">
+<col style="width: 9%">
+<col style="width: 12%">
+<col style="width: 18%">
+<col style="width: 16%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Segment</th>
+<th>MOB</th>
+<th>DPD</th>
+<th>B-score</th>
+<th>n</th>
+<th>Bad</th>
+<th>12-month ODR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>segment_0</td>
+<td>≤ 6</td>
+<td>0</td>
+<td></td>
+<td>125,102</td>
+<td>3,595</td>
+<td>2.87%</td>
+</tr>
+<tr class="even">
+<td>segment_1</td>
+<td>≤ 6</td>
+<td>1–30</td>
+<td></td>
+<td>18,133</td>
+<td>3,135</td>
+<td>17.29%</td>
+</tr>
+<tr class="odd">
+<td>segment_2</td>
+<td>≤ 6</td>
+<td>31–60</td>
+<td></td>
+<td>3,494</td>
+<td>1,625</td>
+<td>46.51%</td>
+</tr>
+<tr class="even">
+<td>segment_3</td>
+<td>≤ 6</td>
+<td>61–90</td>
+<td></td>
+<td>739</td>
+<td>640</td>
+<td>86.60%</td>
+</tr>
+<tr class="odd">
+<td>segment_4</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B1</td>
+<td>75,277</td>
+<td>70</td>
+<td>0.09%</td>
+</tr>
+<tr class="even">
+<td>segment_5</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B2</td>
+<td>127,956</td>
+<td>413</td>
+<td>0.32%</td>
+</tr>
+<tr class="odd">
+<td>segment_6</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B3</td>
+<td>72,018</td>
+<td>539</td>
+<td>0.75%</td>
+</tr>
+<tr class="even">
+<td>segment_7</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B4</td>
+<td>56,857</td>
+<td>1,056</td>
+<td>1.86%</td>
+</tr>
+<tr class="odd">
+<td>segment_8</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B5</td>
+<td>50,333</td>
+<td>2,738</td>
+<td>5.44%</td>
+</tr>
+<tr class="even">
+<td>segment_9</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B6</td>
+<td>32,346</td>
+<td>3,983</td>
+<td>12.31%</td>
+</tr>
+<tr class="odd">
+<td>segment_10</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B7</td>
+<td>26,515</td>
+<td>8,313</td>
+<td>31.35%</td>
+</tr>
+<tr class="even">
+<td>segment_11</td>
+<td>&gt; 6</td>
+<td></td>
+<td>B8</td>
+<td>2,658</td>
+<td>1,277</td>
+<td>48.04%</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>591,428</strong></td>
+<td><strong>27,384</strong></td>
+<td><strong>4.63%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The 12-month ODR rises with the DPD bucket and with every B-score band (monotonic), from 0.09% at B1 to 48.04% at B8. This is the 12-month ODR that will be used as the first-year anchor of the lifetime curve in the following steps.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>The data is now ready: every observation point has lifetime_flag and times, and it is split into 12 segments. Part 2 will use <code>cohort_count</code> to build a run-off triangle, fill the gaps with chain-ladder, and then smooth the curve with a gamma distribution to get the lifetime PD curve of each segment.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/pd_cohort_model/blob/main/notebooks/01_data_preparation.ipynb">GitHub: 01 Data preparation</a></li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/pd_cohort_model/blob/main/notebooks/02_chaid_segmentation.ipynb">GitHub: 02 CHAID Segmentation</a></li>
+<li>End-to-End Project <a href="https://github.com/naenumtou/pd_cohort_model">GitHub: IFRS 9 PD Models Framework via Cohort Approach</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>PD</category>
+  <guid>https://naenumtou.github.io/en/posts/pd-cohort-overview/</guid>
+  <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/pd-cohort-overview/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
+<item>
+  <title>Time series and stationary tests</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/time-series-stationary/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Most macroeconomic variables are not stationary, so they need to be transformed and tested with ADF before use. Once the regression is built, check whether the residuals are stationary too.</p>
+</div>
+</div>
+<p>This is another post related to the IFRS 9 forward-looking model. The standard requires ECL to reflect forecasts of the future, so most of the variables used are macroeconomic variables (MEVs), which are time-series data. Strictly speaking, residual stationarity is not one of the 5 linear regression assumptions below</p>
+<ol type="1">
+<li><strong>Linear relationship:</strong> the relationship between X and Y is linear</li>
+<li><strong><a href="../multicollinearity-test/">No or little multicollinearity</a>:</strong> the X variables are not too correlated with each other</li>
+<li><strong><a href="../normality-test/">Normality</a>:</strong> the residuals are normally distributed</li>
+<li><strong><a href="../heteroscedasticity-test/">Homoscedasticity</a>:</strong> the residuals have constant variance</li>
+<li><strong><a href="../autocorrelation-test/">No autocorrelation</a>:</strong> the residuals are not correlated with themselves in earlier periods</li>
+</ol>
+<p>But working with time-series data is the reason this test should be done.</p>
+</section>
+<section id="time-series" class="level2">
+<h2 class="anchored" data-anchor-id="time-series">Time series</h2>
+<p>A time series is data ordered in time, such as quarterly GDP, the monthly unemployment rate or daily sales. The value in each period usually depends on past values, so it needs different methods of analysis from ordinary data. The data in this post is 16 MEVs from the Bank of Thailand (BOT) from 1993 to 2020. The period used to build the model is Jan 2014 to Nov 2018 (59 months), as an example for the explanation.</p>
+<p>Each MEV is published at a different frequency. GDP, for example, is quarterly, but most forward-looking models use monthly data, so the missing months need to be filled by interpolation first. This example uses a cubic spline through pandas’ <code>.interpolate()</code>.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Interpolation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Monthly values filled with a cubic spline form a curve smoother than reality. Variables that were originally quarterly get higher autocorrelation from the interpolation itself, which affects the decomposition and the ADF test of those variables. So the choice of interpolation also affects the results.</p>
+</div>
+</div>
+</section>
+<section id="decomposition" class="level2">
+<h2 class="anchored" data-anchor-id="decomposition">Decomposition</h2>
+<p>Time series decomposition splits the data into 3 parts: trend, seasonal and residual. Additive means the observed value equals the sum of the three parts</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ay_t%20=%20T_t%20+%20S_t%20+%20R_t%0A"></p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Decomposition
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>seasonal_decompose()</code> from statsmodels works only on data with no missing values.</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Additive decomposition</span></span>
+<span id="cb1-2">result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> seasonal_decompose(df_raw[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"HD"</span>], model <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"additive"</span>)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/time-series-stationary/time-series-stationary-decomposition.png" class="img-fluid figure-img" alt="Decomposition of household debt, GDP and unemployment rate from Jan 2014 to Nov 2018 into observed, trend, seasonal and residual. Household debt and GDP have an upward trend throughout, while the unemployment rate trends up and then down"></p>
+<figcaption>Time series decomposition</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>Observations from the decomposition</caption>
+<colgroup>
+<col style="width: 6%">
+<col style="width: 93%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>MEV</th>
+<th>Observed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HD</td>
+<td>Upward trend throughout; the mean is not constant</td>
+</tr>
+<tr class="even">
+<td>GDP</td>
+<td>Upward trend, with a very smooth seasonal part from the interpolation</td>
+</tr>
+<tr class="odd">
+<td>UR</td>
+<td>Trend up in 2016–2017, then down; by eye, cannot tell whether stationary</td>
+</tr>
+</tbody>
+</table>
+<p>Looking by eye cannot give a conclusion, so a statistical test is needed, in the ADF test section.</p>
+</section>
+<section id="transformation" class="level2">
+<h2 class="anchored" data-anchor-id="transformation">Transformation</h2>
+<p>Before the stationary test, every MEV is transformed first, and then all the variables are tested together. The transformations come in 2 layers</p>
+<table class="caption-top table">
+<caption>MEV transformation</caption>
+<colgroup>
+<col style="width: 4%">
+<col style="width: 68%">
+<col style="width: 16%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>No.</th>
+<th>Transformation</th>
+<th>Suffix</th>
+<th>N per MEV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>Level</td>
+<td>–</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>Natural logarithm</td>
+<td>_LN</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>Moving average of 3, 6, 9, 12 months</td>
+<td>_M3 to _M12</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>Year-on-year change: difference for rates, log difference for others</td>
+<td>_C</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>Lag 1 to 12 months of every variable in layers 0 and 1</td>
+<td>_lg1 to _lg12</td>
+<td>84</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Transformation is a general practice in IFRS 9 forward-looking models, to widen the range of relationships between the default rate and the MEVs in different forms (details in later posts).</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Transformation period
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Use the whole dataset first, then cut the model period, because a 12-month moving average lagged another 12 months needs data from 23 months before the first month of the model period. Cutting the data first would give missing values even though the data really exists.</p>
+</div>
+</div>
+</section>
+<section id="stationarity" class="level2">
+<h2 class="anchored" data-anchor-id="stationarity">Stationarity</h2>
+<p>A time series is stationary when its statistical properties do not change over time, that is</p>
+<ul>
+<li>The mean is constant</li>
+<li>The variance is constant</li>
+<li>The autocovariance depends only on the distance between points, not on the time period</li>
+</ul>
+<p>There are 2 main types of non-stationary data, each fixed in a different way</p>
+<ul>
+<li><strong>Trend stationary:</strong> it swings around a deterministic trend. It can be fixed by detrending (subtracting the trend)</li>
+<li><strong>Difference stationary:</strong> it has a unit root, where the next value equals the previous value plus a random part (stochastic trend), and the effects do not fade. It can be fixed by differencing, such as a difference or a year-on-year change</li>
+</ul>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Moving average
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A moving average smooths the line and reduces seasonal effects, but it does not remove the trend. So the moving average of a variable with a unit root still has a unit root.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The main problem with non-stationary variables is spurious regression. Two variables with the same trend give a high R² and a small p-value even when there is no real relationship, and the OLS p-values cannot be used to draw conclusions.</p>
+</div>
+</div>
+<section id="adf-test" class="level3">
+<h3 class="anchored" data-anchor-id="adf-test">ADF test</h3>
+<p>The augmented Dickey-Fuller (ADF) test checks whether a variable has a unit root, using a regression of the difference on the previous value</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5CDelta%20y_t%20=%20%5Calpha%20+%20%5Cgamma%20y_%7Bt-1%7D%20+%20%5Csum_%7Bi=1%7D%5E%7Bp%7D%20%5Cdelta_i%20%5CDelta%20y_%7Bt-i%7D%20+%20%5Cvarepsilon_t%0A"></p>
+<ul>
+<li><strong>H0:</strong> γ = 0 (unit root)</li>
+<li><strong>H1:</strong> γ &lt; 0 (stationary)</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the p-value ≤ 0.05, reject H0 and conclude the variable is stationary. If the p-value &gt; 0.05, H0 cannot be rejected. That does not prove a unit root, but the variable must be treated as non-stationary.</p>
+</div>
+</div>
+<p>statsmodels’ <code>adfuller()</code> has 2 parameters to choose</p>
+<ul>
+<li><strong>regression:</strong> the deterministic part of the equation. Transformed variables such as level, log and moving average still have a non-zero mean, so <code>'c'</code> (with constant α) is used for every variable. <code>'n'</code> (no constant) is used only for data with a zero mean, such as regression residuals</li>
+<li><strong>autolag:</strong> use <code>'AIC'</code> to choose the number of lags p that gives the lowest AIC</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> adf_test(</span>
+<span id="cb2-2">  df: pd.DataFrame,</span>
+<span id="cb2-3">  regression: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">str</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'c'</span>,</span>
+<span id="cb2-4">  alpha: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.05</span></span>
+<span id="cb2-5">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> pd.DataFrame:</span>
+<span id="cb2-6">  rows <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> []</span>
+<span id="cb2-7">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> col <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> df.columns:</span>
+<span id="cb2-8">    stat, p_value, lag, <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span>_ <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> adfuller(df[col], regression <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> regression, autolag <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AIC'</span>)</span>
+<span id="cb2-9">    result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Stationary'</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> p_value <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> alpha <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Unit root'</span></span>
+<span id="cb2-10">    rows.append([col, stat, p_value, lag, result])</span>
+<span id="cb2-11">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.DataFrame(rows, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'variable'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'adf_stat'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'p_value'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'lag'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'result'</span>])</span>
+<span id="cb2-12"></span>
+<span id="cb2-13">adf_result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> adf_test(df_mev)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>ADF test results (p-value ≤ 0.05)</caption>
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>N</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Stationary</td>
+<td>229</td>
+</tr>
+<tr class="even">
+<td>Unit root</td>
+<td>1,227</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/time-series-stationary/time-series-stationary-by-transformation.png" class="img-fluid figure-img" alt="Share of stationary variables by transformation: level 9.1%, log 8.7%, moving averages of 3 to 12 months 14.9% to 22.1%, and year-on-year change the highest at 23.6%"></p>
+<figcaption>Share of stationary variables by transformation</figcaption>
+</figure>
+</div>
+<p>Every transformation has less than a quarter of its variables stationary, so a transformation does not guarantee a stationary variable, and every variable needs to be tested.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/time-series-stationary/time-series-stationary-unit-root-vs-stationary.png" class="img-fluid figure-img" alt="Two example variables. Household debt in levels rises throughout, with an ADF p-value of 0.985, a unit root. GDP year-on-year change at a 12-month lag swings around its mean, with an ADF p-value of 0.021, stationary"></p>
+<figcaption>Unit root vs stationary series</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="residual-stationarity" class="level2">
+<h2 class="anchored" data-anchor-id="residual-stationarity">Residual stationarity</h2>
+<p>Now for the main topic of testing for an IFRS 9 forward-looking model. The sections so far introduced stationarity; this section is more about putting it to use. Most variables are not stationary. Using only the variables that pass ADF would leave few choices, and the dependent variable itself may not be stationary either. What really needs checking is the residuals of the regression.</p>
+<ul>
+<li><strong>Spurious regression:</strong> if the residuals have a unit root, the relationship seen may come from trends that happen to look alike, not from a real relationship</li>
+<li><strong>Cointegration:</strong> if all the variables have a unit root but a linear combination of them (the residuals) is stationary, there is a real long-run relationship, and those variables can be used in the regression</li>
+</ul>
+<section id="engle-granger-test" class="level3">
+<h3 class="anchored" data-anchor-id="engle-granger-test">Engle-Granger test</h3>
+<p>The Engle-Granger test checks cointegration by testing whether the residuals of the regression are stationary. There are 5 steps</p>
+<ol type="1">
+<li><strong>Check each variable:</strong> run ADF (with constant) on the dependent variable and every independent variable. Engle-Granger was designed for the case where every variable has a unit root</li>
+<li><strong>Fit OLS:</strong> regress the dependent variable on the independent variables and keep the residuals</li>
+<li><strong>Run ADF on the residuals:</strong> with no constant, because the residuals of an OLS with an intercept already have a zero mean, and choose the lags with AIC</li>
+<li><strong>Compare with the Engle-Granger critical values:</strong> not the usual ADF table</li>
+<li><strong>Conclude:</strong> if the statistic is below the critical value (or the p-value ≤ 0.05), the residuals are stationary, the variables are cointegrated, and the regression can be used. If not, the model risks being a spurious regression</li>
+</ol>
+<ul>
+<li><strong>H0:</strong> no cointegration (the residuals have a unit root)</li>
+<li><strong>H1:</strong> cointegration (the residuals are stationary)</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A p-value ≤ 0.05 (0.10) means the residuals are stationary.</p>
+</div>
+</div>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ay_t%20=%20%5Cbeta_0%20+%20%5Cboldsymbol%7B%5Cbeta%7D'%20%5Cmathbf%7BX%7D_t%20+%20u_t%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5CDelta%20%5Chat%7Bu%7D_t%20=%20%5Cgamma%20%5Chat%7Bu%7D_%7Bt-1%7D%20+%20%5Csum_%7Bi=1%7D%5E%7Bp%7D%20%5Cdelta_i%20%5CDelta%20%5Chat%7Bu%7D_%7Bt-i%7D%20+%20%5Cvarepsilon_t%0A"></p>
+</section>
+<section id="mackinnon-critical-values" class="level3">
+<h3 class="anchored" data-anchor-id="mackinnon-critical-values">MacKinnon critical values</h3>
+<p>The ADF statistic of the residuals is calculated exactly like the usual ADF. What differs is the distribution used for the p-value and critical values</p>
+<ul>
+<li>The usual ADF table was built for observed data, such as GDP or the unemployment rate</li>
+<li>The residuals are not observed data, but the result of OLS, which picks β to minimise the sum of squared residuals</li>
+<li>As a result, the residuals are pulled towards zero and look more stationary than they really are, even when the dependent variable and the independent variables have no relationship at all</li>
+<li>Using the usual ADF table would reject H0 too often and conclude there is cointegration when there is none</li>
+</ul>
+<p>So the Engle-Granger (MacKinnon) critical values, calculated for residuals specifically, must be used. They are more negative than the usual ADF values, and become more negative as there are more independent variables, because OLS has more variables to pull the residuals towards zero.</p>
+<table class="caption-top table">
+<caption>Critical value ADF vs MacKinnon</caption>
+<thead>
+<tr class="header">
+<th>Critical value (5%)</th>
+<th>Test statistic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Usual ADF (no constant)</td>
+<td>−1.947</td>
+</tr>
+<tr class="even">
+<td>Engle-Granger (constant + 2 variables)</td>
+<td>−3.891</td>
+</tr>
+</tbody>
+</table>
+<p>In Python, <code>coint()</code> from <code>statsmodels.tsa.stattools</code> does steps 2 to 4 in one command: it fits OLS, runs ADF on the residuals, and calculates the p-value and critical values for the number of variables in X automatically. <code>trend = 'c'</code> means the regression in step 2 has an intercept. It returns</p>
+<table class="caption-top table">
+<caption>Values returned by coint()</caption>
+<thead>
+<tr class="header">
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Statistic</td>
+<td>ADF statistic of the residuals</td>
+</tr>
+<tr class="even">
+<td>p-value</td>
+<td>p-value from the Engle-Granger distribution</td>
+</tr>
+<tr class="odd">
+<td>Critical values</td>
+<td>Critical values at 1%, 5% and 10%</td>
+</tr>
+</tbody>
+</table>
+<p>If you already have the residuals of the model, such as when testing thousands of models, you can calculate the Engle-Granger p-value yourself with <code>adfuller()</code> and <code>mackinnonp()</code>, the same method <code>coint()</code> uses, so the results are identical.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> statsmodels.tsa.adfvalues <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> mackinnonp</span>
+<span id="cb3-2"></span>
+<span id="cb3-3"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> coint_test(</span>
+<span id="cb3-4">  residual: pd.Series,</span>
+<span id="cb3-5">  n_vars: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span></span>
+<span id="cb3-6">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>:</span>
+<span id="cb3-7">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ADF on residual: no constant, because OLS residual has zero mean</span></span>
+<span id="cb3-8">  adf_stat <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> adfuller(residual, regression <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'n'</span>, autolag <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AIC'</span>)[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb3-9"></span>
+<span id="cb3-10">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Engle-Granger p-value: intercept in the first-stage OLS, N = y + all X</span></span>
+<span id="cb3-11">  p_value <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> mackinnonp(adf_stat, regression <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'c'</span>, N <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> n_vars <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb3-12">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(p_value)</span></code></pre></div></div>
+<p>The word constant in these two lines refers to different equations</p>
+<table class="caption-top table">
+<caption>Parameters for calculating the Engle-Granger p-value</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 28%">
+<col style="width: 53%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Refers to</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>adfuller(regression = 'n')</code></td>
+<td>The ADF equation of the residuals (step 3)</td>
+<td>The residuals of an OLS with an intercept already have a zero mean, so no extra constant</td>
+</tr>
+<tr class="even">
+<td><code>mackinnonp(regression = 'c')</code></td>
+<td>The first-stage OLS (cointegrating regression)</td>
+<td>MacKinnon tabulated critical values by the deterministic part of the first-stage equation, which here has an intercept</td>
+</tr>
+<tr class="odd">
+<td><code>N = n_vars + 1</code></td>
+<td>The number of variables in the first-stage equation</td>
+<td>Counts the 1 dependent variable and every independent variable; the example model has 2 independent variables, so N = 3</td>
+</tr>
+</tbody>
+</table>
+<p>The results match <code>coint()</code> in every value; the example model gives the same p-value of 0.875.</p>
+<p>The example uses the same model as the <a href="../normality-test/">Normality</a>, <a href="../heteroscedasticity-test/">Heteroscedasticity</a> and <a href="../autocorrelation-test/">Autocorrelation</a> posts: logit ODR against <code>GDP_C_lg12</code> and <code>MPI_C_lg12</code> (R² = 0.688).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Step 1: ADF of each variable (with constant)</span></span>
+<span id="cb4-2">adf_vars <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> adf_test(pd.concat([y, X], axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>), regression <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'c'</span>)</span>
+<span id="cb4-3"></span>
+<span id="cb4-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Step 2-4: Engle-Granger test</span></span>
+<span id="cb4-5">eg_stat, eg_p, eg_crit <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> coint(y, X, trend <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'c'</span>, autolag <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'aic'</span>)</span>
+<span id="cb4-6"></span>
+<span id="cb4-7"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Same residual ADF statistic, checked manually</span></span>
+<span id="cb4-8">model <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.OLS(y, sm.add_constant(X)).fit()</span>
+<span id="cb4-9">adf_stat, adf_p, <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span>_ <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> adfuller(model.resid, regression <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'n'</span>, autolag <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'AIC'</span>)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Test results of the example model</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 13%">
+<col style="width: 11%">
+<col style="width: 55%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Statistic</th>
+<th>p-value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ADF Logit ODR</td>
+<td>−1.718</td>
+<td>0.422</td>
+<td>Unit root</td>
+</tr>
+<tr class="even">
+<td>ADF GDP_C_lg12</td>
+<td>−3.183</td>
+<td>0.021</td>
+<td>Stationary</td>
+</tr>
+<tr class="odd">
+<td>ADF MPI_C_lg12</td>
+<td>−3.018</td>
+<td>0.033</td>
+<td>Stationary</td>
+</tr>
+<tr class="even">
+<td>ADF Residual</td>
+<td>−1.587</td>
+<td>0.106</td>
+<td>Unit root</td>
+</tr>
+<tr class="odd">
+<td>Engle-Granger</td>
+<td>−1.587</td>
+<td>0.875</td>
+<td>Not cointegrated (Residual non-stationary)</td>
+</tr>
+</tbody>
+</table>
+<p>The last two rows have the same statistic (−1.587), because both are the ADF of the same residuals. They differ in the critical value used for comparison. Against the usual ADF table (−1.947 at 5%), the statistic almost passes, but against Engle-Granger (−3.891 at 5%) it is still far from the threshold, so the p-value is 0.875.</p>
+<p>With a p-value of 0.875 &gt; 0.05, H0 cannot be rejected, and the conclusion is that the variables are not cointegrated, which is another way of saying the residuals are not stationary.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/time-series-stationary/time-series-stationary-residual.png" class="img-fluid figure-img" alt="Residuals of the regression of logit ODR on GDP_C_lg12 and MPI_C_lg12 from Jan 2014 to Nov 2018. The residuals are above zero in 2015, below zero in late 2017 and jump up in late 2018. ADF p-value 0.106 and Engle-Granger p-value 0.875"></p>
+<figcaption>Residual of example regression</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<ul>
+<li>Most MEVs have a trend, which the decomposition shows in part, but conclusions need the ADF test</li>
+<li>ADF uses regression = “c” for variables with a non-zero mean and “n” for residuals</li>
+<li>Every transformation has less than 24% of its variables stationary, so every variable needs to be tested</li>
+<li>Residual stationarity must be checked with Engle-Granger, which uses stricter critical values than the usual ADF</li>
+</ul>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/timeSeriesStationary.ipynb">GitHub: Time series stationary</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/en/posts/time-series-stationary/</guid>
+  <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/time-series-stationary/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
+<item>
+  <title>Multicollinearity tests for a linear regression model in Python</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/multicollinearity-test/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Multicollinearity makes the coefficients unstable, to the point of flipping their signs. Check it with VIF and the condition index, then drop the variable with the highest VIF one at a time before fitting the model.</p>
+</div>
+</div>
+<p>Now for another linear regression assumption: no or little multicollinearity. Before the model is used, test that the explanatory variables are not too correlated with each other.</p>
+<p>The 3 related earlier posts also tested linear regression assumptions. There are 5 assumptions to pass</p>
+<ol type="1">
+<li><strong>Linear relationship:</strong> the relationship between X and Y is linear</li>
+<li><strong>No or little multicollinearity:</strong> the X variables are not too correlated with each other (this post)</li>
+<li><strong><a href="../normality-test/">Normality</a>:</strong> the residuals are normally distributed</li>
+<li><strong><a href="../heteroscedasticity-test/">Homoscedasticity</a>:</strong> the residuals have constant variance</li>
+<li><strong><a href="../autocorrelation-test/">No autocorrelation</a>:</strong> the residuals are not correlated with themselves in earlier periods</li>
+</ol>
+<p>This post uses macroeconomic variables (MEVs) that are part of the forward-looking PD in IFRS 9, but it applies to other linear regression models as well.</p>
+</section>
+<section id="multicollinearity" class="level2">
+<h2 class="anchored" data-anchor-id="multicollinearity">Multicollinearity</h2>
+<p>A simple example is the relationship between how much someone eats and how much weight they gain (the response variable). If one variable explains it, such as eat more and gain more weight, it is called simple linear regression.</p>
+<p>But when studying the weight of athletes, who are more active than most people, more variables than the amount of food may matter, such as the type of food or the number of calories. When more than 1 variable is needed, the equation is called multiple linear regression.</p>
+<p>Multicollinearity happens in multiple linear regression when the explanatory variables are correlated with each other, such as the amount of food and the number of calories. These variables explain the response variable in the same way, so the model cannot tell which variable the effect comes from.</p>
+<p>The effects of multicollinearity on the model</p>
+<ul>
+<li><strong>Unstable coefficients:</strong> adding or removing a little data changes the coefficients a lot, sometimes flipping the sign from what it should be</li>
+<li><strong>High standard errors:</strong> variables that really matter may look insignificant</li>
+<li><strong>No effect on BLUE:</strong> unless it is perfect multicollinearity (one variable is exactly a linear combination of the others), OLS is still BLUE. The problem is that the variance of the coefficients is so high that they cannot be interpreted or used</li>
+</ul>
+</section>
+<section id="model" class="level2">
+<h2 class="anchored" data-anchor-id="model">Model</h2>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Macroeconomic variables
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>To show the effects of multicollinearity, this post needs more variables than the earlier posts.</p>
+</div>
+</div>
+<p>This post uses 5 macroeconomic variables, GDP_C_lg12, MPI_C_lg12, RSI_C_lg12, PCI_C_lg12 and OP_C, against the logit of the monthly 12-month ODR over 59 months.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Full model</span></span>
+<span id="cb1-2">full <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.OLS(y, sm.add_constant(X)).fit()</span>
+<span id="cb1-3"></span>
+<span id="cb1-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Simple regression coefficient of each variable</span></span>
+<span id="cb1-5">simple <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.Series({var: sm.OLS(y, sm.add_constant(X[[var]])).fit().params[var] <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> var <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> SELECTED_VARS})</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Coefficients with a single variable compared with 5 variables (R-squared 0.7831)</caption>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 33%">
+<col style="width: 29%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>MEV</th>
+<th>Coefficient (single variable)</th>
+<th>Coefficient (5 variables)</th>
+<th>p-value (5 variables)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP_C_lg12</td>
+<td>−3.2441</td>
+<td>−1.3065</td>
+<td>0.0290</td>
+</tr>
+<tr class="even">
+<td>MPI_C_lg12</td>
+<td>−1.0876</td>
+<td>−0.8936</td>
+<td>0.0001</td>
+</tr>
+<tr class="odd">
+<td>RSI_C_lg12</td>
+<td>−0.9100</td>
+<td><strong>+0.5479</strong></td>
+<td>0.0051</td>
+</tr>
+<tr class="even">
+<td>PCI_C_lg12</td>
+<td>−2.7839</td>
+<td><strong>+0.1597</strong></td>
+<td>0.7272</td>
+</tr>
+<tr class="odd">
+<td>OP_C</td>
+<td>−0.1287</td>
+<td>−0.0969</td>
+<td>&lt; 0.0001</td>
+</tr>
+</tbody>
+</table>
+<p>With one variable at a time, every coefficient is negative: a better economy means a lower ODR, which matches economic theory. But with all 5 together, RSI and PCI turn positive, and RSI is even significant, which would mean higher retail sales lead to a higher ODR. This is the clearest symptom of multicollinearity.</p>
+<p>Multicollinearity can be tested in 2 ways</p>
+<ul>
+<li><strong>Graphical method:</strong> look at the <strong>scatter matrix</strong> of every pair of variables. It is easy but depends on the eye, so it suits a first look at the data</li>
+<li><strong>Statistical method:</strong> compare statistics against thresholds. These are the <strong>correlation matrix, variance inflation factor (VIF)</strong> and <strong>condition index</strong></li>
+</ul>
+</section>
+<section id="graphical-method" class="level2">
+<h2 class="anchored" data-anchor-id="graphical-method">Graphical method</h2>
+<section id="scatter-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="scatter-matrix">Scatter matrix</h3>
+<p>A scatter matrix plots every pair of variables, so 5 variables give a 5×5 matrix, with a histogram of each variable on the diagonal.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/multicollinearity-test/multicollinearity-test-scatter-matrix.png" class="img-fluid figure-img" alt="5×5 scatter matrix of GDP, MPI, RSI, PCI and OP. The diagonal shows histograms and the other cells scatter plots with correlation values. The GDP and MPI pair is highlighted in purple, with points clearly along a straight line and a correlation of 0.87. Other pairs range from 0.41 to 0.79"></p>
+<figcaption>Scatter matrix of the 5 X variables</figcaption>
+</figure>
+</div>
+<p>The pairs likely to have multicollinearity are those whose points line up along a straight line. GDP with MPI is the clearest, while the other pairs trend in one direction but are more scattered. Judging by eye can only show which pairs are suspicious; it cannot give a conclusion.</p>
+</section>
+</section>
+<section id="statistical-method" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-method">Statistical method</h2>
+<section id="correlation-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="correlation-matrix">Correlation matrix</h3>
+<p>A correlation matrix is the correlation of every pair of variables, between −1 and 1, with the sign showing the direction of the relationship.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/multicollinearity-test/multicollinearity-test-correlation.png" class="img-fluid figure-img" alt="Heatmap of the 5×5 correlation matrix between GDP, MPI, RSI, PCI and OP, coloured from green at 0 to red at 1. The GDP and MPI pair is the reddest at 87.11%, most other pairs are orange between 69% and 79%, and the lowest pair is MPI with OP at 40.76%"></p>
+<figcaption>Correlation matrix of the X variables</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The usual threshold for a high correlation is about 70%, though it can differ case by case.</p>
+</div>
+</div>
+<p>GDP and MPI have the highest correlation (~87%), but several other pairs are also above 70%. The limitation of the correlation matrix is that it looks at one pair at a time. If one variable can be explained by several other variables together, the pairwise correlations may not be very high, yet multicollinearity can still occur.</p>
+</section>
+<section id="vif-variance-inflation-factor" class="level3">
+<h3 class="anchored" data-anchor-id="vif-variance-inflation-factor">VIF: Variance Inflation Factor</h3>
+<p>VIF fixes the limitation of the correlation matrix by regressing each X variable on all the remaining X variables (auxiliary regression), then turning the resulting <img src="https://latex.codecogs.com/png.latex?R%5E2"> into a single value</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AVIF_j%20=%20%5Cfrac%7B1%7D%7B1%20-%20R_j%5E2%7D%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?R_j%5E2">:</strong> the share of variable <img src="https://latex.codecogs.com/png.latex?j"> that the other variables explain</li>
+<li><strong>Meaning:</strong> how many times higher the variance of variable <img src="https://latex.codecogs.com/png.latex?j">’s coefficient is than if it were not correlated with the other variables at all. For example, VIF = 5 means the variance is 5 times higher (the standard error √5 ≈ 2.2 times higher)</li>
+<li><strong>Threshold:</strong> commonly from 2 to 10. A higher value allows the model more multicollinearity. This post uses 5</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> compute_vif(</span>
+<span id="cb2-2">    X: pd.DataFrame</span>
+<span id="cb2-3">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> pd.Series:</span>
+<span id="cb2-4"></span>
+<span id="cb2-5">    exog <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.add_constant(X).values</span>
+<span id="cb2-6"></span>
+<span id="cb2-7">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.Series(</span>
+<span id="cb2-8">        [variance_inflation_factor(exog, i <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> i <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(X.shape[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>])],</span>
+<span id="cb2-9">        index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X.columns</span>
+<span id="cb2-10">    )</span></code></pre></div></div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>VIF Function from statsmodels
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>variance_inflation_factor()</code> in statsmodels does not add a constant itself. Pass in a matrix with a constant, then skip the constant column when looping. Without it, the auxiliary regression has no intercept and the VIF will not match the formula.</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>VIF of the 5 X variables</caption>
+<thead>
+<tr class="header">
+<th>MEV</th>
+<th>R-squared</th>
+<th>VIF</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MPI_C_lg12</td>
+<td>82.52%</td>
+<td>5.721</td>
+</tr>
+<tr class="even">
+<td>GDP_C_lg12</td>
+<td>80.55%</td>
+<td>5.141</td>
+</tr>
+<tr class="odd">
+<td>RSI_C_lg12</td>
+<td>77.64%</td>
+<td>4.472</td>
+</tr>
+<tr class="even">
+<td>PCI_C_lg12</td>
+<td>59.67%</td>
+<td>2.479</td>
+</tr>
+<tr class="odd">
+<td>OP_C</td>
+<td>55.50%</td>
+<td>2.247</td>
+</tr>
+</tbody>
+</table>
+<p>MPI and GDP have a VIF above 5, while the other variables pass. PCI, which is not significant in the model, has a low VIF, which means PCI’s high p-value does not come from multicollinearity.</p>
+</section>
+<section id="condition-index" class="level3">
+<h3 class="anchored" data-anchor-id="condition-index">Condition index</h3>
+<p>VIF shows which variables have a problem, but not which variables they overlap with. The condition index and the variance decomposition proportion answer that. The idea is to scale every column of X (including the constant) to length 1, then decompose it with singular value decomposition. If some dimension has a very small singular value, some variable is almost a linear combination of the others</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ACI_k%20=%20%5Cfrac%7B%5Cmu_%7B%5Cmax%7D%7D%7B%5Cmu_k%7D,%20%5Cqquad%20%5Cpi_%7Bjk%7D%20=%20%5Cfrac%7Bv_%7Bjk%7D%5E2%20/%20%5Cmu_k%5E2%7D%7B%5Csum_%7Bl%7D%20v_%7Bjl%7D%5E2%20/%20%5Cmu_l%5E2%7D%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cmu_k">:</strong> the singular value of dimension <img src="https://latex.codecogs.com/png.latex?k"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?CI_k"> (condition index):</strong> the higher it is, the closer that dimension is to overlapping. 10 to 30 is moderate, above 30 is severe</li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cpi_%7Bjk%7D"> (variance decomposition proportion):</strong> the share of the variance of variable <img src="https://latex.codecogs.com/png.latex?j">’s coefficient that comes from dimension <img src="https://latex.codecogs.com/png.latex?k">. If 2 or more variables have a share above 0.5 in a dimension with a high condition index, that group of variables is the one that overlaps</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> condition_diagnostics(</span>
+<span id="cb3-2">    X: pd.DataFrame</span>
+<span id="cb3-3">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>:</span>
+<span id="cb3-4"></span>
+<span id="cb3-5">    exog <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.add_constant(X)</span>
+<span id="cb3-6">    scaled <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> exog.values <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> np.linalg.norm(exog.values, axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb3-7">    _, mu, vt <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.linalg.svd(scaled, full_matrices <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)</span>
+<span id="cb3-8">    phi <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (vt.T <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (mu <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb3-9">    proportions <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> phi <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> phi.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, keepdims <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span>
+<span id="cb3-10">    condition_index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.Series(mu.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> mu, name <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"condition_index"</span>)</span>
+<span id="cb3-11"></span>
+<span id="cb3-12">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {</span>
+<span id="cb3-13">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"condition_index"</span>: condition_index,</span>
+<span id="cb3-14">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"proportions"</span>: pd.DataFrame(proportions.T, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> exog.columns).set_index(condition_index.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">round</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>))</span>
+<span id="cb3-15">    }</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/multicollinearity-test/multicollinearity-test-condition-index.png" class="img-fluid figure-img" alt="Table of variance decomposition proportions of const, GDP, MPI, RSI, PCI and OP across 6 condition indices. The row with the highest condition index, 10.88, is highlighted in purple: const 95.1%, GDP 82.8% and MPI 61.9% are above 50%, while RSI 1.4%, PCI 14.5% and OP 11.9% are low"></p>
+<figcaption>Variance decomposition proportions of the 5 X variables by condition index</figcaption>
+</figure>
+</div>
+<p>To read the table, start from the bottom row, with the highest condition index</p>
+<ul>
+<li><strong>Condition index 10.88:</strong> in the moderate range (10 to 30)</li>
+<li><strong>Variables with a share above 50% in this row:</strong> GDP (82.8%) and MPI (61.9%), so they are the overlapping pair, matching their correlation of 0.87 and both having a VIF above 5</li>
+<li><strong>The constant has a high share (95.1%):</strong> meaning the means of GDP and MPI also play a part in the overlap</li>
+<li><strong>Other rows:</strong> the condition index is below 10 in all of them, so even though RSI and PCI have high shares in some rows, it is not a problem</li>
+</ul>
+</section>
+</section>
+<section id="deal-with-multicollinearity" class="level2">
+<h2 class="anchored" data-anchor-id="deal-with-multicollinearity">Deal with multicollinearity</h2>
+<p>Knowing the problem is GDP with MPI, the step is to drop the variable with the highest VIF one at a time and recalculate the VIF each time (stepwise) until every variable is below the threshold. Variables are dropped one at a time because the VIF of the remaining variables changes every time a variable is removed.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This is a common method in developing IFRS 9 forward-looking models.</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> drop_high_vif(</span>
+<span id="cb4-2">    X: pd.DataFrame,</span>
+<span id="cb4-3">    threshold: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span></span>
+<span id="cb4-4">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>:</span>
+<span id="cb4-5"></span>
+<span id="cb4-6">    selected <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">list</span>(X.columns)</span>
+<span id="cb4-7">    history <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> []</span>
+<span id="cb4-8">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">while</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>:</span>
+<span id="cb4-9">        vif <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> compute_vif(X[selected])</span>
+<span id="cb4-10">        history.append(vif)</span>
+<span id="cb4-11">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> vif.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> threshold:</span>
+<span id="cb4-12">            <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">break</span></span>
+<span id="cb4-13">        selected.remove(vif.idxmax())</span>
+<span id="cb4-14"></span>
+<span id="cb4-15">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {</span>
+<span id="cb4-16">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"selected"</span>: selected,</span>
+<span id="cb4-17">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"history"</span>: pd.DataFrame(history, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(history) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)).rename_axis(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"round"</span>)</span>
+<span id="cb4-18">    }</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/multicollinearity-test/multicollinearity-test-vif.png" class="img-fluid figure-img" alt="Two bar charts of VIF. In round 1, MPI at 5.72 and GDP at 5.14 are above the threshold line of 5. In round 2, after dropping MPI, every variable is below 5, with GDP down to 2.90 and RSI the highest at 3.99"></p>
+<figcaption>VIF before and after dropping MPI</figcaption>
+</figure>
+</div>
+<p>Dropping MPI alone cuts GDP’s VIF from 5.14 to 2.90, and every variable passes. The highest condition index falls from 10.88 to 7.02, below 10.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>With no multicollinearity left, fit the model and drop insignificant variables (p-value &gt; 0.05) one at a time.</p>
+<table class="caption-top table">
+<caption>Variable selection after fixing multicollinearity</caption>
+<thead>
+<tr class="header">
+<th>Round</th>
+<th>MEV</th>
+<th>Dropped</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>GDP, RSI, PCI, OP</td>
+<td>PCI_C_lg12</td>
+<td>0.3532</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>GDP, RSI, OP</td>
+<td>RSI_C_lg12</td>
+<td>0.2476</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>GDP, OP</td>
+<td>None</td>
+<td>All &lt; 0.05</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<caption>Final model (R-squared 0.6965)</caption>
+<thead>
+<tr class="header">
+<th>MEV</th>
+<th>Coefficient</th>
+<th>p-value</th>
+<th>VIF</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>const</td>
+<td>−2.9289</td>
+<td>&lt; 0.0001</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>GDP_C_lg12</td>
+<td>−2.7085</td>
+<td>&lt; 0.0001</td>
+<td>1.416</td>
+</tr>
+<tr class="odd">
+<td>OP_C</td>
+<td>−0.0518</td>
+<td>0.0068</td>
+<td>1.416</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>With 2 variables in a multiple linear regression, the VIF values are always equal.</p>
+</div>
+</div>
+<p>For IFRS 9, every forward-looking model developed with linear regression must pass every assumption test before use, to avoid problems with validators, auditors and regulators.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/multicolTest.ipynb">GitHub: Multicollinearity test</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/en/posts/multicollinearity-test/</guid>
+  <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/multicollinearity-test/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>IFRS 9 scenario weights with simulation</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
