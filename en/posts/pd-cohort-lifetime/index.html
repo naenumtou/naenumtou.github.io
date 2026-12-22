@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Sasiwut Chaiyadecha">
+<meta name="dcterms.date" content="2026-12-19">
+<meta name="description" content="PD types, conversion and forward-looking calibration">
+
+<title>[End-to-End: IFRS 9 PD Cohort model] Part 4: Lifetime PD – Credit Risk Diary</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../assets/favicon.png?v=48513bb8" rel="icon" type="image/png">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-2608596a51214d3b8866dabb22c79d87.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png?v=650c72e3">
+<script>window.__vt={revealed:false,arrival:false};addEventListener("pagereveal",function(e){__vt.revealed=true;__vt.arrival=!!e.viewTransition;if(__vt.cb)__vt.cb();});</script>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hr-pending");</script>
+<meta name="theme-color" content="#ffffff"><script>(function(){try{var s=localStorage.getItem("quarto-color-scheme");var d=s?s==="alternate":matchMedia("(prefers-color-scheme: dark)").matches;document.querySelector('meta[name="theme-color"]').content=d?"#0c111d":"#ffffff";}catch(e){}})();</script>
+<meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/tokens.css?v=f17b4091">
+<link rel="stylesheet" href="../../../assets/site.css?v=53ec65d2">
+<meta property="og:title" content="[End-to-End: IFRS 9 PD Cohort model] Part 4: Lifetime PD – Credit Risk Diary">
+<meta property="og:description" content="PD types, conversion and forward-looking calibration">
+<meta property="og:image" content="https://naenumtou.github.io/posts/pd-cohort-lifetime/thumbnail.jpg">
+<meta property="og:site_name" content="Credit Risk Diary">
+<meta property="og:image:height" content="756">
+<meta property="og:image:width" content="1344">
+<!-- seo-meta -->
+<link rel="canonical" href="https://naenumtou.github.io/en/posts/pd-cohort-lifetime/">
+<meta property="og:url" content="https://naenumtou.github.io/en/posts/pd-cohort-lifetime/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/pd-cohort-lifetime/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/pd-cohort-lifetime/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/pd-cohort-lifetime/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-19T00:00:00+07:00">
+<meta property="article:author" content="Sasiwut Chaiyadecha">
+<meta property="article:tag" content="IFRS 9">
+<meta property="article:tag" content="PD">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "[End-to-End: IFRS 9 PD Cohort model] Part 4: Lifetime PD", "mainEntityOfPage": "https://naenumtou.github.io/en/posts/pd-cohort-lifetime/", "url": "https://naenumtou.github.io/en/posts/pd-cohort-lifetime/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "en", "description": "PD types, conversion and forward-looking calibration", "datePublished": "2026-12-19T00:00:00+07:00", "dateModified": "2026-12-19T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/pd-cohort-lifetime/thumbnail.jpg", "keywords": ["IFRS 9", "PD"]}</script>
+</head>
+
+<body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo light-content">
+    <img src="../../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Credit Risk Diary</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/naenumtou"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/sasiwut-chaiyadecha/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#pd-types" id="toc-pd-types" class="nav-link" data-scroll-target="#pd-types">PD types</a></li>
+  <li><a href="#conversion" id="toc-conversion" class="nav-link" data-scroll-target="#conversion">Conversion</a></li>
+  <li><a href="#calibration" id="toc-calibration" class="nav-link" data-scroll-target="#calibration">Calibration</a></li>
+  <li><a href="#segment-alignment" id="toc-segment-alignment" class="nav-link" data-scroll-target="#segment-alignment">Segment alignment</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+  <div class="article-hero">
+    <span class="crumbs"><b>IFRS 9 · PD</b><span data-read-time data-fixed="1">13 min read</span></span>
+    <h1 class="title">[End-to-End: IFRS 9 PD Cohort model] Part 4: Lifetime PD</h1>
+    <p class="lead">PD types, conversion and forward-looking calibration</p>
+    <div class="byline">
+      <img class="avatar avatar-photo" src="../../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
+      <div>
+        <p class="name">Sasiwut Chaiyadecha</p>
+        <p class="sub">19 Dec 2026</p>
+      </div>
+    </div>
+  </div>
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="../../../posts/pd-cohort-lifetime/thumbnail.webp" alt=""></div></div>
+</header>
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>This is the last part of the PD Cohort Model series. <a href="../pd-cohort-unbias/">Part 2</a> produced the unbias lifetime curve of each segment, a historical average (TTC: through-the-cycle), and <a href="../pd-cohort-forward-looking/">part 3</a> produced an FWL model that forecasts 12-month PD from macroeconomic variables. This post combines the two to get a lifetime PD that reflects economic conditions (PiT: point-in-time).</p>
+<p>There are 4 steps</p>
+<ol type="1">
+<li><strong>PD types:</strong> understand each type of PD used in the calculation</li>
+<li><strong>Conversion:</strong> turn cumulative PD into marginal and conditional PD</li>
+<li><strong>Calibration:</strong> adjust the conditional PD with the FWL model’s forecast on the logit scale, then turn it back into cumulative PD</li>
+<li><strong>Segment alignment:</strong> adjust so that the PiT PD of all segments together matches the portfolio level</li>
+</ol>
+</section>
+<section id="pd-types" class="level2">
+<h2 class="anchored" data-anchor-id="pd-types">PD types</h2>
+<p>Lifetime PD can be written in 3 ways. All come from the same curve but answer different questions. The unbias lifetime PD from <a href="../pd-cohort-unbias/">part 2</a> is the TTC cumulative PD of each segment.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/pd-cohort-lifetime/pd-cohort-part-4-lifetime-pit-unbias-lifetime.webp" class="img-fluid figure-img" alt="TTC cumulative PD of 12 segments from year 1 to 10 on a log-scale vertical axis. Every line rises fast in the first 3 years and then flattens. Segment 4 is lowest at about 0.5% in year 10 and Segment 3 highest at about 94%"></p>
+<figcaption>Unbias lifetime PD</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>Types of lifetime PD</caption>
+<colgroup>
+<col style="width: 15%">
+<col style="width: 84%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>PD</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cumulative PD</td>
+<td>The accumulated chance of default from today to the end of year t</td>
+</tr>
+<tr class="even">
+<td>Marginal PD</td>
+<td>Seen from today, the chance of default within year t</td>
+</tr>
+<tr class="odd">
+<td>Conditional PD</td>
+<td>If the borrower has not defaulted by the start of year t, the chance of default within year t</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math display">\[
+CPD_t = \sum_{s=1}^{t} MPD_s
+\]</span></p>
+<p><span class="math display">\[
+MPD_t = CPD_t - CPD_{t-1}
+\]</span></p>
+<p><span class="math display">\[
+PD^{cond}_t = \frac{MPD_t}{1 - CPD_{t-1}}
+\]</span></p>
+<p>The year-1 PD of all 3 types is the same, and it <strong>must</strong> equal the 12-month PD, which is used to calculate the 12-month ECL of Stage 1 and is the same value the FWL model forecasts. The year-1 PD is therefore the link between the lifetime curve and the FWL model in the calibration step.</p>
+<p>PD can also be split by its view of economic conditions into 2 types</p>
+<ul>
+<li><strong>TTC: through-the-cycle:</strong> a long-run average from historical data, independent of current economic conditions, such as the unbias lifetime curve from <a href="../pd-cohort-unbias/">part 2</a></li>
+<li><strong>PiT: point-in-time:</strong> reflects current and forecast economic conditions, which IFRS 9 requires ECL to reflect</li>
+</ul>
+<p>To calculate lifetime ECL, the market generally multiplies the marginal PD by the LGD, EAD and discount factor of each period, then adds up all periods to get the ECL of the portfolio</p>
+<p><span class="math display">\[
+ECL = \sum_{t=1}^{T} MPD_t \times LGD_t \times EAD_t \times DF_t
+\]</span></p>
+<p>The main reason is that EAD is not constant. A loan that amortizes has repayments reducing its EAD every instalment, so the EAD of each period differs. We need to know in which period default will happen, to match it with that period’s EAD, and marginal PD gives exactly this information</p>
+<ul>
+<li><strong>Cumulative PD:</strong> gives only the running total; multiplying it in every period would count earlier years’ defaults again</li>
+<li><strong>Conditional PD:</strong> is relative to the borrowers still remaining; it has to be multiplied by the survival probability first to equal marginal PD</li>
+<li><strong>Marginal PD:</strong> the periods do not overlap and add up exactly to the lifetime PD</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>IFRS 9 paragraph B5.5.29:</strong> For financial assets, a credit loss is the present value of the difference between:</p>
+<ul>
+<li>(a) the contractual cash flows that are due to an entity under the contract; and</li>
+<li>(b) the cash flows that the entity expects to receive.</li>
+</ul>
+<p><strong>IFRS 9 paragraph B5.5.44:</strong> Expected credit losses shall be discounted to the reporting date, not to the expected default or some other date, using the effective interest rate determined at initial recognition or an approximation thereof. If a financial instrument has a variable interest rate, expected credit losses shall be discounted using the current effective interest rate determined in accordance with paragraph B5.4.5.</p>
+<p><strong>TFRS 9 paragraphs B5.5.29 and B5.5.44</strong> (Thai Financial Reporting Standard 9) carry the same requirements in Thai.</p>
+</div>
+</div>
+<p>The standard does not set a fixed formula, but it requires lifetime ECL to cover all possible default events over the life (Appendix A), measured as the present value of the cash shortfall and discounted at the effective interest rate. The cash shortfall of each period depends on that period’s EAD and must be discounted by the time of default, so the chance of default has to be split by period with marginal PD, then marginal PD × LGD × EAD × DF summed over all periods. Marginal PD is therefore the PD that best matches the meaning in the standard.</p>
+</section>
+<section id="conversion" class="level2">
+<h2 class="anchored" data-anchor-id="conversion">Conversion</h2>
+<p>The FWL model in <a href="../pd-cohort-forward-looking/">part 3</a> forecasts a 12-month PD calculated from borrowers not in default at the observation point. That meaning matches the conditional PD of each year: the chance of default within that year given no default by the start of the year. So the unbias lifetime curve, which is cumulative PD, has to be turned into conditional PD before the effect of the MEVs is applied.</p>
+<p>An example for the portfolio (the average of all segments weighted by number of contracts)</p>
+<table class="caption-top table">
+<caption>TTC lifetime PD of the portfolio as cumulative, marginal and conditional</caption>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th>Cumulative PD</th>
+<th>Marginal PD</th>
+<th>Conditional PD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>4.63%</td>
+<td>4.63%</td>
+<td>4.63%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>7.45%</td>
+<td>2.82%</td>
+<td>2.96%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>9.13%</td>
+<td>1.67%</td>
+<td>1.81%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>10.02%</td>
+<td>0.90%</td>
+<td>0.99%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>10.48%</td>
+<td>0.46%</td>
+<td>0.51%</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>10.71%</td>
+<td>0.23%</td>
+<td>0.26%</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>10.83%</td>
+<td>0.11%</td>
+<td>0.13%</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>10.88%</td>
+<td>0.06%</td>
+<td>0.06%</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>10.91%</td>
+<td>0.03%</td>
+<td>0.03%</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>10.92%</td>
+<td>0.01%</td>
+<td>0.02%</td>
+</tr>
+</tbody>
+</table>
+<p>From year 2, conditional PD is higher than marginal PD because they use different bases. Marginal PD is relative to all borrowers at the start date, here treated as the reporting date, while conditional PD is relative to the borrowers not yet in default at the start of that year. For example, the year-2 marginal PD is 2.82% of all borrowers. At the start of year 2, the borrowers not yet in default are 100% − 4.63% = 95.37%, so the conditional PD is 2.82% ÷ 95.37% = 2.96%.</p>
+<p>After the MEV adjustment, it is turned back into cumulative PD with the reverse formulas</p>
+<p><span class="math display">\[
+MPD_t = PD^{cond}_t \prod_{s=1}^{t-1} \left(1 - PD^{cond}_s\right)
+\]</span></p>
+<p><span class="math display">\[
+CPD_t = \sum_{s=1}^{t} MPD_s
+\]</span></p>
+<p>This project builds yearly cohorts, so the conditional PD is already 12-month. With monthly cohorts, the conditional PD would be 1-month, while the FWL model is 12-month.</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>1-month vs 12-month
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The ODR still has to keep the ever-default concept, so both must be put on the same basis before the adjustment, then converted back afterwards.</p>
+</div>
+</div>
+<p><span class="math display">\[
+PD^{cond}_{12m} = 1 - \left(1 - PD^{cond}_{1m}\right)^{12}
+\]</span></p>
+<p><span class="math display">\[
+PD^{cond}_{1m} = 1 - \left(1 - PD^{cond}_{12m}\right)^{1/12}
+\]</span></p>
+<p>Extra steps for monthly cohorts</p>
+<ol type="1">
+<li>Convert cumulative → marginal → monthly conditional PD, then convert 1-month to 12-month before the logit shift, and use the month-12 cumulative PD as the target instead of year 1</li>
+<li>After the logit shift and inverse logit, convert 12-month back to 1-month before converting conditional → marginal → cumulative PD</li>
+</ol>
+</section>
+<section id="calibration" class="level2">
+<h2 class="anchored" data-anchor-id="calibration">Calibration</h2>
+<p>Feed the MEVs of the forecast period into the FWL model (MODEL_1357 from the <a href="../pd-cohort-forward-looking/">previous part</a>), transform back with the inverse logit, then average the months into years. This example uses the 2020 to 2022 MEVs in place of a forecast.</p>
+<table class="caption-top table">
+<caption>12-month PD forecast from the FWL model</caption>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th>PD forecast</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>3.59%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>3.73%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>3.72%</td>
+</tr>
+<tr class="even">
+<td>4 to 10</td>
+<td>3.72% (latest year’s value)</td>
+</tr>
+</tbody>
+</table>
+<p>This example assumes 3 years of MEV forecasts. From year 4 onwards, the forecast of the latest year (year 3) is used, because MEV forecasts longer than this are usually not available in the market, and forecasts that are too long have low reliability.</p>
+<p>The calibration is done on the logit scale by shifting each year’s TTC conditional PD by the distance between the FWL forecast and the portfolio’s TTC 12-month PD</p>
+<p><span class="math display">\[
+\text{Logit}\left(PD^{PiT,cond}_t\right) = \text{Logit}\left(PD^{TTC,cond}_t\right) + \left[\text{Logit}\left(FWL_t\right) - \text{Logit}\left(PD^{TTC}_1\right)\right]
+\]</span></p>
+<p>where <span class="math inline">\(PD^{TTC}_1\)</span> is the portfolio’s TTC 12-month PD, 4.63% (logit −3.0252). If the FWL forecast is below this value, the shift is negative and the PiT PD is below TTC.</p>
+<table class="caption-top table">
+<caption>Logit shift per year</caption>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th>Logit(FWL)</th>
+<th>Shift</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>−3.2914</td>
+<td>−0.2662</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>−3.2503</td>
+<td>−0.2251</td>
+</tr>
+<tr class="odd">
+<td>3 to 10</td>
+<td>−3.2528</td>
+<td>−0.2276</td>
+</tr>
+</tbody>
+</table>
+<p>After the shift, transform back with the inverse logit, then convert conditional → marginal → cumulative using the formulas in the conversion section.</p>
+</section>
+<section id="segment-alignment" class="level2">
+<h2 class="anchored" data-anchor-id="segment-alignment">Segment alignment</h2>
+<p>The FWL model is built from the ODR of the whole portfolio, which combines every segment, but ECL is calculated at segment level. Since both levels come from the same data and are explained by the same economic conditions, the portfolio-level PiT PD should have a single value, whether calculated directly from the portfolio curve or segment by segment and then averaged with weights. That is why optimization is needed.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>The alignment
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This point is very important, because many developers do not think this far ahead, and their models end up with more than one average PD, which clearly contradicts the principle. Validators should check this too.</p>
+</div>
+</div>
+<p>If every segment is shifted by the same amount, the weighted average of the segments’ PiT PD will not equal the PiT PD adjusted from the portfolio curve, because the logit is not linear. So δₜ is added, the same value for every segment in the same year.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/pd-cohort-lifetime/pd-cohort-part-4-lifetime-pit-segment-alignment.webp" class="img-fluid figure-img" alt="Portfolio cumulative PD line against the weighted average of all segments in 3 stages, with gap bars below. Stage 1, before the shift, the two lines overlap with zero gap. Stage 2, after the shift without δ, the segment average is 0.16 to 0.26 percentage point above the portfolio line. Stage 3, after optimization, the two lines overlap again with a gap of about zero"></p>
+<figcaption>Segment alignment</figcaption>
+</figure>
+</div>
+<p><span class="math display">\[
+\text{Logit}\left(PD^{PiT,cond}_{s,t}\right) = \text{Logit}\left(PD^{TTC,cond}_{s,t}\right) + \left[\text{Logit}\left(FWL_t\right) - \text{Logit}\left(PD^{TTC}_1\right)\right] + \delta_t
+\]</span></p>
+<p>δ is found with optimization (L-BFGS-B) to minimise the sum of absolute differences between the portfolio’s cumulative PiT PD and the weighted average of all segments</p>
+<p><span class="math display">\[
+\min_{\delta} \sum_{t=1}^{T} \left| CPD^{PiT}_{port,t} - \frac{\sum_s n_s \, CPD^{PiT}_{s,t}}{\sum_s n_s} \right|
+\]</span></p>
+<p>where <span class="math inline">\(n_s\)</span> is the number of contracts in segment s</p>
+<table class="caption-top table">
+<caption>δ from the optimization (loss &lt; 0.0001)</caption>
+<colgroup>
+<col style="width: 6%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>δ</td>
+<td>−0.0518</td>
+<td>−0.0287</td>
+<td>−0.0253</td>
+<td>−0.0252</td>
+<td>−0.0264</td>
+<td>−0.0320</td>
+<td>−0.0306</td>
+<td>−0.0222</td>
+<td>−0.0078</td>
+<td>−0.0019</td>
+</tr>
+</tbody>
+</table>
+<p>Before adding δ, the weighted average of the segments is 0.16 to 0.26 percentage point above the portfolio line. After adding δ, they differ by no more than 0.002 percentage point.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/pd-cohort-lifetime/pd-cohort-part-4-lifetime-pit-ttc-vs-pit.webp" class="img-fluid figure-img" alt="Cumulative PD of 12 segments, unbias (TTC) as grey dashed lines against PiT as purple lines, from year 1 to 10. In every segment the PiT line is below TTC throughout, for example Segment 0 in year 10 falls from about 11.4% to 8.9%"></p>
+<figcaption>Unbias (TTC) vs PiT lifetime PD</figcaption>
+</figure>
+</div>
+<p>Year 1 of the PiT cumulative equals the FWL forecast (3.59%), as designed. The following years fall with the negative shift each year, reaching 8.70% in year 10 compared with 10.92% for TTC. The weighted average of the PiT PD of all segments matches the portfolio line in every year to 2 decimal places of %.</p>
+<p>Every segment falls in the same direction as the portfolio, and the risk ranking between segments stays the same in both year 1 and year 10.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>That completes the PD Cohort Model series. This project can be seen as a POC (proof of concept), because rather than explaining things paper-style, it goes into detail with data and code that work in practice. The heart of the series is separating 2 things: the shape of the lifetime curve comes from the portfolio’s own default history, while the level of PD comes from the view of the future economy. When the MEV forecast changes, only the forward-looking part needs adjusting, without rebuilding the lifetime curve.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/pd_cohort_model/blob/main/notebooks/05_lifetime_calibration.ipynb">GitHub: 05 Lifetime model</a></li>
+<li>End-to-End Project <a href="https://github.com/naenumtou/pd_cohort_model">GitHub: IFRS 9 PD Models Framework via Cohort Approach</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/naenumtou\.github\.io");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Credit Risk Diary · by Sasiwut Chaiyadecha</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/naenumtou">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/sasiwut-chaiyadecha/">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script src="../../../assets/site.js?v=3dae3637"></script>
+<script data-goatcounter="https://naenumtou.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>
+<template id="author-card">
+  <div class="author-card">
+    <img loading="lazy" decoding="async" class="avatar avatar-photo" src="/assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
+    <div>
+      <h4>Sasiwut Chaiyadecha</h4>
+      <p>Quantitative credit risk modeller in Thailand — IFRS 9 / TFRS 9 / Scoring model development and independent validation.</p>
+    </div>
+  </div>
+</template>
+
+
+
+
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

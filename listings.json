@@ -29,6 +29,10 @@
   {
     "listing": "/en/index.html",
     "items": [
+      "/en/posts/optimum-binning-coarse-classing/index.html",
+      "/en/posts/chi-squared-test/index.html",
+      "/en/posts/pd-cohort-lifetime/index.html",
+      "/en/posts/pd-cohort-forward-looking/index.html",
       "/en/posts/pd-cohort-unbias/index.html",
       "/en/posts/pd-cohort-overview/index.html",
       "/en/posts/time-series-stationary/index.html",
@@ -79,6 +83,10 @@
   {
     "listing": "/en/blog.html",
     "items": [
+      "/en/posts/optimum-binning-coarse-classing/index.html",
+      "/en/posts/chi-squared-test/index.html",
+      "/en/posts/pd-cohort-lifetime/index.html",
+      "/en/posts/pd-cohort-forward-looking/index.html",
       "/en/posts/pd-cohort-unbias/index.html",
       "/en/posts/pd-cohort-overview/index.html",
       "/en/posts/time-series-stationary/index.html",

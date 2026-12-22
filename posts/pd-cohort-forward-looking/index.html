@@ -127,6 +127,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/pd-cohort-forward-looking/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/pd-cohort-forward-looking/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/pd-cohort-forward-looking/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/pd-cohort-forward-looking/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/pd-cohort-forward-looking/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -954,7 +957,7 @@ y_t = \text{Logit}(ODR_t) = \ln\left(\frac{ODR_t}{1 - ODR_t}\right)
 </tbody>
 </table>
 <p>Combinations ทั้งหมด 5,970 จะเป็น Comprehensive loop เพื่อที่จะนำไปหา Forward-looking model ที่ดีที่สุดให้กับ Portfolio นี้</p>
-<p>แน่นอนว่าจำนวนนี้ไม่ได้สร้างด้วย <code>itertools.combinations()</code> เพราะ Function นี้สร้างทุก Combination ที่เป็นไปได้ออกมาทั้งหมด ใส่เงื่อนไขระหว่างสร้างไม่ได้ หากต้องใช้ฟังก์ชั่นนี้ ต้องสร้างให้ครบก่อนแล้วค่อยกรองทีหลัง</p>
+<p>แน่นอนว่าจำนวนนี้ไม่ได้สร้างด้วย <code>itertools.combinations()</code> เพราะ Function นี้สร้างทุก Combination ที่เป็นไปได้ออกมาทั้งหมด ใส่เงื่อนไขระหว่างสร้างไม่ได้ หากต้องใช้ฟังก์ชันนี้ ต้องสร้างให้ครบก่อนแล้วค่อยกรองทีหลัง</p>
 <table class="caption-top table">
 <caption>เทียบจำนวน Combination ที่สร้างทั้งหมดกับที่ผ่านเงื่อนไข</caption>
 <thead>
