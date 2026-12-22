@@ -27,7 +27,7 @@
     ]
   },
   {
-    "listing": "/en/index.html",
+    "listing": "/en/blog.html",
     "items": [
       "/en/posts/optimum-binning-coarse-classing/index.html",
       "/en/posts/chi-squared-test/index.html",
@@ -81,7 +81,7 @@
     ]
   },
   {
-    "listing": "/en/blog.html",
+    "listing": "/en/index.html",
     "items": [
       "/en/posts/optimum-binning-coarse-classing/index.html",
       "/en/posts/chi-squared-test/index.html",

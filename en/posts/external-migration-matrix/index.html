@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Sasiwut Chaiyadecha">
+<meta name="dcterms.date" content="2026-12-24">
+<meta name="description" content="Using external ratings to build a PD migration model for limited default">
+
+<title>Building a migration matrix model from external ratings – Credit Risk Diary</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../assets/favicon.png?v=48513bb8" rel="icon" type="image/png">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-2608596a51214d3b8866dabb22c79d87.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png?v=650c72e3">
+<script>window.__vt={revealed:false,arrival:false};addEventListener("pagereveal",function(e){__vt.revealed=true;__vt.arrival=!!e.viewTransition;if(__vt.cb)__vt.cb();});</script>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hr-pending");</script>
+<meta name="theme-color" content="#ffffff"><script>(function(){try{var s=localStorage.getItem("quarto-color-scheme");var d=s?s==="alternate":matchMedia("(prefers-color-scheme: dark)").matches;document.querySelector('meta[name="theme-color"]').content=d?"#0c111d":"#ffffff";}catch(e){}})();</script>
+<meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
+<meta name="quarto:status" content="draft">
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/tokens.css?v=f17b4091">
+<link rel="stylesheet" href="../../../assets/site.css?v=53ec65d2">
+<meta property="og:title" content="Building a migration matrix model from external ratings – Credit Risk Diary">
+<meta property="og:description" content="Using external ratings to build a PD migration model for limited default">
+<meta property="og:image" content="https://naenumtou.github.io/posts/external-migration-matrix/thumbnail.jpg">
+<meta property="og:site_name" content="Credit Risk Diary">
+<meta property="og:image:height" content="756">
+<meta property="og:image:width" content="1344">
+<!-- seo-meta -->
+<link rel="canonical" href="https://naenumtou.github.io/en/posts/external-migration-matrix/">
+<meta property="og:url" content="https://naenumtou.github.io/en/posts/external-migration-matrix/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/external-migration-matrix/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/external-migration-matrix/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/external-migration-matrix/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-24T00:00:00+07:00">
+<meta property="article:author" content="Sasiwut Chaiyadecha">
+<meta property="article:tag" content="IFRS 9">
+<meta property="article:tag" content="PD">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Building a migration matrix model from external ratings", "mainEntityOfPage": "https://naenumtou.github.io/en/posts/external-migration-matrix/", "url": "https://naenumtou.github.io/en/posts/external-migration-matrix/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "en", "description": "Using external ratings to build a PD migration model for limited default", "datePublished": "2026-12-24T00:00:00+07:00", "dateModified": "2026-12-24T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/external-migration-matrix/thumbnail.jpg", "keywords": ["IFRS 9", "PD"]}</script>
+</head>
+
+<body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Draft</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo light-content">
+    <img src="../../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Credit Risk Diary</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/naenumtou"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/sasiwut-chaiyadecha/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
+  <li><a href="#external-rating" id="toc-external-rating" class="nav-link" data-scroll-target="#external-rating">External rating</a></li>
+  <li><a href="#smoothing-the-default-rate" id="toc-smoothing-the-default-rate" class="nav-link" data-scroll-target="#smoothing-the-default-rate">Smoothing the default rate</a></li>
+  <li><a href="#master-scale" id="toc-master-scale" class="nav-link" data-scroll-target="#master-scale">Master scale</a></li>
+  <li><a href="#internal-default-data" id="toc-internal-default-data" class="nav-link" data-scroll-target="#internal-default-data">Internal default data</a></li>
+  <li><a href="#calibration" id="toc-calibration" class="nav-link" data-scroll-target="#calibration">Calibration</a></li>
+  <li><a href="#matrix-adjustment" id="toc-matrix-adjustment" class="nav-link" data-scroll-target="#matrix-adjustment">Matrix adjustment</a></li>
+  <li><a href="#lifetime-pd" id="toc-lifetime-pd" class="nav-link" data-scroll-target="#lifetime-pd">Lifetime PD</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+  <div class="article-hero">
+    <span class="crumbs"><b>IFRS 9 · PD</b><span data-read-time="">Article</span></span>
+    <h1 class="title">Building a migration matrix model from external ratings</h1>
+    <p class="lead">Using external ratings to build a PD migration model for limited default</p>
+    <div class="byline">
+      <img class="avatar avatar-photo" src="../../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
+      <div>
+        <p class="name">Sasiwut Chaiyadecha</p>
+        <p class="sub">24 Dec 2026</p>
+      </div>
+    </div>
+  </div>
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="../../../posts/external-migration-matrix/thumbnail.webp" alt=""></div></div>
+</header>
+
+
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>When a portfolio has too few defaults to build its own migration matrix, use Moody’s migration matrix, smoothed and calibrated to the portfolio’s ODR, then build lifetime PD by internal rating.</p>
+</div>
+</div>
+<p>Portfolios whose borrowers are medium to large businesses, such as corporates or financial institutions, usually have few borrowers and infrequent defaults. The number of default cases accumulated is therefore too small to develop a model from internal data alone.</p>
+<p>There are 2 common data limitations</p>
+<ul>
+<li><strong>The migration matrix cannot be built in-house.</strong> A matrix with many rating grades needs a large number of rating moves. With few borrowers, many cells are 0 or so volatile they cannot be used</li>
+<li><strong>The ODR is unstable.</strong> When each grade has only a few borrowers, 1 more default changes the ODR a lot. For example, 1 default among 3 borrowers gives an ODR of 33.33%, higher than an unsecured portfolio and at odds with the nature of the business, while a grade with no defaults gets ODR = 0</li>
+</ul>
+<p>The common solution is to use external data as the framework of the model and use internal data only where it is reliable, which is the ODR level of the whole portfolio. This post builds a PD model with a migration matrix for a portfolio whose internal data is not enough to build its own matrix, by borrowing a migration matrix from external ratings and adjusting it to fit the portfolio. The steps in this post are</p>
+<ol type="1">
+<li>Smooth the default rate from Moody’s migration matrix so it follows the order of risk</li>
+<li>Map the default rate to the internal ratings with a master scale</li>
+<li>Calibrate the PD level to equal the portfolio’s ODR</li>
+<li>Put the calibrated PD back into the migration matrix</li>
+<li>Build lifetime PD and map it back to the internal ratings</li>
+</ol>
+</section>
+<section id="external-rating" class="level2">
+<h2 class="anchored" data-anchor-id="external-rating">External rating</h2>
+<p>Rating agencies such as Moody’s or S&amp;P collect rating migration and default data from a sample larger and longer than the internal data of most financial institutions. This post uses Moody’s migration matrix, with 21 ratings plus default, 22 × 22 in total</p>
+<ul>
+<li>Each row is the probability that a borrower in that rating moves to each rating within 1 year; every row sums to 1</li>
+<li>Default is an absorbing state: once in default, the borrower does not move out</li>
+</ul>
+<table class="caption-top table">
+<caption>Example Moody’s one-year migration matrix (22 × 22)</caption>
+<colgroup>
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rating</th>
+<th>Aaa</th>
+<th>Aa1</th>
+<th>Aa2</th>
+<th>Aa3</th>
+<th>A1</th>
+<th>A2</th>
+<th>A3</th>
+<th>Baa1</th>
+<th>Baa2</th>
+<th>Baa3</th>
+<th>Ba1</th>
+<th>Ba2</th>
+<th>Ba3</th>
+<th>B1</th>
+<th>B2</th>
+<th>B3</th>
+<th>Caa1</th>
+<th>Caa2</th>
+<th>Caa3</th>
+<th>Ca</th>
+<th>C</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aaa</td>
+<td>93.80%</td>
+<td>4.15%</td>
+<td>1.55%</td>
+<td>0.24%</td>
+<td>0.11%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.07%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.02%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa1</td>
+<td>2.41%</td>
+<td>81.32%</td>
+<td>9.20%</td>
+<td>5.12%</td>
+<td>1.60%</td>
+<td>0.05%</td>
+<td>0.11%</td>
+<td>0.03%</td>
+<td>0.08%</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.03%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>Aa2</td>
+<td>0.79%</td>
+<td>4.08%</td>
+<td>79.35%</td>
+<td>10.40%</td>
+<td>3.62%</td>
+<td>1.43%</td>
+<td>0.13%</td>
+<td>0.09%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa3</td>
+<td>0.09%</td>
+<td>0.89%</td>
+<td>4.55%</td>
+<td>79.52%</td>
+<td>9.60%</td>
+<td>3.82%</td>
+<td>0.70%</td>
+<td>0.30%</td>
+<td>0.27%</td>
+<td>0.12%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.09%</td>
+</tr>
+<tr class="odd">
+<td>A1</td>
+<td>0.01%</td>
+<td>0.09%</td>
+<td>1.09%</td>
+<td>6.21%</td>
+<td>79.05%</td>
+<td>8.37%</td>
+<td>3.10%</td>
+<td>0.95%</td>
+<td>0.39%</td>
+<td>0.22%</td>
+<td>0.21%</td>
+<td>0.16%</td>
+<td>0.03%</td>
+<td>0.05%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.04%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.11%</td>
+<td>0.10%</td>
+<td>0.28%</td>
+<td>1.11%</td>
+<td>7.27%</td>
+<td>78.00%</td>
+<td>7.38%</td>
+<td>3.22%</td>
+<td>1.18%</td>
+<td>0.51%</td>
+<td>0.33%</td>
+<td>0.23%</td>
+<td>0.15%</td>
+<td>0.04%</td>
+<td>0.03%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.03%</td>
+</tr>
+<tr class="odd">
+<td>A3</td>
+<td>0.13%</td>
+<td>0.07%</td>
+<td>0.10%</td>
+<td>0.44%</td>
+<td>2.25%</td>
+<td>8.00%</td>
+<td>77.91%</td>
+<td>6.28%</td>
+<td>2.53%</td>
+<td>1.13%</td>
+<td>0.47%</td>
+<td>0.15%</td>
+<td>0.13%</td>
+<td>0.23%</td>
+<td>0.06%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.05%</td>
+</tr>
+<tr class="even">
+<td>Baa1</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.13%</td>
+<td>0.15%</td>
+<td>0.55%</td>
+<td>3.21%</td>
+<td>8.49%</td>
+<td>75.82%</td>
+<td>6.79%</td>
+<td>2.79%</td>
+<td>0.78%</td>
+<td>0.37%</td>
+<td>0.23%</td>
+<td>0.34%</td>
+<td>0.02%</td>
+<td>0.07%</td>
+<td>0.01%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.12%</td>
+</tr>
+<tr class="odd">
+<td>Baa2</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.10%</td>
+<td>0.10%</td>
+<td>0.28%</td>
+<td>1.05%</td>
+<td>4.14%</td>
+<td>9.10%</td>
+<td>75.34%</td>
+<td>6.30%</td>
+<td>1.47%</td>
+<td>0.45%</td>
+<td>0.53%</td>
+<td>0.51%</td>
+<td>0.23%</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>0.16%</td>
+<td>0.04%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.14%</td>
+</tr>
+<tr class="even">
+<td>Baa3</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.02%</td>
+<td>0.08%</td>
+<td>0.19%</td>
+<td>0.43%</td>
+<td>0.72%</td>
+<td>3.32%</td>
+<td>9.87%</td>
+<td>74.70%</td>
+<td>5.60%</td>
+<td>1.82%</td>
+<td>1.27%</td>
+<td>0.64%</td>
+<td>0.32%</td>
+<td>0.62%</td>
+<td>0.04%</td>
+<td>0.09%</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.22%</td>
+</tr>
+<tr class="odd">
+<td>Ba1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.35%</td>
+<td>0.35%</td>
+<td>0.68%</td>
+<td>1.54%</td>
+<td>3.37%</td>
+<td>10.09%</td>
+<td>71.42%</td>
+<td>4.80%</td>
+<td>3.97%</td>
+<td>1.70%</td>
+<td>0.53%</td>
+<td>0.46%</td>
+<td>0.10%</td>
+<td>0.16%</td>
+<td>0.14%</td>
+<td>0.10%</td>
+<td>0.02%</td>
+<td>0.21%</td>
+</tr>
+<tr class="even">
+<td>Ba2</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.18%</td>
+<td>0.23%</td>
+<td>0.46%</td>
+<td>0.44%</td>
+<td>1.05%</td>
+<td>5.59%</td>
+<td>9.84%</td>
+<td>65.48%</td>
+<td>6.48%</td>
+<td>4.28%</td>
+<td>2.46%</td>
+<td>1.28%</td>
+<td>0.32%</td>
+<td>0.87%</td>
+<td>0.26%</td>
+<td>0.00%</td>
+<td>0.04%</td>
+<td>0.75%</td>
+</tr>
+<tr class="odd">
+<td>Ba3</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.39%</td>
+<td>0.76%</td>
+<td>0.33%</td>
+<td>0.09%</td>
+<td>1.13%</td>
+<td>1.65%</td>
+<td>4.74%</td>
+<td>8.95%</td>
+<td>65.28%</td>
+<td>7.07%</td>
+<td>2.50%</td>
+<td>1.73%</td>
+<td>0.92%</td>
+<td>2.13%</td>
+<td>0.04%</td>
+<td>0.63%</td>
+<td>0.02%</td>
+<td>1.63%</td>
+</tr>
+<tr class="even">
+<td>B1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.10%</td>
+<td>0.12%</td>
+<td>0.45%</td>
+<td>1.66%</td>
+<td>1.57%</td>
+<td>5.64%</td>
+<td>8.53%</td>
+<td>65.86%</td>
+<td>6.94%</td>
+<td>3.76%</td>
+<td>1.10%</td>
+<td>1.80%</td>
+<td>0.04%</td>
+<td>0.82%</td>
+<td>0.06%</td>
+<td>1.55%</td>
+</tr>
+<tr class="odd">
+<td>B2</td>
+<td>0.00%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.05%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.40%</td>
+<td>0.13%</td>
+<td>0.52%</td>
+<td>0.31%</td>
+<td>0.64%</td>
+<td>1.18%</td>
+<td>3.16%</td>
+<td>10.49%</td>
+<td>66.17%</td>
+<td>5.75%</td>
+<td>3.07%</td>
+<td>3.58%</td>
+<td>0.20%</td>
+<td>0.75%</td>
+<td>0.00%</td>
+<td>3.56%</td>
+</tr>
+<tr class="even">
+<td>B3</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.39%</td>
+<td>0.17%</td>
+<td>0.25%</td>
+<td>0.05%</td>
+<td>0.08%</td>
+<td>0.05%</td>
+<td>0.28%</td>
+<td>0.61%</td>
+<td>3.55%</td>
+<td>3.42%</td>
+<td>10.63%</td>
+<td>63.89%</td>
+<td>4.50%</td>
+<td>4.61%</td>
+<td>0.29%</td>
+<td>1.24%</td>
+<td>0.07%</td>
+<td>4.89%</td>
+</tr>
+<tr class="odd">
+<td>Caa1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.40%</td>
+<td>0.60%</td>
+<td>0.51%</td>
+<td>0.76%</td>
+<td>0.82%</td>
+<td>3.41%</td>
+<td>17.65%</td>
+<td>61.13%</td>
+<td>5.67%</td>
+<td>3.49%</td>
+<td>0.16%</td>
+<td>0.25%</td>
+<td>5.16%</td>
+</tr>
+<tr class="even">
+<td>Caa2</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.20%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.65%</td>
+<td>0.00%</td>
+<td>0.40%</td>
+<td>0.56%</td>
+<td>0.61%</td>
+<td>3.47%</td>
+<td>4.94%</td>
+<td>8.13%</td>
+<td>59.39%</td>
+<td>5.30%</td>
+<td>1.14%</td>
+<td>3.26%</td>
+<td>11.96%</td>
+</tr>
+<tr class="odd">
+<td>Caa3</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.09%</td>
+<td>0.43%</td>
+<td>4.15%</td>
+<td>7.18%</td>
+<td>12.08%</td>
+<td>52.53%</td>
+<td>4.83%</td>
+<td>3.56%</td>
+<td>14.15%</td>
+</tr>
+<tr class="even">
+<td>Ca</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.46%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.46%</td>
+<td>2.65%</td>
+<td>6.35%</td>
+<td>3.37%</td>
+<td>8.90%</td>
+<td>57.53%</td>
+<td>2.10%</td>
+<td>18.18%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.39%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.39%</td>
+<td>1.39%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.69%</td>
+<td>0.00%</td>
+<td>2.43%</td>
+<td>1.04%</td>
+<td>3.47%</td>
+<td>64.93%</td>
+<td>23.26%</td>
+</tr>
+<tr class="even">
+<td>Default</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>100.00%</td>
+</tr>
+</tbody>
+</table>
+<p>The column used as the PD reference is the default column. As the rating gets worse, PD should rise, but the default rate from Moody’s still has 4 points where a better rating has a higher PD</p>
+<table class="caption-top table">
+<caption>Ratings whose default rate does not follow the order of risk</caption>
+<thead>
+<tr class="header">
+<th>Better rating</th>
+<th>PD</th>
+<th>Worse rating</th>
+<th>PD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aa3</td>
+<td>0.09%</td>
+<td>A1</td>
+<td>0.04%</td>
+</tr>
+<tr class="even">
+<td>A1</td>
+<td>0.04%</td>
+<td>A2</td>
+<td>0.03%</td>
+</tr>
+<tr class="odd">
+<td>Baa3</td>
+<td>0.22%</td>
+<td>Ba1</td>
+<td>0.21%</td>
+</tr>
+<tr class="even">
+<td>Ba3</td>
+<td>1.63%</td>
+<td>B1</td>
+<td>1.55%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/external-migration-matrix/external-migration-matrix-moody-default.webp" class="img-fluid figure-img" alt="Line chart of Moody's default rate by rating on a log axis. Blue circles mark points where a better rating has a higher PD. Aaa to Aa2 have PD = 0"></p>
+<figcaption>Default rate from Moody’s migration matrix</figcaption>
+</figure>
+</div>
+</section>
+<section id="smoothing-the-default-rate" class="level2">
+<h2 class="anchored" data-anchor-id="smoothing-the-default-rate">Smoothing the default rate</h2>
+<p>There are many ways to smooth. This post uses a linear regression with the log of the default rate as the target and the rating order (index i) as the feature. Transforming back with exp gives a curve that rises steadily with the rating</p>
+<p><span class="math display">\[
+\ln(DR_i) = \beta_0 + \beta_1 i \quad \Rightarrow \quad \widehat{DR}_i = e^{\beta_0 + \beta_1 i}
+\]</span></p>
+<ul>
+<li>Aaa, Aa1 and Aa2, whose default rate = 0, are left out of the fit, because log(0) is undefined, and they keep their value of 0</li>
+<li>R² is measured on the log scale</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Log-linear fit on rating index</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> LinearRegression().fit(x, np.log(y))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Fitted default rate</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>fittedDefault <span class="op">=</span> np.exp(model.predict(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>Default rate from Moody’s and fitted default rate</caption>
+<thead>
+<tr class="header">
+<th>Rating</th>
+<th>Default rate</th>
+<th>Fitted</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aaa</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>Aa2</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa3</td>
+<td>0.09%</td>
+<td>0.02%</td>
+</tr>
+<tr class="odd">
+<td>A1</td>
+<td>0.04%</td>
+<td>0.04%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.03%</td>
+<td>0.06%</td>
+</tr>
+<tr class="odd">
+<td>A3</td>
+<td>0.05%</td>
+<td>0.09%</td>
+</tr>
+<tr class="even">
+<td>Baa1</td>
+<td>0.12%</td>
+<td>0.13%</td>
+</tr>
+<tr class="odd">
+<td>Baa2</td>
+<td>0.14%</td>
+<td>0.20%</td>
+</tr>
+<tr class="even">
+<td>Baa3</td>
+<td>0.22%</td>
+<td>0.30%</td>
+</tr>
+<tr class="odd">
+<td>Ba1</td>
+<td>0.21%</td>
+<td>0.46%</td>
+</tr>
+<tr class="even">
+<td>Ba2</td>
+<td>0.75%</td>
+<td>0.69%</td>
+</tr>
+<tr class="odd">
+<td>Ba3</td>
+<td>1.63%</td>
+<td>1.05%</td>
+</tr>
+<tr class="even">
+<td>B1</td>
+<td>1.55%</td>
+<td>1.59%</td>
+</tr>
+<tr class="odd">
+<td>B2</td>
+<td>3.56%</td>
+<td>2.42%</td>
+</tr>
+<tr class="even">
+<td>B3</td>
+<td>4.89%</td>
+<td>3.67%</td>
+</tr>
+<tr class="odd">
+<td>Caa1</td>
+<td>5.16%</td>
+<td>5.56%</td>
+</tr>
+<tr class="even">
+<td>Caa2</td>
+<td>11.96%</td>
+<td>8.44%</td>
+</tr>
+<tr class="odd">
+<td>Caa3</td>
+<td>14.15%</td>
+<td>12.79%</td>
+</tr>
+<tr class="even">
+<td>Ca</td>
+<td>18.18%</td>
+<td>19.41%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>23.26%</td>
+<td>29.43%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/external-migration-matrix/external-migration-matrix-smoothing.webp" class="img-fluid figure-img" alt="Scatter of Moody's default rates and the fitted line from the log-linear regression on a log axis. The line rises steadily with the rating"></p>
+<figcaption>Log-linear smoothing of the default rate</figcaption>
+</figure>
+</div>
+<p>The fitted default rate follows the order of risk in every rating and is used as the proxy PD in the next steps.</p>
+</section>
+<section id="master-scale" class="level2">
+<h2 class="anchored" data-anchor-id="master-scale">Master scale</h2>
+<p>A master scale is a table that maps internal ratings to external ratings. Each institution has a <strong>different</strong> master scale, depending on the internal rating model it developed. This post builds a simple master scale to show the mapping process.</p>
+<table class="caption-top table">
+<caption>Master scale between 12 internal grades and 21 Moody’s grades</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>Moody’s rating</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>Aaa, Aa1, Aa2, Aa3</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>A1, A2, A3, Baa1</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>Baa2</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>Baa3</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>Ba1</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>B1</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>B2</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>B3, Caa1</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>Caa2, Caa3</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>Ca</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>C</td>
+</tr>
+</tbody>
+</table>
+<p>Moody’s Ba2 and Ba3 have no internal rating to map to, while internal B4 has no Moody’s rating behind it.</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Assumption
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>An internal rating mapped to more than 1 Moody’s grade uses the simple average of the fitted default rates. An internal rating with no Moody’s rating behind it (B4) uses exponential interpolation between the neighbouring grades, B4 = √(B3 × B5), because the fitted default rate grows exponentially with the grade.</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Simple average by internal rating</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>proxyPD <span class="op">=</span> fittedResult.assign(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    internalRating <span class="op">=</span> fittedResult[<span class="st">'Rating'</span>].<span class="bu">map</span>(ratingMapping)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>).groupby(<span class="st">'internalRating'</span>)[<span class="st">'fittedDefault'</span>].mean()</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Exponential interpolation for B4</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>proxyPD[<span class="st">'B4'</span>] <span class="op">=</span> np.sqrt(proxyPD[<span class="st">'B3'</span>] <span class="op">*</span> proxyPD[<span class="st">'B5'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The proxy PD by internal rating is shown in the table of the calibration section.</p>
+</section>
+<section id="internal-default-data" class="level2">
+<h2 class="anchored" data-anchor-id="internal-default-data">Internal default data</h2>
+<p>The example portfolio has 156 borrowers spread across 12 internal ratings, 5–19 per grade, with only 16 defaults in total. Each grade has 0–4 defaults, so the ODR by grade moves up and down with just a few defaults and does not follow the order of risk.</p>
+<table class="caption-top table">
+<caption>ODR by internal rating</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>N</th>
+<th>Bad</th>
+<th>ODR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>12</td>
+<td>1</td>
+<td>8.33%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>15</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>18</td>
+<td>2</td>
+<td>11.11%</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>12</td>
+<td>1</td>
+<td>8.33%</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>7</td>
+<td>1</td>
+<td>14.29%</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>5</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>16</td>
+<td>1</td>
+<td>6.25%</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>14</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>19</td>
+<td>1</td>
+<td>5.26%</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>16</td>
+<td>3</td>
+<td>18.75%</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>9</td>
+<td>2</td>
+<td>22.22%</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>13</td>
+<td>4</td>
+<td>30.77%</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td><strong>156</strong></td>
+<td><strong>16</strong></td>
+<td><strong>10.26%</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/external-migration-matrix/external-migration-matrix-proxy-vs-odr.webp" class="img-fluid figure-img" alt="Bar chart of ODR by internal rating with the number of bads per N, and a line of the proxy PD from Moody's rising with the grade. The ODR goes up and down out of order"></p>
+<figcaption>Proxy PD and ODR by internal rating</figcaption>
+</figure>
+</div>
+<p>The ODR by grade cannot be used directly as PD. Each grade has only 5–19 borrowers, so 1 more or 1 fewer default changes the ODR by 5–20 points. 3 grades have ODR = 0 (A2, B4, C1), which does not mean they carry no risk, and the ODR does not follow the order of risk; for example, A1 at 8.33% is higher than A2 at 0%, and B3 at 14.29% is higher than B5 at 6.25%. But the ODR of the whole portfolio (10.26%) still shows the portfolio’s level of risk. The proxy PD follows the order of risk but is at Moody’s level, not this portfolio’s. So the proxy PD is used only as a reference curve that shows the difference in risk between grades, while the PD level comes from the portfolio’s overall ODR in the calibration step.</p>
+</section>
+<section id="calibration" class="level2">
+<h2 class="anchored" data-anchor-id="calibration">Calibration</h2>
+<p>The proxy PD gives a reliable shape of risk between grades, but its level is Moody’s, not this portfolio’s (the average proxy PD is 5.71%, while the portfolio’s ODR = 10.26%). So calibration has to do 2 things at once</p>
+<ul>
+<li>Keep the order and shape of the PD from Moody’s</li>
+<li>Move the PD level so the portfolio’s average PD equals the average ODR</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Why logit shift
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>PD can only be between 0 and 1, but logit(PD) = ln(PD / (1 − PD)) can be anything from −∞ to +∞. Adding a constant <span class="math inline">\(c\)</span> on the logit scale and transforming back therefore always gives a PD between 0 and 1, however large <span class="math inline">\(c\)</span> is.</p>
+</div>
+</div>
+<p><span class="math display">\[
+\text{logit}(PD) = \ln\left(\frac{PD}{1 - PD}\right) = \ln(\text{Odds}) \qquad \text{logit}(PD') = \text{logit}(\widehat{PD}) + c \;\Rightarrow\; \text{Odds}' = e^{c} \times \widehat{\text{Odds}}
+\]</span></p>
+<p>Adding <span class="math inline">\(c\)</span> on the logit scale multiplies the odds of every grade by the same <span class="math inline">\(e^c\)</span>, so the effect on PD differs with the level of risk</p>
+<ul>
+<li><strong>Good grades (low PD):</strong> odds ≈ PD, so PD rises almost <span class="math inline">\(e^c\)</span> times; for example, A2 0.08% → 0.17%</li>
+<li><strong>Bad grades (high PD):</strong> the odds also rise <span class="math inline">\(e^c\)</span> times, but PD rises less because it is capped at 100%; for example, C5 odds 0.417 → 0.910, but PD 29.43% → 47.66%</li>
+</ul>
+<p>This is the same as adjusting the intercept of a logistic regression: the whole curve shifts up without changing its slope on the logit scale. The steps are</p>
+<ol type="1">
+<li><strong>Shift at the Moody’s rating level,</strong> because this set of PD must go back into the default column of the 21-row migration matrix. Ratings with PD = 0 (Aaa, Aa1, Aa2) stay at 0, because logit(0) is undefined</li>
+<li><strong>Map to the internal ratings</strong> with the master scale and the same assumptions (simple average and B4 = √(B3 × B5))</li>
+<li><strong>Compare with the ODR</strong> using an average weighted by the number of borrowers (N), because the portfolio’s ODR = total defaults / total borrowers = 16 / 156</li>
+<li><strong>Find <span class="math inline">\(c\)</span></strong> that makes the two values equal. The average PD always rises with <span class="math inline">\(c\)</span>, so there is a single answer, which can be found with root finding (<code>brentq</code>)</li>
+</ol>
+<p><span class="math display">\[
+PD'_j = \frac{1}{1 + e^{-(\text{logit}(\widehat{PD}_j) + c)}} \qquad \text{s.t.} \quad \sum_k N_k \, PD'_k = \sum_k N_k \, ODR_k
+\]</span></p>
+<p><span class="math inline">\(j\)</span> is the Moody’s rating and <span class="math inline">\(k\)</span> the internal rating. This gives <span class="math inline">\(c = 0.7809\)</span>, meaning the odds of every grade rise <span class="math inline">\(e^{0.7809} = 2.18\)</span> times.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.special <span class="im">import</span> logit, expit</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> brentq</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> internalODR[<span class="st">'N'</span>].values</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>odr <span class="op">=</span> np.average(internalODR[<span class="st">'ODR'</span>], weights <span class="op">=</span> n)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Shift fitted default rate in logit space, 0% ratings kept as 0</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> shiftPD(c):</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    pd_ <span class="op">=</span> fittedResult[<span class="st">'fittedDefault'</span>].values</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.where(pd_ <span class="op">&gt;</span> <span class="dv">0</span>, expit(logit(pd_) <span class="op">+</span> c), <span class="dv">0</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Find c: weighted internal PD = portfolio ODR</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> brentq(<span class="kw">lambda</span> c: np.average(toInternal(shiftPD(c)), weights <span class="op">=</span> n) <span class="op">-</span> odr, <span class="op">-</span><span class="dv">5</span>, <span class="dv">5</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>fittedResult[<span class="st">'scaledDefault'</span>] <span class="op">=</span> shiftPD(c)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>toInternal()</code> is the same step of mapping to the internal ratings as in the master scale section (simple average and B4 = √(B3 × B5)).</p>
+<table class="caption-top table">
+<caption>Calibration results</caption>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Average ODR (weighted by N)</td>
+<td>10.26%</td>
+</tr>
+<tr class="even">
+<td>Average proxy PD (weighted by N)</td>
+<td>5.71%</td>
+</tr>
+<tr class="odd">
+<td>Logit shift (<span class="math inline">\(c\)</span>)</td>
+<td>0.7809</td>
+</tr>
+</tbody>
+</table>
+<p>The calibrated PD is higher than the proxy PD in every grade, but not by the same proportion. The good grades (A1–B3) rise about 2.2 times, while C5 rises 1.62 times.</p>
+<table class="caption-top table">
+<caption>Proxy PD and calibrated PD by internal rating</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>Proxy PD</th>
+<th>Calibrated PD</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>2.18</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.08%</td>
+<td>0.17%</td>
+<td>2.18</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>0.20%</td>
+<td>0.43%</td>
+<td>2.18</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>0.30%</td>
+<td>0.66%</td>
+<td>2.18</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>0.46%</td>
+<td>0.99%</td>
+<td>2.17</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>0.85%</td>
+<td>1.84%</td>
+<td>2.16</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>1.59%</td>
+<td>3.42%</td>
+<td>2.14</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>2.42%</td>
+<td>5.13%</td>
+<td>2.12</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>4.61%</td>
+<td>9.53%</td>
+<td>2.07</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>10.62%</td>
+<td>20.51%</td>
+<td>1.93</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>19.41%</td>
+<td>34.46%</td>
+<td>1.78</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>29.43%</td>
+<td>47.66%</td>
+<td>1.62</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/external-migration-matrix/external-migration-matrix-calibration.webp" class="img-fluid figure-img" alt="Line chart of the proxy PD (dashed) and the calibrated PD from the logit shift by internal rating. The calibrated PD is higher in every grade, with C5 at 47.66%"></p>
+<figcaption>Proxy PD and calibrated PD</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common pitfall
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Multiplying PD by a constant scaling factor fixes the ratios between grades, and with a high scaling factor the PD of bad grades can exceed 100%. The logit shift does not have this problem.</p>
+</div>
+</div>
+</section>
+<section id="matrix-adjustment" class="level2">
+<h2 class="anchored" data-anchor-id="matrix-adjustment">Matrix adjustment</h2>
+<p>The calibrated PD of every Moody’s rating replaces the original default column in the migration matrix. Once the default column changes, the row sums are no longer 100%, so the other columns must be rescaled to add up to 1 − calibrated PD</p>
+<p><span class="math display">\[
+p'_{ij} = p_{ij} \times \frac{1 - PD'_i}{1 - PD_i} \quad (j \neq D) \qquad p'_{iD} = PD'_i
+\]</span></p>
+<ul>
+<li><span class="math inline">\(p_{ij}\)</span> is the probability of moving from rating <span class="math inline">\(i\)</span> to rating <span class="math inline">\(j\)</span> in Moody’s matrix</li>
+<li><span class="math inline">\(PD_i\)</span> is the original default rate and <span class="math inline">\(PD'_i\)</span> the calibrated PD</li>
+<li>The proportions of moves between non-default ratings stay the same, but are scaled down or up so the row sum = 1</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rescale non-default columns so each row sums to 1</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>adjFactor <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> fittedResult[<span class="st">'scaledDefault'</span>].values) <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> externalMatrix[:<span class="op">-</span><span class="dv">1</span>][<span class="st">'Default'</span>].values)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>matrixAdj <span class="op">=</span> externalMatrix[:<span class="op">-</span><span class="dv">1</span>].mul(adjFactor, axis <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>matrixAdj[<span class="st">'Default'</span>] <span class="op">=</span> fittedResult[<span class="st">'scaledDefault'</span>].values</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Add Default row back (absorbing state)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>matrixAdj <span class="op">=</span> pd.concat([matrixAdj, externalMatrix[<span class="op">-</span><span class="dv">1</span>:]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/external-migration-matrix/external-migration-matrix-heatmap.webp" class="img-fluid figure-img" alt="Two heatmaps comparing Moody's migration matrix with the adjusted matrix. The numbers in the default column are higher, for example C from 23.3% to 47.7%"></p>
+<figcaption>Migration matrix before and after adjustment</figcaption>
+</figure>
+</div>
+<p>Every row of the adjusted matrix sums to 1. The default column is higher for every rating whose PD is not 0, and rating C has a higher chance of default (47.66%) than of staying in the same rating (44.29%).</p>
+</section>
+<section id="lifetime-pd" class="level2">
+<h2 class="anchored" data-anchor-id="lifetime-pd">Lifetime PD</h2>
+<p>Lifetime PD is built with matrix multiplication. The matrix for year t is the adjusted matrix raised to the power t, and the default column of that matrix is the cumulative PD up to year t</p>
+<p><span class="math display">\[
+P(t) = P^t \qquad \text{Cumulative PD}_i(t) = \left[P^t\right]_{iD}
+\]</span></p>
+<p>The result is still by Moody’s rating, so it must be mapped back to the internal ratings with the master scale and the same assumptions (simple average and B4 = √(B3 × B5)), done every year, because the cumulative PD also rises almost exponentially with the grade. Exponential interpolation is therefore used every year, consistent with year 1.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> <span class="dv">30</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>matrix <span class="op">=</span> matrixAdj.to_numpy()</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Cumulative PD = Default column of P^t, without Default row</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>lifetime <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    [np.linalg.matrix_power(matrix, t)[:<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, years <span class="op">+</span> <span class="dv">1</span>)],</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    index <span class="op">=</span> <span class="bu">range</span>(<span class="dv">1</span>, years <span class="op">+</span> <span class="dv">1</span>),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    columns <span class="op">=</span> matrixAdj.index[:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Map to internal rating every year</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>lifetimeInternal <span class="op">=</span> lifetime.<span class="bu">apply</span>(toInternal, axis <span class="op">=</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>Cumulative PD by internal rating</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>Year 1</th>
+<th>Year 5</th>
+<th>Year 10</th>
+<th>Year 20</th>
+<th>Year 30</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>0.01%</td>
+<td>0.16%</td>
+<td>0.59%</td>
+<td>2.56%</td>
+<td>6.08%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.17%</td>
+<td>1.20%</td>
+<td>3.29%</td>
+<td>9.25%</td>
+<td>16.15%</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>0.43%</td>
+<td>2.86%</td>
+<td>7.01%</td>
+<td>16.43%</td>
+<td>25.08%</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>0.66%</td>
+<td>4.35%</td>
+<td>10.46%</td>
+<td>22.51%</td>
+<td>31.99%</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>0.99%</td>
+<td>6.59%</td>
+<td>15.05%</td>
+<td>29.48%</td>
+<td>39.34%</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>1.84%</td>
+<td>11.28%</td>
+<td>23.16%</td>
+<td>39.84%</td>
+<td>49.61%</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>3.42%</td>
+<td>19.30%</td>
+<td>35.64%</td>
+<td>53.83%</td>
+<td>62.55%</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>5.13%</td>
+<td>26.17%</td>
+<td>44.74%</td>
+<td>62.52%</td>
+<td>70.13%</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>9.53%</td>
+<td>37.90%</td>
+<td>56.64%</td>
+<td>71.64%</td>
+<td>77.51%</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>20.51%</td>
+<td>61.91%</td>
+<td>77.21%</td>
+<td>86.14%</td>
+<td>89.24%</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>34.46%</td>
+<td>77.88%</td>
+<td>87.83%</td>
+<td>92.82%</td>
+<td>94.48%</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>47.66%</td>
+<td>89.24%</td>
+<td>93.34%</td>
+<td>95.15%</td>
+<td>95.96%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/external-migration-matrix/external-migration-matrix-lifetime.webp" class="img-fluid figure-img" alt="Line chart of 30-year cumulative PD for 12 internal grades. Worse grades are higher in every year, and C5 is above 89% from year 5"></p>
+<figcaption>Lifetime PD by internal rating</figcaption>
+</figure>
+</div>
+<p>Lifetime PD follows the order of the internal ratings in every year, and no lines cross.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>This post is one more method for portfolios with few borrowers and infrequent defaults, to build a migration matrix for that portfolio while making the most of the distribution data available. Of course, it is not the only method. Later posts will cover another way to build a migration matrix for this kind of data, as well as the topic still pending: explaining the basics of the migration matrix.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/externalMatrix.ipynb">GitHub: External migration matrix</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/naenumtou\.github\.io");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Credit Risk Diary · by Sasiwut Chaiyadecha</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/naenumtou">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/sasiwut-chaiyadecha/">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script src="../../../assets/site.js?v=3dae3637"></script>
+<script data-goatcounter="https://naenumtou.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>
+<template id="author-card">
+  <div class="author-card">
+    <img loading="lazy" decoding="async" class="avatar avatar-photo" src="/assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
+    <div>
+      <h4>Sasiwut Chaiyadecha</h4>
+      <p>Quantitative credit risk modeller in Thailand — IFRS 9 / TFRS 9 / Scoring model development and independent validation.</p>
+    </div>
+  </div>
+</template>
+
+
+
+
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
