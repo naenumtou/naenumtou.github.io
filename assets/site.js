@@ -456,7 +456,7 @@
      On English pages the site links (logo, Blog, Projects, About) point into /en/; a TH / EN
      capsule in the header goes to the same page in the other language. For a post, seo_meta.py
      writes hreflang links when both versions exist; a Thai post with no English version yet
-     switches to the English home page. */
+     stays where it is and says so. The other page opens at the same place (keepPlace). */
   const IS_EN = /^\/en(\/|$)/.test(location.pathname);
   function initLanguages() {
     if (IS_EN) {
@@ -471,12 +471,13 @@
     const here = location.pathname;
     const other = IS_EN ? (here.replace(/^\/en/, "") || "/") : "/en" + (here === "/" ? "/" : here);
     let thHref = alt("th") ? path(alt("th")) : (IS_EN ? other : here);
-    let enHref = alt("en") ? path(alt("en")) : (IS_EN ? here : (document.body.classList.contains("post-page") ? "/en/" : other));
+    let enHref = alt("en") ? path(alt("en")) : (IS_EN ? here : (document.body.classList.contains("post-page") ? "" : other)); // "" = not translated yet
     // Same look as the theme toggle: a bezel capsule whose pearl knob shows the current language.
     // The knob slides across first, then the page changes.
     const tog = document.createElement("a");
     tog.className = "theme-toggle lang-toggle" + (IS_EN ? " is-en" : "");
-    tog.href = IS_EN ? thHref : enHref;
+    const goal = IS_EN ? thHref : enHref;
+    tog.href = goal || here;
     tog.setAttribute("hreflang", IS_EN ? "th" : "en");
     tog.setAttribute("aria-label", IS_EN ? "อ่านภาษาไทย" : "Read in English");
     tog.title = IS_EN ? "ภาษาไทย" : "English";
@@ -486,6 +487,8 @@
     tog.addEventListener("click", (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       e.preventDefault();
+      if (!goal) { noTranslation(tog); return; }
+      savePlace(goal);
       tog.classList.toggle("is-en");
       const wait = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420;
       setTimeout(() => { location.href = tog.href; }, wait);
@@ -494,6 +497,79 @@
     addEventListener("pageshow", (e) => { if (e.persisted) tog.classList.toggle("is-en", IS_EN); });
     const tools = document.querySelector("#quarto-header .quarto-navbar-tools");
     if (tools) tools.prepend(tog);
+  }
+
+  // The knob leans over, comes back, and a small note says why
+  function noTranslation(tog) {
+    const old = document.querySelector(".lang-note");
+    if (old) old.remove();
+    const note = document.createElement("div");
+    note.className = "lang-note";
+    note.setAttribute("role", "status");
+    note.textContent = "English version coming soon";
+    document.body.appendChild(note);
+    const b = tog.getBoundingClientRect(), w = note.offsetWidth;
+    note.style.left = Math.max(12, Math.min(b.left + b.width / 2 - w / 2, document.documentElement.clientWidth - w - 12)) + "px";
+    note.style.top = b.bottom + 10 + "px";
+    const knob = tog.querySelector(".tt-knob");
+    if (knob && knob.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      knob.animate([{ transform: "translateX(0)" }, { transform: "translateX(9px)" }, { transform: "translateX(-1px)" }, { transform: "translateX(0)" }], { duration: 420, easing: "ease-out" });
+    setTimeout(() => note.classList.add("is-out"), 2000);
+    setTimeout(() => note.remove(), 2400);
+  }
+
+  /* Changing the language keeps the reader's place: the same spot between the same two headings
+     (both versions have the same headings), the same tag and the same number of cards. */
+  const PLACE_KEY = "crd-place", PLACE_LINE = 140; // the line on screen that stays put, just under the header
+  const placeMarks = () => {
+    const main = document.querySelector("main.content") || document.body;
+    // offsetTop ignores the entrance animations, which are still moving the cards at this point
+    const top = (el) => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
+    const tops = [...main.querySelectorAll("h2, h3, h4")].filter((h) => h.offsetParent).map(top);
+    return [0, ...tops, document.documentElement.scrollHeight];
+  };
+  const shownCards = () => document.querySelectorAll(".post-card:not([hidden]), .project-card:not([hidden])").length;
+  function savePlace(path) {
+    const marks = placeMarks(), at = scrollY + PLACE_LINE;
+    let i = 0;
+    while (i < marks.length - 2 && marks[i + 1] <= at) i += 1;
+    const tab = document.querySelector('[data-filter-tabs] .tab[aria-selected="true"]');
+    const state = { path, time: Date.now(), y: scrollY, n: marks.length, i, part: (at - marks[i]) / Math.max(1, marks[i + 1] - marks[i]),
+      ratio: scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), tag: tab ? tab.dataset.tag : "", cards: shownCards() };
+    try { sessionStorage.setItem(PLACE_KEY, JSON.stringify(state)); } catch (e) { /* storage off: the page opens at the top */ }
+  }
+  function keepPlace() {
+    let st = null;
+    try { st = JSON.parse(sessionStorage.getItem(PLACE_KEY)); sessionStorage.removeItem(PLACE_KEY); } catch (e) { return; }
+    if (!st || st.path !== location.pathname || Date.now() - st.time > 15000) return;
+    if (st.tag && st.tag !== "all") {
+      const tab = [...document.querySelectorAll("[data-filter-tabs] .tab")].find((t) => t.dataset.tag === st.tag);
+      if (tab) tab.click();
+    }
+    for (let k = 0; k < 20 && shownCards() < st.cards; k += 1) {
+      const more = document.querySelector(".load-more-row:not([hidden]) button");
+      if (!more) break;
+      more.click();
+    }
+    if (st.y < 40) return;
+    const go = () => {
+      const marks = placeMarks();
+      const y = marks.length === st.n
+        ? marks[st.i] + st.part * (marks[st.i + 1] - marks[st.i]) - PLACE_LINE
+        : st.ratio * (document.documentElement.scrollHeight - innerHeight);
+      if (Math.abs(y - scrollY) > 1) scrollTo({ top: y, behavior: "instant" });
+    };
+    // The browser's own scroll anchoring would follow the cards while they glide in
+    const root = document.documentElement;
+    root.style.overflowAnchor = document.body.style.overflowAnchor = "none";
+    go();
+    // Images, formulas and fonts still change the height for a moment: hold the place until the reader moves
+    const hold = new ResizeObserver(go);
+    hold.observe(document.querySelector("main.content") || document.body);
+    hold.observe(document.body, { box: "border-box" }); // the header's height sets the page's top padding a moment later
+    const stop = () => { hold.disconnect(); root.style.overflowAnchor = document.body.style.overflowAnchor = ""; ["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => removeEventListener(t, stop, true)); };
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, stop, { capture: true, passive: true }));
+    setTimeout(stop, 4000);
   }
 
   // End of the article: a labelled row of share buttons.
@@ -1182,6 +1258,8 @@
     initThemeToggle();
     initLogo();
     initRefract();
+    keepPlace();
+    document.documentElement.classList.remove("place-wait");
   });
 
 

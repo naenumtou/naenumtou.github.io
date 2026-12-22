@@ -1994,3 +1994,18 @@ body.quarto-dark .lang-toggle .tt-knob { color: #fff; }
   }
 }
 @media (prefers-reduced-motion: reduce) { .pl-lens, .pl-btn svg { transition: none !important; } }
+
+/* ---------- Note under the TH / EN toggle when a post has no English version yet ---------- */
+.lang-note {
+  position: fixed; z-index: 1100; padding: 7px 13px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+  font-size: 13px; font-weight: 600; color: var(--ink); border: 1px solid var(--edge, rgba(150,150,170,.35));
+  background: rgba(255,255,255,.82); -webkit-backdrop-filter: blur(10px) saturate(170%); backdrop-filter: blur(10px) saturate(170%);
+  box-shadow: 0 6px 18px -4px rgba(45,30,90,.18); animation: lang-note .25s ease-out; transition: opacity .35s;
+}
+.lang-note.is-out { opacity: 0; }
+body.quarto-dark .lang-note { background: rgba(24,26,42,.84); border-color: rgba(255,255,255,.16); }
+@keyframes lang-note { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .lang-note { animation: none; transition: none; } }
+
+/* Language switch: the content waits, unseen, until it is back at the reader's place */
+html.place-wait #quarto-content { visibility: hidden; }
