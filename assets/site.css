@@ -1968,22 +1968,17 @@ body.quarto-dark .lang-toggle .tt-knob { color: #fff; }
   .pl-copied { z-index: 5; }
   .pl-lens {
     --bz-stops:
-      rgba(255,255,255,.98) 0deg, rgba(226,224,236,.9) 45deg, rgba(255,255,255,.98) 90deg,
-      rgba(246,240,250,.95) 118deg, rgba(238,244,252,.95) 146deg, rgba(255,255,255,.98) 180deg,
-      rgba(222,219,234,.9) 232deg, rgba(255,255,255,.98) 280deg, rgba(240,240,250,.95) 315deg, rgba(255,255,255,.98) 360deg;
+      rgba(120,112,150,.20) 0deg, rgba(120,112,150,.42) 60deg, rgba(120,112,150,.20) 120deg,
+      rgba(120,112,150,.16) 200deg, rgba(120,112,150,.40) 250deg, rgba(120,112,150,.20) 360deg;
     display: block; position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; z-index: 2;
     border-radius: 15px; pointer-events: none; opacity: 0; scale: .55;
     transition: opacity .22s ease, scale .45s cubic-bezier(.2, 1.6, .4, 1);
-    background:
-      radial-gradient(60% 34% at 50% 11%, rgba(255,255,255,.75), transparent 100%),
-      radial-gradient(75% 45% at 50% 104%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 100%);
+    background: linear-gradient(160deg, rgba(255,255,255,.5), rgba(255,255,255,.08) 45%, color-mix(in srgb, var(--brand) 7%, transparent));
     -webkit-backdrop-filter: saturate(170%); backdrop-filter: saturate(170%);
-    box-shadow: 0 0 0 .5px color-mix(in srgb, var(--brand) 22%, rgba(120,120,150,.35)),
-      inset 0 2px 5px rgba(255,255,255,.9), inset 0 -5px 9px -4px color-mix(in srgb, var(--brand) 30%, transparent),
-      0 8px 18px -4px rgba(45,30,90,.24), 0 2px 5px rgba(45,30,90,.10);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.9), 0 3px 10px -2px rgba(45,30,90,.13);
   }
   .pl-lens::after {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2.5px solid transparent;
+    content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid transparent;
     background: conic-gradient(from 200deg, var(--bz-stops)) border-box;
     -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box; -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box;
@@ -1992,14 +1987,10 @@ body.quarto-dark .lang-toggle .tt-knob { color: #fff; }
   .pl-btns:active .pl-lens { scale: .9; }
   body.quarto-dark .pl-lens {
     --bz-stops:
-      rgba(255,255,255,.55) 0deg, rgba(255,255,255,.16) 45deg, rgba(255,255,255,.42) 90deg,
-      rgba(236,226,255,.5) 118deg, rgba(222,234,255,.5) 146deg, rgba(255,255,255,.45) 180deg,
-      rgba(255,255,255,.14) 232deg, rgba(255,255,255,.34) 280deg, rgba(230,226,255,.4) 315deg, rgba(255,255,255,.55) 360deg;
-    background:
-      radial-gradient(60% 34% at 50% 11%, rgba(255,255,255,.22), transparent 100%),
-      radial-gradient(75% 45% at 50% 104%, color-mix(in srgb, var(--brand) 34%, transparent), transparent 100%), rgba(255,255,255,.05);
-    box-shadow: inset 0 2px 5px rgba(255,255,255,.16), inset 0 -5px 9px -4px color-mix(in srgb, var(--brand) 50%, transparent),
-      0 8px 20px -4px rgba(0,0,0,.55);
+      rgba(255,255,255,.42) 0deg, rgba(255,255,255,.12) 60deg, rgba(255,255,255,.34) 150deg,
+      rgba(255,255,255,.14) 240deg, rgba(255,255,255,.42) 360deg;
+    background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.03) 45%, color-mix(in srgb, var(--brand) 13%, transparent));
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.08), 0 3px 12px -2px rgba(0,0,0,.4);
   }
 }
 @media (prefers-reduced-motion: reduce) { .pl-lens, .pl-btn svg { transition: none !important; } }

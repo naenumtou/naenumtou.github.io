@@ -1047,7 +1047,7 @@
     if (header) apply(header, { radius: 0, bezel: 28, shift: 16, open: ["top", "left", "right"] });
     const btt = document.querySelector(".back-to-top");
     if (btt) apply(btt, { radius: 999, bezel: 18, shift: 12, open: [] });
-    document.querySelectorAll(".pl-lens").forEach((el) => apply(el, { radius: 15, bezel: 15, shift: 9, open: [] }));
+    document.querySelectorAll(".pl-lens").forEach((el) => apply(el, { radius: 15, bezel: 9, shift: 7, open: [] }));
     const sheet = document.querySelector("body > #navbarCollapse");
     if (sheet && matchMedia("(max-width: 991.98px)").matches) apply(sheet, { radius: 24, bezel: 26, shift: 20, open: ["left"] });
     // The search card is created when the search opens
