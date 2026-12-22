@@ -10,7 +10,817 @@
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Tue, 22 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Principal Component Analysis และ Partial Least Squares</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/pca-pcr-pls-regression/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>PCA กับ PLS สร้าง Component จากผลรวมถ่วงน้ำหนักของ Features เหมือนกัน ต่างกันที่ PCA หาทิศที่ Variance ของ X มากที่สุด ส่วน PLS หาทิศที่ Covariance กับ y มากที่สุด</p>
+</div>
+</div>
+<p>เมื่อ Features หลายตัวเคลื่อนไหวไปด้วยกัน จะเกิดปัญหา <a href="../multicollinearity-test/">Multicollinearity</a> ใน Linear regression แม้ว่าโมเดลยังฟิตได้ดี แต่ Coefficient ของแต่ละตัวไม่เสถียรและอ่านความหมายไม่ได้ ทางออกหนึ่งคือรวม Features ที่ซ้ำซ้อนกันให้เหลือไม่กี่ Component แล้ว Regression บน Component แทน</p>
+<p>Blog ตอนนี้ใช้ข้อมูล Time series ชุดเดียว (37 จุด, Features x1–x6) เดินต่อกัน 3 ขั้น</p>
+<ol type="1">
+<li><strong>PCA: Principal Component Analysis:</strong> สรุป Features ที่ซ้ำซ้อนกันเป็น Components ที่ไม่สัมพันธ์กัน</li>
+<li><strong>PCR: Principal Component Regression:</strong> Regression บน Principal components</li>
+<li><strong>PLS: Partial Least Squares:</strong> สร้าง Components โดยใช้ y ด้วย และดูว่าต่างจาก PCR ที่ตรงไหน</li>
+</ol>
+</section>
+<section id="multicollinearity" class="level2">
+<h2 class="anchored" data-anchor-id="multicollinearity">Multicollinearity</h2>
+<p>ปัญหาที่ Features เกือบทุกตัวสัมพันธ์กับ y สูง และสัมพันธ์กันเองสูงมาก เช่น x4 กับ x6 มี Correlation 0.99</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pca-pcr-pls-regression/pca-pcr-pls-correlation.png" class="img-fluid figure-img" alt="Heatmap ของ Correlation ระหว่าง y และ x1 ถึง x6 ส่วนใหญ่เป็นสีม่วงเข้ม (บวกสูง) แถวและคอลัมน์ของ x5 เป็นสีฟ้า (ลบสูง) x4 กับ x6 สัมพันธ์กัน 0.99"></p>
+<figcaption>Correlation matrix</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Standardisation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ทุกโมเดลใน Blog ตอนนี้ใช้ Features ที่ Standardise แล้ว เพราะ x5 มีหน่วยเป็นล้าน ส่วนตัวอื่นน้อยกว่า 4 ส่วน Linear regression บน 6 Features ได้ R² 92.27% แต่ Coefficient จริงอ่านไม่ได้</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Coefficient ของ Linear regression เทียบกับ Correlation กับ y และ VIF</caption>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Coefficient (Standardised)</th>
+<th>Correlation กับ y</th>
+<th>VIF</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>x1</td>
+<td>0.8956</td>
+<td>0.5907</td>
+<td>29.2</td>
+</tr>
+<tr class="even">
+<td>x2</td>
+<td>0.7995</td>
+<td>0.8985</td>
+<td>35.5</td>
+</tr>
+<tr class="odd">
+<td>x3</td>
+<td>0.6241</td>
+<td>0.7707</td>
+<td>31.4</td>
+</tr>
+<tr class="even">
+<td>x4</td>
+<td>−8.8147</td>
+<td>0.8940</td>
+<td>2,359.3</td>
+</tr>
+<tr class="odd">
+<td>x5</td>
+<td>3.6320</td>
+<td>−0.9086</td>
+<td>405.7</td>
+</tr>
+<tr class="even">
+<td>x6</td>
+<td>11.4423</td>
+<td>0.9035</td>
+<td>4,234.9</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>เครื่องหมายสลับ:</strong> x4 สัมพันธ์กับ y เชิงบวก (0.89) แต่ Coefficient ติดลบ ส่วน x5 สัมพันธ์เชิงลบแต่ Coefficient เป็นบวก</li>
+<li><strong>ขนาดผิดปกติ:</strong> x4 กับ x6 ได้ −8.81 กับ 11.44 หักล้างกันเอง</li>
+<li><strong>VIF ทุกตัวเกิน 10:</strong> VIF คำนวณโดยมี Constant ในโมเดล สูงสุดคือ x6 ที่ 4,234.9</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>VIF in python
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>อย่าลืมใส่ Constant term สำหรับ <a href="../multicollinearity-test/">VIF Test</a></p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># VIF with a constant</span></span>
+<span id="cb1-2">X_const <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.add_constant(X, has_constant <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"add"</span>)</span>
+<span id="cb1-3">vif <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.Series(</span>
+<span id="cb1-4">  [variance_inflation_factor(X_const.to_numpy(), i) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> i <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, X_const.shape[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>])],</span>
+<span id="cb1-5">  index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X.columns,</span>
+<span id="cb1-6">  name <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"VIF"</span></span>
+<span id="cb1-7">)</span></code></pre></div></div>
+</section>
+<section id="principal-component-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="principal-component-analysis">Principal Component Analysis</h2>
+<p>PCA: Principal Component Analysis หรือการวิเคราะห์องค์ประกอบหลัก สร้างตัวแปรใหม่ (Principal components) จากผลรวมถ่วงน้ำหนักของ Features เดิม โดยที่ Component แรก (PC1) จะมีทิศที่ Features แปรปรวนมากที่สุด ส่วน Component ถัด ๆ ไป ทิศที่แปรปรวนมากที่สุดในส่วนที่เหลือ และตั้งฉากกับ Component ก่อนหน้า ดังนั้น Components ทุกตัวจึงไม่สัมพันธ์กัน จำนวนของ Components มีได้มากสุดเท่ากับจำนวน Features ถ้าใช้ครบทุกตัวคือแค่หมุนแกนข้อมูล (ไม่ได้ลดมิติ)</p>
+<p>น้ำหนักของแต่ละ Component คือ Eigenvector ของ Covariance matrix ส่วน Eigenvalue คือ Variance ของ Component นั้น</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7B1%7D%7Bn-1%7D%20X%5E%5Ctop%20X%20%5C,%20w%20=%20%5Clambda%20w%0A"></p>
+<p>PCA ตาม Variance จึงเป็นสาเหตุที่ต้อง Standardise Features ก่อน ถ้าไม่ทำ x5 ที่มีหน่วยเป็นล้านจะกลายเป็น PC1 เพียงตัวเดียว</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Standardise features and run PCA with all components</span></span>
+<span id="cb2-2">X_std <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(StandardScaler().fit_transform(X), columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X.columns)</span>
+<span id="cb2-3">pca_full <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PCA().fit(X_std)</span>
+<span id="cb2-4">pca_summary <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame({</span>
+<span id="cb2-5">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"eigenvalue"</span>: pca_full.explained_variance_,</span>
+<span id="cb2-6">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"explained_ratio"</span>: pca_full.explained_variance_ratio_,</span>
+<span id="cb2-7">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"cumulative_ratio"</span>: np.cumsum(pca_full.explained_variance_ratio_)</span>
+<span id="cb2-8">})</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Eigenvalue และ Explained variance ของ 6 Components</caption>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Eigenvalue</th>
+<th>Explained ratio</th>
+<th>Cumulative</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PC1</td>
+<td>4.9881</td>
+<td>80.89%</td>
+<td>80.89%</td>
+</tr>
+<tr class="even">
+<td>PC2</td>
+<td>0.8955</td>
+<td>14.52%</td>
+<td>95.41%</td>
+</tr>
+<tr class="odd">
+<td>PC3</td>
+<td>0.2420</td>
+<td>3.92%</td>
+<td>99.33%</td>
+</tr>
+<tr class="even">
+<td>PC4</td>
+<td>0.0314</td>
+<td>0.51%</td>
+<td>99.84%</td>
+</tr>
+<tr class="odd">
+<td>PC5</td>
+<td>0.0094</td>
+<td>0.15%</td>
+<td>100.00%</td>
+</tr>
+<tr class="even">
+<td>PC6</td>
+<td>0.0001</td>
+<td>0.00%</td>
+<td>100.00%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pca-pcr-pls-regression/pca-pcr-pls-scree.png" class="img-fluid figure-img" alt="Scree plot แท่งคือสัดส่วน Variance ที่แต่ละ Component อธิบาย เส้นคือสัดส่วนสะสม PC1 80.89% เพิ่ม PC2 เป็น 95.41% และ PC3 เป็น 99.33% หลังจากนั้นแทบไม่เพิ่ม"></p>
+<figcaption>Scree plot</figcaption>
+</figure>
+</div>
+<p>PC1 ตัวเดียวเก็บ Variance ของ 6 Features ได้ 80.89% และ 3 Components แรกเก็บได้ 99.33% แสดงว่า Features ทั้ง 6 ตัวบอกข้อมูลเดียวกันเกือบทั้งหมด</p>
+</section>
+<section id="principal-component-regression" class="level2">
+<h2 class="anchored" data-anchor-id="principal-component-regression">Principal Component Regression</h2>
+<p>PCR: Principal Component Regression คือ Linear regression ที่ใช้ Principal components เป็นตัวแปรอิสระแทน Features เดิม เมื่อ PC1 จากตัวอย่าง เก็บ Variance ได้ 80.89% จึงเริ่มจาก 1 Component</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># PCR with 1 component</span></span>
+<span id="cb3-2">pca <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PCA(n_components <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>).fit(X_std)</span>
+<span id="cb3-3">scores <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pca.transform(X_std)</span>
+<span id="cb3-4">pcr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> LinearRegression().fit(scores, y)</span>
+<span id="cb3-5">pcr_prediction <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pcr.predict(scores)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>ผล PCR 1 Component</caption>
+<thead>
+<tr class="header">
+<th>Value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R²</td>
+<td>86.33%</td>
+</tr>
+<tr class="even">
+<td>MSE</td>
+<td>0.1261</td>
+</tr>
+<tr class="odd">
+<td>Intercept</td>
+<td>0.3168</td>
+</tr>
+<tr class="even">
+<td>Coefficient ของ PC1</td>
+<td>−0.4051</td>
+</tr>
+</tbody>
+</table>
+<p>R² ลดจาก 92.27% เหลือ 86.33% แต่โมเดลเหลือ Coefficient ตัวเดียว และไม่มี Multicollinearity เพราะมีตัวแปรเดียว (เครื่องหมายของ PC1 กำหนดตามใจ จึงกลับด้านได้โดยผลเท่าเดิม)</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pca-pcr-pls-regression/pca-pcr-pls-pcr-fit.png" class="img-fluid figure-img" alt="กราฟเส้น y จริง 37 จุดที่ลดลงจากประมาณ 2.8 เหลือ −1 เทียบกับค่าที่ PCR 1 Component ทำนายซึ่งเป็นเส้นเรียบตามแนวโน้มของ y"></p>
+<figcaption>PCR with 1 component</figcaption>
+</figure>
+</div>
+<p>การแปลง Coefficient กลับเป็น Features โดย PC1 คือ <img src="https://latex.codecogs.com/png.latex?t_1%20=%20Xw_1"> ดังนั้น Coefficient ของ PC1 กระจายกลับไปที่แต่ละ Feature ได้ตามน้ำหนัก (Eigenvector)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Chat%7By%7D%20=%20%5Cbeta_0%20+%20%5Cbeta_1%20t_1%20=%20%5Cbeta_0%20+%20%5Cbeta_1%20(X%20w_1)%20=%20%5Cbeta_0%20+%20X%20(%5Cbeta_1%20w_1)%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Coefficients mapped back to features</span></span>
+<span id="cb4-2">feature_coef <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pcr.coef_[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> pca.components_[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb4-3">manual_prediction <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X_std.to_numpy() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> feature_coef <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> pcr.intercept_</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Coefficient ต่อ Feature ของ PCR เทียบกับ OLS (Standardised)</caption>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>PC1 weight</th>
+<th>Coefficient (PCR)</th>
+<th>Coefficient (OLS)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>x1</td>
+<td>−0.2818</td>
+<td>0.1141</td>
+<td>0.8956</td>
+</tr>
+<tr class="even">
+<td>x2</td>
+<td>−0.4255</td>
+<td>0.1724</td>
+<td>0.7995</td>
+</tr>
+<tr class="odd">
+<td>x3</td>
+<td>−0.3831</td>
+<td>0.1552</td>
+<td>0.6241</td>
+</tr>
+<tr class="even">
+<td>x4</td>
+<td>−0.4424</td>
+<td>0.1792</td>
+<td>−8.8147</td>
+</tr>
+<tr class="odd">
+<td>x5</td>
+<td>0.4460</td>
+<td>−0.1807</td>
+<td>3.6320</td>
+</tr>
+<tr class="even">
+<td>x6</td>
+<td>−0.4451</td>
+<td>0.1803</td>
+<td>11.4423</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>ค่าทำนายตรงกัน:</strong> คำนวณด้วยมือต่างจาก <code>.predict()</code> สูงสุด 2.22e−16</li>
+<li><strong>เครื่องหมายตรงกับ Correlation ทุกตัว:</strong> x4 กลับมาเป็นบวก และ x5 เป็นลบ</li>
+<li><strong>ขนาดใกล้กัน:</strong> ทุก Feature ได้ Coefficient ราว 0.11 ถึง 0.18 ไม่มีคู่ไหนหักล้างกัน</li>
+</ul>
+<p>ข้อจำกัดของ PCR คือ PCA เลือก Component จาก Variance ของ X อย่างเดียว ไม่ได้ดูจาก y ดังนั้น Component ที่เก็บ Variance มากจึงอาจไม่ใช่ Component ที่อธิบาย y ได้มาก</p>
+</section>
+<section id="partial-least-squares-regression" class="level2">
+<h2 class="anchored" data-anchor-id="partial-least-squares-regression">Partial Least Squares regression</h2>
+<p>PLS: Partial Least Squares regression เป็นการสร้าง Component แบบเดียวกับ PCA คือ Score <img src="https://latex.codecogs.com/png.latex?t%20=%20Xw"> ที่เป็นผลรวมถ่วงน้ำหนักของ Features สิ่งที่ต่างกันมีอย่างเดียวคือเกณฑ์เลือกน้ำหนัก <img src="https://latex.codecogs.com/png.latex?w"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BPCA:%20%7D%20%5Cmax_%7B%5ClVert%20w%20%5CrVert%20=%201%7D%20%5Coperatorname%7BVar%7D(Xw)%20%5Cqquad%20%5Ctext%7BPLS:%20%7D%20%5Cmax_%7B%5ClVert%20w%20%5CrVert%20=%201%7D%20%5Coperatorname%7BCov%7D(Xw,%20y)%0A"></p>
+<ul>
+<li><strong>PCA:</strong> หาทิศที่ X แปรปรวนมากที่สุด ได้ <img src="https://latex.codecogs.com/png.latex?w"> เป็น Eigenvector ของ <img src="https://latex.codecogs.com/png.latex?X%5E%5Ctop%20X"> ไม่มี y เกี่ยวข้อง (Unsupervised)</li>
+<li><strong>PLS:</strong> หาทิศที่ Score เคลื่อนไหวไปกับ y มากที่สุด Component แรกจึงได้ <img src="https://latex.codecogs.com/png.latex?w_1%20%5Cpropto%20X%5E%5Ctop%20y"> คือให้น้ำหนักแต่ละ Feature ตาม Covariance กับ y (Supervised)</li>
+<li><strong>Component ถัดไป:</strong> ทั้งคู่ตัดส่วนที่ Component ก่อนหน้าอธิบายแล้วออกจาก X (Deflation) แล้วหาทิศใหม่ด้วยเกณฑ์เดิม</li>
+<li><strong>ใช้ครบทุก Component:</strong> ทั้ง PCR และ PLS ให้ผลเท่ากับ Linear regression บน Features เดิม</li>
+</ul>
+<p>PCR จึงเป็น 2 ขั้นแยกกัน (หา Component ก่อน แล้วค่อย Regression) ส่วน PLS ใช้ y ตั้งแต่ขั้นหา Component</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>PLS in python
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>PLSRegression</code> ตั้ง <code>scale = True</code> เป็นค่าตั้งต้น จึง Standardise ทั้ง X และ y ภายในเอง และคืนค่าทำนายเป็นหน่วยเดิมของ y จึงเทียบ R² และ MSE กับ PCR ได้ตรง ๆ</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># First PCA weight vs first PLS weight</span></span>
+<span id="cb5-2">pls <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PLSRegression(n_components <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>).fit(X_std, y)</span>
+<span id="cb5-3">w_pls <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pls.x_weights_[:, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb5-4">w_pca <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pca.components_[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> np.sign(pca.components_[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> w_pls) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Align sign</span></span>
+<span id="cb5-5">xty <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X_std.to_numpy().T <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> (y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> y.mean()).to_numpy()</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>น้ำหนักของ Component แรก</caption>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>PCA PC1</th>
+<th>PLS w1</th>
+<th>Xᵀy (normalised)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>x1</td>
+<td>−0.2818</td>
+<td>−0.2885</td>
+<td>−0.2885</td>
+</tr>
+<tr class="even">
+<td>x2</td>
+<td>−0.4255</td>
+<td>−0.4389</td>
+<td>−0.4389</td>
+</tr>
+<tr class="odd">
+<td>x3</td>
+<td>−0.3831</td>
+<td>−0.3764</td>
+<td>−0.3764</td>
+</tr>
+<tr class="even">
+<td>x4</td>
+<td>−0.4424</td>
+<td>−0.4367</td>
+<td>−0.4367</td>
+</tr>
+<tr class="odd">
+<td>x5</td>
+<td>0.4460</td>
+<td>0.4438</td>
+<td>0.4438</td>
+</tr>
+<tr class="even">
+<td>x6</td>
+<td>−0.4451</td>
+<td>−0.4413</td>
+<td>−0.4413</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pca-pcr-pls-regression/pca-pcr-pls-weights.png" class="img-fluid figure-img" alt="กราฟแท่งคู่เทียบน้ำหนักของ PCA PC1 กับ PLS w1 ราย Feature x1 ถึง x6 แท่งคู่สูงเกือบเท่ากันทุก Feature Cosine similarity 0.9998"></p>
+<figcaption>First component weights</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>PLS w1 เท่ากับ Xᵀy ที่ Normalise แล้วทุกตำแหน่ง:</strong> ยืนยันว่า Component แรกของ PLS คือน้ำหนักตาม Covariance กับ y</li>
+<li><strong>ทิศทางแทบทับกัน:</strong> Cosine similarity ของน้ำหนัก 0.9998 และ Correlation ของ Score 0.99998 เพราะทิศที่ X แปรปรวนมากที่สุดของข้อมูลชุดนี้เป็นทิศเดียวกับที่สัมพันธ์กับ y (Correlation กับ y −0.9291 กับ −0.9294)</li>
+<li><strong>ผลที่ 1 Component จึงใกล้กัน:</strong> PCR ได้ R² 86.33% ส่วน PLS ได้ 86.38%</li>
+</ul>
+</section>
+<section id="pcr-vs-pls" class="level2">
+<h2 class="anchored" data-anchor-id="pcr-vs-pls">PCR vs PLS</h2>
+<p>เปรียบเทียบทั้ง 2 วิธีตั้งแต่ 1 ถึง 6 Components แล้วดู 2 ส่วนคู่กัน คือสัดส่วน Variance ของ X ที่ Components เก็บไว้ และ R² ของ y</p>
+<table class="caption-top table">
+<caption>PCR เทียบ PLS ตามจำนวน Components (In-sample)</caption>
+<colgroup>
+<col style="width: 15%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Components</th>
+<th>PCR X variance</th>
+<th>PLS X variance</th>
+<th>PCR R²</th>
+<th>PLS R²</th>
+<th>PCR MSE</th>
+<th>PLS MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>80.89%</td>
+<td>80.89%</td>
+<td>86.33%</td>
+<td>86.38%</td>
+<td>0.1261</td>
+<td>0.1256</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>95.41%</td>
+<td>94.70%</td>
+<td>86.42%</td>
+<td>86.62%</td>
+<td>0.1253</td>
+<td>0.1234</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>99.33%</td>
+<td>97.32%</td>
+<td>86.45%</td>
+<td>87.77%</td>
+<td>0.1250</td>
+<td>0.1128</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>99.84%</td>
+<td>99.81%</td>
+<td>87.71%</td>
+<td>88.42%</td>
+<td>0.1134</td>
+<td>0.1069</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>100.00%</td>
+<td>100.00%</td>
+<td>88.81%</td>
+<td>88.96%</td>
+<td>0.1032</td>
+<td>0.1018</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>100.00%</td>
+<td>100.00%</td>
+<td>92.27%</td>
+<td>92.27%</td>
+<td>0.0713</td>
+<td>0.0713</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pca-pcr-pls-regression/pca-pcr-pls-explained.png" class="img-fluid figure-img" alt="กราฟเส้น 2 แผง แผงซ้ายเป็น Variance ของ X ที่เก็บไว้ เส้น PCR อยู่เหนือ PLS ที่ 2 ถึง 3 Components แผงขวาเป็น R² ของ y เส้น PLS อยู่เหนือ PCR ที่ 2 ถึง 5 Components และมาบรรจบกันที่ 6 Components"></p>
+<figcaption>Variance explained by number of components</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>PCA เก็บ X ได้มากกว่า:</strong> ที่ 3 Components PCR เก็บ Variance ของ X 99.33% ส่วน PLS เก็บ 97.32%</li>
+<li><strong>PLS อธิบาย y ได้มากกว่า:</strong> ที่ 3 Components R² ของ PCR เพิ่มจาก 1 Component แค่ 0.12% (86.33% → 86.45%) เพราะ PC2 กับ PC3 เป็น Variance ของ X ที่ไม่เกี่ยวกับ y ส่วน PLS เพิ่มเป็น 87.77%</li>
+<li><strong>ความต่างมาจากเกณฑ์เลือกทิศ:</strong> ที่ Component แรกทิศทั้งสองตรงกัน ผลจึงเท่ากัน หลังจากนั้น PCA ตาม Variance ของ X ที่เหลือ ส่วน PLS ตามส่วนที่ยังเกี่ยวกับ y</li>
+<li><strong>6 Components เท่ากัน:</strong> R² 92.27% เท่ากับ Linear regression บน Features เดิม</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pca-pcr-pls-regression/pca-pcr-pls-fit-3.png" class="img-fluid figure-img" alt="กราฟเส้น y จริง เทียบกับค่าทำนายของ PCR และ PLS ที่ 3 Components สองเส้นใกล้กัน PLS ตามการขึ้นลงช่วง Index 18 ถึง 26 ได้ใกล้กว่า"></p>
+<figcaption>PCR vs PLS with 3 components</figcaption>
+</figure>
+</div>
+</section>
+<section id="number-of-components" class="level2">
+<h2 class="anchored" data-anchor-id="number-of-components">Number of components</h2>
+<p>PLS ไม่มี Eigenvalue ให้ดูเหมือน PCA จำนวน Components จึงเลือกจาก Error ของช่วง Test ด้วย Cross-validation ข้อมูลชุดนี้เป็น Time series จึงใช้ <code>TimeSeriesSplit</code> 5 Folds ที่ Train ด้วยอดีตแล้ว Test กับช่วงถัดไป</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Time series cross-validation of PLS</span></span>
+<span id="cb6-2">tscv <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> TimeSeriesSplit(n_splits <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>)</span>
+<span id="cb6-3">cv_rows <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> []</span>
+<span id="cb6-4"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> n <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, X.shape[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>):</span>
+<span id="cb6-5">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> fold, (train_idx, test_idx) <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">enumerate</span>(tscv.split(X_std), start <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>):</span>
+<span id="cb6-6">    model <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PLSRegression(n_components <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> n).fit(X_std.iloc[train_idx], y.iloc[train_idx])</span>
+<span id="cb6-7">    cv_rows.append({</span>
+<span id="cb6-8">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"components"</span>: n,</span>
+<span id="cb6-9">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"fold"</span>: fold,</span>
+<span id="cb6-10">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mse_test"</span>: mean_squared_error(y.iloc[test_idx], model.predict(X_std.iloc[test_idx]).ravel())</span>
+<span id="cb6-11">    })</span>
+<span id="cb6-12">cv_scores <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(cv_rows).pivot(index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"components"</span>, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"fold"</span>, values <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mse_test"</span>)</span>
+<span id="cb6-13">cv_scores[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"average"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> cv_scores.mean(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>MSE ช่วง Test ของ PLS แยกตาม Fold และจำนวน Components</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 15%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Components</th>
+<th>Fold 1</th>
+<th>Fold 2</th>
+<th>Fold 3</th>
+<th>Fold 4</th>
+<th>Fold 5</th>
+<th>Average</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>14.8768</td>
+<td>0.0525</td>
+<td>0.2860</td>
+<td>0.0399</td>
+<td>0.0734</td>
+<td>3.0657</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>51.7736</td>
+<td>1.3118</td>
+<td>0.4588</td>
+<td>0.0051</td>
+<td>0.1129</td>
+<td>10.7324</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>128.4798</td>
+<td>0.8729</td>
+<td>3.6791</td>
+<td>0.0755</td>
+<td>0.1413</td>
+<td>26.6497</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>18.2208</td>
+<td>2.2450</td>
+<td>5.2428</td>
+<td>0.2004</td>
+<td>0.0641</td>
+<td>5.1946</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>1.7118</td>
+<td>0.9182</td>
+<td>1.2573</td>
+<td>4.3158</td>
+<td>0.3416</td>
+<td><strong>1.7090</strong></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>355.8835</td>
+<td>0.3810</td>
+<td>4.4364</td>
+<td>0.1736</td>
+<td>0.2791</td>
+<td>72.2307</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pca-pcr-pls-regression/pca-pcr-pls-cv.png" class="img-fluid figure-img" alt="กราฟเส้น MSE เฉลี่ยช่วง Test ตามจำนวน Components 1 ถึง 6 ต่ำสุดที่ 5 Components (1.71) และสูงสุดที่ 6 Components (72.23)"></p>
+<figcaption>PLS time series cross-validation</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>เลือก 5 Components:</strong> MSE เฉลี่ยต่ำสุด 1.7090 โมเดลสุดท้ายที่ฟิตด้วยข้อมูลทั้งหมดได้ R² 88.96% และ MSE 0.1018</li>
+<li><strong>Fold 1 คุมค่าเฉลี่ย:</strong> Fold 1 Train ด้วยข้อมูลแค่ 7 จุด แต่มี 6 Features Error จึงสูงกว่า Fold อื่นมาก และทำให้ค่าเฉลี่ยของแต่ละ Components ต่างกันมาก</li>
+<li><strong>6 Components พลาดมากที่สุด:</strong> ใช้ทุกทิศเท่ากับ Linear regression เดิม ซึ่ง Coefficient ไม่เสถียรเมื่อข้อมูล Train น้อย</li>
+</ul>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>PCR กับ PLS ใช้ Component แบบเดียวกัน ต่างกันที่ PCA เลือกทิศตาม Variance ของ X ส่วน PLS เลือกทิศตาม Covariance กับ y ในข้อมูลชุดนี้ Component แรกจึงเกือบเหมือนกัน และเริ่มต่างกันตั้งแต่ Component ที่ 2</p>
+</div>
+</div>
+<p>ข้อมูลชุดนี้มี <a href="../multicollinearity-test/">Multicollinearity</a> ชัดเจน Linear regression บน 6 Features ได้ R² 92.27% แต่ VIF ทุกตัวเกิน 10 และ Coefficient ของ x4 กับ x5 สลับเครื่องหมาย</p>
+<p>PCA ช่วยยุบ Features ที่ซ้ำซ้อนกัน โดยต้อง Standardise ก่อน PC1 เก็บ Variance ได้ 80.89% และ 3 Components เก็บได้ 99.33% เมื่อนำ PC1 ไปทำ PCR ได้ R² 86.33% และ Coefficient ที่กระจายกลับไปที่ Features มีเครื่องหมายตรงกับ Correlation ทุกตัว</p>
+<p>ส่วน PLS มีน้ำหนักของ Component แรก ∝ Xᵀy จึงอธิบาย y ได้เร็วกว่า PCR เมื่อเพิ่ม Component แต่เก็บ Variance ของ X ได้น้อยกว่า สุดท้ายการเลือกจำนวน Components ด้วย Time series cross-validation ได้ 5 Components แต่ผลแกว่งมากเพราะข้อมูลมีแค่ 37 จุด</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/pca_pcr_pls.ipynb">GitHub: PCA PCR and PLS</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Machine Learning</category>
+  <guid>https://naenumtou.github.io/posts/pca-pcr-pls-regression/</guid>
+  <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/pca-pcr-pls-regression/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>Optimum binning ลดขั้นตอน Coarse-Classing ที่น่าเบื่อใน Credit scoring</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
@@ -12012,1029 +12822,6 @@ font-style: inherit;">=</span> normal_ad(result.resid)</span></code></pre></div>
   <guid>https://naenumtou.github.io/posts/normality-test/</guid>
   <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/normality-test/thumbnail.jpg" medium="image" type="image/jpeg" height="96" width="144"/>
-</item>
-<item>
-  <title>การคำนวณ Outstanding balance ของ Hybrid loan แบบละเอียดยิบ</title>
-  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
-  <link>https://naenumtou.github.io/posts/os-hybrid-loan/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<section id="introduction" class="level2">
-<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>EAD ของ Hybrid loan ต้องคำนวณ Amortization ของแต่ละ Account โดยกำหนด Truncate ตาม Stage แล้วรวมขึ้นเป็น Limit level พร้อมวงเงินที่ยังเบิกเพิ่มได้คูณด้วย CCF</p>
-</div>
-</div>
-<p>เนื้อหาของ Blog ตอนนี้เป็นเรื่องการคำนวณยอดหนี้ ซึ่งเป็นส่วนประกอบหนึ่งในการตั้งสำรองของธนาคาร หรือที่เรียกว่า ECL (Expected Credit Loss) วิธีการทั้งหมดอ้างอิงจากมาตรฐานบัญชี IFRS 9 ซึ่งแตกต่างจากการคำนวณ Capital requirement ตามมาตรฐาน Basel</p>
-<p>ก่อนเข้าสู่การคำนวณ ขอเรียงลำดับตั้งแต่ลักษณะของ Product, การทำ Loan amortization แล้วค่อยเข้าสู่การคำนวณ EAD ตาม IFRS 9 ตอนนี้จึงค่อนข้างยาว เพราะมีรายละเอียดเยอะพอสมควร</p>
-</section>
-<section id="the-banks-product" class="level2">
-<h2 class="anchored" data-anchor-id="the-banks-product">The Bank’s product</h2>
-<p>Product สินเชื่อของธนาคารแบ่งออกเป็นภาพใหญ่ได้ 2 แบบ</p>
-<ul>
-<li><strong>Term loan:</strong> การให้กู้เงินก้อน โดยสัญญาระบุยอดผ่อนต่องวด ระยะเวลา และอัตราดอกเบี้ยไว้ชัดเจน เช่น สินเชื่อบ้าน สินเชื่อรถ สินเชื่อส่วนบุคคล</li>
-<li><strong>Revolving product:</strong> การให้กู้แบบหมุนเวียน ผู้กู้เบิกใช้วงเงินเมื่อไหร่ก็ได้ ไม่มีกำหนดระยะเวลาผ่อนชัดเจน และคิดดอกเบี้ยเฉพาะส่วนที่เบิกใช้ เช่น บัตรเครดิต บัตรกดเงินสด สินเชื่อ Top-up</li>
-</ul>
-<p>เดิมสินเชื่อ 2 ประเภทนี้แยกจากกันชัดเจน จนเมื่อธุรกิจกลุ่ม Nano-Finance เข้ามา เส้นแบ่งของทั้ง 2 Products จึงค่อย ๆ จางลง</p>
-</section>
-<section id="hybrid-loan" class="level2">
-<h2 class="anchored" data-anchor-id="hybrid-loan">Hybrid loan</h2>
-<p>เพื่อเข้าถึงลูกค้าได้ง่ายขึ้นและแข่งขันกับธนาคารรายใหญ่ได้ ธุรกิจ Nano-Finance จึงนิยมออก Hybrid loan ซึ่งรวมลักษณะของ Term loan และ Revolving product ไว้ในสินเชื่อเดียว</p>
-<p>Hybrid loan มี Limit amount (วงเงิน) ที่ใช้ร่วมกันได้ทุก Account ภายใต้วงเงินนั้น (Shared limit) หากเป็น Term loan ลูกหนี้ต้องกู้เงินทั้งก้อนในครั้งเดียว แต่ Hybrid loan ลูกหนี้ “ทยอย” เบิกใช้ได้ภายใต้วงเงินเหมือน Revolving product และเลือกได้เองว่าแต่ละครั้งที่เบิกจะเป็น Term loan หรือ Revolving product</p>
-<p>หลังจากเบิกแล้ว การจ่ายคืนเป็นไปตามประเภทของ Account นั้น Term loan จ่าย Installment ตามงวดที่กำหนด ส่วน Revolving product สามารถจ่ายแค่ Minimum payment ได้ ส่วนวงเงินที่ยังไม่ได้เบิกเรียกว่า Undrawn portion หรือ Available limit</p>
-<p>นอกจากนี้ เงินลูกหนี้จ่ายคืนจะกลับไปเติม Available limit ในเดือนถัดไป ทำให้ลูกหนี้มีวงเงินใช้จ่ายเพิ่มขึ้น โดยไม่ต้องรอให้เต็ม Limit ความยืดหยุ่นนี้ช่วยให้ลูกค้าที่ต้องการเงินด่วนแต่ไม่ได้ต้องการวงเงินก้อนใหญ่เข้าถึงสินเชื่อได้ง่ายขึ้น แต่ก็ทำให้ความเสี่ยงด้าน Credit สูงขึ้นตามไปด้วย</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/available-limit.png" class="img-fluid figure-img" alt="กราฟแท่งซ้อนวงเงิน 100 แสดงยอดคงค้างของ Term loan และ Revolving กับ Available limit ก่อนและหลังวันที่รายงาน"></p>
-<figcaption>Available limit after reporting date</figcaption>
-</figure>
-</div>
-</section>
-<section id="amortization" class="level2">
-<h2 class="anchored" data-anchor-id="amortization">Amortization</h2>
-<p>Loan amortization หรือการตัดจำหน่าย คือการทยอยชำระคืนเงินกู้ทั้งเงินต้นและดอกเบี้ย โดยธนาคารรับรู้ดอกเบี้ยก่อน ส่วนที่เหลือจึงนำไปหักเงินต้น ในกรณีปกติ Installment หาได้จากสูตร PMT จากยอดหนี้ อัตราดอกเบี้ย และระยะเวลาผ่อนที่เหลือ เมื่อถึงงวดสุดท้ายยอดหนี้จะลดลงเหลือ 0 พอดี</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/loan-amortization.png" class="img-fluid figure-img" alt="กราฟแท่งเงินผ่อนรายเดือนคู่กับเส้นยอดคงค้างที่ลดลงจนเป็นศูนย์ตามตาราง Amortization ของสินเชื่อ"></p>
-<figcaption>Loan amortization</figcaption>
-</figure>
-</div>
-</section>
-<section id="truncation" class="level2">
-<h2 class="anchored" data-anchor-id="truncation">Truncation</h2>
-<p>หลายกรณี Loan amortization ไม่เป็นไปตาม Schedule ในสัญญา เช่น Term loan ที่ผิดนัดชำระและไม่ได้จ่ายงวดที่ค้างคืน 1 งวด จะทำให้วันสิ้นสุดสัญญาต้องเลื่อนออกไป 1 งวด หรือมากกว่าในกรณีที่ผิดนัดชำระมากกว่า 1 งวด</p>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Minimum payment
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>การจ่ายขั้นต่ำเป็นสิ่งที่ต้องระวัง เพราะทำให้เงินต้นลดลงช้ามาก และอาจต้องจ่ายยอดคงเหลือก้อนใหญ่ตอนครบกำหนด</p>
-</div>
-</div>
-<p>แต่ Hybrid loan มีวันหมดอายุวงเงิน (Limit maturity) เข้ามาเกี่ยวข้อง เป็นวันที่ต้องเคลียร์หนี้ให้จบ ไม่สามารถเลื่อนออกไปได้ เมื่อเกิดการผิดนัดชำระ แต่เลื่อน Maturity date ออกไปไม่ได้ ยอดหนี้ที่เหลือทั้งหมดต้องจ่ายในงวดสุดท้าย การ Amortization แบบนี้เรียกว่า Truncate หรือ Truncation แต่ระยะหลังมีการนำ Minimum payment ที่เคยใช้เฉพาะในการใช้จ่ายของบัตรเครดิต มาใช้กับการจ่ายเงินคืนของ Product ประเภทนี้ ทำให้ความซับซ้อนในการคำนวณเพิ่มขึ้น</p>
-<p>แต่ Blog ตอนนี้กำหนดให้ Lifetime ของทุก Account สิ้นสุดที่ Maturity ตามสัญญา เพื่อให้เห็นผลของการ Truncate ได้ชัดเจน ซึ่งหากอ้างอิงตามมาตรฐานแล้ว อาจยาวกว่าอายุตามสัญญา ดังนั้นก่อนนำไปใช้งานจริง ควรพิสูจน์ก่อนว่า Maturity ตามสัญญาสะท้อนช่วงเวลาที่มีความเสี่ยงจริงของ Portfolio</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ในทางปฏิบัติ IFRS 9 (ย่อหน้า 5.5.20 และ B5.5.39–B5.5.40) กำหนดให้สินเชื่อที่มีวงเงินแบบ Revolving ซึ่งรวมถึงส่วน Revolving ของ Hybrid loan ใช้ช่วงเวลาที่ธนาคารยังมี Credit risk exposure จริง โดยดูจากพฤติกรรมในอดีตและการบริหารความเสี่ยงของธนาคาร (Behavioural life)</p>
-</div>
-</div>
-</section>
-<section id="dataset" class="level2">
-<h2 class="anchored" data-anchor-id="dataset">Dataset</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ข้อมูล Mock-up 25 Accounts ภายใต้ 5 Limits เพื่อให้มีหลายตัวอย่างสำหรับอธิบายผลลัพธ์</p>
-</div>
-</div>
-<p>ตัวอย่างข้อมูล</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 13%">
-<col style="width: 9%">
-<col style="width: 8%">
-<col style="width: 9%">
-<col style="width: 10%">
-<col style="width: 10%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 12%">
-<col style="width: 14%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Limit ID</th>
-<th>Account ID</th>
-<th>Loan type</th>
-<th>Limit</th>
-<th>Outstanding</th>
-<th>Installment</th>
-<th>EIR</th>
-<th>Stage</th>
-<th>Limit maturity</th>
-<th>Account maturity</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>999999999999941</td>
-<td>611267004</td>
-<td>TL</td>
-<td>574,225.24</td>
-<td>167,028.16</td>
-<td>10,443.93</td>
-<td>6.58%</td>
-<td>1</td>
-<td>2025-12-31</td>
-<td>2024-01-31</td>
-</tr>
-<tr class="even">
-<td>999999999999941</td>
-<td>611267005</td>
-<td>RP</td>
-<td>574,225.24</td>
-<td>83,661.58</td>
-<td>—</td>
-<td>9.06%</td>
-<td>1</td>
-<td>2025-12-31</td>
-<td>2025-12-31</td>
-</tr>
-<tr class="odd">
-<td>999999999999941</td>
-<td>611267006</td>
-<td>RP</td>
-<td>574,225.24</td>
-<td>18,832.65</td>
-<td>—</td>
-<td>7.34%</td>
-<td>1</td>
-<td>2025-12-31</td>
-<td>2025-06-30</td>
-</tr>
-<tr class="even">
-<td>999999999999941</td>
-<td>611267007</td>
-<td>TL</td>
-<td>574,225.24</td>
-<td>56,400.00</td>
-<td>3,460.97</td>
-<td>5.23%</td>
-<td>1</td>
-<td>2025-12-31</td>
-<td>2023-12-31</td>
-</tr>
-<tr class="odd">
-<td>999999999999941</td>
-<td>611267008</td>
-<td>TL</td>
-<td>574,225.24</td>
-<td>24,890.00</td>
-<td>1,346.45</td>
-<td>5.26%</td>
-<td>1</td>
-<td>2025-12-31</td>
-<td>2023-08-31</td>
-</tr>
-</tbody>
-</table>
-<p>ข้อมูลที่จำเป็นสำหรับการคำนวณ EAD ของ Hybrid loan ณ 1 Reporting date มีดังนี้</p>
-<ul>
-<li><strong>Limit ID:</strong> Key ID หลักที่คุมวงเงินทั้งหมด แต่อาจมีการแยกโมเดลตามลักษณะของบัญชี</li>
-<li><strong>Account ID:</strong> Accounts ทั้งหมดที่เปิดอยู่ภายใต้ Limit นั้น ทั้ง Term loan หรือ Revolving product ที่ Share limit ร่วมกันได้</li>
-<li><strong>Loan type:</strong> TL (Term loan) หรือ RP (Revolving product) เพราะวิธีคำนวณต่างกัน</li>
-<li><strong>Limit:</strong> วงเงินทั้งหมดที่ใช้ได้เท่ากันทุก Accounts</li>
-<li><strong>Outstanding:</strong> ยอดหนี้ของ Account นั้น ๆ ที่เบิกออกมาจาก Limit</li>
-<li><strong>Installment:</strong> ยอดจ่ายต่องวด Revolving product ไม่มี Schedule การจ่ายที่ชัดเจน ในกรณีที่ใช้หลักการของ Minimum payment มักกำหนดเป็นจำนวนเงิน (ขั้นต่ำ) หรือเป็น % ของ Outstanding</li>
-<li><strong>EIR:</strong> อัตราดอกเบี้ยที่คิดบน Outstanding</li>
-<li><strong>Stage:</strong> Stage ตาม IFRS 9 ซึ่งกำหนดระยะเวลาความเสี่ยงที่ต้อง Amortize</li>
-<li><strong>Limit maturity:</strong> วันสิ้นสุดสัญญาของ Limit</li>
-<li><strong>Account maturity:</strong> วันสิ้นสุดสัญญาของ Account ซึ่งเกิดก่อน Limit maturity ได้ แต่เกิดหลังไม่ได้</li>
-</ul>
-</section>
-<section id="amortization-function" class="level2">
-<h2 class="anchored" data-anchor-id="amortization-function">Amortization function</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>การคำนวณ ECL ต้อง Amortize ไปจนจบอายุสัญญานับจาก Reporting date จึงต้องหาอายุสัญญาที่เหลือ (Remaining term) ในทางปฏิบัติควรต้องคำนวณ Amortization เป็นรายเดือน เนื่องจากการจ่ายเงินคืนคิดแบบรายเดือน</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Model parameters
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ถึงแม้ว่าโมเดล เช่น PD มีการคิดแบบรายปี (12 เดือน) แต่ไม่ได้เกี่ยวข้องกับ Amortization ที่ต้องคิดรายปี ไม่ใช่ Concept เดียวกัน แต่มีวิธีการทำให้อยู่ใน Basis เดียวกันได้</p>
-</div>
-</div>
-<p>เริ่มจาก Function หา Outstanding ของเดือนถัดไป (Next balance) โดยนำ Outstanding บวกดอกเบี้ยที่เกิดบน Outstanding แล้วลบด้วย Installment ที่จ่ายเข้ามา จึงเป็นการรับรู้ดอกเบี้ยก่อนแล้วค่อยลดเงินต้น</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BBalance%7D_%7Bt+1%7D%20=%20%5Ctext%7BBalance%7D_t%20%5Ctimes%20%5Cleft(%201%20+%20%5Cfrac%7B%5Ctext%7BEIR%7D%7D%7B12%7D%20%5Cright)%20-%20%5Ctext%7BInstallment%7D_t%0A"></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Define next balance function</span></span>
-<span id="cb1-2"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> balances(rate, payment, os):</span>
-<span id="cb1-3">  interestAmount <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> os <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> rate <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">100</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">12</span></span>
-<span id="cb1-4">  nextBalance <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> os <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> interestAmount <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> payment</span>
-<span id="cb1-5">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> nextBalance</span></code></pre></div></div>
-<p>จากนั้นใช้ <code>balances()</code> เขียนเป็น Amortization function <code>AMT()</code> ที่คำนวณแบบ Truncate และแยกตาม Stage</p>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Define amortization function</span></span>
-<span id="cb2-2">MIN_PAYMENT_AMOUNT <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">200</span> <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#Minimum payment of revolving product at least 200</span></span>
-<span id="cb2-3">MIN_PAYMENT_RATE <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.02</span> <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#Minimum payment of revolving product at 2% of outstanding</span></span>
-<span id="cb2-4"></span>
-<span id="cb2-5"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> minimumPayment(os, rate <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> MIN_PAYMENT_RATE, amount <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> MIN_PAYMENT_AMOUNT):</span>
-<span id="cb2-6">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>(amount, rate <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> os)</span>
-<span id="cb2-7"></span>
-<span id="cb2-8"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> AMT(inputData, stage, tenor):</span>
-<span id="cb2-9">  rate, amount <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> inputData[[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'EIR'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Outstanding'</span>]].iloc[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb2-10">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> inputData[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'LoanType'</span>].iloc[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">==</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'RP'</span>:</span>
-<span id="cb2-11">    minRate <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> inputData[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'MinPaymentRate'</span>].iloc[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>] <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'MinPaymentRate'</span> <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> inputData <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span> MIN_PAYMENT_RATE</span>
-<span id="cb2-12">    getPayment <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">lambda</span> os: minimumPayment(os, minRate)</span>
-<span id="cb2-13">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span>:</span>
-<span id="cb2-14">    installment <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> inputData[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Installment'</span>].iloc[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb2-15">    getPayment <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">lambda</span> os: installment</span>
-<span id="cb2-16">  payment <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> getPayment(amount)</span>
-<span id="cb2-17"></span>
-<span id="cb2-18">  <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Outstanding less than payment: reporting date is the last month</span></span>
-<span id="cb2-19">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> amount <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> payment <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>:</span>
-<span id="cb2-20">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> inputData.assign(Installment <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> payment, DiscountTime <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb2-21"></span>
-<span id="cb2-22">  <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Amortization horizon: stage 1 for 12 months, stage 2 for remaining life</span></span>
-<span id="cb2-23">  horizon <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">12</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> stage <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span> <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">and</span> tenor <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">12</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span> tenor</span>
-<span id="cb2-24">  amortization <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [amount] <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#Outstanding at reporting date</span></span>
-<span id="cb2-25">  payments <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [payment]</span>
-<span id="cb2-26">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> _ <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">range</span>(horizon <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>):</span>
-<span id="cb2-27">    amount <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> balances(rate, payment, amount)</span>
-<span id="cb2-28">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> amount <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>:</span>
-<span id="cb2-29">      <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">break</span> <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#Loan is closed before horizon</span></span>
-<span id="cb2-30">    payment <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> getPayment(amount)</span>
-<span id="cb2-31">    amortization.append(amount)</span>
-<span id="cb2-32">    payments.append(payment)</span>
-<span id="cb2-33"></span>
-<span id="cb2-34">  <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Last payment closes outstanding when loan is closed or reaches maturity</span></span>
-<span id="cb2-35">  newPayment <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.array(payments)</span>
-<span id="cb2-36">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">len</span>(amortization) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;</span> horizon <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">or</span> horizon <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">==</span> tenor:</span>
-<span id="cb2-37">    newPayment[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> amortization[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]</span>
-<span id="cb2-38"></span>
-<span id="cb2-39">  <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># To DataFrame</span></span>
-<span id="cb2-40">  scheduleTable <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> inputData.loc[inputData.index.repeat(<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">len</span>(amortization))].reset_index(drop <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">True</span>)</span>
-<span id="cb2-41">  scheduleTable[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Outstanding'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> amortization</span>
-<span id="cb2-42">  scheduleTable[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Installment'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> newPayment</span>
-<span id="cb2-43">  scheduleTable[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'DiscountTime'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.arange(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">len</span>(amortization) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb2-44">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> scheduleTable</span></code></pre></div></div>
-</details>
-<ul>
-<li><strong>Stage 1:</strong> คำนวณ ECL 12 เดือน ถ้า Remaining term มากกว่า 12 เดือน ให้ Amortize แค่ 12 เดือน แต่ถ้า Remaining term ไม่เกิน 12 เดือน ให้ Amortize ตาม Remaining term และงวดสุดท้ายต้องจ่ายยอดหนี้ที่เหลือทั้งหมด (Truncate)</li>
-<li><strong>Stage 2:</strong> คำนวณ ECL ตลอดอายุสัญญา (Lifetime) จึง Amortize ไปจนครบ Remaining term และงวดสุดท้ายต้องจ่ายยอดหนี้ที่เหลือทั้งหมด</li>
-<li><strong>Stage 3:</strong> ถือเป็น Credit-impaired asset แล้ว ไม่ต้อง Amortize ใช้ยอดหนี้ที่ Reporting date ได้เลย จึงไม่ได้ผ่าน <code>AMT()</code></li>
-</ul>
-<p>ทุก Stage มีเงื่อนไขร่วมกัน 2 ข้อ</p>
-<ul>
-<li>ถ้า Outstanding ที่ Reporting date น้อยกว่า Installment แปลว่าเดือนนี้เป็นเดือนสุดท้ายของ Account จึงไม่ต้อง Amortize</li>
-<li>ถ้ายอดหนี้หมดก่อนครบช่วงเวลาที่ต้อง Amortize ให้หยุดทันที และงวดสุดท้ายเท่ากับยอดหนี้ที่เหลือ</li>
-</ul>
-<p>Outstanding ที่ Reporting date นับเป็นเดือนแรกแล้ว (Month-end report) Loop จึงวนอีก <code>horizon - 1</code> รอบ ผลลัพธ์เก็บเป็น Long table ที่ Outstanding ลดลงตามเดือนที่เพิ่มขึ้น พร้อม Installment ของแต่ละเดือน</p>
-</section>
-<section id="example-term-loan-cases" class="level2">
-<h2 class="anchored" data-anchor-id="example-term-loan-cases">Example term loan cases</h2>
-<section id="case-1" class="level3">
-<h3 class="anchored" data-anchor-id="case-1">Case 1</h3>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-1.png" class="img-fluid figure-img" alt="ตาราง Amortization ของ Term loan ใน Stage 1 ที่มีอายุคงเหลือ 13 เดือนแต่ตัดที่ 12 เดือน"></p>
-<figcaption>Stage 1 ที่มี Remaining term 13 เดือน จึง Amortize 12 เดือนเท่านั้น</figcaption>
-</figure>
-</div>
-</section>
-<section id="case-2" class="level3">
-<h3 class="anchored" data-anchor-id="case-2">Case 2</h3>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-2.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 1 อายุคงเหลือ 8 เดือน ซึ่งงวดสุดท้ายสูงกว่างวดอื่น"></p>
-<figcaption>Stage 1 ที่มี Remaining term 8 เดือน จึง Amortize แค่ 8 เดือน แม้อยู่ Stage 1 ก็ไม่ต้องครบ 12 เดือน เพราะอายุสัญญาสั้นกว่า เดือนที่ 8 ต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด Installment เดือนสุดท้ายจึงสูงขึ้น</figcaption>
-</figure>
-</div>
-</section>
-<section id="case-3" class="level3">
-<h3 class="anchored" data-anchor-id="case-3">Case 3</h3>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-3.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 1 ที่ปิดบัญชีก่อนกำหนด เหลือ 4 งวด งวดสุดท้ายเท่ากับยอดคงค้างทั้งหมด"></p>
-<figcaption>Stage 1 ที่มี Remaining term 21 เดือน แต่ Account ปิดได้ก่อน จึง Amortize ตามจริง 4 เดือน และ Installment เดือนสุดท้ายเท่ากับยอดหนี้ที่เหลือ</figcaption>
-</figure>
-</div>
-</section>
-<section id="case-4" class="level3">
-<h3 class="anchored" data-anchor-id="case-4">Case 4</h3>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-4.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 1 อายุคงเหลือพอดี 12 เดือน งวดสุดท้ายรวมเงินต้นและดอกเบี้ยที่เหลือทั้งหมด"></p>
-<figcaption>Stage 1 ที่มี Remaining term 12 เดือนพอดี จึง Amortize 12 เดือน ถ้าจบสัญญาภายใน 12 เดือนไม่ได้ Installment งวดสุดท้ายต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด (คล้าย Case 2)</figcaption>
-</figure>
-</div>
-</section>
-<section id="case-5" class="level3">
-<h3 class="anchored" data-anchor-id="case-5">Case 5</h3>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/term-loan-case-5.png" class="img-fluid figure-img" alt="Amortization ของ Term loan ใน Stage 2 อายุคงเหลือ 43 เดือน ผ่อนตลอดอายุสัญญาหรือจนปิดบัญชี"></p>
-<figcaption>Stage 2 ที่มี Remaining term 43 เดือน จึง Amortize ไปจนถึง Lifetime แต่ถ้าปิดได้ก่อน ให้ Amortize ตามจริง</figcaption>
-</figure>
-</div>
-</section>
-</section>
-<section id="example-revolving-product-cases" class="level2">
-<h2 class="anchored" data-anchor-id="example-revolving-product-cases">Example revolving product cases</h2>
-<p>Revolving product ไม่มี Installment ที่ชัดเจน แต่ต้องจ่ายขั้นต่ำ (Minimum payment) ทุกเดือน กำหนดให้จ่ายขั้นต่ำ 2% ของยอดหนี้ ณ เดือนนั้น หรือ 200</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BMinimum%20payment%7D_t%20=%20%5Cmax%20%5Cleft(%20200,%5C%202%5C%25%20%5Ctimes%20%5Ctext%7BOutstanding%7D_t%20%5Cright)%0A"></p>
-<p>Minimum payment จึงคำนวณใหม่ทุกเดือนและลดลงตามยอดหนี้ Installment ของ Revolving product จึงไม่เท่ากันทุกเดือนเหมือน Term loan และเมื่อยอดหนี้ต่ำกว่า 10,000 บาท ขั้นต่ำ 200 บาทจะเริ่มมีผลแทน 2%</p>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>การจ่ายขั้นต่ำ
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ความน่ากลัวของการจ่ายขั้นต่ำ จะทำให้โดนดอกเบี้ยเยอะกว่าที่ควรจะเป็น แสดงให้ดูในตัวอย่าง</p>
-</div>
-</div>
-<section id="case-1-1" class="level3">
-<h3 class="anchored" data-anchor-id="case-1-1">Case 1</h3>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/revolving-case-1.png" class="img-fluid figure-img" alt="Amortization ของ Revolving ใน Stage 1 อายุคงเหลือ 36 เดือนแต่ตัดที่ 12 เดือน จ่ายขั้นต่ำทุกเดือน"></p>
-<figcaption>Stage 1 ที่มี Remaining term 36 เดือน จึง Amortize 12 เดือนเท่านั้น</figcaption>
-</figure>
-</div>
-</section>
-<section id="case-2-1" class="level3">
-<h3 class="anchored" data-anchor-id="case-2-1">Case 2</h3>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/revolving-case-2.png" class="img-fluid figure-img" alt="Amortization ของ Revolving ใน Stage 2 อายุคงเหลือ 3 เดือน งวดสุดท้ายจ่ายยอดคงค้างที่เหลือทั้งหมด"></p>
-<figcaption>Stage 2 ที่มี Remaining term 3 เดือน จึง Amortize ตาม Remaining term และถ้าจบสัญญาภายใน 3 เดือนไม่ได้ Installment งวดสุดท้ายต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด</figcaption>
-</figure>
-</div>
-</section>
-<section id="case-3-1" class="level3">
-<h3 class="anchored" data-anchor-id="case-3-1">Case 3</h3>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/revolving-case-3.png" class="img-fluid figure-img" alt="Amortization ของ Revolving ใน Stage 2 อายุคงเหลือ 39 เดือน จ่ายขั้นต่ำจนครบอายุแล้วปิดยอดที่เหลือในงวดสุดท้าย"></p>
-<figcaption>Stage 2 ที่มี Remaining term 39 เดือน จึง Amortize ไปจนถึง Lifetime และถ้าจบสัญญาภายใน 39 เดือนไม่ได้ Installment งวดสุดท้ายต้องจ่ายคืนเงินต้นพร้อมดอกเบี้ยทั้งหมด</figcaption>
-</figure>
-</div>
-</section>
-<section id="case-4-1" class="level3">
-<h3 class="anchored" data-anchor-id="case-4-1">Case 4</h3>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/revolving-case-4.png" class="img-fluid figure-img" alt="Amortization ของบัญชีเดียวกับ Case 3 แต่ใช้อัตราจ่ายขั้นต่ำสูงขึ้น ทำให้ยอดที่เหลือในงวดสุดท้ายน้อยลงมาก"></p>
-<figcaption>Account เดียวกับ Case 3 แต่เปลี่ยน Minimum payment เป็นค่าที่มากกว่าระหว่าง 200 บาท กับ 5% ของยอดหนี้ ยอดหนี้ลดลงเร็วกว่า Case 3 แต่ยังจ่ายไม่หมดภายใน 39 เดือน งวดสุดท้ายจึงต้องจ่ายยอดที่เหลือทั้งหมด ซึ่งน้อยกว่า Case 3 มาก (15,906 บาท เทียบกับ 51,490 บาท)</figcaption>
-</figure>
-</div>
-<p>ความน่ากลัวของการจ่ายขั้นต่ำของฝั่งลูกหนี้ คือการโดนเงินต้นพร้อมดอกเบี้ยเยอะมาก เมื่อจบอายุสัญญา และความน่ากลัวนี้สะท้อนไปยังฝั่งธนาคาร คือเมื่อลูกหนี้โดนจัดชั้นเป็น Stage 2 ธนาคารอาจโดนสำรองที่สูงและนานมากของลูกหนี้กลุ่มนี้</p>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Behavioural life
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ตัวอย่างทั้งหมดเป็นการ Assume ว่าลูกหนี้ต้องจ่ายจบในวันครบอายุสัญญา แต่หากมีการใช้ Behavioural life การจ่ายเงินทั้งหมดจะยาวนานกว่านี้มาก</p>
-</div>
-</div>
-</section>
-</section>
-<section id="ead-exposure-at-default" class="level2">
-<h2 class="anchored" data-anchor-id="ead-exposure-at-default">EAD: Exposure At Default</h2>
-<p>ต่อมาคือการคำนวณ EAD ของ Hybrid loan ซึ่งต้องทำเพิ่มจาก Amortization รายบัญชี เพราะวงเงินแชร์ข้าม Accounts ได้ และมีผลต่อโอกาสเบิกเพิ่มของทั้ง Limit</p>
-<p>ตัวอย่างเช่น 1 Limit มี 3 Accounts แชร์วงเงินร่วมกันทั้งหมด 100 บาท ยอดหนี้ 25, 25 และ 10 บาท จึงเหลือวงเงินให้ใช้ได้อีก 40 บาท ผ่านไป 1 เดือน ทั้ง 3 Accounts จ่ายเงินต้นคืนมา 3, 3 และ 6 บาท ยอดหนี้ลดลงเหลือ 22, 22 และ 4 บาท วงเงินที่ใช้ได้จึงเพิ่มเป็น 52 บาท</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BAvailable%20limit%7D_t%20=%20%5Cmax%20%5Cleft(%20%5Ctext%7BLimit%7D%20-%20%5Csum_%7Ba%7D%20%5Ctext%7BOutstanding%7D_%7Ba,t%7D,%5C%200%20%5Cright)%0A"></p>
-<section id="ccf-credit-conversion-factor" class="level3">
-<h3 class="anchored" data-anchor-id="ccf-credit-conversion-factor">CCF: Credit Conversion Factor</h3>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>CCF Model มีวิธีการทำที่หลากหลาย ซึ่งยังไม่ได้ Cover ใน Blog ตอนนี้</p>
-</div>
-</div>
-<p>ทำไมต้องรวมวงเงินที่ยังไม่ได้เบิกเข้าไปด้วย คำตอบอยู่ที่ Credit risk เมื่อลูกหนี้ยังเบิกเงินเพิ่มได้ ความเสี่ยงก็เพิ่มขึ้นตาม IFRS 9 จึงต้องครอบคลุมเงินที่ลูกหนี้ยังไม่ได้ใช้แต่มีโอกาสใช้ด้วย CCF คือการประมาณว่าลูกหนี้มีโอกาสเบิกวงเงินที่เหลือเพิ่มเป็นสัดส่วนเท่าไหร่ก่อนผิดนัดชำระ EAD ของแต่ละเดือนจึงเป็น</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BEAD%7D_t%20=%20%5Csum_%7Ba%7D%20%5Ctext%7BOutstanding%7D_%7Ba,t%7D%20+%20%5Ctext%7BCCF%7D%20%5Ctimes%20%5Ctext%7BAvailable%20limit%7D_t%0A"></p>
-<p>การรวมวงเงินที่ยังเบิกได้เข้าไปจึงสะท้อนความเสี่ยงจริงได้ดีที่สุด และป้องกันการตั้งสำรองต่ำเกินไป (Underestimate)</p>
-</section>
-<section id="calculation" class="level3">
-<h3 class="anchored" data-anchor-id="calculation">Calculation</h3>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1">OUTPUT_COLUMNS <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [</span>
-<span id="cb3-2">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'AsOfDate'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'LimitID'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Limit'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Stage'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'DiscountTime'</span>,</span>
-<span id="cb3-3">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Outstanding'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Installment'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'EIR'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'AvailableLimit'</span></span>
-<span id="cb3-4">]</span>
-<span id="cb3-5"></span>
-<span id="cb3-6"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> limitSchedule(loanData):</span>
-<span id="cb3-7">  stage <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">int</span>(loanData[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Stage'</span>].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>()) <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#Limit stage follows the worst account</span></span>
-<span id="cb3-8">  keys <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'AsOfDate'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'LimitID'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Limit'</span>]</span>
-<span id="cb3-9">  <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Revolving product: minimum payment at reporting date</span></span>
-<span id="cb3-10">  loanData <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> loanData.assign(</span>
-<span id="cb3-11">      Installment <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.where(</span>
-<span id="cb3-12">          loanData[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'LoanType'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">==</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'RP'</span>,</span>
-<span id="cb3-13">          np.maximum(MIN_PAYMENT_AMOUNT, MIN_PAYMENT_RATE <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> loanData[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Outstanding'</span>]),</span>
-<span id="cb3-14">          loanData[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Installment'</span>]</span>
-<span id="cb3-15">      )</span>
-<span id="cb3-16">  )</span>
-<span id="cb3-17"></span>
-<span id="cb3-18">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> stage <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">3</span>:</span>
-<span id="cb3-19">    schedule <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> loanData.groupby(keys, as_index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)[[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Outstanding'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Installment'</span>]].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>()</span>
-<span id="cb3-20">    schedule[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'DiscountTime'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span></span>
-<span id="cb3-21">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span>:</span>
-<span id="cb3-22">    accountSchedule <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> pd.concat(</span>
-<span id="cb3-23">        [AMT(account, stage, account[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'AccountTenor'</span>].iloc[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>])</span>
-<span id="cb3-24">         <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> _, account <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> loanData.groupby(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'AccountID'</span>, sort <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)],</span>
-<span id="cb3-25">        ignore_index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">True</span></span>
-<span id="cb3-26">    )</span>
-<span id="cb3-27">    schedule <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> accountSchedule.groupby(</span>
-<span id="cb3-28">        keys <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> [<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'DiscountTime'</span>],</span>
-<span id="cb3-29">        as_index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span></span>
-<span id="cb3-30">    )[[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Outstanding'</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Installment'</span>]].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>()</span>
-<span id="cb3-31"></span>
-<span id="cb3-32">  schedule[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Stage'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> stage</span>
-<span id="cb3-33">  schedule[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'EIR'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.average(loanData[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'EIR'</span>], weights <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> loanData[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Outstanding'</span>]) <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#Weighted EIR</span></span>
-<span id="cb3-34">  schedule[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'AvailableLimit'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (schedule[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Limit'</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> schedule[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Outstanding'</span>]).clip(lower <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>)</span>
-<span id="cb3-35">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> schedule[OUTPUT_COLUMNS]</span>
-<span id="cb3-36"></span>
-<span id="cb3-37">ECL <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> pd.concat(</span>
-<span id="cb3-38">    [limitSchedule(loanData) <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> _, loanData <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> df.groupby(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'LimitID'</span>, sort <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)],</span>
-<span id="cb3-39">    ignore_index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">True</span></span>
-<span id="cb3-40">)</span></code></pre></div></div>
-</details>
-<p>Code รวมทุกขั้นตอนเข้าด้วยกัน คือ Amortize แต่ละ Account (Account level) แล้วรวมขึ้นเป็น Limit level จำนวนเงินรวมกันได้ตรง ๆ ส่วน EIR ใช้ Weighted average ด้วย Outstanding เพื่อกระจาย Effect ตามสัดส่วน Stage ของ Limit ใช้ Stage ที่แย่ที่สุดของ Accounts ภายใต้ Limit นั้น และ Minimum payment ของ Revolving product ใช้ค่าที่มากกว่าระหว่าง 200 บาท กับ 2% ของยอดหนี้ในแต่ละเดือน</p>
-</section>
-</section>
-<section id="result" class="level2">
-<h2 class="anchored" data-anchor-id="result">Result</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>สมมติ CCF = 30% เพื่อให้เห็นการเปลี่ยนแปลงของ Available limit และโอกาสเบิกเพิ่ม ผลรวมของ Outstanding กับส่วนที่คาดว่าจะเบิกเพิ่มคือ EAD ที่ใช้คำนวณการตั้งสำรอง</p>
-</div>
-</div>
-<section id="stage-1" class="level3">
-<h3 class="anchored" data-anchor-id="stage-1">Stage 1</h3>
-<p>Limit ที่ Stage 1 มีทั้ง Term loan และ Revolving product จึง Amortize 12 เดือน ที่เดือนที่ 8 และ 12 มี Term loan ครบสัญญาและต้องจ่ายคืนยอดหนี้ทั้งหมด Installment จึงสูงขึ้นในเดือนนั้น และ Outstanding ลดลงในเดือนถัดไป ขณะที่ Available limit เพิ่มขึ้นตามเงินต้นที่จ่ายคืน</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/ead-stage-1.png" class="img-fluid figure-img" alt="EAD รายเดือนของ Limit ใน Stage 1 ตลอด 12 เดือน แยกเป็นยอดคงค้างและส่วนที่มาจาก CCF × Available limit"></p>
-<figcaption>Stage 1</figcaption>
-</figure>
-</div>
-</section>
-<section id="stage-2-term-loan-และ-revolving-product" class="level3">
-<h3 class="anchored" data-anchor-id="stage-2-term-loan-และ-revolving-product">Stage 2 (Term loan และ Revolving product)</h3>
-<p>Limit ที่ Stage 2 ไม่มี Available limit เหลือเลยที่ Reporting date เพราะเบิกเต็มวงเงิน เมื่อ Amortize ไปเรื่อย ๆ เงินต้นที่จ่ายคืนเติม Available limit กลับมาทุกเดือน ใกล้จบสัญญา Outstanding เหลือน้อย วงเงินเกือบทั้งหมดกลับเป็น Available limit EAD ช่วงท้ายจึงมาจากส่วนที่คาดว่าจะเบิกเพิ่มเป็นหลัก</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/ead-stage-2.png" class="img-fluid figure-img" alt="EAD รายเดือนของ Limit ใน Stage 2 ตลอดอายุ แยกเป็นยอดคงค้างและส่วนที่มาจาก CCF × Available limit"></p>
-<figcaption>Stage 2</figcaption>
-</figure>
-</div>
-</section>
-<section id="stage-2-revolving-product-อยางเดยว" class="level3">
-<h3 class="anchored" data-anchor-id="stage-2-revolving-product-อยางเดยว">Stage 2 (Revolving product อย่างเดียว)</h3>
-<p>Limit ที่ Stage 2 ที่มีแต่ Revolving product สังเกตได้ว่า Outstanding ลดลงเป็นขั้นบันได เพราะ Minimum payment 2% ลดยอดหนี้ได้ช้า ยอดหนี้จึงลดลงก้อนใหญ่เฉพาะเดือนที่แต่ละ Account ครบสัญญาและต้องจ่ายคืนทั้งหมด เช่น เดือนที่ 3</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/ead-stage-2-rp.png" class="img-fluid figure-img" alt="EAD รายเดือนของ Limit ใน Stage 2 ที่มีแต่ Revolving ใช้ Behavioural life แทนอายุสัญญา"></p>
-<figcaption>Stage 2</figcaption>
-</figure>
-</div>
-</section>
-<section id="stage-3" class="level3">
-<h3 class="anchored" data-anchor-id="stage-3">Stage 3</h3>
-<p>Limit ที่ Stage 3 ไม่ต้อง Amortize เพราะถือเป็น Credit-impaired asset แล้ว EAD คือยอดหนี้ทั้งหมดที่ Reporting date บวก Available limit คูณ CCF</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/os-hybrid-loan/ead-stage-3.png" class="img-fluid figure-img" alt="EAD ของ Limit ใน Stage 3 ที่ไม่มี Amortization จึงเท่ากับยอดคงค้าง ณ วันที่รายงาน"></p>
-<figcaption>Stage 3</figcaption>
-</figure>
-</div>
-</section>
-</section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>EAD ของ Hybrid loan ไม่ใช่แค่ยอดหนี้ ณ วันนี้ แต่คือยอดหนี้ที่ Amortize ไปข้างหน้า รวมกับวงเงินที่ลูกหนี้ยังมีโอกาสเบิกเพิ่ม</p>
-</div>
-</div>
-<p>ความยากของ Hybrid loan อยู่ที่หลาย Accounts ใช้วงเงินร่วมกัน การคำนวณ EAD จึงต้องทำ 2 ระดับ ระดับแรกคือ Account level ที่ Amortize แต่ละ Account ตามประเภทของสินเชื่อและ Stage ระดับที่สองคือ Limit level ที่รวมยอดหนี้ทั้งหมด แล้วดูว่าวงเงินคงเหลือมีเท่าไหร่</p>
-<p>สรุปหลักการทั้งหมดได้ดังนี้</p>
-<ul>
-<li>Amortization ตาม Stage: Stage 1 Amortize 12 เดือน Stage 2 Amortize ตลอดอายุสัญญา และ Stage 3 ใช้ยอดหนี้ที่ Reporting date ได้เลย</li>
-<li>Truncate: เมื่อครบ Maturity ยอดหนี้ที่เหลือต้องจ่ายทั้งหมดในงวดสุดท้าย และถ้าจ่ายหมดก่อนก็หยุด Amortize ทันที</li>
-<li>ยอดจ่ายแต่ละเดือน: Term loan จ่าย Installment คงที่ ส่วน Revolving product จ่าย Minimum payment ที่คำนวณใหม่ทุกเดือน ซึ่งลดลงตามยอดหนี้ ยอดหนี้จึงลดช้าและมักเหลือก้อนใหญ่ตอนครบกำหนด</li>
-<li>CCF: วงเงินที่ยังไม่ได้เบิกก็มีความเสี่ยง จึงต้องคูณด้วย CCF แล้วรวมเข้าไปใน EAD เพื่อไม่ให้ตั้งสำรองต่ำเกินไป</li>
-</ul>
-<p>สิ่งที่น่าสังเกตจากผลลัพธ์คือ เมื่อ Amortize ไปเรื่อย ๆ ยอดหนี้ลดลง แต่วงเงินคงเหลือกลับเพิ่มขึ้น ในช่วงท้ายของสัญญา EAD จึงมาจากโอกาสเบิกเพิ่มเป็นหลัก ตัวเลข CCF จึงมีผลต่อการตั้งสำรองของ Hybrid loan มากกว่าที่คิด</p>
-</section>
-<section id="takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
-<ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/ECL/ECLLimitLevel_Truncate.ipynb">GitHub: EAD Hybrid loan</a></li>
-</ul>
-
-
-</section>
-
- ]]></description>
-  <category>IFRS 9</category>
-  <category>ECL</category>
-  <guid>https://naenumtou.github.io/posts/os-hybrid-loan/</guid>
-  <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://naenumtou.github.io/posts/os-hybrid-loan/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
 </item>
 </channel>
 </rss>

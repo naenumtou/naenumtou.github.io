@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/pca-pcr-pls-regression/index.html",
       "/posts/optimum-binning-coarse-classing/index.html",
       "/posts/chi-squared-test/index.html",
       "/posts/pd-cohort-lifetime/index.html",
@@ -29,6 +30,7 @@
   {
     "listing": "/en/blog.html",
     "items": [
+      "/en/posts/pca-pcr-pls-regression/index.html",
       "/en/posts/optimum-binning-coarse-classing/index.html",
       "/en/posts/chi-squared-test/index.html",
       "/en/posts/pd-cohort-lifetime/index.html",
@@ -56,6 +58,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/pca-pcr-pls-regression/index.html",
       "/posts/optimum-binning-coarse-classing/index.html",
       "/posts/chi-squared-test/index.html",
       "/posts/pd-cohort-lifetime/index.html",
@@ -83,6 +86,7 @@
   {
     "listing": "/en/index.html",
     "items": [
+      "/en/posts/pca-pcr-pls-regression/index.html",
       "/en/posts/optimum-binning-coarse-classing/index.html",
       "/en/posts/chi-squared-test/index.html",
       "/en/posts/pd-cohort-lifetime/index.html",
