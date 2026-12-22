@@ -162,6 +162,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/ifrs9-weighted-scenarios/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -473,7 +476,7 @@ ECL = \sum_{k} W_k \, ECL_k
 <p><strong>TFRS 9 ย่อหน้า 5.5.17.1:</strong> กิจการต้องวัดมูลค่าผลขาดทุนด้านเครดิตที่คาดว่าจะเกิดขึ้นของเครื่องมือทางการเงิน โดยวิธีการที่สะท้อนถึง จำนวนเงินที่คำนึงถึงความน่าจะเป็นถ่วงน้ำหนักและปราศจากอคติซึ่งพิจารณาจากการประเมินช่วงของผลลัพธ์ที่เป็นไปได้</p>
 </div>
 </div>
-<p>จากการมาตรฐาน Weighted scenarios มีหลากหลายชื่อเรียก Scenario weights บ้าง หรือ probability-weighted บ้าง แต่ส่วนใหญ่ตัวเลขค่าทำนายเหล่านี้ มาจากทีมเศรษฐศาสตร์ ส่วน Weight <span class="math inline">\(W_k\)</span> มักกำหนดด้วย Judgement ของ Business Unit เป็นส่วนใหญ่ เช่น 20%/60%/20% (รวมกันต้องไม่เกิน 100%) แน่นอนว่าอธิบายได้ยากว่าทำไมเป็นตัวเลขนี้</p>
+<p>จากมาตรฐาน Weighted scenarios มีหลากหลายชื่อเรียก Scenario weights บ้าง หรือ probability-weighted บ้าง แต่ส่วนใหญ่ตัวเลขค่าทำนายเหล่านี้ มาจากทีมเศรษฐศาสตร์ ส่วน Weight <span class="math inline">\(W_k\)</span> มักกำหนดด้วย Judgement ของ Business Unit เป็นส่วนใหญ่ เช่น 20%/60%/20% (รวมกันต้องไม่เกิน 100%) แน่นอนว่าอธิบายได้ยากว่าทำไมเป็นตัวเลขนี้</p>
 <p>Blog ตอนนี้ขอเสนอวิธีหา Weights จาก Simulation โดยรับ Forecasting scenario ที่ได้มา แล้วจำลองว่า ถ้าเศรษฐกิจผันผวนตามที่เคยเป็นในอดีต ผลลัพธ์จะตกใกล้ Scenario ไหนบ่อยและบ่อยแค่ไหน</p>
 </section>
 <section id="overview" class="level2">
@@ -497,7 +500,7 @@ ECL = \sum_{k} W_k \, ECL_k
 </section>
 <section id="data-preparation" class="level2">
 <h2 class="anchored" data-anchor-id="data-preparation">Data preparation</h2>
-<p>ข้อมูลที่ต้องใช้คิดข้อมูล Final macroeconomics (MEV) ที่อยู่ใน Forward-looking model โดยส่วนมากจะมาจาก PD Model ซึ่งมี 2 ชุดคือ ข้อมูลช่วงพัฒนาแบบจำลอง (Historical) และข้อมูลนอกช่วงพัฒนาแบบจำลอง (Forecasting) ใน Blog ตอนนี้ใช้ข้อมูลแต่ละช่วงดังนี้</p>
+<p>ข้อมูลที่ต้องใช้คือข้อมูล Final macroeconomics (MEV) ที่อยู่ใน Forward-looking model โดยส่วนมากจะมาจาก PD Model ซึ่งมี 2 ชุดคือ ข้อมูลช่วงพัฒนาแบบจำลอง (Historical) และข้อมูลนอกช่วงพัฒนาแบบจำลอง (Forecasting) ใน Blog ตอนนี้ใช้ข้อมูลแต่ละช่วงดังนี้</p>
 <table class="caption-top table">
 <caption>ข้อมูล</caption>
 <colgroup>
@@ -1180,11 +1183,11 @@ Show code
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Forcasting
+<span class="screen-reader-only">Caution</span>Forecasting
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Base ที่ได้ Weight ต่ำในปี 2023 ไม่ได้แปลว่า Base เป็นไปได้น้อย แต่มาจากค่า Forcasted อยู่ใกล้กันมาก ผลลัพธ์ส่วนใหญ่จึงใกล้ Worst หรือ Best มากกว่า Base</p>
+<p>Base ที่ได้ Weight ต่ำในปี 2023 ไม่ได้แปลว่า Base เป็นไปได้น้อย แต่มาจากค่า Forecasted อยู่ใกล้กันมาก ผลลัพธ์ส่วนใหญ่จึงใกล้ Worst หรือ Best มากกว่า Base</p>
 </div>
 </div>
 </section>

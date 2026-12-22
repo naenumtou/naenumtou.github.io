@@ -10,7 +10,2528 @@
 <atom:link href="https://naenumtou.github.io/en/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Wed, 09 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sun, 13 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>IFRS 9 scenario weights with simulation</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/ifrs9-weighted-scenarios/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>IFRS 9 requires expected credit loss (ECL) to be an unbiased, probability-weighted amount drawn from a range of possible outcomes. In practice, a bank or entity should calculate ECL under several scenarios of the macroeconomic variables (MEVs) and then combine them with weights.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AECL%20=%20%5Csum_%7Bk%7D%20W_k%20%5C,%20ECL_k%0A"></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>IFRS 9 paragraph 5.5.17(a):</strong> An entity shall measure expected credit losses of a financial instrument in a way that reflects (a) an unbiased and probability-weighted amount that is determined by evaluating a range of possible outcomes</p>
+<p><strong>TFRS 9 paragraph 5.5.17.1</strong> (Thai Financial Reporting Standard 9) says the same: an entity must measure expected credit losses of a financial instrument in a way that reflects an unbiased, probability-weighted amount determined by evaluating a range of possible outcomes.</p>
+</div>
+</div>
+<p>Following the standard, weighted scenarios go by many names, sometimes scenario weights, sometimes probability-weighted, but in most cases the forecast figures come from the economics team, while the weight <img src="https://latex.codecogs.com/png.latex?W_k"> is mostly set by business unit judgement, such as 20%/60%/20% (summing to no more than 100%). Of course, it is hard to explain why it is that number.</p>
+<p>This post proposes a way to find the weights by simulation: take the forecasting scenarios as given, then simulate how often the outcome would land closest to each scenario if the economy fluctuated the way it has in the past.</p>
+</section>
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/ifrs9-scenario-weights-flow.png" class="img-fluid figure-img" alt="Diagram of 7 steps. The top row builds the distribution of the economy: 1 data preparation, 2 autoregressive model, 3 simulation, 4 anchoring. The bottom row turns the distribution into weights: 5 severity axis, 6 quarterly weights, 7 final weights"></p>
+<figcaption>Steps to find the scenario weights</figcaption>
+</figure>
+</div>
+<p>The steps fall into 2 parts. The first part (steps 1 to 4) builds the distribution of the future economy, and the second part (steps 5 to 7) turns that distribution into a weight for each scenario</p>
+<ol type="1">
+<li><strong>Data preparation:</strong> turn the MEVs into quarterly, year-on-year growth</li>
+<li><strong>Autoregressive model:</strong> build a separate AR model for each variable</li>
+<li><strong>Simulation:</strong> simulate 10,000 paths with Student-t shocks that are correlated across variables</li>
+<li><strong>Anchoring:</strong> shift the simulated distribution so its mean equals the base scenario</li>
+<li><strong>Severity axis:</strong> turn the 3 variables into a single axis that measures how severe the economy is</li>
+<li><strong>Quarterly weights:</strong> the weight is the share of paths that land closest to each scenario</li>
+<li><strong>Final weights:</strong> average the weights over all quarters</li>
+</ol>
+</section>
+<section id="data-preparation" class="level2">
+<h2 class="anchored" data-anchor-id="data-preparation">Data preparation</h2>
+<p>The data needed is the final macroeconomic variables (MEVs) in the forward-looking model, which usually come from the PD model. There are 2 sets: data from the model development period (historical) and data outside it (forecasting). This post uses the following data for each period</p>
+<table class="caption-top table">
+<caption>Data</caption>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 55%">
+<col style="width: 31%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Data</th>
+<th>Variables</th>
+<th>Period</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Historical</td>
+<td>Monthly GDP, HCPI, HPI</td>
+<td>Jan-2013 to Dec-2021</td>
+</tr>
+<tr class="even">
+<td>Forecasting</td>
+<td>Monthly GDP, HCPI, HPI, 3 scenarios (Worst, Base, Best)</td>
+<td>Jan-2022 to Dec-2023 (8 quarters)</td>
+</tr>
+</tbody>
+</table>
+<p>There are 3 macroeconomic variables</p>
+<ul>
+<li><strong>GDP:</strong> real gross domestic product</li>
+<li><strong>HCPI:</strong> headline consumer price index. The year-on-year growth of HCPI is headline inflation, so this post calls HCPI growth inflation</li>
+<li><strong>HPI:</strong> house price index</li>
+</ul>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>MEV Formation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Use the data in its raw formation, without transformations such as moving averages or lags.</p>
+</div>
+</div>
+<p>Data preparation has 2 steps</p>
+<ul>
+<li><strong>Turn into quarterly data:</strong> the monthly GDP in the file is a linear interpolation of quarterly values, so use the end-of-quarter value, which is the actual value. For HCPI and HPI, use the quarterly average</li>
+<li><strong>Year-on-year log growth:</strong> use growth against the same quarter of the previous year, to remove the seasonality of GDP, which is not seasonally adjusted</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ag_t%20=%20100%20%5Cleft(%20%5Cln%20X_t%20-%20%5Cln%20X_%7Bt-4%7D%20%5Cright)%0A"></p>
+<p>The forecasts are transformed the same way, with the forecast values appended to the actual data first, so 2022 growth is measured against actual 2021 data. The data used to build the model has 32 quarters (2014Q1 to 2021Q4).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/ifrs9-scenario-weights-scenarios.png" class="img-fluid figure-img" alt="Three panels of YoY growth of GDP, headline CPI and house price index from 2014, continued by the Worst, Base and Best scenarios for 2022 to 2023. GDP drops to −13% in 2020, while headline CPI in every scenario in 2022 is 3.7% to 5.9%, above its historical maximum"></p>
+<figcaption>Actual data and the forecast of each scenario</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>YoY growth (%) of each scenario</caption>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>Variable</th>
+<th>2022</th>
+<th>2023</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Worst</td>
+<td>GDP</td>
+<td>1.30</td>
+<td>2.78</td>
+</tr>
+<tr class="even">
+<td>Worst</td>
+<td>HCPI</td>
+<td>5.94</td>
+<td>1.93</td>
+</tr>
+<tr class="odd">
+<td>Worst</td>
+<td>HPI</td>
+<td>1.95</td>
+<td>0.86</td>
+</tr>
+<tr class="even">
+<td>Base</td>
+<td>GDP</td>
+<td>2.47</td>
+<td>3.31</td>
+</tr>
+<tr class="odd">
+<td>Base</td>
+<td>HCPI</td>
+<td>4.40</td>
+<td>1.39</td>
+</tr>
+<tr class="even">
+<td>Base</td>
+<td>HPI</td>
+<td>2.34</td>
+<td>2.05</td>
+</tr>
+<tr class="odd">
+<td>Best</td>
+<td>GDP</td>
+<td>2.82</td>
+<td>4.44</td>
+</tr>
+<tr class="even">
+<td>Best</td>
+<td>HCPI</td>
+<td>3.73</td>
+<td>1.39</td>
+</tr>
+<tr class="odd">
+<td>Best</td>
+<td>HPI</td>
+<td>3.12</td>
+<td>2.64</td>
+</tr>
+</tbody>
+</table>
+<p>Reading the scenarios</p>
+<ul>
+<li><strong>Inflation shock in 2022:</strong> HCPI in every scenario is 3.73% to 5.94%, above the historical maximum of 2.44%</li>
+<li><strong>Worst:</strong> the lowest GDP and HPI growth, together with the highest inflation</li>
+<li><strong>Growth constant within the year:</strong> each scenario uses the same growth in every quarter of the same year, so the quarterly weights within a year are similar</li>
+</ul>
+</section>
+<section id="autoregressive-model" class="level2">
+<h2 class="anchored" data-anchor-id="autoregressive-model">Autoregressive model</h2>
+<p>An autoregressive (AR) model uses a variable’s own past values to explain its current value. The idea is that the economy has momentum: if GDP grows fast this quarter, it tends to keep growing fast next quarter, but gradually returns to its long-term average. The simplest example is AR(1), which uses 1 past period</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ay_t%20=%20c%20+%20%5Cphi%20%5C,%20y_%7Bt-1%7D%20+%20u_t%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cphi">:</strong> the share of last quarter’s value passed on to this quarter. If <img src="https://latex.codecogs.com/png.latex?%5Cphi%20=%200.6">, a deviation from the average shrinks to 60% in the next quarter</li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?c">:</strong> a constant. The long-term average of the variable equals <img src="https://latex.codecogs.com/png.latex?c%20/%20(1%20-%20%5Cphi)"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?u_t">:</strong> the shock, the part past values cannot explain, which is what the simulation draws in the next step</li>
+<li><strong>Stationary:</strong> if <img src="https://latex.codecogs.com/png.latex?%7C%5Cphi%7C%20%3C%201">, the effect of a shock gradually fades, and the variable returns to its average</li>
+</ul>
+<p>AR(p) uses <img src="https://latex.codecogs.com/png.latex?p"> past periods. <img src="https://latex.codecogs.com/png.latex?p"> is chosen with BIC (Bayesian information criterion), which rewards a model that explains the data well but penalises having many parameters, so it does not pick more lags than needed.</p>
+<p>In this model, each variable has its own AR model, with the number of lags chosen by BIC (up to 4 lags)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ay_%7Bi,t%7D%20=%20c_i%20+%20%5Csum_%7Bj=1%7D%5E%7Bp_i%7D%20%5Cphi_%7Bij%7D%20%5C,%20y_%7Bi,t-j%7D%20+%20u_%7Bi,t%7D%0A"></p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Autoregressive vs Vector Autoregressive
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Why separate AR models instead of a VAR: the data has only 32 quarters, and a VAR with 3 variables needs many coefficients, while separate AR models have far fewer parameters. The relationships between variables are brought in through the correlation of the shocks in the next step instead.</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>AR model results</caption>
+<colgroup>
+<col style="width: 10%">
+<col style="width: 11%">
+<col style="width: 18%">
+<col style="width: 19%">
+<col style="width: 21%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Lag (BIC)</th>
+<th>Max inverse root</th>
+<th>Ljung-Box p-value</th>
+<th>Jarque-Bera p-value</th>
+<th>Excess kurtosis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP</td>
+<td>1</td>
+<td>0.6198</td>
+<td>0.2600</td>
+<td>&lt; 0.0001</td>
+<td>8.23</td>
+</tr>
+<tr class="even">
+<td>HCPI</td>
+<td>4</td>
+<td>0.9300</td>
+<td>0.7830</td>
+<td>&lt; 0.0001</td>
+<td>4.52</td>
+</tr>
+<tr class="odd">
+<td>HPI</td>
+<td>2</td>
+<td>0.6861</td>
+<td>0.0448</td>
+<td>0.6632</td>
+<td>−0.58</td>
+</tr>
+</tbody>
+</table>
+<p>Reading the table</p>
+<ul>
+<li><strong>Max inverse root:</strong> below 1 for every variable, so the models are stationary and the simulation will be sensible</li>
+<li><strong>Ljung-Box (4 lags):</strong> GDP and HCPI have no autocorrelation left in the residuals, while HPI is near the threshold (a p-value of 0.0448, almost none)</li>
+<li><strong>Jarque-Bera and excess kurtosis:</strong> the residuals of GDP and HCPI are not normal and have heavy tails, coming from the COVID-19 quarters of 2020, so Student-t shocks are needed instead of a normal distribution</li>
+</ul>
+</section>
+<section id="simulation" class="level2">
+<h2 class="anchored" data-anchor-id="simulation">Simulation</h2>
+<section id="correlated-shocks" class="level3">
+<h3 class="anchored" data-anchor-id="correlated-shocks">Correlated shocks</h3>
+<p>A scenario is a joint outcome of GDP, HCPI and HPI, so the probability of a scenario depends on how much the variables move together. The simulation brings in this relationship through the covariance matrix (<img src="https://latex.codecogs.com/png.latex?%5CSigma">) of the residuals</p>
+<table class="caption-top table">
+<caption>Correlation of the residuals</caption>
+<thead>
+<tr class="header">
+<th>Correlation</th>
+<th>GDP</th>
+<th>HCPI</th>
+<th>HPI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP</td>
+<td>1.0000</td>
+<td>0.6277</td>
+<td>−0.0551</td>
+</tr>
+<tr class="even">
+<td>HCPI</td>
+<td>0.6277</td>
+<td>1.0000</td>
+<td>−0.1478</td>
+</tr>
+<tr class="odd">
+<td>HPI</td>
+<td>−0.0551</td>
+<td>−0.1478</td>
+<td>1.0000</td>
+</tr>
+</tbody>
+</table>
+<p>GDP and HCPI have a correlation of 0.63: in the past, the economy grew together with rising inflation.</p>
+<p>Shocks with the correlation of <img src="https://latex.codecogs.com/png.latex?%5CSigma"> are built with the Cholesky decomposition, which splits a symmetric, positive-definite matrix, such as a covariance matrix, into the product of a lower-triangular matrix <img src="https://latex.codecogs.com/png.latex?L"> (all values above the diagonal are zero) and its own transpose. It is like taking the square root of a matrix</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5CSigma%20=%20L%20L%5E%7B%5Ctop%7D%0A"></p>
+<p>The use of <img src="https://latex.codecogs.com/png.latex?L"> is that if you draw independent random numbers <img src="https://latex.codecogs.com/png.latex?z"> with variance 1 and multiply them by <img src="https://latex.codecogs.com/png.latex?L">, the result <img src="https://latex.codecogs.com/png.latex?Lz"> has a covariance of exactly <img src="https://latex.codecogs.com/png.latex?L%20L%5E%7B%5Ctop%7D%20=%20%5CSigma">. For example, with 2 variables with standard deviations <img src="https://latex.codecogs.com/png.latex?%5Csigma_1,%20%5Csigma_2"> and correlation <img src="https://latex.codecogs.com/png.latex?%5Crho"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AL%20=%20%5Cbegin%7Bbmatrix%7D%20%5Csigma_1%20&amp;%200%20%5C%5C%20%5Crho%20%5C,%20%5Csigma_2%20&amp;%20%5Csigma_2%20%5Csqrt%7B1%20-%20%5Crho%5E2%7D%20%5Cend%7Bbmatrix%7D,%20%5Cqquad%20L%20z%20=%20%5Cbegin%7Bbmatrix%7D%20%5Csigma_1%20z_1%20%5C%5C%20%5Csigma_2%20%5Cleft(%20%5Crho%20%5C,%20z_1%20+%20%5Csqrt%7B1%20-%20%5Crho%5E2%7D%20%5C,%20z_2%20%5Cright)%20%5Cend%7Bbmatrix%7D%0A"></p>
+<p>The second variable takes in the first variable’s <img src="https://latex.codecogs.com/png.latex?z_1"> in proportion <img src="https://latex.codecogs.com/png.latex?%5Crho">, so the two move together with the correlation wanted. This model uses <code>np.linalg.cholesky()</code> on the covariance matrix of the residuals of all 3 variables</p>
+<table class="caption-top table">
+<caption>Cholesky decomposition of the correlation</caption>
+<thead>
+<tr class="header">
+<th>Cholesky</th>
+<th><img src="https://latex.codecogs.com/png.latex?z_1"></th>
+<th><img src="https://latex.codecogs.com/png.latex?z_2"></th>
+<th><img src="https://latex.codecogs.com/png.latex?z_3"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP</td>
+<td>1.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr class="even">
+<td>HCPI</td>
+<td>0.6277</td>
+<td>0.7785</td>
+<td>0.0000</td>
+</tr>
+<tr class="odd">
+<td>HPI</td>
+<td>−0.0551</td>
+<td>−0.1454</td>
+<td>0.9878</td>
+</tr>
+</tbody>
+</table>
+<p>Reading the table</p>
+<ul>
+<li><strong>GDP:</strong> uses only its own random number (<img src="https://latex.codecogs.com/png.latex?z_1">)</li>
+<li><strong>HCPI:</strong> takes in GDP’s <img src="https://latex.codecogs.com/png.latex?z_1"> in proportion 0.6277, exactly the correlation between GDP and HCPI, so HCPI moves in the same direction as GDP</li>
+<li><strong>HPI:</strong> comes almost entirely from its own <img src="https://latex.codecogs.com/png.latex?z_3"> (0.9878), because HPI is barely correlated with the other 2 variables</li>
+</ul>
+</section>
+<section id="student-t-shocks" class="level3">
+<h3 class="anchored" data-anchor-id="student-t-shocks">Student-t shocks</h3>
+<p>A Student-t is a normal scaled by the same random variable for all 3 variables, so in some quarters every variable is hit hard at the same time, which matches the nature of a crisis</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Au_t%20=%20L%20z_t%20%5Csqrt%7B%5Cfrac%7B%5Cnu%20-%202%7D%7Bw_t%7D%7D,%20%5Cquad%20z_t%20%5Csim%20N(0,%20I),%20%5Cquad%20w_t%20%5Csim%20%5Cchi%5E2_%7B%5Cnu%7D%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?z_t">:</strong> independent normal random numbers; multiplied by <img src="https://latex.codecogs.com/png.latex?L">, they get the correlation of <img src="https://latex.codecogs.com/png.latex?%5CSigma"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?w_t">:</strong> a chi-square variable shared by all variables; a small value makes the shocks hard at the same time</li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Csqrt%7B(%5Cnu%20-%202)/w_t%7D">:</strong> rescales so the covariance of the shocks still equals <img src="https://latex.codecogs.com/png.latex?%5CSigma"></li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cnu"> (degrees of freedom):</strong> the smaller it is, the heavier the tails. Estimated by maximum likelihood from the residuals, giving <img src="https://latex.codecogs.com/png.latex?%5Cnu%20=%209.4"></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Student-t shocks: u = L z sqrt((nu - 2) / w), z ~ N(0, I), w ~ chi2(nu), so Cov(u) = Sigma</span></span>
+<span id="cb1-2">rng <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.random.default_rng(SEED)</span>
+<span id="cb1-3">nu <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> shock_fit[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"nu"</span>]</span>
+<span id="cb1-4">z <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> rng.standard_normal((N_PATHS, HORIZON, <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(MEV_COLS))) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> shock_fit[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"chol"</span>].T</span>
+<span id="cb1-5">w <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> rng.chisquare(nu, size <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (N_PATHS, HORIZON, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>))</span>
+<span id="cb1-6">shocks <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> z <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> np.sqrt((nu <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> w)</span>
+<span id="cb1-7"></span>
+<span id="cb1-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Simulate AR paths with the joint shocks</span></span>
+<span id="cb1-9">paths <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> simulate_ar_paths(ar_fit[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"models"</span>], hist_growth, shocks)</span></code></pre></div></div>
+<p>The shocks are fed into each variable’s AR model one quarter at a time, starting from the latest actual value, giving 10,000 paths × 8 quarters × 3 variables</p>
+<table class="caption-top table">
+<caption>Simulated shocks compared with the residuals</caption>
+<colgroup>
+<col style="width: 10%">
+<col style="width: 17%">
+<col style="width: 14%">
+<col style="width: 30%">
+<col style="width: 27%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>SD of residuals</th>
+<th>SD of shocks</th>
+<th>Excess kurtosis of residuals</th>
+<th>Excess kurtosis of shocks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP</td>
+<td>3.2437</td>
+<td>3.2601</td>
+<td>7.14</td>
+<td>1.14</td>
+</tr>
+<tr class="even">
+<td>HCPI</td>
+<td>0.7177</td>
+<td>0.7173</td>
+<td>4.52</td>
+<td>0.95</td>
+</tr>
+<tr class="odd">
+<td>HPI</td>
+<td>1.0020</td>
+<td>1.0034</td>
+<td>−0.45</td>
+<td>1.35</td>
+</tr>
+</tbody>
+</table>
+<p>The volatility of the shocks matches the residuals for every variable, while the kurtosis differs, because a single <img src="https://latex.codecogs.com/png.latex?%5Cnu"> is used for all 3 variables. The kurtosis of a Student-t depends only on <img src="https://latex.codecogs.com/png.latex?%5Cnu"> (<img src="https://latex.codecogs.com/png.latex?6/(%5Cnu%20-%204)%20=%201.11"> at <img src="https://latex.codecogs.com/png.latex?%5Cnu%20=%209.4">), so the result is a middle value: lower than GDP and HCPI but higher than HPI.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/ifrs9-scenario-weights-fan-before.png" class="img-fluid figure-img" alt="Three fan charts of GDP, headline CPI and HPI for 2022 to 2023, showing the 5th to 95th percentile band of the simulation against the 3 scenarios. Headline CPI in every scenario in 2022 is above the whole band, because the model expects inflation to return to its old range"></p>
+<figcaption>Distribution of the simulation before anchoring</figcaption>
+</figure>
+</div>
+<p>The AR model built on data before 2022 expects inflation to return to its old range, so all 3 HCPI scenarios in 2022 are above the 95th percentile.</p>
+</section>
+</section>
+<section id="anchoring" class="level2">
+<h2 class="anchored" data-anchor-id="anchoring">Anchoring</h2>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Anchoring
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If this distribution were used as it is, every scenario would sit in the tail of the distribution, and the weights would depend on which scenario is closer to the model’s mean, not on the economics team’s view.</p>
+</div>
+</div>
+<p>Anchoring therefore separates the roles of the scenarios and the model, as follows</p>
+<ul>
+<li><strong>The base scenario sets the location:</strong> shift each quarter’s distribution so its mean equals the base</li>
+<li><strong>The model sets the volatility and correlation:</strong> the width and shape of the distribution still come from the simulation</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ax%5E%7B%5Cast%7D_%7Bn,t%7D%20=%20x_%7Bn,t%7D%20-%20%5Cbar%7Bx%7D_t%20+%20x%5E%7B%5Ctext%7BBase%7D%7D_t%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Re-centre the simulated distribution on the Base scenario</span></span>
+<span id="cb2-2">paths_anchored <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> paths <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> paths.mean(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, keepdims <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> scen_growth[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"BASE"</span>].values[<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>, :, :]</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/ifrs9-scenario-weights-fan-after.png" class="img-fluid figure-img" alt="Three fan charts after shifting the distribution so its mean equals the base scenario. Every scenario is inside the 5th to 95th percentile band, except Worst headline CPI in 2022, which is slightly above the upper edge"></p>
+<figcaption>Distribution of the simulation after anchoring</figcaption>
+</figure>
+</div>
+<p>After anchoring, almost every scenario is inside the 5th to 95th percentile band. Only Worst HCPI in 2022 (5.94%) is slightly above the upper edge (5.57% to 5.75%). The distance from the base shows how severe a scenario is compared with the normal volatility of the economy.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Base scenario
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Anchoring assumes the base scenario is the central view, a modelling judgement that is commonly used.</p>
+</div>
+</div>
+</section>
+<section id="severity-axis" class="level2">
+<h2 class="anchored" data-anchor-id="severity-axis">Severity axis</h2>
+<p>The severity axis is a single numerical axis that sums up the economy across several variables as a single severity value. A strongly negative value means a bad economy, a strongly positive value a good one, measured in SDs from the centre.</p>
+<p>With every path and every scenario on the same axis, it is possible to say which scenario each path is closest to, which is the basis of the weight calculation in the next step. Each path has 3 variables, but the weight has to be decided on a single axis of whether the economy is good or bad. So this step finds the direction that separates Worst from Best most clearly relative to the volatility of the simulation</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Aa_t%20=%20%5Cfrac%7B%5CSigma_t%5E%7B-1%7D%20d_t%7D%7B%5Csqrt%7Bd_t%5E%7B%5Ctop%7D%20%5CSigma_t%5E%7B-1%7D%20d_t%7D%7D,%20%5Cquad%20d_t%20=%20x%5E%7B%5Ctext%7BBest%7D%7D_t%20-%20x%5E%7B%5Ctext%7BWorst%7D%7D_t%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?d_t">:</strong> the difference between Best and Worst in quarter <img src="https://latex.codecogs.com/png.latex?t">, showing which variables the scenarios differ in</li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5CSigma_t%5E%7B-1%7D">:</strong> gives more weight to variables with low volatility. A small difference in a variable that is usually stable means more than the same difference in a very volatile variable</li>
+<li><strong>The denominator:</strong> makes the simulated scores have variance 1, so the scenario positions can be read as SDs from the centre</li>
+</ul>
+<p>The severity score of each path is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0As_%7Bn,t%7D%20=%20%5Cleft(%20x%5E%7B%5Cast%7D_%7Bn,t%7D%20-%20%5Cbar%7Bx%7D%5E%7B%5Cast%7D_t%20%5Cright)%5E%7B%5Ctop%7D%20a_t%0A"></p>
+<p>Worst is always on the negative side and Best on the positive side, because the axis is defined by the scenarios themselves.</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>PCA
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Why not PCA: PCA uses the direction in which the historical data varies most, where GDP and inflation move together. But the worst scenario is low GDP with high inflation, which is the opposite direction to PCA.</p>
+</div>
+</div>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> project_severity(</span>
+<span id="cb3-2">    paths: np.ndarray,</span>
+<span id="cb3-3">    scen_growth: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>,</span>
+<span id="cb3-4">    quarters: pd.PeriodIndex</span>
+<span id="cb3-5">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>:</span>
+<span id="cb3-6"></span>
+<span id="cb3-7">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">"""</span></span>
+<span id="cb3-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Project simulated paths and scenarios onto the severity axis per quarter.</span></span>
+<span id="cb3-9"></span>
+<span id="cb3-10"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Description:</span></span>
+<span id="cb3-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        For quarter t, with Sigma_t the covariance of the simulated paths:</span></span>
+<span id="cb3-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">            a_t = Sigma_t^-1 d_t / sqrt(d_t' Sigma_t^-1 d_t),  d_t = Best_t - Worst_t.</span></span>
+<span id="cb3-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        Scores are (x - mean_t) @ a_t. The projected simulated scores have</span></span>
+<span id="cb3-14"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        unit variance, so scenario positions read as standard deviations,</span></span>
+<span id="cb3-15"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        and score(Worst) &lt; score(Best) holds by construction.</span></span>
+<span id="cb3-16"></span>
+<span id="cb3-17"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Args:</span></span>
+<span id="cb3-18"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        paths (np.ndarray)          : Simulated paths (n_paths, horizon, k).</span></span>
+<span id="cb3-19"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        scen_growth (dict)          : Scenario -&gt; growth DataFrame (horizon, k).</span></span>
+<span id="cb3-20"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        quarters (pd.PeriodIndex)   : Forecast quarters.</span></span>
+<span id="cb3-21"></span>
+<span id="cb3-22"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Returns:</span></span>
+<span id="cb3-23"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        dict: {</span></span>
+<span id="cb3-24"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">            "scores"     : np.ndarray   — simulated scores (n_paths, horizon),</span></span>
+<span id="cb3-25"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">            "positions"  : pd.DataFrame — scenario scores (quarter x scenario),</span></span>
+<span id="cb3-26"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">            "directions" : pd.DataFrame — axis direction per quarter (quarter x variable)</span></span>
+<span id="cb3-27"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        }</span></span>
+<span id="cb3-28"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    """</span></span>
+<span id="cb3-29"></span>
+<span id="cb3-30">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Loop over quarters</span></span>
+<span id="cb3-31">    n_paths, horizon, k <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> paths.shape</span>
+<span id="cb3-32">    scores <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.zeros((n_paths, horizon))</span>
+<span id="cb3-33">    pos_rows, dir_rows <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [], []</span>
+<span id="cb3-34">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> t <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(horizon):</span>
+<span id="cb3-35">        x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> paths[:, t]</span>
+<span id="cb3-36">        mean <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> x.mean(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb3-37">        cov_inv <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.linalg.inv(np.cov(x.T))</span>
+<span id="cb3-38">        d <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> scen_growth[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"BEST"</span>].values[t] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> scen_growth[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"WORST"</span>].values[t]</span>
+<span id="cb3-39">        a <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> cov_inv <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> d <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> np.sqrt(d <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> cov_inv <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> d)</span>
+<span id="cb3-40">        scores[:, t] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> mean) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> a</span>
+<span id="cb3-41">        pos_rows.append({s: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>((g.values[t] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> mean) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> a) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> s, g <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> scen_growth.items()})</span>
+<span id="cb3-42">        dir_rows.append(a)</span>
+<span id="cb3-43"></span>
+<span id="cb3-44">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {</span>
+<span id="cb3-45">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"scores"</span>: scores,</span>
+<span id="cb3-46">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"positions"</span>: pd.DataFrame(pos_rows, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> quarters),</span>
+<span id="cb3-47">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"directions"</span>: pd.DataFrame(dir_rows, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> quarters, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> MEV_COLS)</span>
+<span id="cb3-48">    }</span></code></pre></div></div>
+</details>
+<table class="caption-top table">
+<caption>Scenario positions (SD) and the direction of the severity axis</caption>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 9%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 20%">
+<col style="width: 21%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quarter</th>
+<th>Worst</th>
+<th>Base</th>
+<th>Best</th>
+<th>GDP direction</th>
+<th>HCPI direction</th>
+<th>HPI direction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2022Q1</td>
+<td>−3.02</td>
+<td>0.00</td>
+<td>1.36</td>
+<td>0.27</td>
+<td>−1.72</td>
+<td>0.15</td>
+</tr>
+<tr class="even">
+<td>2022Q2</td>
+<td>−2.83</td>
+<td>0.00</td>
+<td>1.23</td>
+<td>0.22</td>
+<td>−1.66</td>
+<td>0.05</td>
+</tr>
+<tr class="odd">
+<td>2022Q3</td>
+<td>−2.64</td>
+<td>0.00</td>
+<td>1.13</td>
+<td>0.21</td>
+<td>−1.54</td>
+<td>0.03</td>
+</tr>
+<tr class="even">
+<td>2022Q4</td>
+<td>−2.56</td>
+<td>0.00</td>
+<td>1.09</td>
+<td>0.21</td>
+<td>−1.50</td>
+<td>0.02</td>
+</tr>
+<tr class="odd">
+<td>2023Q1</td>
+<td>−0.92</td>
+<td>0.00</td>
+<td>0.37</td>
+<td>0.19</td>
+<td>−0.92</td>
+<td>0.27</td>
+</tr>
+<tr class="even">
+<td>2023Q2</td>
+<td>−0.93</td>
+<td>0.00</td>
+<td>0.36</td>
+<td>0.19</td>
+<td>−0.93</td>
+<td>0.27</td>
+</tr>
+<tr class="odd">
+<td>2023Q3</td>
+<td>−0.86</td>
+<td>0.00</td>
+<td>0.37</td>
+<td>0.18</td>
+<td>−0.79</td>
+<td>0.28</td>
+</tr>
+<tr class="even">
+<td>2023Q4</td>
+<td>−0.83</td>
+<td>0.00</td>
+<td>0.36</td>
+<td>0.17</td>
+<td>−0.71</td>
+<td>0.30</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Positions:</strong> in 2022 Worst is 2.6 to 3.0 SD from Base, while in 2023 all 3 scenarios are less than 1 SD apart</li>
+<li><strong>Direction:</strong> HCPI has the largest weight and it is negative (high inflation is bad), while GDP and HPI have positive weights (more growth is good)</li>
+</ul>
+</section>
+<section id="quarterly-weights" class="level2">
+<h2 class="anchored" data-anchor-id="quarterly-weights">Quarterly weights</h2>
+<p>With every path on a single axis, the axis is split into 3 ranges at the mid-points between adjacent scenarios</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ac%5E%7BL%7D_t%20=%20%5Ctfrac%7B1%7D%7B2%7D%20%5Cleft(%20s%5E%7B%5Ctext%7BWorst%7D%7D_t%20+%20s%5E%7B%5Ctext%7BBase%7D%7D_t%20%5Cright),%20%5Cquad%20c%5E%7BU%7D_t%20=%20%5Ctfrac%7B1%7D%7B2%7D%20%5Cleft(%20s%5E%7B%5Ctext%7BBase%7D%7D_t%20+%20s%5E%7B%5Ctext%7BBest%7D%7D_t%20%5Cright)%0A"></p>
+<p>The weight of each scenario is the share of paths that land in its range, or the probability that the actual outcome is closer to that scenario than to any other</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Aw%5E%7B%5Ctext%7BWorst%7D%7D_t%20=%20%5Cfrac%7B1%7D%7BN%7D%20%5Csum_%7Bn=1%7D%5E%7BN%7D%20%5Cmathbf%7B1%7D%20%5Cleft(%20s_%7Bn,t%7D%20%3C%20c%5E%7BL%7D_t%20%5Cright),%20%5Cquad%20w%5E%7B%5Ctext%7BBase%7D%7D_t%20=%20%5Cfrac%7B1%7D%7BN%7D%20%5Csum_%7Bn=1%7D%5E%7BN%7D%20%5Cmathbf%7B1%7D%20%5Cleft(%20c%5E%7BL%7D_t%20%5Cle%20s_%7Bn,t%7D%20%3C%20c%5E%7BU%7D_t%20%5Cright),%20%5Cquad%20w%5E%7B%5Ctext%7BBest%7D%7D_t%20=%20%5Cfrac%7B1%7D%7BN%7D%20%5Csum_%7Bn=1%7D%5E%7BN%7D%20%5Cmathbf%7B1%7D%20%5Cleft(%20s_%7Bn,t%7D%20%5Cge%20c%5E%7BU%7D_t%20%5Cright)%0A"></p>
+<p>The weights always sum to 1, because every path lands in one of the ranges.</p>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> compute_region_weights(</span>
+<span id="cb4-2">    scores: np.ndarray,</span>
+<span id="cb4-3">    positions: pd.DataFrame</span>
+<span id="cb4-4">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>:</span>
+<span id="cb4-5"></span>
+<span id="cb4-6">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">"""</span></span>
+<span id="cb4-7"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Compute scenario weights as probability mass of mid-point regions.</span></span>
+<span id="cb4-8"></span>
+<span id="cb4-9"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Description:</span></span>
+<span id="cb4-10"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        In each quarter the severity axis is split at the mid-points</span></span>
+<span id="cb4-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        between adjacent scenarios (Worst | Base | Best). The weight of a</span></span>
+<span id="cb4-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        scenario is the share of simulated paths in its region, i.e. the</span></span>
+<span id="cb4-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        probability that the outcome is closer to that scenario than to</span></span>
+<span id="cb4-14"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        any other. The final weight is the average over the horizon.</span></span>
+<span id="cb4-15"></span>
+<span id="cb4-16"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Args:</span></span>
+<span id="cb4-17"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        scores (np.ndarray)         : Simulated scores (n_paths, horizon).</span></span>
+<span id="cb4-18"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        positions (pd.DataFrame)    : Scenario scores (quarter x scenario).</span></span>
+<span id="cb4-19"></span>
+<span id="cb4-20"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Returns:</span></span>
+<span id="cb4-21"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        dict: {</span></span>
+<span id="cb4-22"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">            "weights"    : pd.DataFrame — quarterly weights (quarter x scenario),</span></span>
+<span id="cb4-23"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">            "boundaries" : pd.DataFrame — region cut-offs per quarter,</span></span>
+<span id="cb4-24"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">            "final"      : pd.Series    — horizon-average weights</span></span>
+<span id="cb4-25"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        }</span></span>
+<span id="cb4-26"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    """</span></span>
+<span id="cb4-27"></span>
+<span id="cb4-28">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Region shares per quarter</span></span>
+<span id="cb4-29">    rows, cut_rows <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [], []</span>
+<span id="cb4-30">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> t, (q, pos) <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">enumerate</span>(positions.iterrows()):</span>
+<span id="cb4-31">        order <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pos.sort_values()</span>
+<span id="cb4-32">        cuts <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (order.values[:<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> order.values[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>:]) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span></span>
+<span id="cb4-33">        region <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.searchsorted(cuts, scores[:, t])</span>
+<span id="cb4-34">        share <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.bincount(region, minlength <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(order)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> scores.shape[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb4-35">        rows.append(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">zip</span>(order.index, share)))</span>
+<span id="cb4-36">        cut_rows.append({<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lower_cut"</span>: cuts[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>], <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"upper_cut"</span>: cuts[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]})</span>
+<span id="cb4-37"></span>
+<span id="cb4-38">    weights <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(rows, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> positions.index)[positions.columns]</span>
+<span id="cb4-39"></span>
+<span id="cb4-40">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {</span>
+<span id="cb4-41">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"weights"</span>: weights,</span>
+<span id="cb4-42">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"boundaries"</span>: pd.DataFrame(cut_rows, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> positions.index),</span>
+<span id="cb4-43">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"final"</span>: weights.mean()</span>
+<span id="cb4-44">    }</span></code></pre></div></div>
+</details>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/ifrs9-scenario-weights-severity-regions.png" class="img-fluid figure-img" alt="Eight histograms of the severity score from 2022Q1 to 2023Q4, coloured by the Worst, Base and Best ranges. In 2022 Worst is far away at −2.6 to −3.0 SD, the Base range is wide and gets 62% to 71%. In 2023 all 3 scenarios are close together within 1 SD, and the Base range is narrow and gets 24% to 26%"></p>
+<figcaption>Distribution of the severity score and the range of each scenario over all 8 quarters</figcaption>
+</figure>
+</div>
+<p>The coloured area of each range equals the weight of that scenario.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/ifrs9-scenario-weights-quarterly-weights.png" class="img-fluid figure-img" alt="Grouped bar chart of the quarterly weights. In 2022 Base gets 62% to 71% and Worst under 10%. In 2023 Best gets about 43%, Worst about 32%, and Base falls to about 25%"></p>
+<figcaption>Quarterly weights</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>2022:</strong> Worst is as far as 2.6 to 3.0 SD away, so it gets a small weight, and Base gets the largest weight</li>
+<li><strong>2023:</strong> all 3 scenarios are less than 1 SD apart, the Base range is narrow (−0.42 to 0.18), while Worst and Best take the whole tails of the distribution, so Base gets the smallest weight</li>
+</ul>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Forecasting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Base getting a low weight in 2023 does not mean Base is unlikely. It is because the forecast values are very close together, so most outcomes are closer to Worst or Best than to Base.</p>
+</div>
+</div>
+</section>
+<section id="final-weights" class="level2">
+<h2 class="anchored" data-anchor-id="final-weights">Final weights</h2>
+<p>The final weight is the average of the quarterly weights over the 8 quarters</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AW_k%20=%20%5Cfrac%7B1%7D%7B8%7D%20%5Csum_%7Bt=1%7D%5E%7B8%7D%20w%5E%7Bk%7D_t%0A"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/ifrs9-scenario-weights-final-weights.png" class="img-fluid figure-img" alt="Density curve of the severity score pooled over all 8 quarters, split into 3 ranges by dashed lines at −0.80 and 0.38. The red area, Worst, is 20.15%, the blue area, Base, 45.38%, and the green area, Best, 34.48%"></p>
+<figcaption>Final weights on the distribution of the severity score</figcaption>
+</figure>
+</div>
+<p>This chart pools the severity scores of all 8 quarters and splits them at the points that make the area under the curve equal the final weights. It is a summary picture only; the actual calculation uses each quarter’s cut-offs from the previous table.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This set of scenarios gets weights of Worst 20.15%, Base 45.38% and Best 34.48%. In 2022 Base gets the highest weight because Worst is almost 3 SD severe, while in 2023, with all 3 scenarios less than 1 SD apart, the weight spreads to Worst and Best.</p>
+</div>
+</div>
+<ul>
+<li><strong>Strengths:</strong>
+<ul>
+<li>The weights can be explained as coming from the volatility and correlation of the economy in the past</li>
+<li>They always sum to 1, and the order Worst &lt; Base &lt; Best always holds</li>
+<li>The weights change with the severity of the scenarios themselves; a very severe scenario gets a small weight</li>
+</ul></li>
+<li><strong>Cautions:</strong>
+<ul>
+<li>Anchoring on Base is a judgement that needs consideration</li>
+<li><img src="https://latex.codecogs.com/png.latex?%5Cnu"> is estimated from only 28 quarters of residuals that include the COVID-19 period, and the model uses 32 quarters of data, so it should be re-estimated at every recalibration</li>
+<li>The severity axis in this example is driven by inflation; in real use it should be aligned with the model’s MEVs</li>
+</ul></li>
+</ul>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/ECL/Scenario_Weights.ipynb">GitHub: IFRS 9 Weighted Scenarios</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>ECL</category>
+  <guid>https://naenumtou.github.io/en/posts/ifrs9-weighted-scenarios/</guid>
+  <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/ifrs9-weighted-scenarios/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
+<item>
+  <title>SIR and SEIR models for simulating the spread of COVID-19</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/sir-seir-model/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>SIR splits the population into 3 groups and uses 2 rates. SEIR adds an exposed group, which makes the epidemic peak later and lower, but the total number of people infected stays the same when R₀ is the same.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>COVID-19
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>COVID-19 is not back.</p>
+</div>
+</div>
+<p>COVID-19 is not back, and there is no lockdown or work from home. I just wanted to write about simulating an epidemic with the 2 simplest mathematical models, the SIR and SEIR models.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/sir-seir-model/sir-seir-model-diagram.png" class="img-fluid figure-img" alt="Diagram with 2 rows. The top row is SIR, with boxes S, I and R joined by arrows β and γ. The bottom row is SEIR, with boxes S, E, I and R joined by arrows β, σ and γ"></p>
+<figcaption>How people move between groups in the SIR and SEIR models</figcaption>
+</figure>
+</div>
+</section>
+<section id="sir-model" class="level2">
+<h2 class="anchored" data-anchor-id="sir-model">SIR Model</h2>
+<p>The idea of using mathematics to describe an epidemic started with public health physicians, who used equations to propose that the number of new infections depends on the number of people who can still be infected multiplied by the number of people who can spread the infection. That is where the <img src="https://latex.codecogs.com/png.latex?%5Cbeta%20S%20I%20/%20N"> term still used today comes from. Today’s SIR model is the special case where both rates are constant, which leaves just 3 equations.</p>
+<p>The SIR model splits the population into 3 groups, and people move between groups in one direction only, from S to I to R</p>
+<ul>
+<li><strong>Susceptible (S):</strong> people not yet infected who can be infected</li>
+<li><strong>Infectious (I):</strong> people who are infected and can spread the infection</li>
+<li><strong>Recovered (R):</strong> people who have recovered and do not get infected again (immune)</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7BdS%7D%7Bdt%7D%20=%20-%5Cbeta%20%5Cfrac%7BS%20I%7D%7BN%7D,%20%5Cqquad%20%5Cfrac%7BdI%7D%7Bdt%7D%20=%20%5Cbeta%20%5Cfrac%7BS%20I%7D%7BN%7D%20-%20%5Cgamma%20I,%20%5Cqquad%20%5Cfrac%7BdR%7D%7Bdt%7D%20=%20%5Cgamma%20I%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cbeta%20%5Cfrac%7BS%20I%7D%7BN%7D">:</strong> the number of new infections per day. The <img src="https://latex.codecogs.com/png.latex?I"> infectious people contact others and pass on the infection <img src="https://latex.codecogs.com/png.latex?%5Cbeta"> times per day, but only a share <img src="https://latex.codecogs.com/png.latex?S%20/%20N"> of the people they contact can still be infected. Dividing by <img src="https://latex.codecogs.com/png.latex?N"> turns <img src="https://latex.codecogs.com/png.latex?S"> into a share, so the result is still a number of people</li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cgamma%20I">:</strong> the number of people who recover per day</li>
+<li><strong>Total:</strong> <img src="https://latex.codecogs.com/png.latex?S%20+%20I%20+%20R%20=%20N"> at all times, because people only move between groups</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%5Cbeta"> and <img src="https://latex.codecogs.com/png.latex?%5Cgamma"> are rates per day, not numbers of days. Each rate is 1 divided by the relevant average duration</p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cgamma"> (recovery rate):</strong> 1 divided by the infectious period. If people are infectious for 2.9 days on average, <img src="https://latex.codecogs.com/png.latex?%5Cgamma%20=%201/2.9%20=%200.345"> per day, meaning about 34.5% of infectious people recover and move to group R each day</li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cbeta"> (transmission rate):</strong> the number of times 1 infectious person passes on the infection per day (if everyone around them can still be infected). If on average they infect 1 person every 1.3 days, <img src="https://latex.codecogs.com/png.latex?%5Cbeta%20=%201/1.3%20%5Capprox%200.76"> per day</li>
+</ul>
+<p>The value that shows how severe an epidemic is, is the basic reproduction number (<img src="https://latex.codecogs.com/png.latex?R_0">): the number of people 1 infectious person infects over their whole infectious period, in a population where no one is yet immune</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AR_0%20=%20%5Cfrac%7B%5Cbeta%7D%7B%5Cgamma%7D%0A"></p>
+<p>If <img src="https://latex.codecogs.com/png.latex?R_0"> is greater than 1, the epidemic grows; if it is less than 1, the epidemic dies out on its own. In practice, <img src="https://latex.codecogs.com/png.latex?R_0"> and the duration are usually set first, and then <img src="https://latex.codecogs.com/png.latex?%5Cbeta%20=%20R_0%20%5Cgamma"> is calculated</p>
+<table class="caption-top table">
+<caption>Parameters of the SIR model</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 26%">
+<col style="width: 54%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Value used</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><img src="https://latex.codecogs.com/png.latex?R_0"></td>
+<td>2.2</td>
+<td>Early estimate from the Wuhan outbreak (Li et al., 2020)</td>
+</tr>
+<tr class="even">
+<td>Infectious period</td>
+<td>2.9 days (<img src="https://latex.codecogs.com/png.latex?%5Cgamma%20=%200.345">)</td>
+<td>Value used in early outbreak models (Kucharski et al., 2020)</td>
+</tr>
+<tr class="odd">
+<td><img src="https://latex.codecogs.com/png.latex?%5Cbeta"></td>
+<td><img src="https://latex.codecogs.com/png.latex?2.2%20%5Ctimes%200.345%20=%200.759"></td>
+<td>Calculated from <img src="https://latex.codecogs.com/png.latex?R_0"> and <img src="https://latex.codecogs.com/png.latex?%5Cgamma"></td>
+</tr>
+</tbody>
+</table>
+<p>These values are early outbreak estimates, used to see how the model behaves, not to forecast the real situation.</p>
+</section>
+<section id="seir-model" class="level2">
+<h2 class="anchored" data-anchor-id="seir-model">SEIR Model</h2>
+<p>COVID-19 has a period when people are infected but cannot yet spread the infection. The SIR model moves people from S to I at once, which makes the epidemic faster than it really is. The SEIR model adds an exposed group between S and I</p>
+<ul>
+<li><strong>Exposed (E):</strong> people who are infected but cannot yet spread the infection. This period is called the latent period. Once they can spread the infection, they move to group I</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7BdS%7D%7Bdt%7D%20=%20-%5Cbeta%20%5Cfrac%7BS%20I%7D%7BN%7D,%20%5Cqquad%20%5Cfrac%7BdE%7D%7Bdt%7D%20=%20%5Cbeta%20%5Cfrac%7BS%20I%7D%7BN%7D%20-%20%5Csigma%20E,%20%5Cqquad%20%5Cfrac%7BdI%7D%7Bdt%7D%20=%20%5Csigma%20E%20-%20%5Cgamma%20I,%20%5Cqquad%20%5Cfrac%7BdR%7D%7Bdt%7D%20=%20%5Cgamma%20I%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?%5Csigma">:</strong> the rate per day at which people in group E become infectious, equal to 1 divided by the latent period</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The latent period (infection to infectiousness) and the incubation period (infection to symptoms) are different. COVID-19 can spread before symptoms appear, so the latent period is shorter than the incubation period. But data on the latent period is hard to find, so early models often assumed it equals the incubation period.</p>
+</div>
+</div>
+<p>The incubation period has a median of 5.1 days, and 97.5% of people with symptoms develop them within 11.5 days (Lauer et al., 2020). The 14-day quarantine is therefore an upper bound that covers almost everyone, not an average. Using 14 days as the latent period would make the model much slower than reality. This model uses a latent period of 5.1 days (<img src="https://latex.codecogs.com/png.latex?%5Csigma%20=%201/5.1%20=%200.196"> per day), with the same <img src="https://latex.codecogs.com/png.latex?%5Cbeta"> and <img src="https://latex.codecogs.com/png.latex?%5Cgamma"> as SIR.</p>
+</section>
+<section id="simulation" class="level2">
+<h2 class="anchored" data-anchor-id="simulation">Simulation</h2>
+<p>All the equations are differential equations that say how much each group changes per day. They can be solved with <code>odeint</code> from SciPy, which takes 4 inputs</p>
+<ol type="1">
+<li>A function that returns the derivative of each group</li>
+<li>The starting value of each group</li>
+<li>The time range to simulate</li>
+<li>The function’s other parameters (<code>args</code>)</li>
+</ol>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> seir_model(</span>
+<span id="cb1-2">    y: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">tuple</span>,</span>
+<span id="cb1-3">    t: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>,</span>
+<span id="cb1-4">    n: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>,</span>
+<span id="cb1-5">    beta: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>,</span>
+<span id="cb1-6">    gamma: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>,</span>
+<span id="cb1-7">    sigma: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span></span>
+<span id="cb1-8">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">tuple</span>:</span>
+<span id="cb1-9"></span>
+<span id="cb1-10">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">"""</span></span>
+<span id="cb1-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Derivatives of the SEIR model.</span></span>
+<span id="cb1-12"></span>
+<span id="cb1-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Description:</span></span>
+<span id="cb1-14"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        New infections enter the exposed group first. Exposed people are infected</span></span>
+<span id="cb1-15"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        but not yet infectious, and become infectious at rate sigma. Infectious</span></span>
+<span id="cb1-16"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        people recover at rate gamma.</span></span>
+<span id="cb1-17"></span>
+<span id="cb1-18"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Args:</span></span>
+<span id="cb1-19"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        y (tuple)       : Current number of susceptible, exposed, infectious and recovered.</span></span>
+<span id="cb1-20"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        t (float)       : Time (not used, required by odeint).</span></span>
+<span id="cb1-21"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        n (int)         : Population size.</span></span>
+<span id="cb1-22"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        beta (float)    : Transmission rate per day.</span></span>
+<span id="cb1-23"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        gamma (float)   : Recovery rate per day.</span></span>
+<span id="cb1-24"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        sigma (float)   : Rate per day of becoming infectious.</span></span>
+<span id="cb1-25"></span>
+<span id="cb1-26"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    Returns:</span></span>
+<span id="cb1-27"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">        tuple: Derivatives (dS/dt, dE/dt, dI/dt, dR/dt).</span></span>
+<span id="cb1-28"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">    """</span></span>
+<span id="cb1-29"></span>
+<span id="cb1-30">    s, e, i, r <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> y</span>
+<span id="cb1-31">    new_infections <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> beta <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> s <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> i <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> n</span>
+<span id="cb1-32">    new_infectious <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sigma <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> e</span>
+<span id="cb1-33">    recoveries <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> gamma <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> i</span>
+<span id="cb1-34"></span>
+<span id="cb1-35">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>new_infections, new_infections <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> new_infectious, new_infectious <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> recoveries, recoveries</span></code></pre></div></div>
+</details>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Simulate SEIR (start with 1 exposed person)</span></span>
+<span id="cb2-2">seir <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> odeint(seir_model, (N <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>), t, args <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (N, beta, gamma, sigma))</span>
+<span id="cb2-3">seir <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(seir, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"susceptible"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"exposed"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"infectious"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"recovered"</span>]).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">round</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span></code></pre></div></div>
+<p>The SIR model is written the same way without group E and <img src="https://latex.codecogs.com/png.latex?%5Csigma">. Both models use a population of 1,000 people, start with 1 infected person, and simulate 150 days.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/sir-seir-model/sir-seir-model-sir.png" class="img-fluid figure-img" alt="SIR model over 150 days. Susceptible falls fast from 1,000 to about 156 people. Infectious peaks at 187.5 people on day 17, then falls to under 3 people by day 40. Recovered rises to about 844 people"></p>
+<figcaption>SIR Model</figcaption>
+</figure>
+</div>
+<p>In the SIR model, infections rise fast and peak on day 17. The peak comes when <img src="https://latex.codecogs.com/png.latex?S/N"> falls to <img src="https://latex.codecogs.com/png.latex?1/R_0"> (about 455 people), because after that 1 infectious person infects fewer than 1 other person, so the number of infections starts to fall.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/sir-seir-model/sir-seir-model-seir.png" class="img-fluid figure-img" alt="SEIR model over 150 days. Susceptible falls more slowly than in SIR. Exposed rises to about 120 people before Infectious, which peaks at 67.3 people on day 58. Recovered rises to about 844 people, the same as SIR"></p>
+<figcaption>SEIR Model</figcaption>
+</figure>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>At R₀ = 2.2, a 5.1-day latent period cuts the peak number of people infected at the same time from 187.5 to 67.3 and moves the peak from day 17 to day 58, but the total number of people ever infected stays at about 844 in both models.</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Comparison of the SIR and SEIR models</caption>
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>SIR</th>
+<th>SEIR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Peak number infected at the same time</td>
+<td>187.5</td>
+<td>67.3</td>
+</tr>
+<tr class="even">
+<td>Day of the peak</td>
+<td>17</td>
+<td>58</td>
+</tr>
+<tr class="odd">
+<td>Total number ever infected</td>
+<td>844.0</td>
+<td>843.9</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>A later and lower peak:</strong> the latent period means newly infected people do not spread the infection straight away, so the epidemic grows more slowly and spreads over a longer time</li>
+<li><strong>The same total number infected:</strong> the total number infected depends mainly on <img src="https://latex.codecogs.com/png.latex?R_0">. With the same <img src="https://latex.codecogs.com/png.latex?R_0">, both models end at about 84% of the population. Group E changes only the timing, not the size of the epidemic</li>
+</ul>
+<p>Both models are simple. In reality, many other factors affect an epidemic</p>
+<ul>
+<li><strong>Measures:</strong> lockdowns and social distancing lower <img src="https://latex.codecogs.com/png.latex?%5Cbeta"> along the way, while this model uses a constant <img src="https://latex.codecogs.com/png.latex?%5Cbeta"></li>
+<li><strong>Closed population:</strong> no births, deaths or travel in and out</li>
+<li><strong>Permanent immunity:</strong> people who recover do not get infected again</li>
+</ul>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/sir_seir_model.ipynb">GitHub: SIR and SEIR Models</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Data Analytics</category>
+  <guid>https://naenumtou.github.io/en/posts/sir-seir-model/</guid>
+  <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/sir-seir-model/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
+</item>
+<item>
+  <title>Autocorrelation tests for a linear regression model in Python</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/autocorrelation-test/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Test the autocorrelation of the residuals with the ACF and PACF, then use Breusch-Godfrey as the main test, with Durbin-Watson and Ljung-Box as supporting tests.</p>
+</div>
+</div>
+<p>A quick review of the 5 assumptions a linear regression model must pass</p>
+<ol type="1">
+<li><strong>Linear relationship:</strong> the relationship between X and Y is linear</li>
+<li><strong>No or little multicollinearity:</strong> the X variables are not too correlated with each other (not covered yet)</li>
+<li><strong><a href="../normality-test/">Normality</a>:</strong> the residuals are normally distributed</li>
+<li><strong><a href="../heteroscedasticity-test/">Homoscedasticity</a>:</strong> the residuals have constant variance</li>
+<li><strong>No autocorrelation:</strong> the residuals are not correlated with themselves in earlier periods (this post)</li>
+</ol>
+<p>This post is about assumption 5, which may be the hardest to pass, especially for models built on time-series data.</p>
+</section>
+<section id="autocorrelation" class="level2">
+<h2 class="anchored" data-anchor-id="autocorrelation">Autocorrelation</h2>
+<p>Autocorrelation, or serial correlation, is the correlation of a series with itself in earlier periods (lags). In linear regression, it means this month’s residual is correlated with the residuals of previous months.</p>
+<p>The effects of autocorrelation on the model</p>
+<ul>
+<li><strong>Coefficients:</strong> still unbiased but not the best (the model is not BLUE: Best Linear Unbiased Estimator)</li>
+<li><strong>Standard errors and p-values:</strong> unreliable. With positive autocorrelation, the standard errors are usually too low, so variables look significant too easily</li>
+</ul>
+</section>
+<section id="model" class="level2">
+<h2 class="anchored" data-anchor-id="model">Model</h2>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Forward-looking model
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The model is still the same IFRS 9 forward-looking model. You can use the model from the <a href="../normality-test/">Normality</a> post and the <a href="../heteroscedasticity-test/">Homoscedasticity</a> post (2 macroeconomic variables, <code>GDP_C_lg12</code> and <code>MPI_C_lg12</code>).</p>
+</div>
+</div>
+<p>Autocorrelation can be tested in 2 ways, like the <a href="../normality-test/">Normality test</a> and <a href="../heteroscedasticity-test/">Homoscedasticity</a></p>
+<ul>
+<li><strong>Graphical method:</strong> use charts to look at how the residuals relate to themselves in earlier periods. It is easy and shows the pattern of the autocorrelation, but it depends on each person’s eye, so it suits a first look at the data. These are the <strong>lagged scatter plot</strong> and the <strong>ACF/PACF plot</strong></li>
+<li><strong>Statistical method:</strong> use hypothesis tests that give a clear conclusion. These are <strong>Durbin-Watson, Ljung-Box</strong> and <strong>Breusch-Godfrey</strong></li>
+</ul>
+</section>
+<section id="graphical-method" class="level2">
+<h2 class="anchored" data-anchor-id="graphical-method">Graphical method</h2>
+<section id="lagged-scatter-plot" class="level3">
+<h3 class="anchored" data-anchor-id="lagged-scatter-plot">Lagged scatter plot</h3>
+<p>The easiest method is to plot the residuals against their own values at different lags</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Lagged scatter plot</span></span>
+<span id="cb1-2">fig, axes <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> plt.subplots(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>, figsize <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">9</span>), sharex <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>, sharey <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span>
+<span id="cb1-3"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> lag, ax <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">zip</span>(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">7</span>), axes.ravel()):</span>
+<span id="cb1-4">    correlation <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> residual.corr(residual.shift(lag))</span>
+<span id="cb1-5">    ax.scatter(residual.shift(lag), residual)</span>
+<span id="cb1-6">    ax.set_title(<span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"Lag </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>lag<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">: correlation </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>correlation<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.3f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/autocorrelation-test/autocorrelation-test-lag-scatter.png" class="img-fluid figure-img" alt="Six scatter plots of the residuals against the residuals at lags 1 to 6. At lag 1 the points clearly line up along a rising diagonal with a correlation of 0.819, then the line fades until at lag 6 the points are scattered with a correlation of 0.164"></p>
+<figcaption>Residuals against their own values at lags 1 to 6</figcaption>
+</figure>
+</div>
+<p>How to read the charts</p>
+<ul>
+<li><strong>Points along a rising diagonal:</strong> this month’s residual is high when last month’s is high, which is positive autocorrelation</li>
+<li><strong>Points along a falling diagonal:</strong> negative autocorrelation</li>
+<li><strong>Points scattered with no line:</strong> no autocorrelation at that lag</li>
+</ul>
+<p>Lag 1 has a clear rising diagonal (correlation 0.819) that fades as the lag grows. The limitation of this method is that it shows only a few lags at a time and is judged by eye.</p>
+</section>
+<section id="acf-autocorrelation-function-and-pacf-partial-autocorrelation-function" class="level3">
+<h3 class="anchored" data-anchor-id="acf-autocorrelation-function-and-pacf-partial-autocorrelation-function">ACF: Autocorrelation Function and PACF: Partial Autocorrelation Function</h3>
+<p>The ACF and PACF show every lag in one chart, with a 95% confidence bound</p>
+<ul>
+<li><strong>ACF (autocorrelation function):</strong> the correlation between the residuals and lag k</li>
+<li><strong>PACF (partial autocorrelation function):</strong> the correlation between the residuals and lag k after removing the effect of lags 1 to k − 1, so it shows which lags have a direct effect</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ACF and PACF plots</span></span>
+<span id="cb2-2">fig, axes <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> plt.subplots(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, figsize <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>), sharex <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span>
+<span id="cb2-3">plot_acf(residual, lags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PLOT_LAGS, ax <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>], title <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Residual ACF"</span>)</span>
+<span id="cb2-4">plot_pacf(residual, lags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PLOT_LAGS, ax <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>], method <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ywm"</span>, title <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Residual PACF"</span>)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/autocorrelation-test/autocorrelation-test-acf-pacf.png" class="img-fluid figure-img" alt="ACF and PACF of the residuals up to lag 24. ACF at lags 1 and 2, at 0.723 and 0.537, is outside the bound and then gradually falls, while in the PACF only lag 1, at 0.723, is outside the bound and all other lags are inside"></p>
+<figcaption>ACF and PACF of the residuals up to lag 24</figcaption>
+</figure>
+</div>
+<p>How to read the charts</p>
+<ul>
+<li><strong>Bars outside the grey band:</strong> the correlation at that lag is significant</li>
+<li><strong>The ACF band keeps widening:</strong> because it includes the effect of the earlier lags (Bartlett’s formula), while the PACF band stays at ±0.255 (1.96/√59)</li>
+<li><strong>ACF:</strong> lag 1 (0.723) and lag 2 (0.537) are outside the band, then it gradually falls</li>
+<li><strong>PACF:</strong> only lag 1 (0.723) is outside the band, then it cuts off to almost zero</li>
+</ul>
+<p>An ACF that gradually falls together with a PACF that cuts off after lag 1 is the pattern of an AR(1), meaning this month’s residual depends directly on the previous month. The high ACF at lag 2 is a knock-on effect of lag 1.</p>
+<p>The correlation in the scatter plot (0.819) is higher than the ACF (0.723), because the ACF uses the mean and variance of the whole series, not of each pair separately.</p>
+</section>
+</section>
+<section id="statistical-method" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-method">Statistical method</h2>
+<p>The same problem with judging by charts applies here: human bias. So it is better to use statistical tests to decide the result.</p>
+<section id="durbin-watson-test" class="level3">
+<h3 class="anchored" data-anchor-id="durbin-watson-test">Durbin-Watson test</h3>
+<p>Durbin-Watson is the most widely used statistical test, calculated from the differences between adjacent residuals</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ADW%20=%20%5Cfrac%7B%5Csum_%7Bt=2%7D%5E%7Bn%7D%20(e_t%20-%20e_%7Bt-1%7D)%5E2%7D%7B%5Csum_%7Bt=1%7D%5E%7Bn%7D%20e_t%5E2%7D%0A"></p>
+<p>DW lies between 0 and 4 and is approximately <img src="https://latex.codecogs.com/png.latex?2(1%20-%20%5Chat%7B%5Crho%7D_1)">, where <img src="https://latex.codecogs.com/png.latex?%5Chat%7B%5Crho%7D_1"> is the autocorrelation at lag 1</p>
+<table class="caption-top table">
+<caption>Reading the Durbin-Watson statistic</caption>
+<thead>
+<tr class="header">
+<th>DW Statistic</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Near 0</td>
+<td>Positive autocorrelation</td>
+</tr>
+<tr class="even">
+<td>Near 2</td>
+<td>No autocorrelation</td>
+</tr>
+<tr class="odd">
+<td>Near 4</td>
+<td>Negative autocorrelation</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The actual value is almost never exactly 2, so a range is used. Here it is 1.5 to 2.5, or 1 to 3 if you want to relax the no-autocorrelation assumption.</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Durbin-Watson test</span></span>
+<span id="cb3-2">dw <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> durbin_watson(residual)</span>
+<span id="cb3-3">lower, upper <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.5</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span></span>
+<span id="cb3-4"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(<span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"DW statistic : </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>dw<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.4f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>)</span></code></pre></div></div>
+<p>DW equals 0.3237, far below 1.5, so the conclusion is positive autocorrelation.</p>
+<p>Limitations of Durbin-Watson</p>
+<ul>
+<li><strong>It tests only lag 1:</strong> if the autocorrelation is at another lag, such as lag 12 for monthly data, DW cannot see it</li>
+<li><strong>No p-value:</strong> it has to be compared with a rule of thumb or a table of critical values</li>
+<li><strong>It cannot be used when the model has a lagged dependent variable:</strong> DW is biased towards 2</li>
+</ul>
+</section>
+<section id="ljung-box-test" class="level3">
+<h3 class="anchored" data-anchor-id="ljung-box-test">Ljung-Box test</h3>
+<p>Ljung-Box fixes the first limitation of DW, because it tests autocorrelation at several lags at once and gives a p-value</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AQ%20=%20n(n%20+%202)%20%5Csum_%7Bk=1%7D%5E%7Bh%7D%20%5Cfrac%7B%5Chat%7B%5Crho%7D_k%5E2%7D%7Bn%20-%20k%7D%20%5Csim%20%5Cchi%5E2_h%0A"></p>
+<ul>
+<li><strong>H0:</strong> no autocorrelation up to lag <img src="https://latex.codecogs.com/png.latex?h"></li>
+<li><strong>H1:</strong> autocorrelation at at least 1 lag up to lag <img src="https://latex.codecogs.com/png.latex?h"></li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-value ≤ 0.05: reject H0 and conclude there is autocorrelation. A p-value &gt; 5% (α) means the no-autocorrelation assumption is met.</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Ljung-Box test</span></span>
+<span id="cb4-2">ljung_box <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> acorr_ljungbox(residual, lags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [TEST_LAG])</span>
+<span id="cb4-3">lb_pvalue <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ljung_box.loc[TEST_LAG, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lb_pvalue"</span>]</span></code></pre></div></div>
+<p>Testing at lag 12 gives Q = 79.19 and a p-value of 5.9e-12, so H0 is rejected and the conclusion is autocorrelation.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Ljung-Box p-value
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>acorr_ljungbox()</code> in the current version of statsmodels returns a DataFrame with the columns <code>lb_stat</code> and <code>lb_pvalue</code>. Take the p-value from the <code>lb_pvalue</code> column at the lag tested.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Ljung-Box limitation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Ljung-Box was designed for raw series or ARIMA residuals. When used on the residuals of a linear regression, the distribution of Q does not account for the X variables used to estimate the residuals, so the p-value is only approximate.</p>
+</div>
+</div>
+</section>
+<section id="breusch-godfrey-test" class="level3">
+<h3 class="anchored" data-anchor-id="breusch-godfrey-test">Breusch-Godfrey test</h3>
+<p>Breusch-Godfrey fixes the limitations of both Durbin-Watson and Ljung-Box</p>
+<ul>
+<li><strong>Built for regression residuals:</strong> it includes the X variables in the test</li>
+<li><strong>It tests several lags:</strong> and gives a p-value</li>
+<li><strong>It works when the model has a lagged dependent variable</strong></li>
+</ul>
+<p>The idea is to regress the residuals on the original X variables and on their own lags 1 to <img src="https://latex.codecogs.com/png.latex?p"> (auxiliary regression). If the lagged residuals explain the residuals, there is autocorrelation</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ae_t%20=%20%5Calpha%20+%20%5Cbeta%20X_t%20+%20%5Crho_1%20e_%7Bt-1%7D%20+%20%5Cdots%20+%20%5Crho_p%20e_%7Bt-p%7D%20+%20u_t%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ALM%20=%20n%20R%5E2%20%5Csim%20%5Cchi%5E2_p%0A"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?R%5E2"> comes from the auxiliary regression</p>
+<ul>
+<li><strong>H0:</strong> <img src="https://latex.codecogs.com/png.latex?%5Crho_1%20=%20%5Cdots%20=%20%5Crho_p%20=%200"> (no autocorrelation up to lag <img src="https://latex.codecogs.com/png.latex?p">)</li>
+<li><strong>H1:</strong> at least 1 <img src="https://latex.codecogs.com/png.latex?%5Crho_k%20%5Cneq%200"></li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-value ≤ 0.05: reject H0 and conclude there is autocorrelation. A p-value &gt; 5% (α) means the no-autocorrelation assumption is met.</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Breusch-Godfrey test</span></span>
+<span id="cb5-2">bg_results <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {}</span>
+<span id="cb5-3"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> lag <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, TEST_LAG]:</span>
+<span id="cb5-4">    bg <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> acorr_breusch_godfrey(result, nlags <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> lag, result_object <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span>
+<span id="cb5-5">    bg_results[lag] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lm_stat"</span>: bg.lm, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"p_value"</span>: bg.lmpval}</span></code></pre></div></div>
+<p>Test at lag 1 to compare with Durbin-Watson, and at lag 12, the main lag. Both lags reject H0.</p>
+</section>
+</section>
+<section id="number-of-lags-to-test" class="level2">
+<h2 class="anchored" data-anchor-id="number-of-lags-to-test">Number of lags to test</h2>
+<p>Both Ljung-Box and Breusch-Godfrey need the lag chosen before testing, and the result is read at that lag. Do not test every lag and pick only the ones that pass.</p>
+<ul>
+<li><strong>Too many lags:</strong> for example lag 58 from 59 months of data. At high lags there are few pairs of data, the results are unreliable, and the test has low power</li>
+<li><strong>Monthly data:</strong> use lag 12 to cover 1 year, which matches the min(2m, n/5) rule for seasonal data (m = 12): min(24, 11.8) ≈ 12</li>
+</ul>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>The graphical method gives a first picture, but conclusions need statistical tests, and the tests must be chosen so their assumptions fit the model. For the residuals of a linear regression, Breusch-Godfrey should be the main test, because it was built for regression directly, tests several lags, and works even when the model has a lagged dependent variable, which Durbin-Watson cannot handle. Ljung-Box was designed for ARIMA residuals, and you also need to know which form your library calculates.</p>
+<ul>
+<li><strong>Look at the charts first:</strong> the ACF and PACF show both whether there is autocorrelation and what pattern it has</li>
+<li><strong>Main test:</strong> Breusch-Godfrey at a lag chosen in advance (12 for monthly data)</li>
+<li><strong>Durbin-Watson and Ljung-Box:</strong> use them as supporting tests, knowing each one’s limitations</li>
+</ul>
+<table class="caption-top table">
+<caption>Autocorrelation test results</caption>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Lag</th>
+<th>Statistic</th>
+<th>p-value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Durbin-Watson</td>
+<td>1</td>
+<td>0.3237</td>
+<td>N/A</td>
+<td>Autocorrelation</td>
+</tr>
+<tr class="even">
+<td>Ljung-Box</td>
+<td>12</td>
+<td>79.19</td>
+<td>5.9e-12</td>
+<td>Autocorrelation</td>
+</tr>
+<tr class="odd">
+<td>Breusch-Godfrey</td>
+<td>1</td>
+<td>38.45</td>
+<td>5.6e-10</td>
+<td>Autocorrelation</td>
+</tr>
+<tr class="even">
+<td>Breusch-Godfrey</td>
+<td>12</td>
+<td>42.98</td>
+<td>2.3e-05</td>
+<td>Autocorrelation</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The ODR in this data is a 12-month bad rate measured every month, so adjacent months share 11 of their 12 performance-window months. The residuals already have autocorrelation from the way the data is built, however good the chosen economic variables are, so rejecting H0 on data like this is to be expected.</p>
+</div>
+</div>
+<p>When autocorrelation is found, there is no need to throw the model away. The coefficients can still be used, but the standard errors and p-values need adjusting with the HAC adjustment, explained in <a href="../newey-west-hac/">this post</a>.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/autoCorrTest.ipynb">GitHub: Residual autocorrelation tests</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/en/posts/autocorrelation-test/</guid>
+  <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/autocorrelation-test/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
+<item>
+  <title>Extending PD curves with limited observations using reference curves</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/reference-lifetime-curve/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>When there are only 1 to 2 years of data, pool them into a single average curve, extend the shorter year with chain ladder, then extrapolate with a reference curve through central tendency before spreading it back to each risk grade.</p>
+</div>
+</div>
+<p>Building PD curves with cohort analysis often runs into a data limitation: the usable data is too short to build a long enough curve. Suppose the data runs from 2014 to 2019, but the risk pattern changed from 2017. Data before 2017 should not be combined into the same segment, so the remaining usable data has only 2 observation years.</p>
+<table class="caption-top table">
+<caption>Curve length by cohort year</caption>
+<thead>
+<tr class="header">
+<th>Cohort year</th>
+<th>Months observed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2017</td>
+<td>24</td>
+</tr>
+<tr class="even">
+<td>2018</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Cohort year limitation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>2019 is not used as an observation year, because it does not yet have a full 12 months of data.</p>
+</div>
+</div>
+<p>The sample data is the monthly cumulative PD of 2 segments, split by risk grade (Aging 0 to 3). Data from 2017 onwards differs in its underwriting and collection policy, so it cannot be combined with older data, and how borrowers are managed from now on will follow the data from 2017 onwards. In other words, older data may not be usable, because it does not fit current practice closely enough.</p>
+<p>This post presents one way to solve this problem, other than curve fitting: using a reliable reference curve.</p>
+</section>
+<section id="solution" class="level2">
+<h2 class="anchored" data-anchor-id="solution">Solution</h2>
+<p>In short, there are about 5 steps</p>
+<ol type="1">
+<li><strong>Pool risk grades:</strong> combine the agings into one curve per segment and cohort year with a weighted average, so the curve is more stable when the sample is small</li>
+<li><strong>Chain ladder:</strong> extend the 2018 curve from 12 months to 24 months, the same length as 2017</li>
+<li><strong>Weighted average:</strong> combine the 2 years into one curve per segment</li>
+<li><strong>Reference curve:</strong> extend the tail from 24 months to 72 months following the shape of the reference curve, with central tendency</li>
+<li><strong>Calibrate:</strong> spread the extended curve back to each aging with central tendency</li>
+</ol>
+<section id="pool-risk-grades" class="level3">
+<h3 class="anchored" data-anchor-id="pool-risk-grades">1. Pool risk grades</h3>
+<p>Combine the agings (0-3) of each year separately. The cohort years cannot be combined yet, because 2018 is shorter than 2017. Averaging now would leave months 13 to 24 with only 2017 data (unequal weights)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0APD_%7Bs,y%7D(t)%20=%20%5Cfrac%7B%5Csum_%7Ba%7D%20N_%7Bs,a,y%7D%20%5C,%20PD_%7Bs,a,y%7D(t)%7D%7B%5Csum_%7Ba%7D%20N_%7Bs,a,y%7D%7D%0A"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?N_%7Bs,a,y%7D"> is the number of borrowers of segment <img src="https://latex.codecogs.com/png.latex?s">, aging <img src="https://latex.codecogs.com/png.latex?a">, in observation year <img src="https://latex.codecogs.com/png.latex?y"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Weighted average across aging by segment and year</span></span>
+<span id="cb1-2">weights <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd_curves[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"N"</span>]</span>
+<span id="cb1-3">pooled <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (</span>
+<span id="cb1-4">    pd_curves[months].mul(weights, axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb1-5">    .groupby([pd_curves[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Segment"</span>], pd_curves[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Year"</span>]]).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(min_count <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb1-6">    .div(pd_curves.groupby([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Segment"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Year"</span>])[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"N"</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(), axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb1-7">)</span>
+<span id="cb1-8">pooled_n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd_curves.groupby([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Segment"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Year"</span>])[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"N"</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span></code></pre></div></div>
+</section>
+<section id="chain-ladder" class="level3">
+<h3 class="anchored" data-anchor-id="chain-ladder">2. Chain ladder</h3>
+<p>The development factor from month <img src="https://latex.codecogs.com/png.latex?t"> to <img src="https://latex.codecogs.com/png.latex?t%20+%201"> is the ratio, weighted by the number of borrowers, of the years that have data for both months. Then the missing months are filled one at a time from the latest month available</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Af_t%20=%20%5Cfrac%7B%5Csum_%7By%7D%20N_y%20%5C,%20PD_y(t%20+%201)%7D%7B%5Csum_%7By%7D%20N_y%20%5C,%20PD_y(t)%7D,%20%5Cqquad%20%5Cwidehat%7BPD%7D_y(t%20+%201)%20=%20%5Cwidehat%7BPD%7D_y(t)%20%5C,%20f_t%0A"></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> chain_ladder(</span>
+<span id="cb2-2">    curves: pd.DataFrame,</span>
+<span id="cb2-3">    n: pd.Series</span>
+<span id="cb2-4">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> pd.DataFrame:</span>
+<span id="cb2-5"></span>
+<span id="cb2-6">    completed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> curves.copy()</span>
+<span id="cb2-7">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> t <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, curves.shape[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]):</span>
+<span id="cb2-8">        observed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> curves.iloc[:, t].notna()</span>
+<span id="cb2-9">        factor <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (n[observed] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> curves.loc[observed].iloc[:, t]).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (n[observed] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> curves.loc[observed].iloc[:, t <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]).<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>()</span>
+<span id="cb2-10">        missing <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> completed.iloc[:, t].isna()</span>
+<span id="cb2-11">        completed.loc[missing, completed.columns[t]] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> completed.loc[missing].iloc[:, t <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> factor</span>
+<span id="cb2-12"></span>
+<span id="cb2-13">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> completed</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/reference-lifetime-curve/pooled-curves.png" class="img-fluid figure-img" alt="Two panels for segments CU and HU showing pooled cumulative PD for 2017 over 24 months and for 2018 observed over 12 months, continued by a dashed chain-ladder line to month 24. The 2018 line is slightly above 2017 in both segments"></p>
+<figcaption>Pooled PD by observation year</figcaption>
+</figure>
+</div>
+<p>With only 2 years of data, the development factors for months 13 to 24 come from 2017 alone. So the extended 2018 curve has the same shape as 2017 but starts from its own level.</p>
+<p>Once both years are the same length, combine them into one curve per segment with a weighted average by each year’s number of borrowers.</p>
+<table class="caption-top table">
+<caption>Pooled PD by cohort year and segment</caption>
+<colgroup>
+<col style="width: 13%">
+<col style="width: 26%">
+<col style="width: 16%">
+<col style="width: 11%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Segment</th>
+<th>Cohort year</th>
+<th>N</th>
+<th>12M PD</th>
+<th>24M PD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CU</td>
+<td>2017</td>
+<td>381,587</td>
+<td>4.46%</td>
+<td>7.20%</td>
+</tr>
+<tr class="even">
+<td>CU</td>
+<td>2018</td>
+<td>382,949</td>
+<td>4.68%</td>
+<td>7.55% (Chain ladder)</td>
+</tr>
+<tr class="odd">
+<td>CU</td>
+<td>Weighted average</td>
+<td>764,536</td>
+<td>4.57%</td>
+<td>7.38%</td>
+</tr>
+<tr class="even">
+<td>HU</td>
+<td>2017</td>
+<td>1,005,953</td>
+<td>2.83%</td>
+<td>4.55%</td>
+</tr>
+<tr class="odd">
+<td>HU</td>
+<td>2018</td>
+<td>883,185</td>
+<td>3.18%</td>
+<td>5.10% (Chain ladder)</td>
+</tr>
+<tr class="even">
+<td>HU</td>
+<td>Weighted average</td>
+<td>1,889,138</td>
+<td>2.99%</td>
+<td>4.80%</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="central-tendency" class="level3">
+<h3 class="anchored" data-anchor-id="central-tendency">3. Central tendency</h3>
+<p>Both extending the tail and calibrating back to the agings use the same principle, central tendency, which scales the odds of the whole curve by the same ratio, so the curve passes through the target value at the anchor point while keeping its shape (in odds)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7BPD%5E%7B*%7D(t)%7D%7B1%20-%20PD%5E%7B*%7D(t)%7D%20=%20%5Cfrac%7BPD_%7Btarget%7D%7D%7B1%20-%20PD_%7Btarget%7D%7D%20%5Ctimes%20%5Cfrac%7BPD(t)%20%5C,%20/%20%5C,%20(1%20-%20PD(t))%7D%7BPD(t_%7Banchor%7D)%20%5C,%20/%20%5C,%20(1%20-%20PD(t_%7Banchor%7D))%7D%0A"></p>
+<table class="caption-top table">
+<caption>Central tendency used twice</caption>
+<colgroup>
+<col style="width: 22%">
+<col style="width: 24%">
+<col style="width: 13%">
+<col style="width: 39%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Curve Shape</th>
+<th>Anchor</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Extend the tail</td>
+<td>Reference curve</td>
+<td>Month 24</td>
+<td>Actual month-24 PD of the segment</td>
+</tr>
+<tr class="even">
+<td>Calibrate back</td>
+<td>Extrapolated curve</td>
+<td>Month 12</td>
+<td>12-month ODR of each aging</td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> central_tendency(</span>
+<span id="cb3-2">    curve: np.ndarray,</span>
+<span id="cb3-3">    anchor: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>,</span>
+<span id="cb3-4">    target: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span></span>
+<span id="cb3-5">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> np.ndarray:</span>
+<span id="cb3-6"></span>
+<span id="cb3-7">    odds <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> curve <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> curve)</span>
+<span id="cb3-8">    scaled_odds <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> odds <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> (target <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> target)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> odds[anchor]</span>
+<span id="cb3-9"></span>
+<span id="cb3-10">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> scaled_odds <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> scaled_odds)</span></code></pre></div></div>
+</section>
+<section id="reference-curve" class="level3">
+<h3 class="anchored" data-anchor-id="reference-curve">4. Reference curve</h3>
+<p>There are many choices of reference curve, such as the curve of another portfolio with similar risk characteristics, or an external curve with a similar shape. This post uses the cumulative PD of Moody’s rating B3 for segment CU and B2 for segment HU, 72 months long (monthly values are linearly interpolated between the yearly values).</p>
+<p>The reference curve does not need to have the same PD level as the actual data, because central tendency uses only the reference’s shape, while the level comes from the actual data at month 24. In this example the levels differ quite a lot.</p>
+<table class="caption-top table">
+<caption>Actual data compared with the reference curves</caption>
+<thead>
+<tr class="header">
+<th>PD</th>
+<th>CU</th>
+<th>B3</th>
+<th>HU</th>
+<th>B2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>12M PD</td>
+<td>4.57%</td>
+<td>5.50%</td>
+<td>2.99%</td>
+<td>3.41%</td>
+</tr>
+<tr class="even">
+<td>24M PD</td>
+<td>7.38%</td>
+<td>12.07%</td>
+<td>4.80%</td>
+<td>8.63%</td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Extrapolate each segment to the length of its reference curve</span></span>
+<span id="cb4-2">n_observed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(months)</span>
+<span id="cb4-3">extrapolated <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {}</span>
+<span id="cb4-4"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> segment, rating <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> REFERENCE.items():</span>
+<span id="cb4-5">    observed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> segment_curve.loc[segment].to_numpy()</span>
+<span id="cb4-6">    tail <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> central_tendency(reference.loc[rating].to_numpy(), n_observed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, observed[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>])</span>
+<span id="cb4-7">    extrapolated[segment] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.concatenate([observed, tail[n_observed:]])</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/reference-lifetime-curve/extrapolated.png" class="img-fluid figure-img" alt="Two panels for segments CU and HU. The actual data line runs 24 months and continues with an extrapolated line to month 72, reaching 22.97% for CU and 16.37% for HU, below the reference curves at 33.96% and 26.81% respectively"></p>
+<figcaption>Extended curve compared with the reference curve</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>PD Jump
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Marginal PD jumps at the join between months 24 and 25, because the extended tail uses the shape of the reference curve, whose marginal PD is higher than the actual data, which is falling. Always check the join before use.</p>
+</div>
+</div>
+</section>
+<section id="calibration" class="level3">
+<h3 class="anchored" data-anchor-id="calibration">5. Calibration</h3>
+<p>The last step spreads each segment’s curve back to each aging with the same central tendency, using the 12-month ODR of each aging (weighted by the number of borrowers over both years) as the target at month 12. Each segment uses its own curve.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Calibrate the extrapolated curve of each segment to its own aging</span></span>
+<span id="cb5-2">calibrated <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(</span>
+<span id="cb5-3">    [central_tendency(extrapolated.loc[segment].to_numpy(), CALIBRATION_MONTH <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, odr[(segment, aging)]) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> segment, aging <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> odr.index],</span>
+<span id="cb5-4">    index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> odr.index,</span>
+<span id="cb5-5">    columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> extrapolated.columns</span>
+<span id="cb5-6">)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/reference-lifetime-curve/calibrated.png" class="img-fluid figure-img" alt="Two panels for segments CU and HU, each with 4 cumulative PD lines for Aging 0 to 3 over 72 months. Aging 3 rises fast to about 95%, while Aging 0 gradually rises to about 10% for CU and 6% for HU"></p>
+<figcaption>Cumulative PD by aging after calibration</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>Cumulative PD by aging</caption>
+<thead>
+<tr class="header">
+<th>Segment</th>
+<th>Aging</th>
+<th>12M PD</th>
+<th>24M PD</th>
+<th>72M PD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CU</td>
+<td>0</td>
+<td>1.68%</td>
+<td>2.76%</td>
+<td>9.61%</td>
+</tr>
+<tr class="even">
+<td>CU</td>
+<td>1</td>
+<td>13.53%</td>
+<td>20.64%</td>
+<td>49.34%</td>
+</tr>
+<tr class="odd">
+<td>CU</td>
+<td>2</td>
+<td>30.64%</td>
+<td>42.34%</td>
+<td>73.33%</td>
+</tr>
+<tr class="even">
+<td>CU</td>
+<td>3</td>
+<td>75.11%</td>
+<td>83.38%</td>
+<td>94.95%</td>
+</tr>
+<tr class="odd">
+<td>HU</td>
+<td>0</td>
+<td>1.06%</td>
+<td>1.72%</td>
+<td>6.36%</td>
+</tr>
+<tr class="even">
+<td>HU</td>
+<td>1</td>
+<td>9.83%</td>
+<td>15.14%</td>
+<td>40.89%</td>
+</tr>
+<tr class="odd">
+<td>HU</td>
+<td>2</td>
+<td>24.65%</td>
+<td>34.85%</td>
+<td>67.48%</td>
+</tr>
+<tr class="even">
+<td>HU</td>
+<td>3</td>
+<td>68.88%</td>
+<td>78.35%</td>
+<td>93.35%</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<ul>
+<li><strong>Strengths:</strong> uses the actual data as much as possible, uses only the reference’s shape where there is no data, and still gives PD for every risk grade</li>
+<li><strong>Limitations:</strong> chain ladder with a single year of data takes its factors from that year alone, the whole tail depends on the shape of the chosen reference curve, and marginal PD may jump at the join</li>
+</ul>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/limitPDCurves.ipynb">GitHub: Reference lifetime curve</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>PD</category>
+  <guid>https://naenumtou.github.io/en/posts/reference-lifetime-curve/</guid>
+  <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/reference-lifetime-curve/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>Credit Cycle Index (CCI) simplified version</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>

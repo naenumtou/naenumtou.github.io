@@ -29,6 +29,10 @@
   {
     "listing": "/en/index.html",
     "items": [
+      "/en/posts/ifrs9-weighted-scenarios/index.html",
+      "/en/posts/sir-seir-model/index.html",
+      "/en/posts/autocorrelation-test/index.html",
+      "/en/posts/reference-lifetime-curve/index.html",
       "/en/posts/simplified-cci/index.html",
       "/en/posts/nelson-siegel-lifetime-pd/index.html",
       "/en/posts/arima-model/index.html",
@@ -71,6 +75,10 @@
   {
     "listing": "/en/blog.html",
     "items": [
+      "/en/posts/ifrs9-weighted-scenarios/index.html",
+      "/en/posts/sir-seir-model/index.html",
+      "/en/posts/autocorrelation-test/index.html",
+      "/en/posts/reference-lifetime-curve/index.html",
       "/en/posts/simplified-cci/index.html",
       "/en/posts/nelson-siegel-lifetime-pd/index.html",
       "/en/posts/arima-model/index.html",

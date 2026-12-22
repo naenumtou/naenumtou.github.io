@@ -5252,7 +5252,7 @@ font-style: inherit;">"round"</span>)</span>
 <p><strong>TFRS 9 ย่อหน้า 5.5.17.1:</strong> กิจการต้องวัดมูลค่าผลขาดทุนด้านเครดิตที่คาดว่าจะเกิดขึ้นของเครื่องมือทางการเงิน โดยวิธีการที่สะท้อนถึง จำนวนเงินที่คำนึงถึงความน่าจะเป็นถ่วงน้ำหนักและปราศจากอคติซึ่งพิจารณาจากการประเมินช่วงของผลลัพธ์ที่เป็นไปได้</p>
 </div>
 </div>
-<p>จากการมาตรฐาน Weighted scenarios มีหลากหลายชื่อเรียก Scenario weights บ้าง หรือ probability-weighted บ้าง แต่ส่วนใหญ่ตัวเลขค่าทำนายเหล่านี้ มาจากทีมเศรษฐศาสตร์ ส่วน Weight <img src="https://latex.codecogs.com/png.latex?W_k"> มักกำหนดด้วย Judgement ของ Business Unit เป็นส่วนใหญ่ เช่น 20%/60%/20% (รวมกันต้องไม่เกิน 100%) แน่นอนว่าอธิบายได้ยากว่าทำไมเป็นตัวเลขนี้</p>
+<p>จากมาตรฐาน Weighted scenarios มีหลากหลายชื่อเรียก Scenario weights บ้าง หรือ probability-weighted บ้าง แต่ส่วนใหญ่ตัวเลขค่าทำนายเหล่านี้ มาจากทีมเศรษฐศาสตร์ ส่วน Weight <img src="https://latex.codecogs.com/png.latex?W_k"> มักกำหนดด้วย Judgement ของ Business Unit เป็นส่วนใหญ่ เช่น 20%/60%/20% (รวมกันต้องไม่เกิน 100%) แน่นอนว่าอธิบายได้ยากว่าทำไมเป็นตัวเลขนี้</p>
 <p>Blog ตอนนี้ขอเสนอวิธีหา Weights จาก Simulation โดยรับ Forecasting scenario ที่ได้มา แล้วจำลองว่า ถ้าเศรษฐกิจผันผวนตามที่เคยเป็นในอดีต ผลลัพธ์จะตกใกล้ Scenario ไหนบ่อยและบ่อยแค่ไหน</p>
 </section>
 <section id="overview" class="level2">
@@ -5276,7 +5276,7 @@ font-style: inherit;">"round"</span>)</span>
 </section>
 <section id="data-preparation" class="level2">
 <h2 class="anchored" data-anchor-id="data-preparation">Data preparation</h2>
-<p>ข้อมูลที่ต้องใช้คิดข้อมูล Final macroeconomics (MEV) ที่อยู่ใน Forward-looking model โดยส่วนมากจะมาจาก PD Model ซึ่งมี 2 ชุดคือ ข้อมูลช่วงพัฒนาแบบจำลอง (Historical) และข้อมูลนอกช่วงพัฒนาแบบจำลอง (Forecasting) ใน Blog ตอนนี้ใช้ข้อมูลแต่ละช่วงดังนี้</p>
+<p>ข้อมูลที่ต้องใช้คือข้อมูล Final macroeconomics (MEV) ที่อยู่ใน Forward-looking model โดยส่วนมากจะมาจาก PD Model ซึ่งมี 2 ชุดคือ ข้อมูลช่วงพัฒนาแบบจำลอง (Historical) และข้อมูลนอกช่วงพัฒนาแบบจำลอง (Forecasting) ใน Blog ตอนนี้ใช้ข้อมูลแต่ละช่วงดังนี้</p>
 <table class="caption-top table">
 <caption>ข้อมูล</caption>
 <colgroup>
@@ -6229,11 +6229,11 @@ font-style: inherit;">"final"</span>: weights.mean()</span>
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Forcasting
+<span class="screen-reader-only">Caution</span>Forecasting
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Base ที่ได้ Weight ต่ำในปี 2023 ไม่ได้แปลว่า Base เป็นไปได้น้อย แต่มาจากค่า Forcasted อยู่ใกล้กันมาก ผลลัพธ์ส่วนใหญ่จึงใกล้ Worst หรือ Best มากกว่า Base</p>
+<p>Base ที่ได้ Weight ต่ำในปี 2023 ไม่ได้แปลว่า Base เป็นไปได้น้อย แต่มาจากค่า Forecasted อยู่ใกล้กันมาก ผลลัพธ์ส่วนใหญ่จึงใกล้ Worst หรือ Best มากกว่า Base</p>
 </div>
 </div>
 </section>
@@ -6343,7 +6343,7 @@ font-style: inherit;">"final"</span>: weights.mean()</span>
 </section>
 <section id="sir-model" class="level2">
 <h2 class="anchored" data-anchor-id="sir-model">SIR Model</h2>
-<p>แนวคิดการใช้คณิตศาสตร์อธิบายการระบาดเริ่มต้นจากแพทย์ด้านสาธารณสุข ใช้สมการอธิบายเสนอว่า จำนวนผู้ติดเชื้อใหม่ขึ้นกับจำนวนคนที่ยังติดเชื้อได้คูณกับจำนวนคนที่แพร่เชื้อได้ ซึ่งเป็นที่มาของพจน์ <img src="https://latex.codecogs.com/png.latex?%5Cbeta%20S%20I%20/%20N"> ที่ใช้มาจนถึงปัจจุบัน SIR Model ในปัจจุบันคือกรณีพิเศษที่อัตราทั้งสองคงที่ ซึ่งทำให้เหลือสมการเพียง 3 สมการ</p>
+<p>แนวคิดการใช้คณิตศาสตร์อธิบายการระบาดเริ่มต้นจากแพทย์ด้านสาธารณสุขที่ใช้สมการเสนอว่า จำนวนผู้ติดเชื้อใหม่ขึ้นกับจำนวนคนที่ยังติดเชื้อได้คูณกับจำนวนคนที่แพร่เชื้อได้ ซึ่งเป็นที่มาของพจน์ <img src="https://latex.codecogs.com/png.latex?%5Cbeta%20S%20I%20/%20N"> ที่ใช้มาจนถึงปัจจุบัน SIR Model ในปัจจุบันคือกรณีพิเศษที่อัตราทั้งสองคงที่ ซึ่งทำให้เหลือสมการเพียง 3 สมการ</p>
 <p>SIR Model แบ่งประชากรออกเป็น 3 กลุ่ม และคนย้ายกลุ่มได้ทางเดียวจาก S ไป I ไป R</p>
 <ul>
 <li><strong>Susceptible (S):</strong> คนที่ยังไม่ติดเชื้อและติดเชื้อได้</li>
@@ -7014,7 +7014,7 @@ font-style: inherit;">"lb_pvalue"</span>]</span></code></pre></div></div>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Ljung-Box คือออกแบบมาสำหรับ Series ดิบหรือ Residual ของ ARIMA เมื่อใช้กับ Residual ของ Linear regression การกระจายของ Q ไม่ได้คิดผลของตัวแปร X ที่ใช้ประมาณ Residual p-value จึงเป็นแค่ค่าประมาณ</p>
+<p>Ljung-Box ออกแบบมาสำหรับ Series ดิบหรือ Residual ของ ARIMA เมื่อใช้กับ Residual ของ Linear regression การกระจายของ Q ไม่ได้คิดผลของตัวแปร X ที่ใช้ประมาณ Residual p-value จึงเป็นแค่ค่าประมาณ</p>
 </div>
 </div>
 </section>
@@ -7227,7 +7227,7 @@ font-style: inherit;">"p_value"</span>: bg.lmpval}</span></code></pre></div></di
 <p>ปี 2019 ไม่ได้ใช้เป็น Observation year เพราะยังมีข้อมูลไม่ครบ 12 เดือน</p>
 </div>
 </div>
-<p>ข้อมูลตัวอย่างเป็น Cumulative PD รายเดือนของ 2 Segment แบ่งตาม Risk grade (Aging 0 ถึง 3) ซึ่งข้อมูลตั้งแต่ปี 2017 มีความแตกต่างกันในแง่ของ Policy ในการรับและบริหารลูกหนี้ จึงไม่สามารถนำมารวมกันได้ และทิศทางการบริหารลูกหนี้หลังจากนี้ จะเป็นไปในทางจากข้อมูลตั้งแต่ 2017 เป็นต้น หรือพูดอีกนัยคือ ข้อมูลที่เก่ากว่านี้อาจใช้งานไม่ได้ เพราะไม่สอดคล้องกับการทำงานปัจจุบันมากพอ</p>
+<p>ข้อมูลตัวอย่างเป็น Cumulative PD รายเดือนของ 2 Segment แบ่งตาม Risk grade (Aging 0 ถึง 3) ซึ่งข้อมูลตั้งแต่ปี 2017 มีความแตกต่างกันในแง่ของ Policy ในการรับและบริหารลูกหนี้ จึงไม่สามารถนำมารวมกันได้ และทิศทางการบริหารลูกหนี้หลังจากนี้ จะเป็นไปตามข้อมูลตั้งแต่ปี 2017 เป็นต้นไป หรือพูดอีกนัยคือ ข้อมูลที่เก่ากว่านี้อาจใช้งานไม่ได้ เพราะไม่สอดคล้องกับการทำงานปัจจุบันมากพอ</p>
 <p>Blog ตอนนี้ขอนำเสนอวิธีหนึ่งที่ใช้แก้ปัญหานี้ ที่นอกเหนือจากการใช้ Curve fitting คือการใช้ Reference curve ที่มีความน่าเชื่อถือ</p>
 </section>
 <section id="solution" class="level2">
