@@ -164,6 +164,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/missing-values-mice/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/missing-values-mice/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/missing-values-mice/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/missing-values-mice/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/missing-values-mice/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -456,7 +459,7 @@ window.Quarto = {
 <p>ข้อมูลจริงที่ใช้สร้างโมเดลแทบทุกชุดมี Missing values ก่อนเริ่มทำโมเดลจึงต้องจัดการช่องว่างเหล่านี้ก่อน นอกจากการตัดข้อมูลทิ้งแล้ว ยังมีการเติมข้อมูลเข้าไป เพื่อให้เกิดความสมบูรณ์มากขึ้น การเติมค่าแทนช่องที่หายไปด้วย Assumption ใด ๆ เรียกว่า Imputation</p>
 <p>Imputation แบ่งได้กว้าง ๆ เป็น 2 แบบ</p>
 <ul>
-<li><strong>Single imputation:</strong> เติมแต่ละช่องด้วยค่าเดียว เช่น Mean, Median หรือ Mode ของข้อมูลที่มีอยู่ในคอลัมน์นั้น วิธีนี้ง่าย แต่ไม่ได้ใช้ข้อมูลจากตัวแปรอื่นเลย</li>
+<li><strong>Single imputation:</strong> เติมแต่ละช่องด้วยค่าเดียว เช่น Mean, Median หรือ Mode ของข้อมูลที่มีอยู่ในคอลัมน์นั้น วิธีเหล่านี้ง่าย แต่ไม่ได้ใช้ข้อมูลจากตัวแปรอื่นเลย</li>
 <li><strong>Multiple imputation:</strong> ใช้ตัวแปรอื่นมาประมาณค่าที่หายไป และสร้างข้อมูลที่เติมแล้วหลายชุด เพื่อให้เห็นความไม่แน่นอนที่เกิดจากการเติมค่า</li>
 </ul>
 <p>MICE (Multiple Imputation by Chained Equations) อยู่ในกลุ่มที่สอง Blog ตอนนี้อธิบายว่า MICE ทำงานอย่างไร ลองใช้กับข้อมูลตัวอย่าง และสร้างข้อมูลหลายชุดเพื่อรวมผลด้วย Rubin’s rules</p>
@@ -632,7 +635,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ที่ 10 Cycles scikit-learn แจ้ง <code>ConvergenceWarning</code> เพราะเกณฑ์หยุดของมันคือค่าที่เปลี่ยนมากที่สุดของช่องใดช่องหนึ่งระหว่าง 2 Cycles ต้องต่ำกว่า <code>tol</code> คูณค่าสัมบูรณ์สูงสุดในข้อมูล ซึ่งเข้มมาก ค่าที่เติมจาก Estimator แบบ Deterministic ถูกป้อนกลับเข้า Regression รอบถัดไปตลอด จึงไม่นิ่งสนิท</p>
+<p>ที่ 10 Cycles scikit-learn แจ้ง <code>ConvergenceWarning</code> เพราะเกณฑ์หยุดของมันคือค่าที่เปลี่ยนมากที่สุดของช่องใดช่องหนึ่งระหว่าง 2 Cycles ต้องต่ำกว่า <code>tol</code> คูณค่าสัมบูรณ์สูงสุดในข้อมูล ซึ่งเข้มมาก ค่าที่เติมจาก Estimator แบบ Deterministic ถูกป้อนกลับเข้า Regression รอบถัดไปตลอด จึงใช้หลาย Cycles กว่าจะนิ่ง ข้อมูลชุดนี้ใช้ 123 Cycles</p>
 </div>
 </div>
 </section>
@@ -645,17 +648,18 @@ window.Quarto = {
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    datasets <span class="op">=</span> []</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(m):</span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        imputer <span class="op">=</span> IterativeImputer(</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        estimator <span class="op">=</span> BayesianRidge(),</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        sample_posterior <span class="op">=</span> <span class="va">True</span>,</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        max_iter <span class="op">=</span> max_iter,</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        initial_strategy <span class="op">=</span> <span class="st">"mean"</span>,</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        random_state <span class="op">=</span> seed <span class="op">+</span> i</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            estimator <span class="op">=</span> BayesianRidge(),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>            sample_posterior <span class="op">=</span> <span class="va">True</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>            max_iter <span class="op">=</span> max_iter,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>            initial_strategy <span class="op">=</span> <span class="st">"mean"</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>            random_state <span class="op">=</span> seed <span class="op">+</span> i</span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        )</span>
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        imputed <span class="op">=</span> imputer.fit_transform(missing)</span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        datasets.append(pd.DataFrame(imputed, columns <span class="op">=</span> missing.columns))</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> datasets</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>datasets <span class="op">=</span> multiple_imputation(missing, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> datasets</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>datasets <span class="op">=</span> multiple_imputation(missing, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>ช่องเดียวกันได้ค่าต่างกันในแต่ละชุด ความต่างนี้คือความไม่แน่นอนจากการเติมค่า</p>
 <table class="caption-top table">
 <caption>ค่าที่เติมในคอลัมน์ 0 จาก 5 ชุด (5 ช่องแรกที่หายไป)</caption>

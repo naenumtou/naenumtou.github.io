@@ -8,7 +8,7 @@
 
 <meta name="author" content="Sasiwut Chaiyadecha">
 <meta name="dcterms.date" content="2026-12-25">
-<meta name="description" content="OF-test, effect size และ Tukey HSD">
+<meta name="description" content="F-test, effect size และ Tukey HSD">
 
 <title>ทดสอบความแตกต่างของค่าเฉลี่ยหลายกลุ่มด้วย One-way ANOVA – Credit Risk Diary</title>
 <style>
@@ -156,7 +156,7 @@ window.Quarto = {
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
 <link rel="stylesheet" href="../../assets/site.css?v=7a6cc4ff">
 <meta property="og:title" content="ทดสอบความแตกต่างของค่าเฉลี่ยหลายกลุ่มด้วย One-way ANOVA – Credit Risk Diary">
-<meta property="og:description" content="OF-test, effect size และ Tukey HSD">
+<meta property="og:description" content="F-test, effect size และ Tukey HSD">
 <meta property="og:image" content="https://naenumtou.github.io/posts/one-way-anova/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
 <meta property="og:image:height" content="756">
@@ -164,6 +164,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/one-way-anova/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/one-way-anova/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/one-way-anova/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/one-way-anova/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/one-way-anova/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -171,7 +174,7 @@ window.Quarto = {
 <meta property="article:published_time" content="2026-12-25T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
 <meta property="article:tag" content="Statistic">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "ทดสอบความแตกต่างของค่าเฉลี่ยหลายกลุ่มด้วย One-way ANOVA", "mainEntityOfPage": "https://naenumtou.github.io/posts/one-way-anova/", "url": "https://naenumtou.github.io/posts/one-way-anova/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "OF-test, effect size และ Tukey HSD", "datePublished": "2026-12-25T00:00:00+07:00", "dateModified": "2026-12-25T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/one-way-anova/thumbnail.jpg", "keywords": ["Statistic"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "ทดสอบความแตกต่างของค่าเฉลี่ยหลายกลุ่มด้วย One-way ANOVA", "mainEntityOfPage": "https://naenumtou.github.io/posts/one-way-anova/", "url": "https://naenumtou.github.io/posts/one-way-anova/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "F-test, effect size และ Tukey HSD", "datePublished": "2026-12-25T00:00:00+07:00", "dateModified": "2026-12-25T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/one-way-anova/thumbnail.jpg", "keywords": ["Statistic"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -439,7 +442,7 @@ window.Quarto = {
   <div class="article-hero">
     <span class="crumbs"><b>Statistic</b><span data-read-time="">Article</span></span>
     <h1 class="title">ทดสอบความแตกต่างของค่าเฉลี่ยหลายกลุ่มด้วย One-way ANOVA</h1>
-    <p class="lead">OF-test, effect size และ Tukey HSD</p>
+    <p class="lead">F-test, effect size และ Tukey HSD</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
@@ -508,7 +511,6 @@ F = \frac{SSB / (k - 1)}{SSW / (N - k)} = \frac{MSB}{MSW}
 <figcaption>Between vs within group variation</figcaption>
 </figure>
 </div>
-<p>ช่องซ้ายค่าเฉลี่ยกลุ่มห่างกันและข้อมูลในกลุ่มเกาะกัน SSB ใหญ่ SSW เล็ก F จึงสูงถึง 670.2 ช่องขวาค่าเฉลี่ยกลุ่มใกล้กันแต่ข้อมูลกระจายมาก ความต่างของค่าเฉลี่ยถูกกลบด้วยการกระจายภายในกลุ่ม F จึงเหลือ 2.5</p>
 <ul>
 <li><strong>รูปซ้าย (F = 670.2):</strong> เส้นค่าเฉลี่ยสีม่วงของ 3 กลุ่มห่างจากเส้นค่าเฉลี่ยรวมมาก (SSB ใหญ่) และจุดในแต่ละกลุ่มเกาะอยู่ใกล้เส้นของกลุ่มตัวเอง (SSW เล็ก) กลุ่มแยกกันชัดเจน F จึงสูงมาก</li>
 <li><strong>รูปขวา (F = 2.5):</strong> เส้นค่าเฉลี่ยสีม่วงอยู่ใกล้เส้นค่าเฉลี่ยรวม (SSB เล็ก) และจุดกระจายกว้างจนทับซ้อนกันทุกกลุ่ม (SSW ใหญ่) แยกไม่ออกว่าจุดไหนมาจากกลุ่มไหน F จึงต่ำ</li>
@@ -792,10 +794,13 @@ F = \frac{SSB / (k - 1)}{SSW / (N - k)} = \frac{MSB}{MSW}
 <h3 class="anchored" data-anchor-id="levene-test">Levene test</h3>
 <p>Levene test มี Hypothesis testing ดังนี้</p>
 <ul>
-<li><p><strong>H0:</strong> Variance ของทุกกลุ่มเท่ากัน σ₁² = σ₂² = … = σₖ²</p></li>
-<li><p><strong>H1:</strong> มีอย่างน้อยหนึ่งกลุ่มที่ Variance ต่างจากกลุ่มอื่น</p></li>
-<li><p><strong>p-value &lt; 0.05:</strong> Reject H0 สมมติฐาน Equal variance ไม่ผ่าน</p></li>
-<li><p><strong>p-value ≥ 0.05:</strong> Fail to reject H0 ไม่มีหลักฐานว่า Variance ต่างกัน ใช้ผล ANOVA ปกติได้</p></li>
+<li><strong>H0:</strong> Variance ของทุกกลุ่มเท่ากัน σ₁² = σ₂² = … = σₖ²</li>
+<li><strong>H1:</strong> มีอย่างน้อยหนึ่งกลุ่มที่ Variance ต่างจากกลุ่มอื่น</li>
+</ul>
+<p>การตีความที่ Significance level α = 0.05</p>
+<ul>
+<li><strong>p-value &lt; 0.05:</strong> Reject H0 สมมติฐาน Equal variance ไม่ผ่าน</li>
+<li><strong>p-value ≥ 0.05:</strong> Fail to reject H0 ไม่มีหลักฐานว่า Variance ต่างกัน ใช้ผล ANOVA ปกติได้</li>
 </ul>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -852,7 +857,7 @@ F = \frac{SSB / (k - 1)}{SSW / (N - k)} = \frac{MSB}{MSW}
 </tbody>
 </table>
 <p>Levene test ปฏิเสธ Equal variance ทั้งสองตัวแปร SD ของ condition อยู่ระหว่าง 6.2% ถึง 12.7% และขนาดกลุ่มต่างกันมาก แต่ Welch ANOVA ยังให้ p-value ต่ำกว่า 0.0001 ทั้งสองตัวแปร ข้อสรุปจึงไม่เปลี่ยน</p>
-<p>ส่วน QQ plot ของ Residual มีส่วนปลายเส้นเบี่ยงจากเส้น Normal เล็กน้อย เมื่อข้อมูลมีจำนวนมาก ค่าเฉลี่ยของแต่ละกลุ่มจะกระจายตัวใกล้ Normal ตาม Central limit theorem F-test จึงไม่อ่อนไหวต่อเรื่องนี้มาก ยกเว้นกลุ่มเล็กมากอย่าง Good (12 คัน) หรือ Silver (6 คัน) ที่ควรอ่านผลด้วยความระวัง</p>
+<p>ส่วน QQ plot ของ Residual มีปลายเส้นเบี่ยงจากเส้น Normal โดยเบ้ไปทางซ้าย แต่เมื่อข้อมูลมีจำนวนมาก ค่าเฉลี่ยของแต่ละกลุ่มจะกระจายตัวใกล้ Normal ตาม Central limit theorem F-test จึงไม่อ่อนไหวต่อเรื่องนี้มาก ยกเว้นกลุ่มเล็กมากอย่าง Good (12 คัน) หรือ Silver (6 คัน) ที่ควรอ่านผลด้วยความระวัง</p>
 </section>
 </section>
 <section id="effect-size" class="level2">
@@ -883,7 +888,7 @@ F = \frac{SSB / (k - 1)}{SSW / (N - k)} = \frac{MSB}{MSW}
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>สภาพรถสัมพันธ์กับอายุรถและระยะทาง อายุเฉลี่ย (age) เพิ่มจาก 5.9 ของ Good เป็น 48.0 ของ Salvage และระยะทางเฉลี่ยเพิ่มจาก 3,691 เป็น 171,160 กิโลเมตร ส่วน age กับ rv มี Correlation −0.695 η² 29.6% ของ condition จึงรวมผลของอายุและระยะทางเข้าไปด้วย One-way ANOVA แยกผลเหล่านี้ออกจากกันไม่ได้</p>
+<p>สภาพรถสัมพันธ์กับอายุรถและระยะทาง อายุเฉลี่ย (age) เพิ่มจาก 5.9 เดือนของ Good เป็น 48.0 เดือนของ Salvage และระยะทางเฉลี่ยเพิ่มจาก 3,691 เป็น 171,160 กิโลเมตร ส่วน age กับ rv มี Correlation −0.695 η² 29.6% ของ condition จึงรวมผลของอายุและระยะทางเข้าไปด้วย One-way ANOVA แยกผลเหล่านี้ออกจากกันไม่ได้</p>
 </div>
 </div>
 </section>
@@ -895,10 +900,13 @@ F = \frac{SSB / (k - 1)}{SSW / (N - k)} = \frac{MSB}{MSW}
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(tukey_condition.summary())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Tukey HSD ทดสอบทีละคู่ (กลุ่ม i กับกลุ่ม j)</p>
 <ul>
-<li><p><strong>H0:</strong> μᵢ = μⱼ ค่าเฉลี่ยของสองกลุ่มเท่ากัน</p></li>
-<li><p><strong>H1:</strong> μᵢ ≠ μⱼ ค่าเฉลี่ยของสองกลุ่มต่างกัน</p></li>
-<li><p><strong>p-adj &lt; 0.05:</strong> Reject H0 คู่นี้ต่างกัน ซึ่งตรงกับ 95% Confidence interval ของผลต่าง (lower ถึง upper) ไม่ครอบ 0</p></li>
-<li><p><strong>p-adj ≥ 0.05:</strong> Fail to reject H0 ไม่มีหลักฐานว่าคู่นี้ต่างกัน และ Confidence interval ครอบ 0</p></li>
+<li><strong>H0:</strong> μᵢ = μⱼ ค่าเฉลี่ยของสองกลุ่มเท่ากัน</li>
+<li><strong>H1:</strong> μᵢ ≠ μⱼ ค่าเฉลี่ยของสองกลุ่มต่างกัน</li>
+</ul>
+<p>การตีความที่ Significance level α = 0.05</p>
+<ul>
+<li><strong>p-adj &lt; 0.05:</strong> Reject H0 คู่นี้ต่างกัน ซึ่งตรงกับ 95% Confidence interval ของผลต่าง (lower ถึง upper) ไม่ครอบ 0</li>
+<li><strong>p-adj ≥ 0.05:</strong> Fail to reject H0 ไม่มีหลักฐานว่าคู่นี้ต่างกัน และ Confidence interval ครอบ 0</li>
 </ul>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -1022,7 +1030,7 @@ F = \frac{SSB / (k - 1)}{SSW / (N - k)} = \frac{MSB}{MSW}
 <figcaption>Tukey HSD: pairs of color</figcaption>
 </figure>
 </div>
-<p>คู่สีม่วงอยู่ที่ปลายบนและล่างของกราฟ เกือบทั้งหมดมี Brown หรือ Green อยู่ด้วย ส่วนคู่ตรงกลางส่วนใหญ่ Confidence interval ครอบ 0 ยกเว้น White − Grey, Grey − Black และ Red − Grey ที่ต่างกันแค่ 1.5 ถึง 2.4 percentage point แต่มีนัยสำคัญเพราะกลุ่มมีขนาดใหญ่ (Grey 8,522 คัน White 16,123 คัน Black 3,530 คัน Red 413 คัน) Confidence interval จึงแคบมาก</p>
+<p>คู่สีม่วงอยู่ที่ปลายบนและล่างของกราฟ เกือบทั้งหมดมี Brown หรือ Green อยู่ด้วย ส่วนคู่ตรงกลางส่วนใหญ่ Confidence interval ครอบ 0 ยกเว้น White − Grey, Grey − Black และ Red − Grey ที่ต่างกันแค่ 1.5 ถึง 2.4 percentage point แต่มีนัยสำคัญเพราะกลุ่มมีขนาดใหญ่ (Grey 8,522 คัน White 16,123 คัน Black 3,530 คัน Red 413 คัน) Confidence interval จึงค่อนข้างแคบ</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
