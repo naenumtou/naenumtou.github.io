@@ -2009,3 +2009,12 @@ body.quarto-dark .lang-note { background: rgba(24,26,42,.84); border-color: rgba
 
 /* Language switch: the content waits, unseen, until it is back at the reader's place */
 html.place-wait #quarto-content { visibility: hidden; }
+
+/* ---------- Tag row, mouse only: a soft grey pill shows under the tag before it is clicked ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .tabs .tab { transition: color .18s ease, background-color .22s ease; }
+  .tabs .tab:not([aria-selected="true"]):hover { background-color: rgba(60, 60, 85, .09); color: var(--ink); }
+  .tabs .tab:not([aria-selected="true"]):active { background-color: rgba(60, 60, 85, .15); }
+  body.quarto-dark .tabs .tab:not([aria-selected="true"]):hover { background-color: rgba(255, 255, 255, .1); }
+  body.quarto-dark .tabs .tab:not([aria-selected="true"]):active { background-color: rgba(255, 255, 255, .16); }
+}
