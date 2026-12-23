@@ -7,9 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="dcterms.date" content="2026-12-27">
+<meta name="description" content="Fixed-term, open-term และ large-scale amortization">
 
-<title>Article title – Credit Risk Diary</title>
+<title>สร้าง Loan amortization schedule ด้วย Python ตั้งแต่บัญชีเดียวถึงหลักล้านบัญชี – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -154,8 +155,8 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
 <link rel="stylesheet" href="../../assets/site.css?v=562afdbf">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
+<meta property="og:title" content="สร้าง Loan amortization schedule ด้วย Python ตั้งแต่บัญชีเดียวถึงหลักล้านบัญชี – Credit Risk Diary">
+<meta property="og:description" content="Fixed-term, open-term และ large-scale amortization">
 <meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
 <meta property="og:site_name" content="Credit Risk Diary">
 <meta property="og:image:alt" content="Sasiwut Chaiyadecha">
@@ -168,11 +169,11 @@ window.Quarto = {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:locale" content="th_TH">
-<meta property="article:published_time" content="2026-12-01T00:00:00+07:00">
+<meta property="article:published_time" content="2026-12-27T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
-<meta property="article:tag" content="PD">
 <meta property="article:tag" content="IFRS 9">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/loan-amortization-schedule/", "url": "https://naenumtou.github.io/posts/loan-amortization-schedule/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-01T00:00:00+07:00", "dateModified": "2026-12-01T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["PD", "IFRS 9"]}</script>
+<meta property="article:tag" content="ECL">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "สร้าง Loan amortization schedule ด้วย Python ตั้งแต่บัญชีเดียวถึงหลักล้านบัญชี", "mainEntityOfPage": "https://naenumtou.github.io/posts/loan-amortization-schedule/", "url": "https://naenumtou.github.io/posts/loan-amortization-schedule/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "Fixed-term, open-term และ large-scale amortization", "datePublished": "2026-12-27T00:00:00+07:00", "dateModified": "2026-12-27T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["IFRS 9", "ECL"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -416,12 +417,16 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">Section</a></li>
-  <li><a href="#callout-boxes" id="toc-callout-boxes" class="nav-link" data-scroll-target="#callout-boxes">Callout Boxes</a></li>
-  <li><a href="#equation" id="toc-equation" class="nav-link" data-scroll-target="#equation">Equation</a></li>
-  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
-  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">Image</a></li>
-  <li><a href="#link" id="toc-link" class="nav-link" data-scroll-target="#link">Link</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#what-is-loan-amortization" id="toc-what-is-loan-amortization" class="nav-link" data-scroll-target="#what-is-loan-amortization">What is loan amortization?</a></li>
+  <li><a href="#fixed-term-amortization" id="toc-fixed-term-amortization" class="nav-link" data-scroll-target="#fixed-term-amortization">Fixed-term amortization</a></li>
+  <li><a href="#open-term-amortization" id="toc-open-term-amortization" class="nav-link" data-scroll-target="#open-term-amortization">Open-term amortization</a></li>
+  <li><a href="#large-scale-amortization" id="toc-large-scale-amortization" class="nav-link" data-scroll-target="#large-scale-amortization">Large-scale amortization</a></li>
+  <li><a href="#benchmark" id="toc-benchmark" class="nav-link" data-scroll-target="#benchmark">Benchmark</a></li>
+  <li><a href="#correctness-checks" id="toc-correctness-checks" class="nav-link" data-scroll-target="#correctness-checks">Correctness checks</a></li>
+  <li><a href="#column-based-output" id="toc-column-based-output" class="nav-link" data-scroll-target="#column-based-output">Column-based output</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
 </nav>
@@ -435,14 +440,14 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>IFRS 9 · ECL</b><span data-read-time="">Article</span></span>
+    <h1 class="title">สร้าง Loan amortization schedule ด้วย Python ตั้งแต่บัญชีเดียวถึงหลักล้านบัญชี</h1>
+    <p class="lead">Fixed-term, open-term และ large-scale amortization</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">27 Dec 2026</p>
       </div>
     </div>
   </div>
@@ -450,137 +455,74 @@ window.Quarto = {
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">Section</h2>
-<section id="sub-section" class="level3">
-<h3 class="anchored" data-anchor-id="sub-section">Sub-section</h3>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>ในงาน Risk model หลายงานต้องจบที่ตัวเลขทางการเงิน อย่างการคำนวณ ECL ต้องรู้ว่ายอดหนี้คงค้างของแต่ละบัญชี จะเหลือเท่าไรในแต่ละเดือนข้างหน้า ตัวเลขนี้มาจาก Loan amortization schedule</p>
+<p>Blog ตอนนี้สร้าง Amortization schedule ด้วย Python 3 แบบ</p>
+<ol type="1">
+<li><strong>Fixed-term:</strong> รู้ Term แล้วหา Instalment ที่ทำให้ยอดหนี้หมดพอดีตอนครบสัญญา</li>
+<li><strong>Open-term:</strong> รู้ Instalment แล้วเดินยอดหนี้ทีละเดือนจนหมด Term เป็นผลลัพธ์</li>
+<li><strong>Large-scale:</strong> ทำ Open-term กับ Portfolio 5 ล้านบัญชี ให้เสร็จในไม่กี่วินาทีและไม่เกิน RAM ของเครื่อง</li>
+</ol>
 </section>
-</section>
-<section id="callout-boxes" class="level2">
-<h2 class="anchored" data-anchor-id="callout-boxes">Callout Boxes</h2>
+<section id="what-is-loan-amortization" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-loan-amortization">What is loan amortization?</h2>
+<p>Loan amortization คือการทยอยชำระคืน (Amortizing repayment) หมายถึงการแบ่งชำระเงินต้นเป็นงวด ๆ ตลอดอายุสัญญา เช่น เงินกู้ 5 ปีที่ผ่อนทุกเดือนมี 60 งวด จำนวนงวดนี้เรียกว่า Term หรือ Tenor</p>
+<p>เงินที่จ่ายแต่ละงวด (Instalment) แบ่งเป็น 2 ส่วน</p>
+<ul>
+<li><strong>Interest:</strong> คิดจากยอดหนี้ต้นงวด ตัดจ่ายก่อน</li>
+<li><strong>Principal:</strong> ส่วนที่เหลือหลังหักดอกเบี้ย นำไปลดยอดหนี้</li>
+</ul>
+<p>ยอดหนี้จึงลดลงทุกงวดจนเป็น 0 ตารางที่แสดงยอดต้นงวด Instalment ดอกเบี้ย เงินต้น และยอดปลายงวดของทุกงวดคือ Amortization schedule ซึ่งสร้างได้ 2 แบบ ตามหลักการที่ว่ามีข้อมูลอะไรให้ใช้ได้งานได้บ้าง</p>
+<table class="caption-top table">
+<caption>Fixed-term เทียบกับ Open-term amortization</caption>
+<thead>
+<tr class="header">
+<th></th>
+<th>Fixed-term</th>
+<th>Open-term</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input</td>
+<td>ยอดหนี้, อัตราดอกเบี้ย, Term</td>
+<td>ยอดหนี้, อัตราดอกเบี้ย, Instalment</td>
+</tr>
+<tr class="even">
+<td>Output</td>
+<td>Instalment และ Schedule</td>
+<td>Term และ Schedule</td>
+</tr>
+<tr class="odd">
+<td>วิธีคำนวณ</td>
+<td>สูตร PMT</td>
+<td>เดินยอดหนี้ทีละเดือนจนหมด</td>
+</tr>
+</tbody>
+</table>
+<p>ทั้ง 2 แบบใช้สูตรรายเดือนเดียวกัน ที่ต่างกันคือ Instalment มาจากไหน Fixed-term คำนวณ Instalment จากสัญญา ส่วน Open-term ใช้ Instalment ที่ระบบเก็บอยู่จริง ซึ่งหมายครั้งไม่ตรงกับ PMT ของสัญญาได้จากหลายสาเหตุ เช่น</p>
+<ul>
+<li><strong>ปัด Instalment:</strong> ธนาคารมักปัด Instalment ขึ้นเป็นหลักสิบหรือหลักร้อย ผู้กู้จ่ายเกินทุกงวดเล็กน้อย งวดสุดท้ายจึงน้อยกว่าปกติ หรือหนี้หมดก่อนกำหนด</li>
+<li><strong>อัตราดอกเบี้ยเปลี่ยน:</strong> สินเชื่อดอกเบี้ยลอยตัวที่ Reprice แต่ไม่ได้ปรับ Instalment ถ้าดอกเบี้ยขึ้น เงินต้นจะลดช้าลงและ Term ยาวขึ้น ถ้าดอกเบี้ยลง Term จะสั้นลง</li>
+<li><strong>ปรับโครงสร้างหนี้:</strong> Instalment หรือ Term ถูกเปลี่ยนหลังทำสัญญา เช่น ลดค่างวดหรือขยายเวลา</li>
+<li><strong>จ่ายเกินหรือจ่ายไม่ครบ:</strong> ยอดหนี้คงค้างวันนี้ไม่ตรงกับตารางเดิม Instalment เดิมจึงไม่พอดีกับยอดที่เหลือ</li>
+<li><strong>วิธีคิดดอกเบี้ย:</strong> ระบบคิดดอกเบี้ยรายวัน (เช่น Actual/365 ตามจำนวนวันจริงของเดือน) แทนอัตราต่อปีหาร 12</li>
+</ul>
+<p>กรณีเหล่านี้ใช้ Fixed-term ไม่ได้ เพราะ Instalment ที่คำนวณได้ไม่ใช่เงินที่ผู้กู้จ่ายจริง จึงต้องใช้ Open-term ที่เอา Instalment ในระบบมาเดินยอดหนี้จนหมด</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Open-term
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>99% ของการทำงานส่วนมาก เจอการ Amortization ด้วยรูปแบบนี้</p>
+</div>
+</div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -591,9 +533,12 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ใส่เฉพาะ Key idea ทั่ว ๆ ไป</p>
+<p>ทั้ง 2 แบบใน Blog ตอนนี้ผ่อนทุกเดือน อัตราดอกเบี้ยคงที่ และทุกยอดเป็นค่าบวก (เงินที่ผู้กู้จ่าย) ปัด 2 ตำแหน่งทุกงวด และใช้ Column เดียวกันคือ <code>opening_balance</code>, <code>payment</code>, <code>interest</code>, <code>principal</code> และ <code>ending_balance</code></p>
 </div>
 </div>
+</section>
+<section id="fixed-term-amortization" class="level2">
+<h2 class="anchored" data-anchor-id="fixed-term-amortization">Fixed-term amortization</h2>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -604,21 +549,301 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ใส่เฉพาะสรุป</p>
+<p>Fixed-term ใช้ PMT หา Instalment จาก Term เท่ากับค่าจากสูตร PMT</p>
 </div>
 </div>
+<p>Fixed-term คือการผ่อนที่ Instalment เท่ากันทุกงวด (Level instalment) และยอดหนี้หมดพอดีที่งวดสุดท้ายของสัญญา Instalment หาได้จากสูตร PMT</p>
+<p><span class="math display">\[
+PMT = B_0 \cdot \frac{r}{1 - (1 + r)^{-n}}, \qquad r = \frac{\text{annual rate}}{12}
+\]</span></p>
+<p>โดยที่ <span class="math inline">\(B_0\)</span> คือยอดหนี้ตั้งต้น <span class="math inline">\(r\)</span> คืออัตราดอกเบี้ยรายเดือน และ <span class="math inline">\(n\)</span> คือ Term เมื่อได้ Instalment แล้ว แต่ละเดือนคำนวณดอกเบี้ย เงินต้น และยอดหนี้ปลายงวด</p>
+<p><span class="math display">\[
+I_t = \text{round}(r \cdot B_{t-1},\ 2), \qquad P_t = PMT - I_t, \qquad B_t = B_{t-1} - P_t
+\]</span></p>
+<ul>
+<li><strong>ดอกเบี้ยลดลงทุกงวด:</strong> เพราะคิดจากยอดหนี้ที่ลดลง เงินต้นจึงเพิ่มขึ้นทุกงวด แม้ Instalment จะเท่าเดิม</li>
+<li><strong>ปัด 2 ตำแหน่ง:</strong> Instalment และดอกเบี้ยปัดเป็นหน่วยสตางค์ทุกงวด เศษที่เหลือจากการปัดไปรวมที่งวดสุดท้าย</li>
+<li><strong>งวดสุดท้าย:</strong> จ่ายยอดคงเหลือบวกดอกเบี้ย <span class="math inline">\(B_{n-1} + I_n\)</span> ยอดหนี้ปลายงวดจึงเป็น 0 พอดี</li>
+</ul>
+<p>ใช้ <code>numpy_financial.pmt</code> หา Instalment แล้วเดินยอดหนี้ทีละเดือนตามสูตรด้านบน <code>pip install numpy-financial</code></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy_financial <span class="im">as</span> npf</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Fixed-term amortization schedule (PMT)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fixed_term_schedule(</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    balance: <span class="bu">float</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    annual_rate: <span class="bu">float</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    terms: <span class="bu">int</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> pd.DataFrame:</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Monthly rate and level instalment</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    rate <span class="op">=</span> annual_rate <span class="op">/</span> <span class="dv">12</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    payment <span class="op">=</span> <span class="bu">round</span>(<span class="bu">float</span>(npf.pmt(rate, terms, <span class="op">-</span>balance)), <span class="dv">2</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> []</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Roll the balance over the contractual term</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    opening <span class="op">=</span> balance</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> month <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, terms <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        interest <span class="op">=</span> <span class="bu">round</span>(opening <span class="op">*</span> rate, <span class="dv">2</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> month <span class="op">==</span> terms:</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>            rows.append((opening, <span class="bu">round</span>(opening <span class="op">+</span> interest, <span class="dv">2</span>), interest, opening, <span class="fl">0.0</span>)) <span class="co">#Final month</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        ending <span class="op">=</span> <span class="bu">round</span>(opening <span class="op">+</span> interest <span class="op">-</span> payment, <span class="dv">2</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        rows.append((opening, payment, interest, <span class="bu">round</span>(opening <span class="op">-</span> ending, <span class="dv">2</span>), ending))</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        opening <span class="op">=</span> ending</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>        rows,</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        columns <span class="op">=</span> [<span class="st">"opening_balance"</span>, <span class="st">"payment"</span>, <span class="st">"interest"</span>, <span class="st">"principal"</span>, <span class="st">"ending_balance"</span>],</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        index <span class="op">=</span> pd.Index(np.arange(<span class="dv">1</span>, <span class="bu">len</span>(rows) <span class="op">+</span> <span class="dv">1</span>), name <span class="op">=</span> <span class="st">"month"</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ตัวอย่าง: ยอดหนี้ 500,000 อัตราดอกเบี้ย 3.6% ต่อปี Term 24 เดือน ได้ Instalment 21,623.55 ต่อเดือน</p>
+<table class="caption-top table">
+<caption>Fixed-term schedule 24 เดือน (แสดง 3 เดือนแรกและ 3 เดือนสุดท้าย)</caption>
+<colgroup>
+<col style="width: 9%">
+<col style="width: 23%">
+<col style="width: 15%">
+<col style="width: 13%">
+<col style="width: 15%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Month</th>
+<th style="text-align: left;">Opening balance</th>
+<th style="text-align: left;">Payment</th>
+<th style="text-align: left;">Interest</th>
+<th style="text-align: left;">Principal</th>
+<th style="text-align: left;">Ending balance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">500,000.00</td>
+<td style="text-align: left;">21,623.55</td>
+<td style="text-align: left;">1,500.00</td>
+<td style="text-align: left;">20,123.55</td>
+<td style="text-align: left;">479,876.45</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">479,876.45</td>
+<td style="text-align: left;">21,623.55</td>
+<td style="text-align: left;">1,439.63</td>
+<td style="text-align: left;">20,183.92</td>
+<td style="text-align: left;">459,692.53</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">459,692.53</td>
+<td style="text-align: left;">21,623.55</td>
+<td style="text-align: left;">1,379.08</td>
+<td style="text-align: left;">20,244.47</td>
+<td style="text-align: left;">439,448.06</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">22</td>
+<td style="text-align: left;">64,483.44</td>
+<td style="text-align: left;">21,623.55</td>
+<td style="text-align: left;">193.45</td>
+<td style="text-align: left;">21,430.10</td>
+<td style="text-align: left;">43,053.34</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">23</td>
+<td style="text-align: left;">43,053.34</td>
+<td style="text-align: left;">21,623.55</td>
+<td style="text-align: left;">129.16</td>
+<td style="text-align: left;">21,494.39</td>
+<td style="text-align: left;">21,558.95</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">24</td>
+<td style="text-align: left;">21,558.95</td>
+<td style="text-align: left;">21,623.63</td>
+<td style="text-align: left;">64.68</td>
+<td style="text-align: left;">21,558.95</td>
+<td style="text-align: left;">0.00</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>ดอกเบี้ยลดจาก 1,500.00 เหลือ 64.68 ส่วนเงินต้นเพิ่มจาก 20,123.55 เป็น 21,558.95</li>
+<li>งวดสุดท้ายจ่าย 21,623.63 มากกว่างวดปกติ 0.08 จากเศษการปัด</li>
+<li>ดอกเบี้ยรวมทั้งสัญญา 18,965.28</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="loan-amortization-fixed-term.webp" class="img-fluid figure-img" alt="กราฟ 2 แผง แผงบนเป็น Stacked bar ของเงินต้นและดอกเบี้ย 24 เดือน สูงเท่ากันทุกเดือนที่ 21,623.55 โดยส่วนดอกเบี้ยเล็กลงเรื่อย ๆ แผงล่างเป็นเส้นยอดหนี้ที่ลดจาก 500,000 เป็น 0 ที่เดือน 24"></p>
+<figcaption>Fixed-term amortization</figcaption>
+</figure>
+</div>
+</section>
+<section id="open-term-amortization" class="level2">
+<h2 class="anchored" data-anchor-id="open-term-amortization">Open-term amortization</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ส่วน Open-term เดินยอดหนี้ด้วย Instalment ที่มีอยู่จนได้ Term ไม่เท่ากับค่าจากสูตร PMT</p>
+</div>
+</div>
+<p>Open-term มาจากโจทย์ที่เจอระหว่างทำงาน Instalment ที่ได้จากระบบคำนวณย้อนกลับไม่ได้ คือเอายอดหนี้ อัตราดอกเบี้ย และ Term ตามสัญญาใส่สูตร PMT แล้วไม่ได้ค่าเท่ากัน ถ้าต้องใช้ Instalment จากระบบตัดยอดหนี้ด้วยอัตราดอกเบี้ยจากระบบ เงินกู้จะหมดไม่ตรงกับ Maturity ในสัญญา</p>
+<p>กรณีนี้ใช้ PMT ไม่ได้ เพราะ Instalment ถูกกำหนดมาแล้ว สิ่งที่ไม่รู้คือ Term จึงต้องเดินยอดหนี้ทีละเดือน</p>
+<p><span class="math display">\[
+I_t = \text{round}(r \cdot B_{t-1},\ 2), \qquad B_t = \text{round}(B_{t-1} + I_t - PMT,\ 2)
+\]</span></p>
+<ul>
+<li><strong>เดินไปเรื่อย ๆ:</strong> ตราบใดที่ยอดหนี้บวกดอกเบี้ยยังมากกว่า Instalment</li>
+<li><strong>งวดสุดท้าย <span class="math inline">\(T\)</span>:</strong> เมื่อ <span class="math inline">\(B_{T-1} + I_T \le PMT\)</span> ผู้กู้จ่ายแค่ <span class="math inline">\(B_{T-1} + I_T\)</span> ยอดหนี้ปลายงวดเป็น 0 พอดี และ <span class="math inline">\(T\)</span> คือ Term ที่ได้</li>
+<li><strong>max_term:</strong> ถ้ายอดหนี้ไม่หมดภายใน 600 เดือน เช่น Instalment ไม่พอจ่ายดอกเบี้ย ฟังก์ชันจะ Error แทนการปิดยอดที่เหลือทั้งก้อนในงวดสุดท้าย</li>
+</ul>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Header
+<span class="screen-reader-only">Important</span>Maximum term
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือผิด</p>
+<p>ปัญหาของ Open-term คือมีโอกาสสูงมากที่ค่างวดไม่พอจ่ายดอกเบี้ย ซึ่งในระยะหลัง Product ลักษณะนี้มีใน Market เยอะขึ้นมาก แต่ในแง่ของการคำนวณ​ ควรต้องตกลงระยะเวลาสูงสุดที่จะ Amortize ไปจนถึง</p>
 </div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Open-term amortization schedule (single account)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> open_term_schedule(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    balance: <span class="bu">float</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    annual_rate: <span class="bu">float</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    payment: <span class="bu">float</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    max_term: <span class="bu">int</span> <span class="op">=</span> <span class="dv">600</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> pd.DataFrame:</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Monthly rate</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    rate <span class="op">=</span> annual_rate <span class="op">/</span> <span class="dv">12</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> []</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Roll the balance until fully repaid</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    opening <span class="op">=</span> balance</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> month <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, max_term <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        interest <span class="op">=</span> <span class="bu">round</span>(opening <span class="op">*</span> rate, <span class="dv">2</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> opening <span class="op">+</span> interest <span class="op">&lt;=</span> payment:</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>            rows.append((opening, <span class="bu">round</span>(opening <span class="op">+</span> interest, <span class="dv">2</span>), interest, opening, <span class="fl">0.0</span>)) <span class="co">#Final month</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> month <span class="op">==</span> max_term:</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"Balance </span><span class="sc">{</span>opening<span class="sc">:,.2f}</span><span class="ss"> is not repaid within </span><span class="sc">{</span>max_term<span class="sc">}</span><span class="ss"> months"</span>)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        ending <span class="op">=</span> <span class="bu">round</span>(opening <span class="op">+</span> interest <span class="op">-</span> payment, <span class="dv">2</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        rows.append((opening, payment, interest, <span class="bu">round</span>(opening <span class="op">-</span> ending, <span class="dv">2</span>), ending))</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        opening <span class="op">=</span> ending</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        rows,</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        columns <span class="op">=</span> [<span class="st">"opening_balance"</span>, <span class="st">"payment"</span>, <span class="st">"interest"</span>, <span class="st">"principal"</span>, <span class="st">"ending_balance"</span>],</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>        index <span class="op">=</span> pd.Index(np.arange(<span class="dv">1</span>, <span class="bu">len</span>(rows) <span class="op">+</span> <span class="dv">1</span>), name <span class="op">=</span> <span class="st">"month"</span>)</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ตัวอย่าง: ยอดหนี้และอัตราดอกเบี้ยเดิม แต่ Instalment จากระบบเป็น 15,000 ต่อเดือน ใช้เวลา 36 เดือนจึงหมด</p>
+<table class="caption-top table">
+<caption>Open-term schedule (แสดง 3 เดือนแรกและ 3 เดือนสุดท้าย)</caption>
+<colgroup>
+<col style="width: 9%">
+<col style="width: 23%">
+<col style="width: 15%">
+<col style="width: 13%">
+<col style="width: 15%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Month</th>
+<th style="text-align: left;">Opening balance</th>
+<th style="text-align: left;">Payment</th>
+<th style="text-align: left;">Interest</th>
+<th style="text-align: left;">Principal</th>
+<th style="text-align: left;">Ending balance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">500,000.00</td>
+<td style="text-align: left;">15,000.00</td>
+<td style="text-align: left;">1,500.00</td>
+<td style="text-align: left;">13,500.00</td>
+<td style="text-align: left;">486,500.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">486,500.00</td>
+<td style="text-align: left;">15,000.00</td>
+<td style="text-align: left;">1,459.50</td>
+<td style="text-align: left;">13,540.50</td>
+<td style="text-align: left;">472,959.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">472,959.50</td>
+<td style="text-align: left;">15,000.00</td>
+<td style="text-align: left;">1,418.88</td>
+<td style="text-align: left;">13,581.12</td>
+<td style="text-align: left;">459,378.38</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">34</td>
+<td style="text-align: left;">32,437.96</td>
+<td style="text-align: left;">15,000.00</td>
+<td style="text-align: left;">97.31</td>
+<td style="text-align: left;">14,902.69</td>
+<td style="text-align: left;">17,535.27</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">35</td>
+<td style="text-align: left;">17,535.27</td>
+<td style="text-align: left;">15,000.00</td>
+<td style="text-align: left;">52.61</td>
+<td style="text-align: left;">14,947.39</td>
+<td style="text-align: left;">2,587.88</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">36</td>
+<td style="text-align: left;">2,587.88</td>
+<td style="text-align: left;">2,595.64</td>
+<td style="text-align: left;">7.76</td>
+<td style="text-align: left;">2,587.88</td>
+<td style="text-align: left;">0.00</td>
+</tr>
+</tbody>
+</table>
+<p>งวดที่ 36 เหลือยอดยกมา 2,587.88 บวกดอกเบี้ย 7.76 จ่ายจริง 2,595.64 ไม่ใช่ 15,000 งวดนี้ต้องนับรวมเป็น 1 งวดด้วย Term จึงเป็น 36 เดือน</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="loan-amortization-open-term.webp" class="img-fluid figure-img" alt="กราฟ 2 แผง แผงบนเป็น Stacked bar ของเงินต้นและดอกเบี้ย 36 เดือน สูง 15,000 ทุกเดือนยกเว้นเดือนสุดท้ายที่เหลือ 2,595.64 แผงล่างเป็นเส้นยอดหนี้ที่ลดจาก 500,000 เป็น 0 ที่เดือน 36"></p>
+<figcaption>Open-term amortization</figcaption>
+</figure>
 </div>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -626,65 +851,679 @@ Newey and West (1987) proposed the estimator.[^1]
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Header
+<span class="screen-reader-only">Warning</span>Rounding mode
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือต้องมี Assumption</p>
+<p><code>round()</code> ของ Python ไม่ได้ปัด .5 ขึ้นเสมอ ค่าที่อยู่กึ่งกลางพอดีจะปัดไปหาเลขคู่ (<code>round(0.125, 2)</code> = 0.12) และ float บางค่าเก็บทศนิยมได้ไม่ตรง (<code>round(2.675, 2)</code> = 2.67 ใน Python แต่ได้ 2.68 ใน Numba) ระบบ Core banking ส่วนใหญ่ปัดแบบ Half-up ผลจึงอาจต่างกัน 0.01 ในบางงวด ถ้าต้องการให้ตรงกับระบบทุกสตางค์ ต้องใช้วิธีปัดแบบเดียวกับระบบ</p>
 </div>
 </div>
+</section>
+<section id="large-scale-amortization" class="level2">
+<h2 class="anchored" data-anchor-id="large-scale-amortization">Large-scale amortization</h2>
+<p>งานจริงไม่ได้ทำทีละบัญชี Portfolio มีหลักแสนถึงหลักล้านบัญชี Blog ตอนนี้เสนอวิธีการทำส่วน Open-term กับ 5 ล้านบัญชีให้เสร็จในราว 12 วินาทีด้วย Numba แบบ Two-pass ที่แบ่งเป็น Chunk แล้วส่งผลออกเป็น Column-based table ไปใช้ต่อ เช่น คำนวณ ECL</p>
+<p>Portfolio จำลองมีสมมติฐานดังนี้</p>
+<ul>
+<li><strong>ยอดหนี้:</strong> Log-normal รอบ 500,000</li>
+<li><strong>อัตราดอกเบี้ย:</strong> Uniform 2% ถึง 8% ต่อปี</li>
+<li><strong>Instalment:</strong> PMT ของ Term เป้าหมาย (Uniform 12 ถึง 180 เดือน) ปัดขึ้นเป็นหลักร้อย</li>
+</ul>
+<p>Term เฉลี่ยประมาณ 95 เดือน รวมทั้งหมด 474,929,801 แถว (Account-month)</p>
+<section id="problem" class="level3">
+<h3 class="anchored" data-anchor-id="problem">Problem</h3>
+<p>ปัญหาเกิดขึ้นหากทำแบบตรงไปตรงมาจะติด 2 เรื่อง</p>
+<ul>
+<li><strong>เวลา:</strong> เรียก <code>open_term_schedule()</code> ทีละบัญชีด้วยลูป Python วัดจาก 20,000 บัญชีแล้วคูณขึ้น 5 ล้านบัญชีใช้ประมาณ 32 นาที</li>
+<li><strong>หน่วยความจำ:</strong> ถ้าเก็บเป็นตาราง 2 มิติ (บัญชี × เดือน) ทุกบัญชีต้องยาวเท่า max_term 600 เดือน 3 Column ขนาด 8 bytes ได้ 72 GB ทั้งที่ข้อมูลจริงมีแค่ 11.4 GB และทั้ง 2 ตัวเลขเกิน RAM 7.8 GB ของเครื่องที่ใช้ทดสอบ</li>
+</ul>
+</section>
+<section id="how-to-solve" class="level3">
+<h3 class="anchored" data-anchor-id="how-to-solve">How to solve</h3>
+<p>Engine ใช้สูตรรายเดือนเดิมทุกอย่าง ต่างกันที่วิธีรันและวิธีเก็บผล แต่ละ Chunk ผ่าน 5 ขั้นตอนนี้แล้วค่อยไป Chunk ถัดไป</p>
+<ol type="1">
+<li><strong>Pass 1:</strong> นับ Term ของแต่ละบัญชี</li>
+<li><strong>Offsets:</strong> หาแถวเริ่มต้นของแต่ละบัญชีจาก Cumulative sum ของ Term</li>
+<li><strong>Pass 2:</strong> เติม Schedule ลง Array แบนที่จองขนาดพอดีไว้</li>
+<li><strong>Column-based table:</strong> แปลง Array เป็น Arrow table</li>
+<li><strong>ใช้งานต่อ:</strong> สรุปผลที่ต้องการ เก็บไว้แค่ผลสรุป แล้วทิ้ง Chunk</li>
+</ol>
+<section id="numba-แบบ-parallel" class="level4">
+<h4 class="anchored" data-anchor-id="numba-แบบ-parallel">Numba แบบ Parallel</h4>
+<p>สูตรของแต่ละเดือนต้องรอยอดหนี้เดือนก่อน จึงทำ Vectorize ข้ามเดือนด้วย NumPy ไม่ได้ แต่ในแต่ละบัญชีไม่ขึ้นกับบัญชีอื่น จึงแบ่งงานตามบัญชีได้</p>
+<ul>
+<li><strong><code>@njit</code>:</strong> Compile ลูปเป็น Machine code ลูปทีละเดือนจึงเร็วเท่าภาษา C แทนที่จะผ่าน Python interpreter ทุกรอบ</li>
+<li><strong><code>prange</code>:</strong> แบ่งบัญชีให้แต่ละ Thread ทำพร้อมกัน เช่น 2 Threads แบ่งกันคนละครึ่ง</li>
+<li><strong><code>nogil = True</code>:</strong> ปล่อย GIL ของ Python ระหว่างรัน งานอื่นใน Process เดียวกัน (เช่นตัววัด Memory ใน Benchmark) จึงทำงานพร้อมกันได้</li>
+</ul>
+</section>
+<section id="two-pass-และ-offsets" class="level4">
+<h4 class="anchored" data-anchor-id="two-pass-และ-offsets">Two-pass และ Offsets</h4>
+<p>ปัญหาของ Open-term คือไม่รู้ Term จนกว่าจะเดินสูตรจบ จึงไม่รู้ว่าต้องจองพื้นที่เท่าไร ทางเลือกทั่วไปคือจองเผื่อถึง max_term (Padding) หรือ Append ทีละแถว ซึ่งเปลือง Memory และทำ Parallel ไม่ได้ Engine นี้เดินสูตร 2 รอบแทน</p>
+<ul>
+<li><strong>Pass 1 <code>count_terms()</code>:</strong> เดินสูตรเดิมแต่ไม่เก็บอะไร เก็บแค่ตัวเลข Term ของแต่ละบัญชี ใช้ Memory แค่ 4 bytes ต่อบัญชี</li>
+<li><strong>Offsets:</strong> Cumulative sum ของ Term คือแถวเริ่มต้นของแต่ละบัญชี และค่าสุดท้ายคือจำนวนแถวทั้งหมด</li>
+<li><strong>Pass 2 <code>fill_schedule()</code>:</strong> จอง Array ขนาดพอดีครั้งเดียว แล้วแต่ละบัญชีเดินสูตรอีกรอบ เขียนผลลงแถว <code>offsets[i]</code> ถึง <code>offsets[i + 1] - 1</code> ของตัวเอง</li>
+</ul>
+<p>ตัวอย่าง 3 บัญชี</p>
+<table class="caption-top table">
+<caption>ตัวอย่าง Offsets ของ 3 บัญชี</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Account</th>
+<th style="text-align: left;">Term (Pass 1)</th>
+<th style="text-align: left;">Offset</th>
+<th style="text-align: left;">แถวที่เขียน (Pass 2)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">0, 1, 2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">3, 4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">5, 6, 7, 8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">รวม</td>
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">9 แถว</td>
+</tr>
+</tbody>
+</table>
+<p>ถ้า Thread 1 ทำบัญชี 0 และ 1 ส่วน Thread 2 ทำบัญชี 2 ทั้ง 2 Thread เขียนลงแถว 0 ถึง 4 และ 5 ถึง 8 พร้อมกันได้เลย เพราะช่วงแถวไม่ทับกัน ไม่ต้อง Lock และไม่ต้องรอกัน ส่วนที่เสียไปคือเดินสูตร 2 รอบ แต่ใน Compiled code การคำนวณถูกกว่าการจองและย้าย Memory มาก</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="loan-amortization-offsets.webp" class="img-fluid figure-img" alt="แผนภาพเทียบตารางแบบ Padding ที่ 3 บัญชีมี Term 3, 2 และ 4 เดือนและมีช่องว่าง กับ Array แบน 9 ช่องที่แต่ละบัญชีอยู่ต่อกัน แบ่งด้วย Offsets 0, 3, 5 และ 9"></p>
+<figcaption>Two-pass engine with offsets</figcaption>
+</figure>
+</div>
+<p>นอกจากนี้ Pass 2 เก็บแค่ 3 Array คือ interest, principal และ ending_balance ส่วน Opening balance = Ending + Principal และ Payment = Interest + Principal หากลับได้เสมอ ยอดเงินเก็บเป็น float64 เพราะยอด 1,000,000.00 มี 9 หลัก เกินความละเอียดของ float32 (ประมาณ 7 หลัก)</p>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> numba <span class="im">import</span> njit, prange</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Count open-term months per account (pass 1)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="at">@njit</span>(parallel <span class="op">=</span> <span class="va">True</span>, nogil <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> count_terms(</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    balance: np.ndarray,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    annual_rate: np.ndarray,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    payment: np.ndarray,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    max_term: <span class="bu">int</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> np.ndarray:</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> balance.shape[<span class="dv">0</span>]</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    terms <span class="op">=</span> np.empty(n, dtype <span class="op">=</span> np.int32)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> prange(n):</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        opening <span class="op">=</span> balance[i]</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        rate <span class="op">=</span> annual_rate[i] <span class="op">/</span> <span class="fl">12.0</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>        month <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>            month <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>            interest <span class="op">=</span> <span class="bu">round</span>(opening <span class="op">*</span> rate, <span class="dv">2</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> opening <span class="op">+</span> interest <span class="op">&lt;=</span> payment[i] <span class="kw">or</span> month <span class="op">&gt;=</span> max_term:</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>                <span class="cf">break</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>            opening <span class="op">=</span> <span class="bu">round</span>(opening <span class="op">+</span> interest <span class="op">-</span> payment[i], <span class="dv">2</span>)</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>        terms[i] <span class="op">=</span> month</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> terms</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Fill open-term schedules into flat arrays (pass 2)</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="at">@njit</span>(parallel <span class="op">=</span> <span class="va">True</span>, nogil <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fill_schedule(</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    balance: np.ndarray,</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    annual_rate: np.ndarray,</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    payment: np.ndarray,</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    offsets: np.ndarray</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="bu">tuple</span>:</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> balance.shape[<span class="dv">0</span>]</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>    n_rows <span class="op">=</span> offsets[n]</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>    interest_out <span class="op">=</span> np.empty(n_rows, dtype <span class="op">=</span> np.float64)</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>    principal_out <span class="op">=</span> np.empty(n_rows, dtype <span class="op">=</span> np.float64)</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>    ending_out <span class="op">=</span> np.empty(n_rows, dtype <span class="op">=</span> np.float64)</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> prange(n):</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>        opening <span class="op">=</span> balance[i]</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>        rate <span class="op">=</span> annual_rate[i] <span class="op">/</span> <span class="fl">12.0</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>        last <span class="op">=</span> offsets[i <span class="op">+</span> <span class="dv">1</span>] <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(offsets[i], offsets[i <span class="op">+</span> <span class="dv">1</span>]):</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>            interest <span class="op">=</span> <span class="bu">round</span>(opening <span class="op">*</span> rate, <span class="dv">2</span>)</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> opening <span class="op">+</span> interest <span class="op">&lt;=</span> payment[i] <span class="kw">or</span> k <span class="op">==</span> last:</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>                ending <span class="op">=</span> <span class="fl">0.0</span> <span class="co">#Final month</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>            <span class="cf">else</span>:</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>                ending <span class="op">=</span> <span class="bu">round</span>(opening <span class="op">+</span> interest <span class="op">-</span> payment[i], <span class="dv">2</span>)</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>            interest_out[k] <span class="op">=</span> interest</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>            principal_out[k] <span class="op">=</span> opening <span class="op">-</span> ending</span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>            ending_out[k] <span class="op">=</span> ending</span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>            opening <span class="op">=</span> ending</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> interest_out, principal_out, ending_out</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</section>
+<section id="chunk" class="level4">
+<h4 class="anchored" data-anchor-id="chunk">Chunk</h4>
+<p>แม้ไม่มี Padding ผลทั้ง Portfolio ก็ยังใหญ่ 11.4 GB จึงแบ่งทำทีละ 500,000 บัญชี (ประมาณ 47.5 ล้านแถว) <code>schedule_chunks()</code> เป็น Generator ที่คืนผลทีละ Chunk ฝั่งที่เรียกใช้สรุปผลเสร็จแล้วค่อยขอ Chunk ถัดไป Memory จึงขึ้นกับขนาด Chunk ไม่ใช่ขนาด Portfolio</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> typing <span class="im">import</span> Iterator</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate open-term schedules chunk by chunk</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> schedule_chunks(</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    balance: np.ndarray,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    annual_rate: np.ndarray,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    payment: np.ndarray,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    chunk_size: <span class="bu">int</span> <span class="op">=</span> <span class="dv">500_000</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    max_term: <span class="bu">int</span> <span class="op">=</span> <span class="dv">600</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> Iterator[<span class="bu">dict</span>]:</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, balance.shape[<span class="dv">0</span>], chunk_size):</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        end <span class="op">=</span> <span class="bu">min</span>(start <span class="op">+</span> chunk_size, balance.shape[<span class="dv">0</span>])</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        b, r, p <span class="op">=</span> balance[start:end], annual_rate[start:end], payment[start:end]</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Pass 1: terms and offsets</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>        terms <span class="op">=</span> count_terms(b, r, p, max_term)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>        offsets <span class="op">=</span> np.zeros(terms.shape[<span class="dv">0</span>] <span class="op">+</span> <span class="dv">1</span>, dtype <span class="op">=</span> np.int64)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>        np.cumsum(terms, out <span class="op">=</span> offsets[<span class="dv">1</span>:])</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Pass 2: fill schedules</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>        interest, principal, ending <span class="op">=</span> fill_schedule(b, r, p, offsets)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">yield</span> {</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>            <span class="st">"start"</span>: start,</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>            <span class="st">"terms"</span>: terms,</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>            <span class="st">"offsets"</span>: offsets,</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>            <span class="st">"interest"</span>: interest,</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>            <span class="st">"principal"</span>: principal,</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>            <span class="st">"ending_balance"</span>: ending</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>        }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+</section>
+<section id="benchmark" class="level2">
+<h2 class="anchored" data-anchor-id="benchmark">Benchmark</h2>
+<p>รัน Engine ทุกคู่ของขนาด Portfolio (1, 2 และ 5 ล้านบัญชี) กับจำนวน Thread คู่ละ 5 รอบแล้วใช้ Median ไม่นับเวลา Compile ครั้งแรก 0.95 วินาที</p>
+<table class="caption-top table">
+<caption>Benchmark ของ Large-scale engine (x86_64, 2 cores, 7.8 GB RAM, Python 3.13, NumPy 2.5.3, Numba 0.68.1)</caption>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 10%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 26%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Accounts</th>
+<th style="text-align: left;">Threads</th>
+<th style="text-align: left;">Rows</th>
+<th style="text-align: left;">Compute (s)</th>
+<th style="text-align: left;">Throughput (M rows/s)</th>
+<th style="text-align: left;">Peak memory (GB)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">94,931,543</td>
+<td style="text-align: left;">3.88</td>
+<td style="text-align: left;">24.49</td>
+<td style="text-align: left;">2.70</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1,000,000</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">94,931,543</td>
+<td style="text-align: left;">2.09</td>
+<td style="text-align: left;">45.39</td>
+<td style="text-align: left;">2.70</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2,000,000</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">189,912,277</td>
+<td style="text-align: left;">8.06</td>
+<td style="text-align: left;">23.57</td>
+<td style="text-align: left;">2.70</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2,000,000</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">189,912,277</td>
+<td style="text-align: left;">4.85</td>
+<td style="text-align: left;">39.15</td>
+<td style="text-align: left;">2.70</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5,000,000</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">474,929,801</td>
+<td style="text-align: left;">21.53</td>
+<td style="text-align: left;">22.06</td>
+<td style="text-align: left;">2.70</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">5,000,000</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">474,929,801</td>
+<td style="text-align: left;">11.62</td>
+<td style="text-align: left;">40.89</td>
+<td style="text-align: left;">2.70</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>เวลาโตตามจำนวนบัญชีแบบเส้นตรง:</strong> Throughput ประมาณ 22 ถึง 24 ล้านแถวต่อวินาทีต่อ Thread</li>
+<li><strong>2 Threads เร็วขึ้น 1.66 ถึง 1.85 เท่า:</strong> 5 ล้านบัญชีเหลือ 11.62 วินาที เทียบกับประมาณ 32 นาทีของลูป Python</li>
+<li><strong>Memory ไม่โตตาม Portfolio:</strong> สูงสุด 2.70 GB ทุกขนาด เพราะถือผลแค่ทีละ Chunk ขนาด Portfolio จึงจำกัดด้วยเวลา ไม่ใช่ RAM</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="loan-amortization-compute-time.webp" class="img-fluid figure-img" alt="กราฟเส้นเวลาคำนวณที่ 1, 2 และ 5 ล้านบัญชี เส้น 1 Thread ขึ้นเป็นเส้นตรงถึง 21.5 วินาที เส้น 2 Threads ถึง 11.6 วินาที"></p>
+<figcaption>Compute time vs portfolio size</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="loan-amortization-speedup.webp" class="img-fluid figure-img" alt="กราฟแท่ง Speedup ของ 2 Threads เทียบ 1 Thread ที่ 1, 2 และ 5 ล้านบัญชี ได้ 1.85, 1.66 และ 1.85 เท่า ต่ำกว่าเส้นประ Ideal ที่ 2 เท่า"></p>
+<figcaption>Parallel speedup</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="loan-amortization-memory.webp" class="img-fluid figure-img" alt="กราฟแท่ง Peak memory ที่ 1, 2 และ 5 ล้านบัญชี สูงเท่ากันที่ 2.70 GB ต่ำกว่าเส้นประ RAM ของเครื่อง 7.8 GB"></p>
+<figcaption>Peak memory vs portfolio size</figcaption>
+</figure>
+</div>
+</section>
+<section id="correctness-checks" class="level2">
+<h2 class="anchored" data-anchor-id="correctness-checks">Correctness checks</h2>
+<p>ทุก Chunk ตรวจ 3 เงื่อนไข ผ่านครบทุกรอบ</p>
+<ul>
+<li>ทุกบัญชีจบที่ Ending balance = 0</li>
+<li>ผลรวม Principal ของแต่ละบัญชีเท่ากับยอดหนี้ตั้งต้น (ต่างไม่เกิน 0.01)</li>
+<li>ไม่มีบัญชีไหนชน max_term</li>
+</ul>
+<p>นอกจากนี้สุ่ม 1,000 บัญชีมาเทียบ Ending balance ทุกเดือนกับ <code>open_term_schedule()</code> ทีละบัญชี ต่างกันสูงสุด 0.00</p>
+</section>
+<section id="column-based-output" class="level2">
+<h2 class="anchored" data-anchor-id="column-based-output">Column-based output</h2>
+<p>Array แบนกับ Offsets เหมาะกับการคำนวณ แต่งานถัดไปต้องการตาราง จึงแปลงเป็น Column-based table ด้วย Arrow ซึ่งเก็บข้อมูลแต่ละ Column ต่อกันเป็นก้อนเดียว เหมือน NumPy array หลายตัววางคู่กัน Array จาก Engine จึงใส่เป็น Column ได้เลยโดยไม่ต้อง Copy และ Query engine อย่าง DuckDB อ่าน Arrow table ได้ตรง ๆ โดยอ่านแค่ Column ที่ Query ใช้</p>
+<section id="static-column" class="level4">
+<h4 class="anchored" data-anchor-id="static-column">Static column</h4>
+<p>ข้อมูลบัญชีมี 2 แบบ</p>
+<ul>
+<li><strong>Static column:</strong> ค่าเดียวตลอดอายุบัญชี เช่น Segment ยอดหนี้ตั้งต้น อัตราดอกเบี้ย และ Instalment</li>
+<li><strong>Monthly column:</strong> ค่าที่เปลี่ยนทุกเดือน คือ interest, principal และ ending_balance</li>
+</ul>
+<p>ถ้าใส่ Static column ลงใน Schedule ทุกแถว ค่าเดิมจะซ้ำเท่ากับ Term ของบัญชี (เฉลี่ย 95 ครั้ง) กิน Memory 12.38 GB สำหรับ 474.9 ล้านแถว ทั้งที่เก็บแยกแค่บัญชีละแถวใช้เพียง 0.15 GB จึงแยกเป็น 2 ตาราง</p>
+<table class="caption-top table">
+<caption>Schedule table กับ Account table</caption>
+<colgroup>
+<col style="width: 16%">
+<col style="width: 12%">
+<col style="width: 56%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">ตาราง</th>
+<th style="text-align: left;">1 แถวคือ</th>
+<th style="text-align: left;">Column</th>
+<th style="text-align: left;">จำนวนแถว</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Schedule table</td>
+<td style="text-align: left;">1 บัญชี-เดือน</td>
+<td style="text-align: left;">account_id, mob, interest, principal, ending_balance</td>
+<td style="text-align: left;">474,929,801</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Account table</td>
+<td style="text-align: left;">1 บัญชี</td>
+<td style="text-align: left;">account_id, segment, balance, annual_rate, payment</td>
+<td style="text-align: left;">5,000,000</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Key ที่ซ้ำมีแค่ account_id และ mob:</strong> สร้างจาก Offsets โดยตรง account_id คือเลขบัญชีซ้ำ Term ครั้ง (<code>np.repeat</code>) ส่วน mob นับ 1, 2, …, Term ในแต่ละบัญชี เก็บเป็น int32 และ int16 รวม 6 bytes ต่อแถว</li>
+<li><strong>Segment เก็บเป็น Dictionary:</strong> เก็บชื่อ Segment ครั้งเดียว แต่ละบัญชีเก็บแค่เลข Index</li>
+<li><strong>รวมกันตอนท้าย:</strong> เมื่อ Query ต้องการ Static column ค่อย Join ด้วย account_id เฉพาะ Column ที่ใช้ ไม่ต้องสร้างตารางเต็มที่ซ้ำทุกแถว</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="loan-amortization-column-tables.webp" class="img-fluid figure-img" alt="แผนภาพ 2 ตาราง ซ้ายคือ Schedule table หลายแถวมี Column account_id, mob, interest, principal และ ending ขวาคือ Account table แถวน้อยกว่ามี Column account_id, segment, rate และ payment เชื่อมกันด้วย account_id"></p>
+<figcaption>Column-based tables</figcaption>
+</figure>
+</div>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pyarrow <span class="im">as</span> pa</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Account table with static attributes</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> build_account_table(</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    portfolio: <span class="bu">dict</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    segment_share: <span class="bu">dict</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    seed: <span class="bu">int</span> <span class="op">=</span> <span class="dv">7</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> pa.Table:</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(seed)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> portfolio[<span class="st">"balance"</span>].shape[<span class="dv">0</span>]</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    segment <span class="op">=</span> rng.choice(np.array(<span class="bu">list</span>(segment_share)), n, p <span class="op">=</span> <span class="bu">list</span>(segment_share.values()))</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pa.table({</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">"account_id"</span>: np.arange(n, dtype <span class="op">=</span> np.int32),</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">"segment"</span>: pa.array(segment).dictionary_encode(),</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">"balance"</span>: portfolio[<span class="st">"balance"</span>],</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">"annual_rate"</span>: portfolio[<span class="st">"annual_rate"</span>],</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">"payment"</span>: portfolio[<span class="st">"payment"</span>]</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert one engine chunk to a column-based schedule table</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> chunk_to_arrow(</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    chunk: <span class="bu">dict</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> pa.Table:</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    terms <span class="op">=</span> chunk[<span class="st">"terms"</span>]</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    offsets <span class="op">=</span> chunk[<span class="st">"offsets"</span>]</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> terms.shape[<span class="dv">0</span>]</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Row keys from offsets</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    account_id <span class="op">=</span> np.repeat(np.arange(chunk[<span class="st">"start"</span>], chunk[<span class="st">"start"</span>] <span class="op">+</span> n, dtype <span class="op">=</span> np.int32), terms)</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    mob <span class="op">=</span> (np.arange(offsets[<span class="op">-</span><span class="dv">1</span>]) <span class="op">-</span> np.repeat(offsets[:<span class="op">-</span><span class="dv">1</span>], terms) <span class="op">+</span> <span class="dv">1</span>).astype(np.int16)</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pa.table({</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>        <span class="st">"account_id"</span>: account_id,</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>        <span class="st">"mob"</span>: mob,</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>        <span class="st">"interest"</span>: chunk[<span class="st">"interest"</span>],</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>        <span class="st">"principal"</span>: chunk[<span class="st">"principal"</span>],</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>        <span class="st">"ending_balance"</span>: chunk[<span class="st">"ending_balance"</span>]</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>    })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<p>Chunk แรกมี 47,494,136 แถว ขนาด 1.33 GB ตารางสุดท้ายที่ใช้งานได้เกิดจากการ Join สองตารางด้วย account_id และคำนวณ Opening balance กับ Payment ใน Query</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> duckdb</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Final table: join static attributes back by account_id</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> duckdb.<span class="ex">connect</span>()</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>final_view <span class="op">=</span> con.sql(<span class="st">"""</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="st">        s.account_id,</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="st">        a.segment,</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="st">        a.annual_rate,</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="st">        s.mob,</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="st">        s.ending_balance + s.principal AS opening_balance,</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="st">        s.interest + s.principal AS payment,</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="st">        s.interest,</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="st">        s.principal,</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="st">        s.ending_balance</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="st">    FROM schedule AS s</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="st">    JOIN accounts AS a USING (account_id)</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="st">    WHERE s.account_id IN (0, 1) AND s.mob &lt;= 3</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="st">    ORDER BY s.account_id, s.mob</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>ตารางสุดท้ายหลัง Join (2 บัญชีแรก 3 เดือนแรก)</caption>
+<colgroup>
+<col style="width: 11%">
+<col style="width: 8%">
+<col style="width: 12%">
+<col style="width: 4%">
+<col style="width: 16%">
+<col style="width: 10%">
+<col style="width: 9%">
+<col style="width: 10%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">account_id</th>
+<th style="text-align: left;">segment</th>
+<th style="text-align: left;">annual_rate</th>
+<th style="text-align: left;">mob</th>
+<th style="text-align: left;">opening_balance</th>
+<th style="text-align: left;">payment</th>
+<th style="text-align: left;">interest</th>
+<th style="text-align: left;">principal</th>
+<th style="text-align: left;">ending_balance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">3.70%</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">282,688.36</td>
+<td style="text-align: left;">11,000.00</td>
+<td style="text-align: left;">871.09</td>
+<td style="text-align: left;">10,128.91</td>
+<td style="text-align: left;">272,559.45</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">3.70%</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">272,559.45</td>
+<td style="text-align: left;">11,000.00</td>
+<td style="text-align: left;">839.88</td>
+<td style="text-align: left;">10,160.12</td>
+<td style="text-align: left;">262,399.33</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">3.70%</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">262,399.33</td>
+<td style="text-align: left;">11,000.00</td>
+<td style="text-align: left;">808.57</td>
+<td style="text-align: left;">10,191.43</td>
+<td style="text-align: left;">252,207.90</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">4.95%</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">199,803.37</td>
+<td style="text-align: left;">1,900.00</td>
+<td style="text-align: left;">823.63</td>
+<td style="text-align: left;">1,076.37</td>
+<td style="text-align: left;">198,727.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">4.95%</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">198,727.00</td>
+<td style="text-align: left;">1,900.00</td>
+<td style="text-align: left;">819.19</td>
+<td style="text-align: left;">1,080.81</td>
+<td style="text-align: left;">197,646.19</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">4.95%</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">197,646.19</td>
+<td style="text-align: left;">1,900.00</td>
+<td style="text-align: left;">814.74</td>
+<td style="text-align: left;">1,085.26</td>
+<td style="text-align: left;">196,560.93</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="downstream" class="level3">
+<h3 class="anchored" data-anchor-id="downstream">Downstream</h3>
+<p>ตัวอย่างการนำ Schedule ไปใช้ต่อคือประมาณยอดหนี้คงค้างและ ECL รายเดือนของแต่ละ Segment ทั้ง Portfolio</p>
+<p><span class="math display">\[
+ECL_{s,t} = PD_{s,t} \cdot LGD \cdot \sum_{i \in s} EAD_{i,t} \cdot DF_{i,t}, \qquad DF_{i,t} = \left(1 + \frac{r_i}{12}\right)^{-t}
+\]</span></p>
+<p>โดยที่ <span class="math inline">\(PD_{s,t}\)</span> คือ Marginal PD ของ Segment <span class="math inline">\(s\)</span> ในเดือน <span class="math inline">\(t\)</span> และ <span class="math inline">\(EAD_{i,t}\)</span> คือ Opening balance ของบัญชี <span class="math inline">\(i\)</span> ในเดือนนั้น ลำดับการทำงาน</p>
+<ol type="1">
+<li><strong>ต่อ Chunk:</strong> แปลงเป็น Arrow table แล้ว Join กับ Account table ใน DuckDB สรุปเหลือ 1 แถวต่อ Segment ต่อเดือน (ยอดคงค้าง และ EAD × DF) แล้วทิ้ง Chunk</li>
+<li><strong>หลังครบทุก Chunk:</strong> รวมผลสรุปแล้ว Join กับ PD curve ด้วย Segment และ mob คูณ LGD</li>
+</ol>
+<p>PD ขึ้นกับ Segment และเดือนเท่านั้น จึงคูณหลังสรุปได้โดยผลเท่าเดิม และ Join กับตารางเล็กแทนที่จะ Join กับทุกแถวของ Schedule</p>
 <div class="callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Header
+<span class="screen-reader-only">Caution</span>Assumptions
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง และสามารถถกเถียงกันได้</p>
+<p>Segment A, B และ C สุ่มให้บัญชีในสัดส่วน 50%, 30% และ 20% PD curve ใช้ Annual PD คงที่ 1%, 3% และ 6% แปลงเป็น Monthly hazard <span class="math inline">\(h = 1 - (1 - PD)^{1/12}\)</span> และ Marginal PD <span class="math inline">\((1 - h)^{t-1} h\)</span> LGD 45% ทั้งหมดเป็นค่าสมมติเพื่อแสดงวิธีต่องาน ในงานจริงใช้ Lifetime PD จากโมเดลที่มี Layout เดียวกัน (segment, mob, PD)</p>
 </div>
 </div>
-</section>
-<section id="equation" class="level2">
-<h2 class="anchored" data-anchor-id="equation">Equation</h2>
-<p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
-\]</span></p>
-</section>
-<section id="code" class="level2">
-<h2 class="anchored" data-anchor-id="code">Code</h2>
-<section id="show" class="level3">
-<h3 class="anchored" data-anchor-id="show">Show</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="hide" class="level3">
-<h3 class="anchored" data-anchor-id="hide">Hide</h3>
 <details class="code-fold">
 <summary>
 Show code
 </summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Project outstanding balance and ECL by segment</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> portfolio_projection(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    portfolio: <span class="bu">dict</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    accounts: pa.Table,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    pd_curve: pa.Table,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    lgd: <span class="bu">float</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    chunk_size: <span class="bu">int</span> <span class="op">=</span> <span class="dv">500_000</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    max_term: <span class="bu">int</span> <span class="op">=</span> <span class="dv">600</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> pd.DataFrame:</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    con <span class="op">=</span> duckdb.<span class="ex">connect</span>()</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    con.register(<span class="st">"accounts"</span>, accounts)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    con.register(<span class="st">"pd_curve"</span>, pd_curve)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    parts <span class="op">=</span> []</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> chunk <span class="kw">in</span> schedule_chunks(</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        portfolio[<span class="st">"balance"</span>], portfolio[<span class="st">"annual_rate"</span>], portfolio[<span class="st">"payment"</span>], chunk_size, max_term</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    ):</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>        con.register(<span class="st">"schedule"</span>, chunk_to_arrow(chunk))</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        parts.append(con.sql(<span class="st">"""</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="st">            SELECT</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="st">                a.segment,</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="st">                s.mob,</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="st">                COUNT(*) AS n_accounts,</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="st">                SUM(s.ending_balance) AS outstanding,</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="st">                SUM((s.ending_balance + s.principal) / POWER(1 + a.annual_rate / 12, s.mob)) AS ead_pv</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="st">            FROM schedule AS s</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="st">            JOIN accounts AS a USING (account_id)</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="st">            GROUP BY ALL</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="st">        """</span>).to_arrow_table())</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>        con.unregister(<span class="st">"schedule"</span>)</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Combine chunks, then apply PD and LGD</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    con.register(<span class="st">"parts"</span>, pa.concat_tables(parts))</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> con.sql(<span class="ss">f"""</span></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a><span class="ss">        SELECT</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a><span class="ss">            r.segment,</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a><span class="ss">            r.mob,</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="ss">            SUM(r.n_accounts)::BIGINT AS n_accounts,</span></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a><span class="ss">            SUM(r.outstanding) AS outstanding,</span></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="ss">            SUM(r.ead_pv) AS ead_pv,</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a><span class="ss">            SUM(r.ead_pv) * ANY_VALUE(p.marginal_pd) * </span><span class="sc">{</span>lgd<span class="sc">}</span><span class="ss"> AS ecl</span></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="ss">        FROM parts AS r</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a><span class="ss">        JOIN pd_curve AS p ON p.segment = r.segment AND p.mob = r.mob</span></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a><span class="ss">        GROUP BY r.segment, r.mob</span></span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a><span class="ss">        ORDER BY r.segment, r.mob</span></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a><span class="ss">    """</span>).df()</span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>    con.close()</span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-</section>
-</section>
-<section id="image" class="level2">
-<h2 class="anchored" data-anchor-id="image">Image</h2>
+<p>ทั้ง Portfolio 5 ล้านบัญชี รวม Engine และ Query ใช้เวลา 31.17 วินาที ครบ 474,929,801 แถว</p>
+<table class="caption-top table">
+<caption>Lifetime ECL by segment</caption>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 16%">
+<col style="width: 28%">
+<col style="width: 26%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Segment</th>
+<th style="text-align: left;">Accounts</th>
+<th style="text-align: left;">Starting balance</th>
+<th style="text-align: left;">Lifetime ECL</th>
+<th style="text-align: left;">ECL / balance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">2,499,760</td>
+<td style="text-align: left;">1,495,659,039,355.10</td>
+<td style="text-align: left;">24,007,662,235.62</td>
+<td style="text-align: left;">1.61%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">1,501,743</td>
+<td style="text-align: left;">898,512,674,280.58</td>
+<td style="text-align: left;">41,113,683,792.46</td>
+<td style="text-align: left;">4.58%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">998,497</td>
+<td style="text-align: left;">598,138,901,771.77</td>
+<td style="text-align: left;">50,893,147,172.58</td>
+<td style="text-align: left;">8.51%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"><strong>5,000,000</strong></td>
+<td style="text-align: left;"><strong>2,992,310,615,407.45</strong></td>
+<td style="text-align: left;"><strong>116,014,493,200.66</strong></td>
+<td style="text-align: left;"><strong>3.88%</strong></td>
+</tr>
+</tbody>
+</table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="image.png" class="img-fluid figure-img" alt="alt-text"></p>
-<figcaption>Caption</figcaption>
+<p><img loading="lazy" decoding="async" src="loan-amortization-projection.webp" class="img-fluid figure-img" alt="กราฟ 2 แผง แผงบนเป็นยอดหนี้คงค้างของ Segment A, B และ C ที่ลดลงจนเกือบ 0 ใน 15 ปี แผงล่างเป็น ECL รายเดือนที่ Segment C สูงสุดแม้ยอดหนี้ต่ำสุด เพราะ PD สูงกว่า"></p>
+<figcaption>Projected outstanding and ECL by segment</figcaption>
 </figure>
 </div>
 </section>
-<section id="link" class="level2">
-<h2 class="anchored" data-anchor-id="link">Link</h2>
-<p><a href="https://www.statsmodels.org">text</a></p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>เรื่องของ Fixed-term หรือ Open-term ก็เป็นเรื่องของ Logic ที่ใช้งานที่อาจมีการปรับเปลี่ยนได้ตลอด แต่สิ่งที่สำคัญคือ การนำไปใช้งานต่อ เมื่อคิดทั้ง Portfolio สูตรรายเดือนยังเหมือนเดิม ที่เปลี่ยนคือวิธีรัน เพื่อให้ผลลัพธ์ออกมาเร็ว และต้องไม่ใช้ Resource ในการคำนวณเยอะเกินไป</p>
+<p>นอกจากนี้ยังต้องคิดถึงการคำนวณ ECL สุดท้ายว่าต้อง Downstream table ลงมาอย่างไรเพื่อให้สามารถ Mapping กับ Risk parameters จากโมเดลอื่น ๆ ได้ด้วย คำถามทั้งหมดนี้ต่อใน Blog ตอนนี้ทั้งหมดแล้ว</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/ECL/amortization.ipynb">GitHub: Loan amortization schedule</a></li>
+</ul>
 
 
 </section>
