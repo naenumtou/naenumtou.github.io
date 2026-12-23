@@ -10,7 +10,507 @@
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Tue, 22 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>วิธีทำ Cross-validation สำหรับ Time series model</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/time-series-cross-validation/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Time series แบ่ง Fold แบบ K-Fold ไม่ได้เพราะจะใช้อนาคตทำนายอดีต จึงใช้ Time series split ที่ Train ด้วยอดีตแล้ว Test กับช่วงถัดไป และตัดสินโมเดลจาก Error ของช่วง Test</p>
+</div>
+</div>
+<p>โมเดลที่สร้างเสร็จต้องผ่านการประเมิน (Model evaluation) ด้วยข้อมูลที่โมเดลไม่เคยเห็น ซึ่งสำหรับ Time series คือข้อมูลช่วงหลังจากช่วงที่ใช้ Train หรือ Out-of-time data ปัญหาที่เจอบ่อยคือ Final model ใช้ข้อมูลทุกช่วงที่มีไปแล้ว จึงไม่เหลือ Out-of-time data ไว้ทดสอบ Cross-validation แก้ปัญหานี้ได้ด้วยการแบ่งข้อมูลที่มีออกเป็นหลายรอบ แต่ละรอบ Train ด้วยส่วนหนึ่งแล้ว Test กับส่วนที่เหลือ</p>
+<p>Blog ตอนนี้เริ่มจาก K-Fold cross-validation แบบทั่วไป อธิบายว่าทำไมใช้กับ Time series ตรง ๆ ไม่ได้ แล้วประเมินโมเดล Regression ด้วย <code>TimeSeriesSplit</code> ของ scikit-learn</p>
+</section>
+<section id="k-fold-cross-validation" class="level2">
+<h2 class="anchored" data-anchor-id="k-fold-cross-validation">K-Fold cross-validation</h2>
+<p>K-Fold cross-validation แบ่งข้อมูลออกเป็น K ส่วนขนาดใกล้เคียงกัน แล้ว Train โมเดล K รอบ</p>
+<ul>
+<li>แต่ละรอบเก็บ 1 ส่วนไว้เป็น Test และใช้อีก K − 1 ส่วน Train</li>
+<li>รอบถัดไปสลับไปใช้ส่วนอื่นเป็น Test จนทุกส่วนเคยเป็น Test ครบ 1 ครั้ง</li>
+<li>ค่าเฉลี่ยของ K รอบคือผลการประเมินโมเดล</li>
+</ul>
+<p><code>KFold</code> ของ scikit-learn แบ่งตามลำดับข้อมูล ไม่สุ่มถ้าไม่ตั้ง <code>shuffle = True</code> ส่วนการคุมสัดส่วน Class ในแต่ละส่วนให้เท่ากันเป็นงานของ <code>StratifiedKFold</code></p>
+<p>K-Fold ใช้ได้ดีเมื่อแต่ละแถวไม่ขึ้นกับแถวอื่น ๆ เช่น ลูกค้าคนละคน สลับลำดับแถวแล้วความหมายของข้อมูลไม่เปลี่ยน แต่ไม่ใช่กับ Time series</p>
+</section>
+<section id="time-series-split" class="level2">
+<h2 class="anchored" data-anchor-id="time-series-split">Time series split</h2>
+<p>Time series มีลำดับเวลาเป็นส่วนหนึ่งของข้อมูล ถ้าใช้ K-Fold ตรง ๆ ช่วง Test จะอยู่กลางหรือต้นช่วงเวลา โมเดลจะได้เห็นข้อมูลอนาคตตอน Train แล้วเอาไปทำนายอดีต ผลประเมินจึงดีเกินจริง เพราะในการใช้งานจริงโมเดลรู้แค่อดีต</p>
+<p>Time series split ใช้หลักเดียวกับ K-Fold แต่เก็บลำดับเวลาไว้ เรียกว่า Forward chaining</p>
+<ul>
+<li><strong>Train ด้วยอดีตเสมอ:</strong> ช่วง Test อยู่ต่อจากช่วง Train ทุก Fold</li>
+<li><strong>Train ขยายขึ้นทุก Fold (Expanding window):</strong> ช่วง Test ของ Fold ก่อนกลายเป็นส่วนหนึ่งของช่วง Train ของ Fold ถัดไป</li>
+<li><strong>ช่วง Test ยาวเท่ากันทุก Fold</strong></li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/time-series-cross-validation/time-series-cross-validation-kfold-vs-split.png" class="img-fluid figure-img" alt="แผนภาพ 2 แผง แผงซ้ายเป็น K-Fold 5 รอบที่ช่วง Test ย้ายจากต้นไปท้ายช่วงเวลาและมีช่วง Train อยู่ทั้งก่อนและหลัง แผงขวาเป็น Time series split 5 รอบที่ช่วง Train ยาวขึ้นทุกรอบและช่วง Test อยู่หลังช่วง Train เสมอ ทั้งคู่ใช้ข้อมูล 51 จุด"></p>
+<figcaption>K-Fold vs time series split</figcaption>
+</figure>
+</div>
+<p>ใน scikit-learn ใช้ <code>TimeSeriesSplit</code> ตัวอย่างใช้ข้อมูล Log odds 51 จุด กับ Features 3 ตัว (x1, x2, x3) แบ่ง 5 Fold</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Train and test index of each fold</span></span>
+<span id="cb1-2">tscv <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> TimeSeriesSplit(n_splits <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>)</span>
+<span id="cb1-3"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> fold, (train_idx, test_idx) <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">enumerate</span>(tscv.split(X), start <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>):</span>
+<span id="cb1-4">  <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(<span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"Fold </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>fold<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;"> | Train: </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>train_idx[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">-</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>train_idx[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;"> (</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(train_idx)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">) | Test: </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>test_idx[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">-</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>test_idx[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;"> (</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(test_idx)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">)"</span>)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Index ของ TimeSeriesSplit (51 จุด, 5 Folds)</caption>
+<thead>
+<tr class="header">
+<th>Fold</th>
+<th>Train index</th>
+<th>Train size</th>
+<th>Test index</th>
+<th>Test size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0–10</td>
+<td>11</td>
+<td>11–18</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>0–18</td>
+<td>19</td>
+<td>19–26</td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0–26</td>
+<td>27</td>
+<td>27–34</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>0–34</td>
+<td>35</td>
+<td>35–42</td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>0–42</td>
+<td>43</td>
+<td>43–50</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>ขนาดช่วง Test เท่ากับ 51 // (5 + 1) = 8 จุด ส่วนช่วง Train ของ Fold แรกคือส่วนที่เหลือ 51 − 5 × 8 = 11 จุด</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>TimeSeriesSplit</code> มีอีก 2 Option ที่ควรรู้ คือ <code>max_train_size</code> ที่ทำให้ช่วง Train ยาวคงที่แล้วเลื่อนไปข้างหน้า (Sliding window) เหมาะกับกรณีที่ข้อมูลเก่ามากไม่สะท้อนสภาพปัจจุบัน และ <code>gap</code> ที่เว้นช่วงว่างระหว่าง Train กับ Test เหมาะกับกรณีที่ Feature เป็นค่า Lag หรือ Moving average ของ Target เพื่อไม่ให้ข้อมูลช่วง Test รั่วเข้าไปในช่วง Train แต่ตัวอย่างใน Blog ตอนนี้ไม่ต้องใช้ทั้ง 2 ตัว</p>
+</div>
+</div>
+</section>
+<section id="model-evaluation" class="level2">
+<h2 class="anchored" data-anchor-id="model-evaluation">Model evaluation</h2>
+<p>แต่ละ Fold รัน Linear regression ใหม่ด้วยช่วง Train แล้ววัด Error ทั้งช่วง Train และ Test ด้วย 2 Metric</p>
+<p><strong>MSE ของ Log odds:</strong> Error บนสเกลที่โมเดลใช้ทำนาย</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AMSE%20=%20%5Cfrac%7B1%7D%7Bn%7D%20%5Csum_%7Bt=1%7D%5E%7Bn%7D%20(y_t%20-%20%5Chat%7By%7D_t)%5E2%0A"></p>
+<p><strong>MAPE ของ PD:</strong> แปลง Log odds กลับเป็น PD ด้วย Sigmoid แล้ววัด Error เป็นเปอร์เซ็นต์ของ PD จริง</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0APD_t%20=%20%5Cfrac%7B1%7D%7B1%20+%20e%5E%7B-y_t%7D%7D,%20%5Cqquad%20MAPE%20=%20%5Cfrac%7B100%7D%7Bn%7D%20%5Csum_%7Bt=1%7D%5E%7Bn%7D%20%5Cleft%7C%20%5Cfrac%7BPD_t%20-%20%5Cwidehat%7BPD%7D_t%7D%7BPD_t%7D%20%5Cright%7C%0A"></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>MAPE
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ไม่คำนวณบน Log odds ตรง ๆ เพราะ Log odds ติดลบอยู่ราว −3.5 การหารด้วยค่านี้ทำให้เปอร์เซ็นต์ดูต่ำกว่า Error จริงของ PD</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>No R² for Testing
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ช่วง Test มีแค่ 8 จุด และหลาย Fold แทบไม่มี Variance R² ที่เทียบ Error กับ Variance ของช่วง Test จึงติดลบมากแม้ Error จะเล็ก เช่น Fold 3 มี MSE test 0.0316 แต่ R² test เท่ากับ −644.35 R² จึงใช้ได้แค่กับช่วง Train ส่วนช่วง Test ต้องดูจาก Error โดยตรง</p>
+</div>
+</div>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Time series cross-validation</span></span>
+<span id="cb2-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> time_series_cv(</span>
+<span id="cb2-3">  X: pd.DataFrame,</span>
+<span id="cb2-4">  y: pd.Series,</span>
+<span id="cb2-5">  n_splits: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span></span>
+<span id="cb2-6">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>:</span>
+<span id="cb2-7"></span>
+<span id="cb2-8">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> to_pd(log_odds: np.ndarray) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> np.ndarray:</span>
+<span id="cb2-9">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> np.exp(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>log_odds))</span>
+<span id="cb2-10"></span>
+<span id="cb2-11">  tscv <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> TimeSeriesSplit(n_splits <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> n_splits)</span>
+<span id="cb2-12">  scores, predictions <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [], []</span>
+<span id="cb2-13"></span>
+<span id="cb2-14">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> fold, (train_idx, test_idx) <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">enumerate</span>(tscv.split(X), start <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>):</span>
+<span id="cb2-15">    model <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> LinearRegression().fit(X.iloc[train_idx], y.iloc[train_idx])</span>
+<span id="cb2-16">    y_train, y_test <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> y.iloc[train_idx].to_numpy(), y.iloc[test_idx].to_numpy()</span>
+<span id="cb2-17">    pred_train, pred_test <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> model.predict(X.iloc[train_idx]), model.predict(X.iloc[test_idx])</span>
+<span id="cb2-18"></span>
+<span id="cb2-19">    scores.append({</span>
+<span id="cb2-20">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"fold"</span>: fold,</span>
+<span id="cb2-21">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"n_train"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(train_idx),</span>
+<span id="cb2-22">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"n_test"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(test_idx),</span>
+<span id="cb2-23">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"r2_train"</span>: model.score(X.iloc[train_idx], y_train),</span>
+<span id="cb2-24">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mse_train"</span>: mean_squared_error(y_train, pred_train),</span>
+<span id="cb2-25">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mse_test"</span>: mean_squared_error(y_test, pred_test),</span>
+<span id="cb2-26">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mape_train"</span>: mean_absolute_percentage_error(to_pd(y_train), to_pd(pred_train)),</span>
+<span id="cb2-27">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mape_test"</span>: mean_absolute_percentage_error(to_pd(y_test), to_pd(pred_test))</span>
+<span id="cb2-28">    })</span>
+<span id="cb2-29">    predictions.append({</span>
+<span id="cb2-30">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"train_idx"</span>: train_idx,</span>
+<span id="cb2-31">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"test_idx"</span>: test_idx,</span>
+<span id="cb2-32">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"pred_train"</span>: pred_train,</span>
+<span id="cb2-33">      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"pred_test"</span>: pred_test</span>
+<span id="cb2-34">    })</span>
+<span id="cb2-35"></span>
+<span id="cb2-36">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {</span>
+<span id="cb2-37">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"scores"</span>: pd.DataFrame(scores).set_index(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"fold"</span>),</span>
+<span id="cb2-38">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"predictions"</span>: predictions</span>
+<span id="cb2-39">  }</span></code></pre></div></div>
+</details>
+<table class="caption-top table">
+<caption>ผล Time series cross-validation แยกตาม Fold</caption>
+<colgroup>
+<col style="width: 15%">
+<col style="width: 8%">
+<col style="width: 6%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fold</th>
+<th>Train</th>
+<th>Test</th>
+<th>R² train</th>
+<th>MSE train</th>
+<th>MSE test</th>
+<th>MAPE train</th>
+<th>MAPE test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>11</td>
+<td>8</td>
+<td>0.6207</td>
+<td>0.0048</td>
+<td>0.0583</td>
+<td>5.84%</td>
+<td>18.73%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>19</td>
+<td>8</td>
+<td>0.5146</td>
+<td>0.0141</td>
+<td>0.2067</td>
+<td>9.85%</td>
+<td>34.10%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>27</td>
+<td>8</td>
+<td>0.7765</td>
+<td>0.0205</td>
+<td>0.0316</td>
+<td>11.28%</td>
+<td>12.72%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>35</td>
+<td>8</td>
+<td>0.8521</td>
+<td>0.0198</td>
+<td>0.0122</td>
+<td>11.20%</td>
+<td>10.98%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>43</td>
+<td>8</td>
+<td>0.8674</td>
+<td>0.0174</td>
+<td>0.0281</td>
+<td>10.34%</td>
+<td>17.32%</td>
+</tr>
+<tr class="even">
+<td><strong>Average</strong></td>
+<td></td>
+<td></td>
+<td><strong>0.7263</strong></td>
+<td><strong>0.0153</strong></td>
+<td><strong>0.0674</strong></td>
+<td><strong>9.70%</strong></td>
+<td><strong>18.77%</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/time-series-cross-validation/time-series-cross-validation-folds.png" class="img-fluid figure-img" alt="กราฟเส้น 5 แผงเรียงต่อกัน แต่ละแผงคือ 1 Fold แสดง Log odds จริงทั้ง 51 จุด ค่าที่ฟิตในช่วง Train และค่าทำนายในช่วง Test ที่แรเงาไว้ Fold 2 ค่าทำนายแบนอยู่ที่ประมาณ −4 ขณะที่ค่าจริงเพิ่มขึ้นไปถึง −3.4"></p>
+<figcaption>Actual vs predicted by fold</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/time-series-cross-validation/time-series-cross-validation-error.png" class="img-fluid figure-img" alt="กราฟแท่งคู่ 2 แผง เทียบ Error ช่วง Train กับ Test ต่อ Fold แผงซ้ายเป็น MSE ของ Log odds แผงขวาเป็น MAPE ของ PD ช่วง Test สูงกว่า Train ทุก Fold ยกเว้น Fold 4 และ Fold 2 สูงสุด"></p>
+<figcaption>Train vs test error by fold</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Error ช่วง Test สูงกว่าช่วง Train:</strong> MAPE เฉลี่ย 18.77% เทียบกับ 9.70% และ MSE เฉลี่ย 0.0674 เทียบกับ 0.0153 ตัวเลขช่วง Train จึงดูดีกว่าตอนใช้งานจริง</li>
+<li><strong>Fold 2 พลาดมากที่สุด (MAPE 34.10%):</strong> ช่วง Test (Index 19–26) Log odds เพิ่มขึ้นเร็ว แต่โมเดลที่ Train ด้วย 19 จุดแรกทำนายค่าแทบคงที่</li>
+<li><strong>Fold สุดท้ายใกล้ Final model ที่สุด:</strong> R² train ของ Fold 5 เท่ากับ 0.8674 เทียบกับ 0.8616 ของโมเดลที่ใช้ข้อมูลทั้ง 51 จุด เพราะใช้ข้อมูลเกือบทั้งหมด ส่วนค่าเฉลี่ยทุก Fold ไม่เท่ากับ Final model เพราะแต่ละ Fold Train ด้วยข้อมูลคนละช่วง</li>
+</ul>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>K-Fold ไม่เหมาะกับ Time series เพราะช่วง Test อยู่ก่อนช่วง Train ได้ โมเดลจึงได้เห็นอนาคต TimeSeriesSplit แก้ด้วยการ Train ด้วยอดีตแล้ว Test กับช่วงถัดไป โดยช่วง Train ขยายขึ้นทุก Fold ในส่วนของ Metric ที่ใช้กับช่วง Test คือ MSE ของ Log odds และ MAPE ของ PD ส่วน R² ใช้ได้แค่ช่วง Train และควรอ่านผลทีละ Fold เพราะค่าเฉลี่ยซ่อน Fold ที่พลาดมากที่โมเดลตามการเปลี่ยนแปลงเร็วของช่วง Test ไม่ทัน</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/timeSeriesSplit.ipynb">GitHub: Time series split</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Machine Learning</category>
+  <guid>https://naenumtou.github.io/posts/time-series-cross-validation/</guid>
+  <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/time-series-cross-validation/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>Principal Component Analysis และ Partial Least Squares</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
@@ -12409,419 +12909,6 @@ font-style: inherit;">3.0</span>])</span></code></pre></div></div>
   <guid>https://naenumtou.github.io/posts/generator-matrix/</guid>
   <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/generator-matrix/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
-</item>
-<item>
-  <title>การทดสอบ Normality ใน Linear regression model ด้วย Python</title>
-  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
-  <link>https://naenumtou.github.io/posts/normality-test/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<section id="introduction" class="level2">
-<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>กราฟใช้ดู Residual normality ได้แค่เบื้องต้น การสรุปผลต้องใช้ Statistical test ที่คำนวณ p-value โดยคำนึงว่า Mean และ SD ประมาณมาจากข้อมูลเอง</p>
-</div>
-</div>
-<p>หนึ่งใน Assumption ของ Linear regression model คือ Residual (Error) ต้องเป็น Normal distribution และ Linear regression เป็นโมเดลพื้นฐานที่ใช้บ่อยมากในงาน Credit risk และสายงานอื่น ๆ เพราะเรียบง่ายและให้ผลลัพธ์ค่อนข้างดีกับข้อมูลหลายประเภท ที่สำคัญสามารถอธิบายผลลัพธ์ในมุมของ Business ได้ดี</p>
-<p>สำหรับ IFRS 9 หลายที่ใช้ Linear regression ในส่วน Forward-looking model เพื่อ Forecast PD ในอนาคตจากความสัมพันธ์กับ Macroeconomic variables ก่อนนำโมเดลไปใช้งาน จึงต้องตรวจสอบ Model assumption ให้ครบถ้วนก่อน</p>
-<div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Forward-looking model
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>เนื้อหา Blog ตอนนี้ไม่ได้ Cover เรื่องนี้ เพราะมีรายละเอียดที่เยอะมาก เลยต้องแยกออกเป็นอีกตอน</p>
-</div>
-</div>
-</section>
-<section id="the-model" class="level2">
-<h2 class="anchored" data-anchor-id="the-model">The model</h2>
-<p>ตัวอย่างนี้ใช้ Multiple linear regression ระหว่าง Logit ODR กับ Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code> จากข้อมูลรายเดือนทั้งหมด 59 เดือน เพื่อนำ Residual ที่ได้จากโมเดลมาทดสอบ</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Linear regression model</span></span>
-<span id="cb1-2">y <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> logit(odr[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ODR"</span>])</span>
-<span id="cb1-3">X <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> sm.add_constant(mev[[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"GDP_C_lg12"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"MPI_C_lg12"</span>]])</span>
-<span id="cb1-4"></span>
-<span id="cb1-5">result <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> sm.OLS(y, X).fit()</span></code></pre></div></div>
-<p>การทดสอบ Residual normality แบ่งได้เป็น 2 วิธีหลัก ๆ คือ</p>
-<ul>
-<li><strong>Graphical method:</strong> ใช้กราฟตัดสินว่า Residual เป็น Normal distribution หรือไม่ ทำได้ง่าย แต่ขึ้นกับสายตาของแต่ละคน (Human judgement) จึงเหมาะกับการดูข้อมูลเบื้องต้น ยังไม่ควรใช้สรุปผล ได้แก่ <strong>Histogram, Box plot</strong> และ <strong>Q-Q plot</strong></li>
-<li><strong>Statistical method:</strong> ใช้ Hypothesis testing ที่มีทฤษฎีรองรับ ให้ผลลัพธ์เป็นสากลและลด Human bias จึงใช้สรุปผลได้ ได้แก่ <strong>Shapiro-Wilk, Anderson-Darling, Kolmogorov-Smirnov</strong> และ <strong>Cramér-von Mises</strong></li>
-</ul>
-</section>
-<section id="graphical-method" class="level2">
-<h2 class="anchored" data-anchor-id="graphical-method">Graphical method</h2>
-<section id="histogram" class="level3">
-<h3 class="anchored" data-anchor-id="histogram">Histogram</h3>
-<p>Histogram เป็นวิธีที่ตรงไปตรงมาที่สุด นำ Residual จาก <code>result.resid</code> มา Plot แล้วดูว่ารูปร่างเป็นระฆังคว่ำแบบ Normal distribution หรือไม่</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/normality-test/residual-histogram.png" class="img-fluid figure-img" alt="Histogram ของ Residual ที่มีรูปทรงใกล้ระฆังคว่ำและค่อนข้างสมมาตรรอบศูนย์"></p>
-<figcaption>Residual histogram</figcaption>
-</figure>
-</div>
-</section>
-<section id="box-plot" class="level3">
-<h3 class="anchored" data-anchor-id="box-plot">Box plot</h3>
-<p>Box plot ดูง่ายเช่นเดียวกัน แต่ต้องอ่านให้ถูก ข้อมูลที่เป็น Normal จะสมมาตร คือ Median อยู่กลาง Box ปลายหางทั้งสองข้างยาวใกล้กัน และไม่มี Outlier มากผิดปกติ</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/normality-test/residual-boxplot.png" class="img-fluid figure-img" alt="Box plot ของ Residual ที่ Median อยู่ใกล้ศูนย์ หนวดสองข้างยาวใกล้กัน และมี Outlier ไม่กี่จุด"></p>
-<figcaption>Residual Box plot</figcaption>
-</figure>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>ข้อควรระวัง
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Residual ของ OLS ที่มี Intercept มี Mean เท่ากับ 0 เสมอ การเทียบ Mean กับ Median จึงเท่ากับดูว่า Median ใกล้ 0 หรือไม่ ซึ่งบอกได้แค่ความสมมาตร ไม่ได้ยืนยันว่าเป็น Normal</p>
-</div>
-</div>
-</section>
-<section id="q-q-plot-quantile-quantile-plot" class="level3">
-<h3 class="anchored" data-anchor-id="q-q-plot-quantile-quantile-plot">Q-Q plot: Quantile-Quantile plot</h3>
-<p>Q-Q plot เทียบ Quantile ของ Residual กับ Quantile ของ Normal distribution ถ้าจุดเกาะเส้นตรงได้ดี แปลว่า Residual “อาจจะ” เป็น Normal distribution</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/normality-test/residual-qqplot.png" class="img-fluid figure-img" alt="Q-Q plot ที่จุดของ Residual ส่วนใหญ่เกาะเส้นตรงของ Normal distribution และเบี่ยงเล็กน้อยที่ปลายทั้งสองข้าง"></p>
-<figcaption>Residual Q-Q plot</figcaption>
-</figure>
-</div>
-</section>
-</section>
-<section id="statistical-method" class="level2">
-<h2 class="anchored" data-anchor-id="statistical-method">Statistical method</h2>
-<p>จากการ Plot ทั้ง 3 กราฟให้ข้อสรุปว่า Residual “อาจจะ” เป็น Normal ซึ่งคำว่า “อาจจะ” นี้คือ Human bias ที่ทำให้แต่ละคนสรุปต่างกันได้ การใช้ Statistical method จึงช่วยให้ได้ข้อสรุปเดียวกัน โดยทั้ง 4 Tests ใช้ Hypothesis ร่วมกันคือ</p>
-<ul>
-<li><strong>H0:</strong> Residual เป็น Normal distribution</li>
-<li><strong>H1:</strong> Residual ไม่เป็น Normal distribution</li>
-</ul>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>p-value &gt; 5% (α) คือสิ่งที่บอกว่า Model นี้เข้าเงื่อนไข Assumption residual normality</p>
-</div>
-</div>
-<p>ที่ Significance level (α) 5% ถ้า p-value ≤ α ให้ Reject H0 คือ Residual ไม่เป็น Normal แต่ถ้า p-value &gt; α จะ Reject H0 ไม่ได้ คือสรุปว่า Residual เป็น Normal</p>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Mean และ SD
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>สิ่งสำคัญที่ต้องรู้ก่อนคือ Mean และ SD ของ Normal distribution ที่ใช้ทดสอบไม่ได้รู้ล่วงหน้า แต่ประมาณมาจาก Residual เอง p-value ของแต่ละ Test จึงต้องคำนึงถึงการประมาณนี้ด้วย</p>
-</div>
-</div>
-<section id="shapiro-wilk" class="level3">
-<h3 class="anchored" data-anchor-id="shapiro-wilk">Shapiro-Wilk</h3>
-<p>Shapiro-Wilk วัดว่า Residual ที่เรียงจากน้อยไปมาก สัมพันธ์กับค่าที่ควรเป็นของ Normal distribution (Expected order statistics) มากแค่ไหน ซึ่งก็คือการวัดว่า Q-Q plot ตรงมากน้อยแค่ไหน ค่า W ยิ่งใกล้ 1 ยิ่งเป็น Normal</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0AW%20=%20%5Cfrac%7B%5Cleft(%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20a_i%20%5C,%20x_%7B(i)%7D%20%5Cright)%5E2%7D%7B%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Cleft(%20x_i%20-%20%5Cbar%7Bx%7D%20%5Cright)%5E2%7D%0A"></p>
-<p>โดย <img src="https://latex.codecogs.com/png.latex?x_%7B(i)%7D"> คือ Residual ที่เรียงแล้วลำดับที่ <img src="https://latex.codecogs.com/png.latex?i"> และ <img src="https://latex.codecogs.com/png.latex?a_i"> คือค่าคงที่ที่คำนวณจาก Expected order statistics ของ Normal distribution</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Shapiro-Wilk</span></span>
-<span id="cb2-2">swTest <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> shapiro(result.resid)</span>
-<span id="cb2-3"></span>
-<span id="cb2-4"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return -&gt; [swTest.statistic, swTest.pvalue]</span></span></code></pre></div></div>
-<p>Shapiro-Wilk เป็น Test ที่มี Power สูงที่สุดโดยรวมสำหรับข้อมูลขนาดเล็กถึงปานกลาง SciPy รองรับข้อมูล 3 ถึง 5,000 Observations จึงเหมาะกับ Forward-looking model ที่เป็นข้อมูลรายเดือน ไม่มี Observations มากถึงขนาดที่ Test จะรับไม่ได้</p>
-</section>
-<section id="kolmogorov-smirnov" class="level3">
-<h3 class="anchored" data-anchor-id="kolmogorov-smirnov">Kolmogorov-Smirnov</h3>
-<p>Kolmogorov-Smirnov เป็น EDF test (Empirical distribution function) ที่เรียบง่ายที่สุด ใช้ระยะห่างที่มากที่สุดเพียงจุดเดียวระหว่าง Empirical CDF กับ CDF ของ Normal distribution จึงไวต่อความต่างช่วงกลางของการกระจาย แต่จับปัญหาที่ปลายเส้นได้ไม่ดี</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0AD%20=%20%5Cmax_%7Bx%7D%20%5Cleft%7C%20F_n(x)%20-%20F(x)%20%5Cright%7C%0A"></p>
-</section>
-<section id="cramér-von-mises" class="level3">
-<h3 class="anchored" data-anchor-id="cramér-von-mises">Cramér-von Mises</h3>
-<p>Cramér-von Mises ใช้ระยะห่างของ CDF ทุกจุดมายกกำลังสองแล้วรวมกัน โดยให้น้ำหนักเท่ากันทั้งเส้น จึงใช้ข้อมูลทั้งชุด ต่างจาก Kolmogorov-Smirnov ที่ดูจุดเดียว และต่างจาก Anderson-Darling ที่ถ่วงน้ำหนักที่ปลายเส้น</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0AW%5E2%20=%20%5Cfrac%7B1%7D%7B12n%7D%20+%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20%5Cleft(%20F%5Cleft(%20x_%7B(i)%7D%20%5Cright)%20-%20%5Cfrac%7B2i%20-%201%7D%7B2n%7D%20%5Cright)%5E2%0A"></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Kolmogorov-Smirnov</span></span>
-<span id="cb3-2">ksTest <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> goodness_of_fit(</span>
-<span id="cb3-3">    norm,</span>
-<span id="cb3-4">    result.resid,</span>
-<span id="cb3-5">    statistic <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ks"</span>,</span>
-<span id="cb3-6">    n_mc_samples <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> N_SIMULATION,</span>
-<span id="cb3-7">    rng <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.random.default_rng(SEED)</span>
-<span id="cb3-8">)</span>
-<span id="cb3-9"></span>
-<span id="cb3-10"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return -&gt; [ksTest.statistic, ksTest.pvalue]</span></span>
-<span id="cb3-11"></span>
-<span id="cb3-12"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Cramér-von Mises</span></span>
-<span id="cb3-13">cvmTest <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> goodness_of_fit(</span>
-<span id="cb3-14">    norm,</span>
-<span id="cb3-15">    result.resid,</span>
-<span id="cb3-16">    statistic <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"cvm"</span>,</span>
-<span id="cb3-17">    n_mc_samples <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> N_SIMULATION,</span>
-<span id="cb3-18">    rng <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.random.default_rng(SEED)</span>
-<span id="cb3-19">)</span>
-<span id="cb3-20"></span>
-<span id="cb3-21"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return -&gt; [cvmTest.statistic, cvmTest.pvalue]</span></span></code></pre></div></div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>p-value ของ Kolmogorov-Smirnov และ Cramér-von Mises
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ถือว่ารู้ Mean และ SD ล่วงหน้า แต่ในกรณีนี้ประมาณมาจาก Residual เอง จึงต้องคำนวณ p-value ใหม่ด้วย Monte Carlo simulation</p>
-</div>
-</div>
-<p>เมื่อ Mean และ SD ประมาณจากข้อมูลเอง การกระจายของ Statistic ภายใต้ H0 ไม่มีสูตรตรง ๆ จึงต้องจำลองหาด้วยขั้นตอนนี้</p>
-<ol type="1">
-<li>ประมาณ Mean และ SD จาก Residual แล้วคำนวณ Statistic ของข้อมูลจริง</li>
-<li>สุ่มข้อมูล Normal ขนาดเท่ากัน (n = 59) จาก Mean และ SD ที่ประมาณได้</li>
-<li>ประมาณ Mean และ SD ใหม่จากข้อมูลที่สุ่ม แล้วคำนวณ Statistic แบบเดียวกับข้อ 1</li>
-<li>ทำข้อ 2–3 ซ้ำตามจำนวน <code>n_mc_samples</code> รอบ</li>
-<li>p-value คือสัดส่วนของรอบที่ได้ Statistic มากกว่าหรือเท่ากับข้อมูลจริง</li>
-</ol>
-<p><code>n_mc_samples</code> จึงกำหนดความแม่นยำของ p-value ความคลาดเคลื่อนประมาณ √(p(1 − p) / N) ที่ p ≈ 0.12 และ 10,000 รอบ คลาดเคลื่อนประมาณ ±0.003 ซึ่งเพียงพอสำหรับการตัดสินที่ α = 5% เว้นแต่ p-value จะใกล้ 0.05 มาก และต้องกำหนด <code>rng</code> ใช้ตั้ง Seed ให้รันซ้ำแล้วได้ p-value เท่าเดิม</p>
-</section>
-<section id="anderson-darling" class="level3">
-<h3 class="anchored" data-anchor-id="anderson-darling">Anderson-Darling</h3>
-<p>Anderson-Darling อยู่ในกลุ่ม EDF test ซึ่งวัดระยะห่างระหว่าง Cumulative distribution ของ Residual (Empirical CDF) กับ CDF ของ Normal distribution จุดเด่นคือถ่วงน้ำหนักที่ปลายเส้นของการกระจายมากกว่าตรงกลาง จึงไวต่อปัญหาที่ปลายเส้นมีการกระจายตัวหนาหรือบาง</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0AA%5E2%20=%20-n%20-%20%5Cfrac%7B1%7D%7Bn%7D%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20(2i%20-%201)%20%5Cleft%5B%20%5Cln%20F%5Cleft(%20x_%7B(i)%7D%20%5Cright)%20+%20%5Cln%20%5Cleft(%201%20-%20F%5Cleft(%20x_%7B(n+1-i)%7D%20%5Cright)%20%5Cright)%20%5Cright%5D%0A"></p>
-<p>โดย <img src="https://latex.codecogs.com/png.latex?F"> คือ CDF ของ Normal distribution ที่ใช้ Mean และ SD ของ Residual</p>
-<p>การแปลง <img src="https://latex.codecogs.com/png.latex?A%5E2"> เป็น p-value ใช้วิธีของ D’Agostino and Stephens (1986) เริ่มจากปรับค่าสำหรับขนาดตัวอย่างเล็ก (Adjusted statistic)</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ปัจจุบันไม่ต้องเขียนสูตรนี้เอง เพราะ <code>normal_ad()</code> ของ Statsmodels ใช้วิธีเดียวกันและคืน p-value ให้เลย</p>
-</div>
-</div>
-<p><img src="https://latex.codecogs.com/png.latex?%0AA%5E%7B2*%7D%20=%20A%5E2%20%5Cleft(%201%20+%20%5Cfrac%7B0.75%7D%7Bn%7D%20+%20%5Cfrac%7B2.25%7D%7Bn%5E2%7D%20%5Cright)%0A"></p>
-<p>จากนั้นคำนวณ p-value ตามช่วงของ <img src="https://latex.codecogs.com/png.latex?A%5E%7B2*%7D"></p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 31%">
-<col style="width: 68%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>เงื่อนไข</th>
-<th>p-value</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><img src="https://latex.codecogs.com/png.latex?A%5E%7B2*%7D%20%5Cge%200.6"></td>
-<td><img src="https://latex.codecogs.com/png.latex?%5Cexp(1.2937%20-%205.709A%5E%7B2*%7D%20+%200.0186(A%5E%7B2*%7D)%5E2)"></td>
-</tr>
-<tr class="even">
-<td><img src="https://latex.codecogs.com/png.latex?0.34%20%3C%20A%5E%7B2*%7D%20%3C%200.6"></td>
-<td><img src="https://latex.codecogs.com/png.latex?%5Cexp(0.9177%20-%204.279A%5E%7B2*%7D%20-%201.38(A%5E%7B2*%7D)%5E2)"></td>
-</tr>
-<tr class="odd">
-<td><img src="https://latex.codecogs.com/png.latex?0.2%20%3C%20A%5E%7B2*%7D%20%5Cle%200.34"></td>
-<td><img src="https://latex.codecogs.com/png.latex?1%20-%20%5Cexp(-8.318%20+%2042.796A%5E%7B2*%7D%20-%2059.938(A%5E%7B2*%7D)%5E2)"></td>
-</tr>
-<tr class="even">
-<td><img src="https://latex.codecogs.com/png.latex?A%5E%7B2*%7D%20%5Cle%200.2"></td>
-<td><img src="https://latex.codecogs.com/png.latex?1%20-%20%5Cexp(-13.436%20+%20101.14A%5E%7B2*%7D%20-%20223.73(A%5E%7B2*%7D)%5E2)"></td>
-</tr>
-</tbody>
-</table>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Anderson-Darling</span></span>
-<span id="cb4-2">adStatistic, adPvalueLib <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> normal_ad(result.resid)</span></code></pre></div></div>
-</section>
-</section>
-<section id="shapiro-wilk-vs-edf-tests" class="level2">
-<h2 class="anchored" data-anchor-id="shapiro-wilk-vs-edf-tests">Shapiro-Wilk vs EDF tests</h2>
-<p>ทั้ง 4 Tests แบ่งได้เป็น 2 กลุ่มตามหลักการ Shapiro-Wilk ดูจากความตรงของ Q-Q plot ส่วนอีก 3 Tests เป็น EDF test ที่เทียบ CDF โดยต่างกันแค่วิธีรวมระยะห่าง</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 18%">
-<col style="width: 18%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 21%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>การพิจารณา</th>
-<th>Shapiro-Wilk</th>
-<th>Kolmogorov-Smirnov</th>
-<th>Cramér-von Mises</th>
-<th>Anderson-Darling</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>หลักการ</td>
-<td>ความตรงของ Q-Q plot</td>
-<td>ระยะห่าง CDF สูงสุดจุดเดียว</td>
-<td>ระยะห่าง CDF² น้ำหนักเท่ากัน</td>
-<td>ระยะห่าง CDF² ถ่วงน้ำหนักหาง</td>
-</tr>
-<tr class="even">
-<td>ไวต่อ</td>
-<td>ความผิดปกติโดยรวม</td>
-<td>ช่วงกลาง</td>
-<td>ทั้งเส้นเท่ากัน</td>
-<td>ปลายเส้น</td>
-</tr>
-<tr class="odd">
-<td>ใช้กับ Distribution อื่น</td>
-<td>ไม่ได้</td>
-<td>ได้</td>
-<td>ได้</td>
-<td>ได้</td>
-</tr>
-<tr class="even">
-<td>Power โดยทั่วไป</td>
-<td>สูงสุด</td>
-<td>ต่ำสุด</td>
-<td>ปานกลาง</td>
-<td>สูง</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>กราฟอย่าง Histogram, Box plot และ Q-Q plot ช่วยให้เห็นภาพเบื้องต้น แต่การสรุปผลควรใช้ Statistical test ที่มีเกณฑ์ชัดเจน และต้องระวังเรื่อง p-value ที่ต้องคำนึงถึงการประมาณ Mean และ SD จากข้อมูลเอง และสำหรับ Residual ของ Forward-looking model ที่มีข้อมูลไม่มาก ใช้ Shapiro-Wilk เป็นหลักได้ และใช้ Anderson-Darling ยืนยันอีกครั้งเมื่อกังวลเรื่อง Outlier ที่ปลายเส้น</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Test</th>
-<th>Statistic</th>
-<th>p-value</th>
-<th>Result</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Shapiro-Wilk</td>
-<td>0.9680</td>
-<td>0.1219</td>
-<td>Normal</td>
-</tr>
-<tr class="even">
-<td>Anderson-Darling</td>
-<td>0.6105</td>
-<td>0.1074</td>
-<td>Normal</td>
-</tr>
-<tr class="odd">
-<td>Kolmogorov-Smirnov</td>
-<td>0.1026</td>
-<td>0.1226</td>
-<td>Normal</td>
-</tr>
-<tr class="even">
-<td>Cramér-von Mises</td>
-<td>0.0925</td>
-<td>0.1394</td>
-<td>Normal</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
-<ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/normalityTest.ipynb">GitHub: Residual normality tests</a></li>
-</ul>
-
-
-</section>
-
- ]]></description>
-  <category>Statistic</category>
-  <guid>https://naenumtou.github.io/posts/normality-test/</guid>
-  <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://naenumtou.github.io/posts/normality-test/thumbnail.jpg" medium="image" type="image/jpeg" height="96" width="144"/>
 </item>
 </channel>
 </rss>
