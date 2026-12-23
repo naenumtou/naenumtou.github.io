@@ -7,9 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="dcterms.date" content="2026-12-25">
+<meta name="description" content="OF-test, effect size และ Tukey HSD">
 
-<title>Article title – Credit Risk Diary</title>
+<title>ทดสอบความแตกต่างของค่าเฉลี่ยหลายกลุ่มด้วย One-way ANOVA – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -154,13 +155,12 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
 <link rel="stylesheet" href="../../assets/site.css?v=7a6cc4ff">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:title" content="ทดสอบความแตกต่างของค่าเฉลี่ยหลายกลุ่มด้วย One-way ANOVA – Credit Risk Diary">
+<meta property="og:description" content="OF-test, effect size และ Tukey HSD">
+<meta property="og:image" content="https://naenumtou.github.io/posts/one-way-anova/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="756">
+<meta property="og:image:width" content="1344">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/one-way-anova/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/one-way-anova/">
@@ -168,11 +168,10 @@ window.Quarto = {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:locale" content="th_TH">
-<meta property="article:published_time" content="2026-12-01T00:00:00+07:00">
+<meta property="article:published_time" content="2026-12-25T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
-<meta property="article:tag" content="PD">
-<meta property="article:tag" content="IFRS 9">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/one-way-anova/", "url": "https://naenumtou.github.io/posts/one-way-anova/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-01T00:00:00+07:00", "dateModified": "2026-12-01T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["PD", "IFRS 9"]}</script>
+<meta property="article:tag" content="Statistic">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "ทดสอบความแตกต่างของค่าเฉลี่ยหลายกลุ่มด้วย One-way ANOVA", "mainEntityOfPage": "https://naenumtou.github.io/posts/one-way-anova/", "url": "https://naenumtou.github.io/posts/one-way-anova/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "OF-test, effect size และ Tukey HSD", "datePublished": "2026-12-25T00:00:00+07:00", "dateModified": "2026-12-25T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/one-way-anova/thumbnail.jpg", "keywords": ["Statistic"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -416,12 +415,15 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">Section</a></li>
-  <li><a href="#callout-boxes" id="toc-callout-boxes" class="nav-link" data-scroll-target="#callout-boxes">Callout Boxes</a></li>
-  <li><a href="#equation" id="toc-equation" class="nav-link" data-scroll-target="#equation">Equation</a></li>
-  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
-  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">Image</a></li>
-  <li><a href="#link" id="toc-link" class="nav-link" data-scroll-target="#link">Link</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#one-way-anova" id="toc-one-way-anova" class="nav-link" data-scroll-target="#one-way-anova">One-way ANOVA</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  <li><a href="#one-way-anova-in-python" id="toc-one-way-anova-in-python" class="nav-link" data-scroll-target="#one-way-anova-in-python">One-way ANOVA in Python</a></li>
+  <li><a href="#assumptions" id="toc-assumptions" class="nav-link" data-scroll-target="#assumptions">Assumptions</a></li>
+  <li><a href="#effect-size" id="toc-effect-size" class="nav-link" data-scroll-target="#effect-size">Effect size</a></li>
+  <li><a href="#tukey-hsd" id="toc-tukey-hsd" class="nav-link" data-scroll-target="#tukey-hsd">Tukey HSD</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
 </nav>
@@ -435,256 +437,615 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>Statistic</b><span data-read-time="">Article</span></span>
+    <h1 class="title">ทดสอบความแตกต่างของค่าเฉลี่ยหลายกลุ่มด้วย One-way ANOVA</h1>
+    <p class="lead">OF-test, effect size และ Tukey HSD</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">25 Dec 2026</p>
       </div>
     </div>
   </div>
-  
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">Section</h2>
-<section id="sub-section" class="level3">
-<h3 class="anchored" data-anchor-id="sub-section">Sub-section</h3>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>การเทียบค่าเฉลี่ยของ 2 กลุ่มใช้ t-test ได้ แต่ถ้ามีหลายกลุ่ม เช่น สภาพรถ 5 ระดับ หรือสีรถ 11 สี การทำ t-test ทีละคู่จะต้องทดสอบหลายครั้ง (5 กลุ่มมี 10 คู่ 11 กลุ่มมี 55 คู่) และโอกาสที่จะเจอผลต่างโดยบังเอิญจะสูงขึ้นตามจำนวนครั้งที่ทดสอบ</p>
+<p>One-way ANOVA (Analysis of Variance) สามารถทดสอบทุกกลุ่มพร้อมกันในครั้งเดียว Blog ตอนนี้ใช้ข้อมูลรถมือสองทดสอบว่าสภาพรถ (Condition) และสีรถ (Color) มีผลต่อมูลค่าคงเหลือ (Residual value) หรือไม่ พร้อมดูขนาดของผล และหาว่ากลุ่มไหนต่างกันจริง</p>
 </section>
-</section>
-<section id="callout-boxes" class="level2">
-<h2 class="anchored" data-anchor-id="callout-boxes">Callout Boxes</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ใส่เฉพาะ Key idea ทั่ว ๆ ไป</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ใส่เฉพาะสรุป</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือผิด</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือต้องมี Assumption</p>
-</div>
-</div>
+<section id="one-way-anova" class="level2">
+<h2 class="anchored" data-anchor-id="one-way-anova">One-way ANOVA</h2>
+<p>One-way ANOVA มี Hypothesis testing ดังนี้</p>
+<ul>
+<li><strong>H0:</strong> ค่าเฉลี่ยของทุกกลุ่มเท่ากัน μ₁ = μ₂ = … = μₖ</li>
+<li><strong>H1:</strong> มีอย่างน้อยหนึ่งกลุ่มที่ค่าเฉลี่ยต่างจากกลุ่มอื่น</li>
+</ul>
+<p>การตีความที่ Significance level α = 0.05</p>
+<ul>
+<li><strong>p-value &lt; 0.05:</strong> Reject H0 สรุปว่ามีอย่างน้อยหนึ่งกลุ่มที่ค่าเฉลี่ยต่างจากกลุ่มอื่น ตัวแปรกลุ่มมีผลต่อค่าเฉลี่ยของตัวแปรตาม</li>
+<li><strong>p-value ≥ 0.05:</strong> Fail to reject H0 คือยังไม่มีหลักฐานพอว่าค่าเฉลี่ยต่างกัน แต่ไม่ได้พิสูจน์ว่าทุกกลุ่มเท่ากัน</li>
+</ul>
 <div class="callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Header
+<span class="screen-reader-only">Caution</span>Hypothesis testing
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง และสามารถถกเถียงกันได้</p>
+<p>H1 ไม่ได้บอกว่าทุกกลุ่มต่างกัน และไม่ได้บอกว่ากลุ่มไหนต่าง ANOVA จึงต้องตามต่อด้วย Post-hoc test เมื่อ Reject H0</p>
 </div>
 </div>
-</section>
-<section id="equation" class="level2">
-<h2 class="anchored" data-anchor-id="equation">Equation</h2>
+<p>แม้ชื่อจะเป็น Analysis of Variance แต่ ANOVA ทดสอบค่าเฉลี่ย โดยแยกความแปรปรวนทั้งหมดของข้อมูล (SST: Total sum of squares) ออกเป็น 2 ส่วน</p>
 <p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
+SST = \sum_{j}\sum_{i} (y_{ij} - \bar{y})^2 = SSB + SSW
 \]</span></p>
-</section>
-<section id="code" class="level2">
-<h2 class="anchored" data-anchor-id="code">Code</h2>
-<section id="show" class="level3">
-<h3 class="anchored" data-anchor-id="show">Show</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="hide" class="level3">
-<h3 class="anchored" data-anchor-id="hide">Hide</h3>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</section>
-</section>
-<section id="image" class="level2">
-<h2 class="anchored" data-anchor-id="image">Image</h2>
+<p><span class="math display">\[
+SSB = \sum_{j} n_j (\bar{y}_j - \bar{y})^2, \qquad SSW = \sum_{j}\sum_{i} (y_{ij} - \bar{y}_j)^2
+\]</span></p>
+<ul>
+<li><strong>SSB (Between groups):</strong> ค่าเฉลี่ยของแต่ละกลุ่ม <span class="math inline">\(\bar{y}_j\)</span> ห่างจากค่าเฉลี่ยรวม <span class="math inline">\(\bar{y}\)</span> แค่ไหน ถ่วงด้วยจำนวนในกลุ่ม <span class="math inline">\(n_j\)</span></li>
+<li><strong>SSW (Within groups):</strong> ข้อมูลแต่ละตัวกระจายรอบค่าเฉลี่ยของกลุ่มตัวเองแค่ไหน</li>
+</ul>
+<p><strong>F statistic</strong> สามารถหาได้จากการหาร Sum of squares ด้วย Degrees of freedom ได้ Mean square แล้วเทียบกัน</p>
+<p><span class="math display">\[
+F = \frac{SSB / (k - 1)}{SSW / (N - k)} = \frac{MSB}{MSW}
+\]</span></p>
+<ul>
+<li><strong><span class="math inline">\(k\)</span>:</strong> จำนวนกลุ่ม</li>
+<li><strong><span class="math inline">\(N\)</span>:</strong> จำนวนข้อมูลทั้งหมด</li>
+</ul>
+<p>ถ้า H0 จริง MSB กับ MSW ควรใกล้กัน F จึงใกล้ 1 ถ้าค่าเฉลี่ยของกลุ่มห่างกันมากเมื่อเทียบกับการกระจายภายในกลุ่ม F จะสูง แล้วเทียบกับ F distribution ที่ df = (k − 1, N − k) เพื่อหา p-value</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="image.png" class="img-fluid figure-img" alt="alt-text"></p>
-<figcaption>Caption</figcaption>
+<p><img loading="lazy" decoding="async" src="one-way-anova-concept.webp" class="img-fluid figure-img" alt="Scatter 2 ช่องของข้อมูลจำลอง 3 กลุ่ม กลุ่มละ 40 จุด ช่องซ้ายค่าเฉลี่ยกลุ่มห่างกันและข้อมูลกระจายน้อย ได้ F = 670.2 ช่องขวาค่าเฉลี่ยกลุ่มใกล้กันและข้อมูลกระจายมาก ได้ F = 2.5 เส้นสีม่วงคือค่าเฉลี่ยของแต่ละกลุ่ม เส้นประคือค่าเฉลี่ยรวม"></p>
+<figcaption>Between vs within group variation</figcaption>
 </figure>
 </div>
+<p>ช่องซ้ายค่าเฉลี่ยกลุ่มห่างกันและข้อมูลในกลุ่มเกาะกัน SSB ใหญ่ SSW เล็ก F จึงสูงถึง 670.2 ช่องขวาค่าเฉลี่ยกลุ่มใกล้กันแต่ข้อมูลกระจายมาก ความต่างของค่าเฉลี่ยถูกกลบด้วยการกระจายภายในกลุ่ม F จึงเหลือ 2.5</p>
+<ul>
+<li><strong>รูปซ้าย (F = 670.2):</strong> เส้นค่าเฉลี่ยสีม่วงของ 3 กลุ่มห่างจากเส้นค่าเฉลี่ยรวมมาก (SSB ใหญ่) และจุดในแต่ละกลุ่มเกาะอยู่ใกล้เส้นของกลุ่มตัวเอง (SSW เล็ก) กลุ่มแยกกันชัดเจน F จึงสูงมาก</li>
+<li><strong>รูปขวา (F = 2.5):</strong> เส้นค่าเฉลี่ยสีม่วงอยู่ใกล้เส้นค่าเฉลี่ยรวม (SSB เล็ก) และจุดกระจายกว้างจนทับซ้อนกันทุกกลุ่ม (SSW ใหญ่) แยกไม่ออกว่าจุดไหนมาจากกลุ่มไหน F จึงต่ำ</li>
+</ul>
+<p>รูปนี้บอกว่า F ไม่ได้ดูแค่ว่าค่าเฉลี่ยห่างกันแค่ไหน แต่ดูว่าห่างกันมากแค่ไหน<strong>เมื่อเทียบกับการกระจาย</strong>ภายในกลุ่ม ค่าเฉลี่ยที่ต่างกันไม่มากก็อาจได้ F สูงถ้าข้อมูลในกลุ่มกระจายน้อย</p>
 </section>
-<section id="link" class="level2">
-<h2 class="anchored" data-anchor-id="link">Link</h2>
-<p><a href="https://www.statsmodels.org">text</a></p>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>ข้อมูลรถมือสองทั้งหมด 29,106 คัน ตัวแปรตามคือ <code>rv</code> (Residual value) เป็นสัดส่วนของราคาขายต่อราคาตั้งต้น ค่าเฉลี่ยรวม 55.0% ไม่มี Missing value ตัวแปรกลุ่มที่ทดสอบมี 2 ตัว</p>
+<ul>
+<li><strong>condition:</strong> สภาพรถ 5 ระดับ</li>
+<li><strong>color:</strong> สีรถ 11 สี</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Summary of rv by condition</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>df.groupby(<span class="st">"condition"</span>)[TARGET].agg([<span class="st">"count"</span>, <span class="st">"mean"</span>, <span class="st">"std"</span>]).sort_values(<span class="st">"mean"</span>, ascending <span class="op">=</span> <span class="va">False</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Summary of rv by color</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>df.groupby(<span class="st">"color"</span>)[TARGET].agg([<span class="st">"count"</span>, <span class="st">"mean"</span>, <span class="st">"std"</span>]).sort_values(<span class="st">"mean"</span>, ascending <span class="op">=</span> <span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>Residual value แยกตาม condition</caption>
+<thead>
+<tr class="header">
+<th>condition</th>
+<th>n</th>
+<th>Mean rv</th>
+<th>SD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Good</td>
+<td>12</td>
+<td>72.9%</td>
+<td>6.2%</td>
+</tr>
+<tr class="even">
+<td>Average</td>
+<td>3,549</td>
+<td>66.0%</td>
+<td>7.2%</td>
+</tr>
+<tr class="odd">
+<td>Fair</td>
+<td>19,976</td>
+<td>56.2%</td>
+<td>11.0%</td>
+</tr>
+<tr class="even">
+<td>Poor</td>
+<td>4,943</td>
+<td>46.1%</td>
+<td>12.7%</td>
+</tr>
+<tr class="odd">
+<td>Salvage</td>
+<td>626</td>
+<td>23.9%</td>
+<td>9.7%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="one-way-anova-condition.webp" class="img-fluid figure-img" alt="Strip plot ของ Residual value รถแต่ละคันแยกตาม condition เรียงจากค่าเฉลี่ยสูงไปต่ำ Good 72.9% (12 คัน) Average 66.0% Fair 56.2% Poor 46.1% และ Salvage 23.9% เส้นประคือค่าเฉลี่ยรวม 55.0% ค่าเฉลี่ยลดลงชัดเจนตามสภาพรถ"></p>
+<figcaption>Residual value by condition</figcaption>
+</figure>
+</div>
+<p>ค่าเฉลี่ยของแต่ละสภาพรถห่างกันชัดเจน จาก 72.9% ของ Good ลงไปถึง 23.9% ของ Salvage แต่ขนาดกลุ่มต่างกันมาก Good มีแค่ 12 คัน ส่วน Fair มีเกือบ 20,000 คัน</p>
+<table class="caption-top table">
+<caption>Residual value แยกตาม color</caption>
+<thead>
+<tr class="header">
+<th>color</th>
+<th>n</th>
+<th>Mean rv</th>
+<th>SD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Green</td>
+<td>83</td>
+<td>63.0%</td>
+<td>8.5%</td>
+</tr>
+<tr class="even">
+<td>Silver</td>
+<td>6</td>
+<td>57.0%</td>
+<td>19.6%</td>
+</tr>
+<tr class="odd">
+<td>Blue</td>
+<td>104</td>
+<td>56.5%</td>
+<td>10.6%</td>
+</tr>
+<tr class="even">
+<td>Red</td>
+<td>413</td>
+<td>56.2%</td>
+<td>10.5%</td>
+</tr>
+<tr class="odd">
+<td>White</td>
+<td>16,123</td>
+<td>55.6%</td>
+<td>12.9%</td>
+</tr>
+<tr class="even">
+<td>Black</td>
+<td>3,530</td>
+<td>55.3%</td>
+<td>12.1%</td>
+</tr>
+<tr class="odd">
+<td>Orange</td>
+<td>135</td>
+<td>55.0%</td>
+<td>12.1%</td>
+</tr>
+<tr class="even">
+<td>Grey</td>
+<td>8,522</td>
+<td>53.8%</td>
+<td>13.5%</td>
+</tr>
+<tr class="odd">
+<td>Yellow</td>
+<td>18</td>
+<td>52.9%</td>
+<td>7.8%</td>
+</tr>
+<tr class="even">
+<td>Gold</td>
+<td>54</td>
+<td>52.6%</td>
+<td>8.9%</td>
+</tr>
+<tr class="odd">
+<td>Brown</td>
+<td>118</td>
+<td>43.3%</td>
+<td>13.1%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="one-way-anova-color.webp" class="img-fluid figure-img" alt="Strip plot ของ Residual value แยกตามสีรถ 11 สี เรียงจากค่าเฉลี่ยสูงไปต่ำ Green สูงสุด 63.0% Brown ต่ำสุด 43.3% สีอื่นมีค่าเฉลี่ยอยู่ใกล้เส้นค่าเฉลี่ยรวม 55.0% กลุ่มใหญ่คือ White 16,123 คัน Grey 8,522 คัน และ Black 3,530 คัน"></p>
+<figcaption>Residual value by color</figcaption>
+</figure>
+</div>
+<p>สีรถส่วนใหญ่มีค่าเฉลี่ยใกล้ค่าเฉลี่ยรวม ยกเว้น Green ที่สูงกว่า และ Brown ที่ต่ำกว่า และการกระจายภายในแต่ละสีกว้างกว่าความต่างของค่าเฉลี่ยมาก</p>
+</section>
+<section id="one-way-anova-in-python" class="level2">
+<h2 class="anchored" data-anchor-id="one-way-anova-in-python">One-way ANOVA in Python</h2>
+<p>One-way ANOVA คือ Linear regression ที่มี Explanatory variable เป็นตัวแปรกลุ่มตัวเดียว <code>smf.ols()</code> ใส่ <code>C(group)</code> เพื่อสร้าง Dummy variable ของแต่ละกลุ่ม แล้ว <code>anova_lm()</code> แยก Sum of squares ออกเป็น SSB กับ SSW ให้ Function ด้านล่างคืนค่า η² (Effect size) มาด้วย ซึ่งอธิบายในหัวข้อถัดไป</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> one_way_anova(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    data: pd.DataFrame,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    group: <span class="bu">str</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    target: <span class="bu">str</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="bu">dict</span>:</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> smf.ols(<span class="ss">f"</span><span class="sc">{</span>target<span class="sc">}</span><span class="ss"> ~ C(</span><span class="sc">{</span>group<span class="sc">}</span><span class="ss">)"</span>, data <span class="op">=</span> data).fit()</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    table <span class="op">=</span> sm.stats.anova_lm(model)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    ssb <span class="op">=</span> table[<span class="st">"sum_sq"</span>].iloc[<span class="dv">0</span>]</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    ssw <span class="op">=</span> table[<span class="st">"sum_sq"</span>].iloc[<span class="dv">1</span>]</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"table"</span>: table,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"f"</span>: <span class="bu">float</span>(table[<span class="st">"F"</span>].iloc[<span class="dv">0</span>]),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">"p_value"</span>: <span class="bu">float</span>(table[<span class="st">"PR(&gt;F)"</span>].iloc[<span class="dv">0</span>]),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">"ssb"</span>: <span class="bu">float</span>(ssb),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">"ssw"</span>: <span class="bu">float</span>(ssw),</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">"eta_squared"</span>: <span class="bu">float</span>(ssb <span class="op">/</span> (ssb <span class="op">+</span> ssw))</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>ANOVA table ของ condition</caption>
+<colgroup>
+<col style="width: 26%">
+<col style="width: 10%">
+<col style="width: 20%">
+<col style="width: 16%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>df</th>
+<th>Sum of squares</th>
+<th>Mean square</th>
+<th>F</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>condition (Between)</td>
+<td>4</td>
+<td>145.335</td>
+<td>36.334</td>
+<td>3,063.74</td>
+<td>&lt; 0.0001</td>
+</tr>
+<tr class="even">
+<td>Residual (Within)</td>
+<td>29,101</td>
+<td>345.117</td>
+<td>0.0119</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<caption>ANOVA table ของ color</caption>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 10%">
+<col style="width: 21%">
+<col style="width: 17%">
+<col style="width: 9%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>df</th>
+<th>Sum of squares</th>
+<th>Mean square</th>
+<th>F</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>color (Between)</td>
+<td>10</td>
+<td>4.122</td>
+<td>0.4122</td>
+<td>24.66</td>
+<td>4.5 × 10⁻⁴⁷</td>
+</tr>
+<tr class="even">
+<td>Residual (Within)</td>
+<td>29,095</td>
+<td>486.330</td>
+<td>0.0167</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>p-value ของทั้งสองตัวแปรต่ำกว่า 0.05 มาก จึง Reject H0 ทั้งคู่ คือมีอย่างน้อยหนึ่งสภาพรถและอย่างน้อยหนึ่งสีที่มี Residual value เฉลี่ยต่างจากกลุ่มอื่น</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Interpretation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ถ้า p-value มากกว่า 0.05 ข้อสรุปคือ Fail to reject H0 คือยังไม่มีหลักฐานพอว่าค่าเฉลี่ยต่างกัน ไม่ได้แปลว่าค่าเฉลี่ยของทุกกลุ่มเท่ากัน</p>
+</div>
+</div>
+</section>
+<section id="assumptions" class="level2">
+<h2 class="anchored" data-anchor-id="assumptions">Assumptions</h2>
+<p>F-test ของ ANOVA ใช้ได้ก็ต่อเมื่อข้อมูลเป็นไปตามสมมติฐาน 3 ข้อ</p>
+<ul>
+<li><strong>Independence:</strong> ข้อมูลแต่ละตัวไม่ขึ้นต่อกัน รถแต่ละคันเป็นคนละรายการขาย</li>
+<li><strong>Normality:</strong> Residual ของแต่ละกลุ่มกระจายตัวแบบปกติ</li>
+<li><strong>Homogeneity of variance:</strong> ทุกกลุ่มมี Variance เท่ากัน</li>
+</ul>
+<p>Levene test ตรวจข้อ 3 โดย H0 คือ Variance ของทุกกลุ่มเท่ากัน ถ้าหากว่า Levene test ไม่ผ่าน ให้ยืนยันผลด้วย Welch ANOVA แทน เพราะไม่ต้องสมมติว่า Variance เท่ากัน</p>
+<section id="levene-test" class="level3">
+<h3 class="anchored" data-anchor-id="levene-test">Levene test</h3>
+<p>Levene test มี Hypothesis testing ดังนี้</p>
+<ul>
+<li><p><strong>H0:</strong> Variance ของทุกกลุ่มเท่ากัน σ₁² = σ₂² = … = σₖ²</p></li>
+<li><p><strong>H1:</strong> มีอย่างน้อยหนึ่งกลุ่มที่ Variance ต่างจากกลุ่มอื่น</p></li>
+<li><p><strong>p-value &lt; 0.05:</strong> Reject H0 สมมติฐาน Equal variance ไม่ผ่าน</p></li>
+<li><p><strong>p-value ≥ 0.05:</strong> Fail to reject H0 ไม่มีหลักฐานว่า Variance ต่างกัน ใช้ผล ANOVA ปกติได้</p></li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Levene test result
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-value &lt; 0.05 ทำให้ผล F-test ของ ANOVA อาจคลาดเคลื่อน ให้ยืนยันด้วย Welch ANOVA</p>
+</div>
+</div>
+</section>
+<section id="welch-anova" class="level3">
+<h3 class="anchored" data-anchor-id="welch-anova">Welch ANOVA</h3>
+<p>Welch ANOVA มี Hypothesis testing (H0 และ H1) เหมือน One-way ANOVA คือค่าเฉลี่ยของทุกกลุ่มเท่ากัน กับมีอย่างน้อยหนึ่งกลุ่มที่ต่าง สิ่งที่แตกต่างจาก ANOVA ปกติคือ ถ่วงแต่ละกลุ่มด้วย nⱼ / sⱼ² แทนการใช้ Variance ร่วม จึงไม่ต้องสมมติว่า Variance เท่ากัน</p>
+<ul>
+<li><strong>p-value &lt; 0.05:</strong> Reject H0 ค่าเฉลี่ยต่างกันแม้ไม่สมมติ Equal variance</li>
+<li><strong>p-value ≥ 0.05:</strong> Fail to reject H0 ถ้า ANOVA ปกติ Reject แต่ Welch ไม่ Reject แปลว่าผลของ ANOVA ปกติขึ้นกับสมมติฐาน Equal variance ให้เชื่อผลของ Welch</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Levene test and Welch ANOVA</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> group <span class="kw">in</span> GROUPS:</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    samples <span class="op">=</span> [values.to_numpy() <span class="cf">for</span> _, values <span class="kw">in</span> df.groupby(group)[TARGET]]</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    lev <span class="op">=</span> levene(<span class="op">*</span>samples, center <span class="op">=</span> <span class="st">"median"</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    welch <span class="op">=</span> anova_oneway(df[TARGET], df[group], use_var <span class="op">=</span> <span class="st">"unequal"</span>, welch_correction <span class="op">=</span> <span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>Levene test และ Welch ANOVA</caption>
+<thead>
+<tr class="header">
+<th>ตัวแปร</th>
+<th>Levene W</th>
+<th>Levene p-value</th>
+<th>Welch F</th>
+<th>Welch p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>condition</td>
+<td>231.82</td>
+<td>&lt; 0.0001</td>
+<td>4,051.90</td>
+<td>&lt; 0.0001</td>
+</tr>
+<tr class="even">
+<td>color</td>
+<td>11.19</td>
+<td>&lt; 0.0001</td>
+<td>27.23</td>
+<td>&lt; 0.0001</td>
+</tr>
+</tbody>
+</table>
+<p>Levene test ปฏิเสธ Equal variance ทั้งสองตัวแปร SD ของ condition อยู่ระหว่าง 6.2% ถึง 12.7% และขนาดกลุ่มต่างกันมาก แต่ Welch ANOVA ยังให้ p-value ต่ำกว่า 0.0001 ทั้งสองตัวแปร ข้อสรุปจึงไม่เปลี่ยน</p>
+<p>ส่วน QQ plot ของ Residual มีส่วนปลายเส้นเบี่ยงจากเส้น Normal เล็กน้อย เมื่อข้อมูลมีจำนวนมาก ค่าเฉลี่ยของแต่ละกลุ่มจะกระจายตัวใกล้ Normal ตาม Central limit theorem F-test จึงไม่อ่อนไหวต่อเรื่องนี้มาก ยกเว้นกลุ่มเล็กมากอย่าง Good (12 คัน) หรือ Silver (6 คัน) ที่ควรอ่านผลด้วยความระวัง</p>
+</section>
+</section>
+<section id="effect-size" class="level2">
+<h2 class="anchored" data-anchor-id="effect-size">Effect size</h2>
+<p>p-value บอกได้ว่าค่าเฉลี่ยต่างกันจริงหรือไม่ แต่ไม่ได้บอกว่าต่างมากแค่ไหน เพราะ F จะใหญ่ขึ้นตามจำนวนข้อมูล η² (Eta squared) คือสัดส่วนของความแปรปรวนทั้งหมดที่ตัวแปรกลุ่มอธิบายได้ เหมือน R-squared ของ Regression</p>
+<p><span class="math display">\[
+\eta^2 = \frac{SSB}{SST} = \frac{SSB}{SSB + SSW}
+\]</span></p>
+<p>คำนวณจาก ANOVA table</p>
+<ul>
+<li><strong>condition:</strong> 145.335 / (145.335 + 345.117) = 145.335 / 490.452 = <strong>0.296</strong></li>
+<li><strong>color:</strong> 4.122 / (4.122 + 486.330) = 4.122 / 490.452 = <strong>0.008</strong></li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="one-way-anova-variance-decomposition.webp" class="img-fluid figure-img" alt="Stacked bar แนวนอน 2 แท่งแยก Total sum of squares เป็น Between groups สีม่วงและ Within groups สีเทา condition มีส่วน Between 29.6% ส่วน color มีส่วน Between เพียง 0.8% ที่เหลือเป็น Within groups"></p>
+<figcaption>Variance explained by each variable</figcaption>
+</figure>
+</div>
+<p>สภาพรถอธิบาย Residual value ได้ 29.6% ขณะที่สีรถอธิบายได้แค่ 0.8% แม้ p-value ของ color จะต่ำมากถึง 4.5 × 10⁻⁴⁷ ความต่างของสีมีจริงทางสถิติ แต่เล็กมากเมื่อเทียบกับความแตกต่างระหว่างรถแต่ละคัน p-value ต่ำได้เพราะข้อมูลมีถึง 29,106 คัน</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Confounding
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>สภาพรถสัมพันธ์กับอายุรถและระยะทาง อายุเฉลี่ย (age) เพิ่มจาก 5.9 ของ Good เป็น 48.0 ของ Salvage และระยะทางเฉลี่ยเพิ่มจาก 3,691 เป็น 171,160 กิโลเมตร ส่วน age กับ rv มี Correlation −0.695 η² 29.6% ของ condition จึงรวมผลของอายุและระยะทางเข้าไปด้วย One-way ANOVA แยกผลเหล่านี้ออกจากกันไม่ได้</p>
+</div>
+</div>
+</section>
+<section id="tukey-hsd" class="level2">
+<h2 class="anchored" data-anchor-id="tukey-hsd">Tukey HSD</h2>
+<p>ANOVA บอกแค่ว่ามีกลุ่มที่ต่าง ในขณะที่ Tukey HSD (Honestly Significant Difference, Post-hoc test) เทียบค่าเฉลี่ยทุกคู่ และปรับ p-value ให้โอกาสที่จะเจอผลต่างผิด ๆ อย่างน้อยหนึ่งคู่ไม่เกิน α (Family-wise error rate) คู่ที่ 95% Confidence interval ของผลต่างไม่ครอบ 0 คือคู่ที่ต่างกัน</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Tukey HSD for condition</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>tukey_condition <span class="op">=</span> pairwise_tukeyhsd(df[TARGET], df[<span class="st">"condition"</span>], alpha <span class="op">=</span> ALPHA)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(tukey_condition.summary())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Tukey HSD ทดสอบทีละคู่ (กลุ่ม i กับกลุ่ม j)</p>
+<ul>
+<li><p><strong>H0:</strong> μᵢ = μⱼ ค่าเฉลี่ยของสองกลุ่มเท่ากัน</p></li>
+<li><p><strong>H1:</strong> μᵢ ≠ μⱼ ค่าเฉลี่ยของสองกลุ่มต่างกัน</p></li>
+<li><p><strong>p-adj &lt; 0.05:</strong> Reject H0 คู่นี้ต่างกัน ซึ่งตรงกับ 95% Confidence interval ของผลต่าง (lower ถึง upper) ไม่ครอบ 0</p></li>
+<li><p><strong>p-adj ≥ 0.05:</strong> Fail to reject H0 ไม่มีหลักฐานว่าคู่นี้ต่างกัน และ Confidence interval ครอบ 0</p></li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>p-value adjusted
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-adj คือ p-value ที่ปรับแล้วสำหรับการทดสอบหลายคู่พร้อมกัน จึงสูงกว่า p-value ของ t-test ทีละคู่</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Tukey HSD ของ condition</caption>
+<colgroup>
+<col style="width: 32%">
+<col style="width: 14%">
+<col style="width: 12%">
+<col style="width: 24%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pair (group2 − group1)</th>
+<th>Mean diff</th>
+<th>p-adj</th>
+<th>95% CI</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fair − Average</td>
+<td>−0.098</td>
+<td>&lt; 0.001</td>
+<td>−0.103 to −0.092</td>
+<td>Difference</td>
+</tr>
+<tr class="even">
+<td>Good − Average</td>
+<td>+0.069</td>
+<td>0.180</td>
+<td>−0.017 to 0.155</td>
+<td>Same</td>
+</tr>
+<tr class="odd">
+<td>Poor − Average</td>
+<td>−0.198</td>
+<td>&lt; 0.001</td>
+<td>−0.205 to −0.192</td>
+<td>Difference</td>
+</tr>
+<tr class="even">
+<td>Salvage − Average</td>
+<td>−0.421</td>
+<td>&lt; 0.001</td>
+<td>−0.434 to −0.408</td>
+<td>Difference</td>
+</tr>
+<tr class="odd">
+<td>Good − Fair</td>
+<td>+0.167</td>
+<td>&lt; 0.001</td>
+<td>0.081 to 0.253</td>
+<td>Difference</td>
+</tr>
+<tr class="even">
+<td>Poor − Fair</td>
+<td>−0.101</td>
+<td>&lt; 0.001</td>
+<td>−0.105 to −0.096</td>
+<td>Difference</td>
+</tr>
+<tr class="odd">
+<td>Salvage − Fair</td>
+<td>−0.323</td>
+<td>&lt; 0.001</td>
+<td>−0.335 to −0.311</td>
+<td>Difference</td>
+</tr>
+<tr class="even">
+<td>Poor − Good</td>
+<td>−0.268</td>
+<td>&lt; 0.001</td>
+<td>−0.353 to −0.182</td>
+<td>Difference</td>
+</tr>
+<tr class="odd">
+<td>Salvage − Good</td>
+<td>−0.490</td>
+<td>&lt; 0.001</td>
+<td>−0.577 to −0.403</td>
+<td>Difference</td>
+</tr>
+<tr class="even">
+<td>Salvage − Poor</td>
+<td>−0.222</td>
+<td>&lt; 0.001</td>
+<td>−0.235 to −0.210</td>
+<td>Difference</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="one-way-anova-tukey.webp" class="img-fluid figure-img" alt="กราฟ Confidence interval 95% ของผลต่างค่าเฉลี่ย Residual value 10 คู่ของ condition เรียงจากผลต่างมากไปน้อย ตั้งแต่ Salvage − Good −0.490 ถึง Good − Fair +0.167 ทุกคู่สีม่วงคือต่างกัน ยกเว้น Good − Average +0.069 สีเทาที่ Confidence interval ครอบเส้น 0 Confidence interval ของคู่ที่มี Good กว้างมากเพราะมีแค่ 12 คัน"></p>
+<figcaption>Tukey HSD: pairs of condition</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>9 จาก 10 คู่ต่างกัน:</strong> ยิ่งสภาพแย่ Residual value ยิ่งต่ำลงทีละขั้น ใหญ่สุดคือ Salvage กับ Good ต่างกัน 49.0 percentage point</li>
+<li><strong>Good กับ Average ไม่ต่าง (p-adj 0.180):</strong> ผลต่าง +6.9 percentage point แต่ Good มีแค่ 12 คัน Confidence interval จึงกว้าง (−0.017 ถึง 0.155) และครอบ 0</li>
+<li><strong>Confidence interval กว้างตามขนาดกลุ่ม:</strong> คู่ที่มี Good กว้างทุกคู่ ส่วนคู่ระหว่าง Fair กับ Poor แคบมาก</li>
+</ul>
+<p>สำหรับ color มี 18 จาก 55 คู่ที่ต่างกัน ส่วนใหญ่เป็นคู่ที่มี Brown (ต่ำสุด) หรือ Green (สูงสุด) ส่วนสีหลักอย่าง White, Grey และ Black ต่างกันไม่เกิน 1.8 percentage point แม้บางคู่จะมีนัยสำคัญเพราะกลุ่มใหญ่มาก</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="one-way-anova-tukey-color.webp" class="img-fluid figure-img" alt="กราฟ Confidence interval 95% ของผลต่างค่าเฉลี่ย Residual value ทั้ง 55 คู่ของสีรถ เรียงจากผลต่างมากไปน้อย 18 คู่สีม่วงต่างกัน อยู่ที่ปลายบนและล่างของกราฟ ส่วนใหญ่เป็นคู่ที่มี Brown หรือ Green 37 คู่สีเทาไม่ต่างกันเพราะ Confidence interval ครอบเส้น 0 คู่ที่มี Silver หรือ Yellow มี Confidence interval กว้างมากเพราะมีรถน้อย"></p>
+<figcaption>Tukey HSD: pairs of color</figcaption>
+</figure>
+</div>
+<p>คู่สีม่วงอยู่ที่ปลายบนและล่างของกราฟ เกือบทั้งหมดมี Brown หรือ Green อยู่ด้วย ส่วนคู่ตรงกลางส่วนใหญ่ Confidence interval ครอบ 0 ยกเว้น White − Grey, Grey − Black และ Red − Grey ที่ต่างกันแค่ 1.5 ถึง 2.4 percentage point แต่มีนัยสำคัญเพราะกลุ่มมีขนาดใหญ่ (Grey 8,522 คัน White 16,123 คัน Black 3,530 คัน Red 413 คัน) Confidence interval จึงแคบมาก</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Variance
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Tukey HSD สมมติว่า Variance เท่ากันเหมือน ANOVA ข้อมูลชุดนี้ไม่ผ่าน Levene test คู่ที่ p-adj ใกล้ 0.05 ควรอ่านด้วยความระวัง</p>
+</div>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>โดยสรุป One-way ANOVA แยกความแปรปรวนเป็น Between กับ Within group แล้วเทียบด้วย F statistic ถ้า Reject H0 แสดงว่ามีอย่างน้อยหนึ่งกลุ่มที่ต่างกัน แต่ก่อนใช้ผลต้องตรวจ Equal variance ด้วย Levene test และถ้าไม่ผ่านให้ยืนยันด้วย Welch ANOVA แทน จากนั้นดู Effect size คู่กับ p-value เสมอ เพราะข้อมูลยิ่งเยอะ p-value ยิ่งต่ำง่าย สุดท้ายใช้ Tukey HSD หาว่าคู่ไหนต่างกัน โดยควบคุมโอกาสผิดจากการทดสอบหลายคู่</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/1_WayANOVA.ipynb">GitHub: One-way ANOVA test</a></li>
+</ul>
 
 
 </section>
