@@ -29,7 +29,7 @@
     ]
   },
   {
-    "listing": "/en/blog.html",
+    "listing": "/en/index.html",
     "items": [
       "/en/posts/time-series-cross-validation/index.html",
       "/en/posts/pca-pcr-pls-regression/index.html",
@@ -87,7 +87,7 @@
     ]
   },
   {
-    "listing": "/en/index.html",
+    "listing": "/en/blog.html",
     "items": [
       "/en/posts/time-series-cross-validation/index.html",
       "/en/posts/pca-pcr-pls-regression/index.html",

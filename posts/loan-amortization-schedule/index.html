@@ -157,14 +157,16 @@ window.Quarto = {
 <link rel="stylesheet" href="../../assets/site.css?v=562afdbf">
 <meta property="og:title" content="สร้าง Loan amortization schedule ด้วย Python ตั้งแต่บัญชีเดียวถึงหลักล้านบัญชี – Credit Risk Diary">
 <meta property="og:description" content="Fixed-term, open-term และ large-scale amortization">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:image" content="https://naenumtou.github.io/posts/loan-amortization-schedule/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="756">
+<meta property="og:image:width" content="1344">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/loan-amortization-schedule/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/loan-amortization-schedule/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/loan-amortization-schedule/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/loan-amortization-schedule/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/loan-amortization-schedule/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -173,7 +175,7 @@ window.Quarto = {
 <meta property="article:author" content="Sasiwut Chaiyadecha">
 <meta property="article:tag" content="IFRS 9">
 <meta property="article:tag" content="ECL">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "สร้าง Loan amortization schedule ด้วย Python ตั้งแต่บัญชีเดียวถึงหลักล้านบัญชี", "mainEntityOfPage": "https://naenumtou.github.io/posts/loan-amortization-schedule/", "url": "https://naenumtou.github.io/posts/loan-amortization-schedule/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "Fixed-term, open-term และ large-scale amortization", "datePublished": "2026-12-27T00:00:00+07:00", "dateModified": "2026-12-27T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["IFRS 9", "ECL"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "สร้าง Loan amortization schedule ด้วย Python ตั้งแต่บัญชีเดียวถึงหลักล้านบัญชี", "mainEntityOfPage": "https://naenumtou.github.io/posts/loan-amortization-schedule/", "url": "https://naenumtou.github.io/posts/loan-amortization-schedule/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "Fixed-term, open-term และ large-scale amortization", "datePublished": "2026-12-27T00:00:00+07:00", "dateModified": "2026-12-27T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/loan-amortization-schedule/thumbnail.jpg", "keywords": ["IFRS 9", "ECL"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -451,7 +453,7 @@ window.Quarto = {
       </div>
     </div>
   </div>
-  
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
@@ -473,35 +475,35 @@ window.Quarto = {
 <li><strong>Interest:</strong> คิดจากยอดหนี้ต้นงวด ตัดจ่ายก่อน</li>
 <li><strong>Principal:</strong> ส่วนที่เหลือหลังหักดอกเบี้ย นำไปลดยอดหนี้</li>
 </ul>
-<p>ยอดหนี้จึงลดลงทุกงวดจนเป็น 0 ตารางที่แสดงยอดต้นงวด Instalment ดอกเบี้ย เงินต้น และยอดปลายงวดของทุกงวดคือ Amortization schedule ซึ่งสร้างได้ 2 แบบ ตามหลักการที่ว่ามีข้อมูลอะไรให้ใช้ได้งานได้บ้าง</p>
+<p>ยอดหนี้จึงลดลงทุกงวดจนเป็น 0 ตารางที่แสดงยอดต้นงวด Instalment ดอกเบี้ย เงินต้น และยอดปลายงวดของทุกงวดคือ Amortization schedule ซึ่งสร้างได้ 2 แบบ ขึ้นกับว่ามีข้อมูลอะไรให้ใช้</p>
 <table class="caption-top table">
 <caption>Fixed-term เทียบกับ Open-term amortization</caption>
 <thead>
 <tr class="header">
-<th></th>
-<th>Fixed-term</th>
-<th>Open-term</th>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Fixed-term</th>
+<th style="text-align: left;">Open-term</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Input</td>
-<td>ยอดหนี้, อัตราดอกเบี้ย, Term</td>
-<td>ยอดหนี้, อัตราดอกเบี้ย, Instalment</td>
+<td style="text-align: left;">Input</td>
+<td style="text-align: left;">ยอดหนี้, อัตราดอกเบี้ย, Term</td>
+<td style="text-align: left;">ยอดหนี้, อัตราดอกเบี้ย, Instalment</td>
 </tr>
 <tr class="even">
-<td>Output</td>
-<td>Instalment และ Schedule</td>
-<td>Term และ Schedule</td>
+<td style="text-align: left;">Output</td>
+<td style="text-align: left;">Instalment และ Schedule</td>
+<td style="text-align: left;">Term และ Schedule</td>
 </tr>
 <tr class="odd">
-<td>วิธีคำนวณ</td>
-<td>สูตร PMT</td>
-<td>เดินยอดหนี้ทีละเดือนจนหมด</td>
+<td style="text-align: left;">วิธีคำนวณ</td>
+<td style="text-align: left;">สูตร PMT</td>
+<td style="text-align: left;">เดินยอดหนี้ทีละเดือนจนหมด</td>
 </tr>
 </tbody>
 </table>
-<p>ทั้ง 2 แบบใช้สูตรรายเดือนเดียวกัน ที่ต่างกันคือ Instalment มาจากไหน Fixed-term คำนวณ Instalment จากสัญญา ส่วน Open-term ใช้ Instalment ที่ระบบเก็บอยู่จริง ซึ่งหมายครั้งไม่ตรงกับ PMT ของสัญญาได้จากหลายสาเหตุ เช่น</p>
+<p>ทั้ง 2 แบบใช้สูตรรายเดือนเดียวกัน ที่ต่างกันคือ Instalment มาจากไหน Fixed-term คำนวณ Instalment จากสัญญา ส่วน Open-term ใช้ Instalment ที่ระบบเก็บอยู่จริง ซึ่งหลายครั้งไม่ตรงกับ PMT ของสัญญา จากหลายสาเหตุ เช่น</p>
 <ul>
 <li><strong>ปัด Instalment:</strong> ธนาคารมักปัด Instalment ขึ้นเป็นหลักสิบหรือหลักร้อย ผู้กู้จ่ายเกินทุกงวดเล็กน้อย งวดสุดท้ายจึงน้อยกว่าปกติ หรือหนี้หมดก่อนกำหนด</li>
 <li><strong>อัตราดอกเบี้ยเปลี่ยน:</strong> สินเชื่อดอกเบี้ยลอยตัวที่ Reprice แต่ไม่ได้ปรับ Instalment ถ้าดอกเบี้ยขึ้น เงินต้นจะลดช้าลงและ Term ยาวขึ้น ถ้าดอกเบี้ยลง Term จะสั้นลง</li>
@@ -549,7 +551,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Fixed-term ใช้ PMT หา Instalment จาก Term เท่ากับค่าจากสูตร PMT</p>
+<p>Fixed-term รู้ Term แล้วใช้สูตร PMT หา Instalment ที่ทำให้หนี้หมดพอดีตอนครบสัญญา</p>
 </div>
 </div>
 <p>Fixed-term คือการผ่อนที่ Instalment เท่ากันทุกงวด (Level instalment) และยอดหนี้หมดพอดีที่งวดสุดท้ายของสัญญา Instalment หาได้จากสูตร PMT</p>
@@ -702,7 +704,7 @@ I_t = \text{round}(r \cdot B_{t-1},\ 2), \qquad P_t = PMT - I_t, \qquad B_t = B_
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ส่วน Open-term เดินยอดหนี้ด้วย Instalment ที่มีอยู่จนได้ Term ไม่เท่ากับค่าจากสูตร PMT</p>
+<p>Open-term เดินยอดหนี้ด้วย Instalment ที่มีอยู่จนหมด Term ที่ได้จึงอาจไม่ตรงกับสัญญา</p>
 </div>
 </div>
 <p>Open-term มาจากโจทย์ที่เจอระหว่างทำงาน Instalment ที่ได้จากระบบคำนวณย้อนกลับไม่ได้ คือเอายอดหนี้ อัตราดอกเบี้ย และ Term ตามสัญญาใส่สูตร PMT แล้วไม่ได้ค่าเท่ากัน ถ้าต้องใช้ Instalment จากระบบตัดยอดหนี้ด้วยอัตราดอกเบี้ยจากระบบ เงินกู้จะหมดไม่ตรงกับ Maturity ในสัญญา</p>
@@ -725,7 +727,7 @@ I_t = \text{round}(r \cdot B_{t-1},\ 2), \qquad B_t = \text{round}(B_{t-1} + I_t
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ปัญหาของ Open-term คือมีโอกาสสูงมากที่ค่างวดไม่พอจ่ายดอกเบี้ย ซึ่งในระยะหลัง Product ลักษณะนี้มีใน Market เยอะขึ้นมาก แต่ในแง่ของการคำนวณ​ ควรต้องตกลงระยะเวลาสูงสุดที่จะ Amortize ไปจนถึง</p>
+<p>ปัญหาของ Open-term คือมีโอกาสสูงมากที่ค่างวดไม่พอจ่ายดอกเบี้ย ซึ่งในระยะหลัง Product ลักษณะนี้มีใน Market เยอะขึ้นมาก แต่ในแง่ของการคำนวณ ควรต้องตกลงระยะเวลาสูงสุดที่จะ Amortize</p>
 </div>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Open-term amortization schedule (single account)</span></span>
@@ -871,10 +873,10 @@ I_t = \text{round}(r \cdot B_{t-1},\ 2), \qquad B_t = \text{round}(B_{t-1} + I_t
 <p>Term เฉลี่ยประมาณ 95 เดือน รวมทั้งหมด 474,929,801 แถว (Account-month)</p>
 <section id="problem" class="level3">
 <h3 class="anchored" data-anchor-id="problem">Problem</h3>
-<p>ปัญหาเกิดขึ้นหากทำแบบตรงไปตรงมาจะติด 2 เรื่อง</p>
+<p>ถ้าทำแบบตรงไปตรงมาจะติด 2 เรื่อง</p>
 <ul>
 <li><strong>เวลา:</strong> เรียก <code>open_term_schedule()</code> ทีละบัญชีด้วยลูป Python วัดจาก 20,000 บัญชีแล้วคูณขึ้น 5 ล้านบัญชีใช้ประมาณ 32 นาที</li>
-<li><strong>หน่วยความจำ:</strong> ถ้าเก็บเป็นตาราง 2 มิติ (บัญชี × เดือน) ทุกบัญชีต้องยาวเท่า max_term 600 เดือน 3 Column ขนาด 8 bytes ได้ 72 GB ทั้งที่ข้อมูลจริงมีแค่ 11.4 GB และทั้ง 2 ตัวเลขเกิน RAM 7.8 GB ของเครื่องที่ใช้ทดสอบ</li>
+<li><strong>หน่วยความจำ:</strong> ถ้าเก็บเป็นตาราง 2 มิติ (บัญชี × เดือน) ทุกบัญชีต้องยาวเท่า max_term 600 เดือน 3 Column ขนาด 8 bytes ได้ 67.1 GB ทั้งที่ข้อมูลจริงมีแค่ 10.6 GB และทั้ง 2 ตัวเลขเกิน RAM 7.8 GB ของเครื่องที่ใช้ทดสอบ</li>
 </ul>
 </section>
 <section id="how-to-solve" class="level3">
@@ -1017,7 +1019,7 @@ Show code
 </section>
 <section id="chunk" class="level4">
 <h4 class="anchored" data-anchor-id="chunk">Chunk</h4>
-<p>แม้ไม่มี Padding ผลทั้ง Portfolio ก็ยังใหญ่ 11.4 GB จึงแบ่งทำทีละ 500,000 บัญชี (ประมาณ 47.5 ล้านแถว) <code>schedule_chunks()</code> เป็น Generator ที่คืนผลทีละ Chunk ฝั่งที่เรียกใช้สรุปผลเสร็จแล้วค่อยขอ Chunk ถัดไป Memory จึงขึ้นกับขนาด Chunk ไม่ใช่ขนาด Portfolio</p>
+<p>แม้ไม่มี Padding ผลทั้ง Portfolio ก็ยังใหญ่ 10.6 GB จึงแบ่งทำทีละ 500,000 บัญชี (ประมาณ 47.5 ล้านแถว) <code>schedule_chunks()</code> เป็น Generator ที่คืนผลทีละ Chunk ฝั่งที่เรียกใช้สรุปผลเสร็จแล้วค่อยขอ Chunk ถัดไป Memory จึงขึ้นกับขนาด Chunk ไม่ใช่ขนาด Portfolio</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> typing <span class="im">import</span> Iterator</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate open-term schedules chunk by chunk</span></span>
@@ -1158,13 +1160,14 @@ Show code
 <li>ผลรวม Principal ของแต่ละบัญชีเท่ากับยอดหนี้ตั้งต้น (ต่างไม่เกิน 0.01)</li>
 <li>ไม่มีบัญชีไหนชน max_term</li>
 </ul>
+<p>ต้องดูข้อสุดท้ายเสมอ เพราะ Engine ไม่ Error เหมือน <code>open_term_schedule()</code> บัญชีที่ค่างวดไม่พอจ่ายดอกเบี้ยจะถูกปิดยอดที่เหลือทั้งก้อนในเดือนที่ 600 และยังผ่าน 2 ข้อแรก</p>
 <p>นอกจากนี้สุ่ม 1,000 บัญชีมาเทียบ Ending balance ทุกเดือนกับ <code>open_term_schedule()</code> ทีละบัญชี ต่างกันสูงสุด 0.00</p>
 </section>
 <section id="column-based-output" class="level2">
 <h2 class="anchored" data-anchor-id="column-based-output">Column-based output</h2>
 <p>Array แบนกับ Offsets เหมาะกับการคำนวณ แต่งานถัดไปต้องการตาราง จึงแปลงเป็น Column-based table ด้วย Arrow ซึ่งเก็บข้อมูลแต่ละ Column ต่อกันเป็นก้อนเดียว เหมือน NumPy array หลายตัววางคู่กัน Array จาก Engine จึงใส่เป็น Column ได้เลยโดยไม่ต้อง Copy และ Query engine อย่าง DuckDB อ่าน Arrow table ได้ตรง ๆ โดยอ่านแค่ Column ที่ Query ใช้</p>
-<section id="static-column" class="level4">
-<h4 class="anchored" data-anchor-id="static-column">Static column</h4>
+<section id="static-column" class="level3">
+<h3 class="anchored" data-anchor-id="static-column">Static column</h3>
 <p>ข้อมูลบัญชีมี 2 แบบ</p>
 <ul>
 <li><strong>Static column:</strong> ค่าเดียวตลอดอายุบัญชี เช่น Segment ยอดหนี้ตั้งต้น อัตราดอกเบี้ย และ Instalment</li>
@@ -1517,7 +1520,7 @@ Show code
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
 <p>เรื่องของ Fixed-term หรือ Open-term ก็เป็นเรื่องของ Logic ที่ใช้งานที่อาจมีการปรับเปลี่ยนได้ตลอด แต่สิ่งที่สำคัญคือ การนำไปใช้งานต่อ เมื่อคิดทั้ง Portfolio สูตรรายเดือนยังเหมือนเดิม ที่เปลี่ยนคือวิธีรัน เพื่อให้ผลลัพธ์ออกมาเร็ว และต้องไม่ใช้ Resource ในการคำนวณเยอะเกินไป</p>
-<p>นอกจากนี้ยังต้องคิดถึงการคำนวณ ECL สุดท้ายว่าต้อง Downstream table ลงมาอย่างไรเพื่อให้สามารถ Mapping กับ Risk parameters จากโมเดลอื่น ๆ ได้ด้วย คำถามทั้งหมดนี้ต่อใน Blog ตอนนี้ทั้งหมดแล้ว</p>
+<p>นอกจากนี้ยังต้องคิดถึงการคำนวณ ECL สุดท้ายว่าต้อง Downstream table ลงมาอย่างไรเพื่อให้สามารถ Mapping กับ Risk parameters จากโมเดลอื่น ๆ ได้ด้วย คำถามเหล่านี้ตอบไว้ใน Blog ตอนนี้แล้ว</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
