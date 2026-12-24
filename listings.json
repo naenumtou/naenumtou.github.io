@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/external-migration-matrix/index.html",
       "/posts/time-series-cross-validation/index.html",
       "/posts/pca-pcr-pls-regression/index.html",
       "/posts/optimum-binning-coarse-classing/index.html",
@@ -31,6 +32,7 @@
   {
     "listing": "/en/index.html",
     "items": [
+      "/en/posts/external-migration-matrix/index.html",
       "/en/posts/time-series-cross-validation/index.html",
       "/en/posts/pca-pcr-pls-regression/index.html",
       "/en/posts/optimum-binning-coarse-classing/index.html",
@@ -60,6 +62,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/external-migration-matrix/index.html",
       "/posts/time-series-cross-validation/index.html",
       "/posts/pca-pcr-pls-regression/index.html",
       "/posts/optimum-binning-coarse-classing/index.html",
@@ -89,6 +92,7 @@
   {
     "listing": "/en/blog.html",
     "items": [
+      "/en/posts/external-migration-matrix/index.html",
       "/en/posts/time-series-cross-validation/index.html",
       "/en/posts/pca-pcr-pls-regression/index.html",
       "/en/posts/optimum-binning-coarse-classing/index.html",

@@ -10,7 +10,1587 @@
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>สร้าง Migration matrix model จาก External rating</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/external-migration-matrix/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>เมื่อ Portfolio มี Default น้อยเกินกว่าจะสร้าง Migration matrix เองได้ ใช้ Moody’s migration matrix ที่ Smooth และ Calibrate กับ ODR ของ Portfolio แทน แล้วสร้าง Lifetime PD ราย Internal rating</p>
+</div>
+</div>
+<p>Portfolio ที่ลูกหนี้เป็นกิจการขนาดกลางถึงใหญ่ เช่น Corporate หรือสถาบันการเงิน มักมีจำนวนลูกหนี้ไม่มาก และเกิด Default ไม่บ่อย จำนวนเคส Default ที่สะสมมาจึงน้อยเกินกว่าจะใช้พัฒนาแบบจำลองจาก Internal data อย่างเดียว</p>
+<p>ข้อจำกัดด้านข้อมูลที่พบบ่อยมี 2 เรื่อง</p>
+<ul>
+<li><strong>สร้าง Migration matrix เองไม่ได้</strong> Matrix ที่มี Rating หลายเกรดต้องใช้การย้าย Rating จำนวนมาก เมื่อลูกหนี้น้อย หลาย Cell จะเป็น 0 หรือผันผวนจนใช้ไม่ได้</li>
+<li><strong>ODR ไม่เสถียร</strong> เมื่อแต่ละเกรดมีลูกหนี้ไม่กี่ราย Default เพิ่ม 1 รายทำให้ ODR เปลี่ยนมาก เช่นลูกหนี้ 3 ราย Default 1 ราย ได้ ODR 33.33% ซึ่งสูงกว่า Unsecured portfolio และขัดกับ Nature of business ส่วนเกรดที่ไม่มี Default เลยก็ได้ ODR = 0</li>
+</ul>
+<p>ทางออกที่นิยมคือใช้ External data เป็นโครงของแบบจำลอง และใช้ Internal data เฉพาะส่วนที่เชื่อถือได้ คือระดับ ODR รวมทั้ง Portfolio Blog ตอนนี้เป็นการสร้าง PD model ด้วย Migration matrix สำหรับ Portfolio ที่ข้อมูลภายในไม่พอให้สร้าง Matrix เองได้ โดยยืม Migration matrix จาก External rating มาใช้ แล้วปรับให้เข้ากับ Portfolio ของตัวเอง ขั้นตอนทั้งหมดในตอนนี้มีดังนี้</p>
+<ol type="1">
+<li>Smooth Default rate จาก Moody’s migration matrix ให้เรียงตามความเสี่ยง</li>
+<li>Map Default rate เข้า Internal rating ด้วย Master scale</li>
+<li>Calibrate ให้ระดับ PD เท่ากับ ODR ของ Portfolio</li>
+<li>ใส่ PD ที่ Calibrate แล้วกลับเข้า Migration matrix</li>
+<li>สร้าง Lifetime PD และ Map กลับเป็น Internal rating</li>
+</ol>
+</section>
+<section id="external-rating" class="level2">
+<h2 class="anchored" data-anchor-id="external-rating">External rating</h2>
+<p>Rating agency อย่าง Moody’s หรือ S&amp;P เก็บข้อมูลการย้าย Rating และ Default จากกลุ่มตัวอย่างที่ใหญ่กว่าและยาวกว่า Internal data ของสถาบันการเงินส่วนใหญ่ Blog ตอนนี้ใช้ Migration matrix ของ Moody’s มี 21 Ratings และ Default รวมเป็น 22 × 22</p>
+<ul>
+<li>แต่ละ Row คือโอกาสที่ลูกหนี้ใน Rating นั้นย้ายไปแต่ละ Rating ใน 1 ปี ผลรวมทุก Row เท่ากับ 1</li>
+<li>Default เป็น Absorbing state คือเมื่อ Default แล้วไม่ย้ายออก</li>
+</ul>
+<table class="caption-top table">
+<caption>ตัวอย่าง Moody’s one-year migration matrix (22 × 22)</caption>
+<colgroup>
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rating</th>
+<th>Aaa</th>
+<th>Aa1</th>
+<th>Aa2</th>
+<th>Aa3</th>
+<th>A1</th>
+<th>A2</th>
+<th>A3</th>
+<th>Baa1</th>
+<th>Baa2</th>
+<th>Baa3</th>
+<th>Ba1</th>
+<th>Ba2</th>
+<th>Ba3</th>
+<th>B1</th>
+<th>B2</th>
+<th>B3</th>
+<th>Caa1</th>
+<th>Caa2</th>
+<th>Caa3</th>
+<th>Ca</th>
+<th>C</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aaa</td>
+<td>93.80%</td>
+<td>4.15%</td>
+<td>1.55%</td>
+<td>0.24%</td>
+<td>0.11%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.07%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.02%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa1</td>
+<td>2.41%</td>
+<td>81.32%</td>
+<td>9.20%</td>
+<td>5.12%</td>
+<td>1.60%</td>
+<td>0.05%</td>
+<td>0.11%</td>
+<td>0.03%</td>
+<td>0.08%</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.03%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>Aa2</td>
+<td>0.79%</td>
+<td>4.08%</td>
+<td>79.35%</td>
+<td>10.40%</td>
+<td>3.62%</td>
+<td>1.43%</td>
+<td>0.13%</td>
+<td>0.09%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa3</td>
+<td>0.09%</td>
+<td>0.89%</td>
+<td>4.55%</td>
+<td>79.52%</td>
+<td>9.60%</td>
+<td>3.82%</td>
+<td>0.70%</td>
+<td>0.30%</td>
+<td>0.27%</td>
+<td>0.12%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.09%</td>
+</tr>
+<tr class="odd">
+<td>A1</td>
+<td>0.01%</td>
+<td>0.09%</td>
+<td>1.09%</td>
+<td>6.21%</td>
+<td>79.05%</td>
+<td>8.37%</td>
+<td>3.10%</td>
+<td>0.95%</td>
+<td>0.39%</td>
+<td>0.22%</td>
+<td>0.21%</td>
+<td>0.16%</td>
+<td>0.03%</td>
+<td>0.05%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.04%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.11%</td>
+<td>0.10%</td>
+<td>0.28%</td>
+<td>1.11%</td>
+<td>7.27%</td>
+<td>78.00%</td>
+<td>7.38%</td>
+<td>3.22%</td>
+<td>1.18%</td>
+<td>0.51%</td>
+<td>0.33%</td>
+<td>0.23%</td>
+<td>0.15%</td>
+<td>0.04%</td>
+<td>0.03%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.03%</td>
+</tr>
+<tr class="odd">
+<td>A3</td>
+<td>0.13%</td>
+<td>0.07%</td>
+<td>0.10%</td>
+<td>0.44%</td>
+<td>2.25%</td>
+<td>8.00%</td>
+<td>77.91%</td>
+<td>6.28%</td>
+<td>2.53%</td>
+<td>1.13%</td>
+<td>0.47%</td>
+<td>0.15%</td>
+<td>0.13%</td>
+<td>0.23%</td>
+<td>0.06%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.05%</td>
+</tr>
+<tr class="even">
+<td>Baa1</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.13%</td>
+<td>0.15%</td>
+<td>0.55%</td>
+<td>3.21%</td>
+<td>8.49%</td>
+<td>75.82%</td>
+<td>6.79%</td>
+<td>2.79%</td>
+<td>0.78%</td>
+<td>0.37%</td>
+<td>0.23%</td>
+<td>0.34%</td>
+<td>0.02%</td>
+<td>0.07%</td>
+<td>0.01%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.12%</td>
+</tr>
+<tr class="odd">
+<td>Baa2</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.10%</td>
+<td>0.10%</td>
+<td>0.28%</td>
+<td>1.05%</td>
+<td>4.14%</td>
+<td>9.10%</td>
+<td>75.34%</td>
+<td>6.30%</td>
+<td>1.47%</td>
+<td>0.45%</td>
+<td>0.53%</td>
+<td>0.51%</td>
+<td>0.23%</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>0.16%</td>
+<td>0.04%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.14%</td>
+</tr>
+<tr class="even">
+<td>Baa3</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.02%</td>
+<td>0.08%</td>
+<td>0.19%</td>
+<td>0.43%</td>
+<td>0.72%</td>
+<td>3.32%</td>
+<td>9.87%</td>
+<td>74.70%</td>
+<td>5.60%</td>
+<td>1.82%</td>
+<td>1.27%</td>
+<td>0.64%</td>
+<td>0.32%</td>
+<td>0.62%</td>
+<td>0.04%</td>
+<td>0.09%</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.22%</td>
+</tr>
+<tr class="odd">
+<td>Ba1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.35%</td>
+<td>0.35%</td>
+<td>0.68%</td>
+<td>1.54%</td>
+<td>3.37%</td>
+<td>10.09%</td>
+<td>71.42%</td>
+<td>4.80%</td>
+<td>3.97%</td>
+<td>1.70%</td>
+<td>0.53%</td>
+<td>0.46%</td>
+<td>0.10%</td>
+<td>0.16%</td>
+<td>0.14%</td>
+<td>0.10%</td>
+<td>0.02%</td>
+<td>0.21%</td>
+</tr>
+<tr class="even">
+<td>Ba2</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.18%</td>
+<td>0.23%</td>
+<td>0.46%</td>
+<td>0.44%</td>
+<td>1.05%</td>
+<td>5.59%</td>
+<td>9.84%</td>
+<td>65.48%</td>
+<td>6.48%</td>
+<td>4.28%</td>
+<td>2.46%</td>
+<td>1.28%</td>
+<td>0.32%</td>
+<td>0.87%</td>
+<td>0.26%</td>
+<td>0.00%</td>
+<td>0.04%</td>
+<td>0.75%</td>
+</tr>
+<tr class="odd">
+<td>Ba3</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.39%</td>
+<td>0.76%</td>
+<td>0.33%</td>
+<td>0.09%</td>
+<td>1.13%</td>
+<td>1.65%</td>
+<td>4.74%</td>
+<td>8.95%</td>
+<td>65.28%</td>
+<td>7.07%</td>
+<td>2.50%</td>
+<td>1.73%</td>
+<td>0.92%</td>
+<td>2.13%</td>
+<td>0.04%</td>
+<td>0.63%</td>
+<td>0.02%</td>
+<td>1.63%</td>
+</tr>
+<tr class="even">
+<td>B1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.10%</td>
+<td>0.12%</td>
+<td>0.45%</td>
+<td>1.66%</td>
+<td>1.57%</td>
+<td>5.64%</td>
+<td>8.53%</td>
+<td>65.86%</td>
+<td>6.94%</td>
+<td>3.76%</td>
+<td>1.10%</td>
+<td>1.80%</td>
+<td>0.04%</td>
+<td>0.82%</td>
+<td>0.06%</td>
+<td>1.55%</td>
+</tr>
+<tr class="odd">
+<td>B2</td>
+<td>0.00%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.05%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.40%</td>
+<td>0.13%</td>
+<td>0.52%</td>
+<td>0.31%</td>
+<td>0.64%</td>
+<td>1.18%</td>
+<td>3.16%</td>
+<td>10.49%</td>
+<td>66.17%</td>
+<td>5.75%</td>
+<td>3.07%</td>
+<td>3.58%</td>
+<td>0.20%</td>
+<td>0.75%</td>
+<td>0.00%</td>
+<td>3.56%</td>
+</tr>
+<tr class="even">
+<td>B3</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.39%</td>
+<td>0.17%</td>
+<td>0.25%</td>
+<td>0.05%</td>
+<td>0.08%</td>
+<td>0.05%</td>
+<td>0.28%</td>
+<td>0.61%</td>
+<td>3.55%</td>
+<td>3.42%</td>
+<td>10.63%</td>
+<td>63.89%</td>
+<td>4.50%</td>
+<td>4.61%</td>
+<td>0.29%</td>
+<td>1.24%</td>
+<td>0.07%</td>
+<td>4.89%</td>
+</tr>
+<tr class="odd">
+<td>Caa1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.40%</td>
+<td>0.60%</td>
+<td>0.51%</td>
+<td>0.76%</td>
+<td>0.82%</td>
+<td>3.41%</td>
+<td>17.65%</td>
+<td>61.13%</td>
+<td>5.67%</td>
+<td>3.49%</td>
+<td>0.16%</td>
+<td>0.25%</td>
+<td>5.16%</td>
+</tr>
+<tr class="even">
+<td>Caa2</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.20%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.65%</td>
+<td>0.00%</td>
+<td>0.40%</td>
+<td>0.56%</td>
+<td>0.61%</td>
+<td>3.47%</td>
+<td>4.94%</td>
+<td>8.13%</td>
+<td>59.39%</td>
+<td>5.30%</td>
+<td>1.14%</td>
+<td>3.26%</td>
+<td>11.96%</td>
+</tr>
+<tr class="odd">
+<td>Caa3</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.09%</td>
+<td>0.43%</td>
+<td>4.15%</td>
+<td>7.18%</td>
+<td>12.08%</td>
+<td>52.53%</td>
+<td>4.83%</td>
+<td>3.56%</td>
+<td>14.15%</td>
+</tr>
+<tr class="even">
+<td>Ca</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.46%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.46%</td>
+<td>2.65%</td>
+<td>6.35%</td>
+<td>3.37%</td>
+<td>8.90%</td>
+<td>57.53%</td>
+<td>2.10%</td>
+<td>18.18%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.39%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.39%</td>
+<td>1.39%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.69%</td>
+<td>0.00%</td>
+<td>2.43%</td>
+<td>1.04%</td>
+<td>3.47%</td>
+<td>64.93%</td>
+<td>23.26%</td>
+</tr>
+<tr class="even">
+<td>Default</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>100.00%</td>
+</tr>
+</tbody>
+</table>
+<p>Column ที่ใช้เป็น Reference ของ PD คือ Default column เมื่อ Rating แย่ลง PD ควรสูงขึ้น แต่ Default rate จาก Moody’s ยังมี 4 จุดที่ Rating ดีกว่าแต่ PD สูงกว่า</p>
+<table class="caption-top table">
+<caption>Rating ที่ Default rate ไม่เรียงตามความเสี่ยง</caption>
+<thead>
+<tr class="header">
+<th>Better rating</th>
+<th>PD</th>
+<th>Worse rating</th>
+<th>PD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aa3</td>
+<td>0.09%</td>
+<td>A1</td>
+<td>0.04%</td>
+</tr>
+<tr class="even">
+<td>A1</td>
+<td>0.04%</td>
+<td>A2</td>
+<td>0.03%</td>
+</tr>
+<tr class="odd">
+<td>Baa3</td>
+<td>0.22%</td>
+<td>Ba1</td>
+<td>0.21%</td>
+</tr>
+<tr class="even">
+<td>Ba3</td>
+<td>1.63%</td>
+<td>B1</td>
+<td>1.55%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/external-migration-matrix/external-migration-matrix-moody-default.png" class="img-fluid figure-img" alt="กราฟเส้น Default rate ของ Moody's ตาม Rating บนแกน log วงกลมสีฟ้าคือจุดที่ Rating ดีกว่าแต่ PD สูงกว่า Aaa ถึง Aa2 มี PD = 0"></p>
+<figcaption>Default rate จาก Moody’s migration matrix</figcaption>
+</figure>
+</div>
+</section>
+<section id="smoothing-the-default-rate" class="level2">
+<h2 class="anchored" data-anchor-id="smoothing-the-default-rate">Smoothing the default rate</h2>
+<p>Smoothing ทำได้หลายวิธี Blog ตอนนี้ใช้ Linear regression ที่ Target เป็น log ของ Default rate และ Feature เป็นลำดับของ Rating (index i) เมื่อแปลงกลับด้วย exp จะได้เส้นโค้งที่เพิ่มขึ้นตลอดตาม Rating</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cln(DR_i)%20=%20%5Cbeta_0%20+%20%5Cbeta_1%20i%20%5Cquad%20%5CRightarrow%20%5Cquad%20%5Cwidehat%7BDR%7D_i%20=%20e%5E%7B%5Cbeta_0%20+%20%5Cbeta_1%20i%7D%0A"></p>
+<ul>
+<li>ตัด Aaa, Aa1 และ Aa2 ที่ Default rate = 0 ออกจากการ Fit เพราะ log(0) หาค่าไม่ได้ และคงค่า 0 ไว้เหมือนเดิม</li>
+<li>R² วัดบน log scale</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Log-linear fit on rating index</span></span>
+<span id="cb1-2">model <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> LinearRegression().fit(x, np.log(y))</span>
+<span id="cb1-3"></span>
+<span id="cb1-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Fitted default rate</span></span>
+<span id="cb1-5">fittedDefault <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.exp(model.predict(x))</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Default rate จาก Moody’s และ Fitted default rate</caption>
+<thead>
+<tr class="header">
+<th>Rating</th>
+<th>Default rate</th>
+<th>Fitted</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aaa</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>Aa2</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa3</td>
+<td>0.09%</td>
+<td>0.02%</td>
+</tr>
+<tr class="odd">
+<td>A1</td>
+<td>0.04%</td>
+<td>0.04%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.03%</td>
+<td>0.06%</td>
+</tr>
+<tr class="odd">
+<td>A3</td>
+<td>0.05%</td>
+<td>0.09%</td>
+</tr>
+<tr class="even">
+<td>Baa1</td>
+<td>0.12%</td>
+<td>0.13%</td>
+</tr>
+<tr class="odd">
+<td>Baa2</td>
+<td>0.14%</td>
+<td>0.20%</td>
+</tr>
+<tr class="even">
+<td>Baa3</td>
+<td>0.22%</td>
+<td>0.30%</td>
+</tr>
+<tr class="odd">
+<td>Ba1</td>
+<td>0.21%</td>
+<td>0.46%</td>
+</tr>
+<tr class="even">
+<td>Ba2</td>
+<td>0.75%</td>
+<td>0.69%</td>
+</tr>
+<tr class="odd">
+<td>Ba3</td>
+<td>1.63%</td>
+<td>1.05%</td>
+</tr>
+<tr class="even">
+<td>B1</td>
+<td>1.55%</td>
+<td>1.59%</td>
+</tr>
+<tr class="odd">
+<td>B2</td>
+<td>3.56%</td>
+<td>2.42%</td>
+</tr>
+<tr class="even">
+<td>B3</td>
+<td>4.89%</td>
+<td>3.67%</td>
+</tr>
+<tr class="odd">
+<td>Caa1</td>
+<td>5.16%</td>
+<td>5.56%</td>
+</tr>
+<tr class="even">
+<td>Caa2</td>
+<td>11.96%</td>
+<td>8.44%</td>
+</tr>
+<tr class="odd">
+<td>Caa3</td>
+<td>14.15%</td>
+<td>12.79%</td>
+</tr>
+<tr class="even">
+<td>Ca</td>
+<td>18.18%</td>
+<td>19.41%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>23.26%</td>
+<td>29.43%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/external-migration-matrix/external-migration-matrix-smoothing.png" class="img-fluid figure-img" alt="กราฟจุด Default rate จาก Moody's และเส้น Fitted จาก Log-linear regression บนแกน log เส้นเพิ่มขึ้นตลอดตาม Rating"></p>
+<figcaption>Log-linear smoothing ของ Default rate</figcaption>
+</figure>
+</div>
+<p>Fitted default rate เรียงตามความเสี่ยงทุก Rating และใช้เป็น Proxy PD ในขั้นต่อไป</p>
+</section>
+<section id="master-scale" class="level2">
+<h2 class="anchored" data-anchor-id="master-scale">Master scale</h2>
+<p>Master scale คือตารางที่ Map Internal rating เข้ากับ External rating แต่ละสถาบันมี Master scale <strong>ต่างกัน</strong>ตาม Internal rating model ที่พัฒนา Blog ตอนนี้สร้าง Master scale อย่างง่ายเพื่อให้เห็น Process การ Map</p>
+<table class="caption-top table">
+<caption>Master scale ระหว่าง Internal rating 12 เกรดและ Moody’s 21 เกรด</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>Moody’s rating</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>Aaa, Aa1, Aa2, Aa3</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>A1, A2, A3, Baa1</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>Baa2</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>Baa3</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>Ba1</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>B1</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>B2</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>B3, Caa1</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>Caa2, Caa3</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>Ca</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>C</td>
+</tr>
+</tbody>
+</table>
+<p>Moody’s Ba2 และ Ba3 ไม่มี Internal rating ที่ Map ได้ ในขณะที่ Internal B4 ก็ไม่มี Moody’s rating รองรับ</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Assumption
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Internal rating ที่ Map กับ Moody’s มากกว่า 1 เกรด ใช้ Simple average ของ Fitted default rate ส่วน Internal rating ที่ไม่มี Moody’s รองรับ (B4) ใช้ Exponential interpolation ระหว่างเกรดที่ติดกัน คือ B4 = √(B3 × B5) เพราะ Fitted default rate โตแบบ exponential ตามเกรด</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Simple average by internal rating</span></span>
+<span id="cb2-2">proxyPD <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> fittedResult.assign(</span>
+<span id="cb2-3">    internalRating <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> fittedResult[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Rating'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">map</span>(ratingMapping)</span>
+<span id="cb2-4">).groupby(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'internalRating'</span>)[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'fittedDefault'</span>].mean()</span>
+<span id="cb2-5"></span>
+<span id="cb2-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Exponential interpolation for B4</span></span>
+<span id="cb2-7">proxyPD[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'B4'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.sqrt(proxyPD[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'B3'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> proxyPD[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'B5'</span>])</span></code></pre></div></div>
+<p>Proxy PD ราย Internal rating แสดงในตารางของหัวข้อ Calibration</p>
+</section>
+<section id="internal-default-data" class="level2">
+<h2 class="anchored" data-anchor-id="internal-default-data">Internal default data</h2>
+<p>ตัวอย่าง Portfolio มีลูกหนี้ 156 ราย กระจายอยู่ใน 12 Internal ratings เกรดละ 5–19 ราย และมี Default รวมเพียง 16 ราย แต่ละเกรดมี Default 0–4 ราย ODR รายเกรดจึงขึ้นลงตามจำนวน Default ไม่กี่ราย และไม่เรียงตามความเสี่ยง</p>
+<table class="caption-top table">
+<caption>ODR ราย Internal rating</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>N</th>
+<th>Bad</th>
+<th>ODR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>12</td>
+<td>1</td>
+<td>8.33%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>15</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>18</td>
+<td>2</td>
+<td>11.11%</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>12</td>
+<td>1</td>
+<td>8.33%</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>7</td>
+<td>1</td>
+<td>14.29%</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>5</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>16</td>
+<td>1</td>
+<td>6.25%</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>14</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>19</td>
+<td>1</td>
+<td>5.26%</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>16</td>
+<td>3</td>
+<td>18.75%</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>9</td>
+<td>2</td>
+<td>22.22%</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>13</td>
+<td>4</td>
+<td>30.77%</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td><strong>156</strong></td>
+<td><strong>16</strong></td>
+<td><strong>10.26%</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/external-migration-matrix/external-migration-matrix-proxy-vs-odr.png" class="img-fluid figure-img" alt="กราฟแท่ง ODR ราย Internal rating พร้อมจำนวน Bad ต่อ N และเส้น Proxy PD จาก Moody's ที่เพิ่มขึ้นตามเกรด ODR ขึ้นลงไม่เรียง"></p>
+<figcaption>Proxy PD และ ODR ราย Internal rating</figcaption>
+</figure>
+</div>
+<p>ODR รายเกรดใช้เป็น PD ตรง ๆ ไม่ได้ เหตุผลคือ แต่ละเกรดมีลูกหนี้เพียง 5–19 ราย Default เพิ่มหรือลด 1 รายทำให้ ODR เปลี่ยน 5–20 จุด มี 3 เกรดที่ ODR = 0 (A2, B4, C1) ซึ่งไม่ได้แปลว่าไม่มีความเสี่ยง และ ODR ไม่เรียงตามความเสี่ยง เช่น A1 8.33% สูงกว่า A2 0% และ B3 14.29% สูงกว่า B5 6.25% แต่ ODR รวมทั้ง Portfolio (10.26%) ยังบอกระดับความเสี่ยงของ Portfolio ได้ ส่วน Proxy PD เรียงตามความเสี่ยงแต่เป็นระดับของ Moody’s ไม่ใช่ Portfolio นี้ จึงใช้ Proxy PD เป็นเพียง Reference curve ที่บอกความต่างของความเสี่ยงระหว่างเกรด ส่วนระดับของ PD มาจาก ODR รวมของ Portfolio ในขั้น Calibration</p>
+</section>
+<section id="calibration" class="level2">
+<h2 class="anchored" data-anchor-id="calibration">Calibration</h2>
+<p>Proxy PD ให้รูปร่างความเสี่ยงระหว่างเกรดที่น่าเชื่อถือ แต่ระดับเป็นของ Moody’s ไม่ใช่ของ Portfolio นี้ (Proxy PD เฉลี่ย 5.71% ขณะที่ ODR ของ Portfolio = 10.26%) Calibration จึงต้องทำ 2 อย่างพร้อมกัน</p>
+<ul>
+<li>คงลำดับและรูปร่างของ PD ตาม Moody’s ไว้</li>
+<li>ย้ายระดับของ PD ให้ PD เฉลี่ยของ Portfolio เท่ากับ ODR เฉลี่ย</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Why logit shift
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>PD อยู่ได้แค่ในช่วง 0–1 แต่ logit(PD) = ln(PD / (1 − PD)) อยู่ได้ตั้งแต่ −∞ ถึง +∞ การบวกค่าคงที่ <img src="https://latex.codecogs.com/png.latex?c"> บน logit แล้วแปลงกลับจึงได้ PD ที่อยู่ใน 0–1 เสมอ ไม่ว่า <img src="https://latex.codecogs.com/png.latex?c"> จะมากแค่ไหน</p>
+</div>
+</div>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7Blogit%7D(PD)%20=%20%5Cln%5Cleft(%5Cfrac%7BPD%7D%7B1%20-%20PD%7D%5Cright)%20=%20%5Cln(%5Ctext%7BOdds%7D)%20%5Cqquad%20%5Ctext%7Blogit%7D(PD')%20=%20%5Ctext%7Blogit%7D(%5Cwidehat%7BPD%7D)%20+%20c%20%5C;%5CRightarrow%5C;%20%5Ctext%7BOdds%7D'%20=%20e%5E%7Bc%7D%20%5Ctimes%20%5Cwidehat%7B%5Ctext%7BOdds%7D%7D%0A"></p>
+<p>การบวก <img src="https://latex.codecogs.com/png.latex?c"> บน logit คือการคูณ Odds ของทุกเกรดด้วย <img src="https://latex.codecogs.com/png.latex?e%5Ec"> เท่ากัน ผลต่อ PD จึงต่างกันตามระดับความเสี่ยง</p>
+<ul>
+<li><strong>เกรดดี (PD ต่ำ)</strong> Odds ≈ PD จึง PD เพิ่มเกือบ <img src="https://latex.codecogs.com/png.latex?e%5Ec"> เท่า เช่น A2 0.08% → 0.17%</li>
+<li><strong>เกรดแย่ (PD สูง)</strong> Odds เพิ่ม <img src="https://latex.codecogs.com/png.latex?e%5Ec"> เท่าเหมือนกัน แต่ PD เพิ่มน้อยกว่าเพราะติดเพดาน 100% เช่น C5 Odds 0.417 → 0.910 แต่ PD 29.43% → 47.66%</li>
+</ul>
+<p>วิธีนี้เท่ากับการปรับ Intercept ของ Logistic regression คือเลื่อนทั้งเส้นขึ้นโดยไม่เปลี่ยน Slope บน logit scale มีวิธีการทำดังนี้</p>
+<ol type="1">
+<li><strong>Shift ที่ระดับ Moody’s rating</strong> เพราะ PD ชุดนี้ต้องใส่กลับเข้า Default column ของ Migration matrix 21 แถว Rating ที่ PD = 0 (Aaa, Aa1, Aa2) คงเป็น 0 เพราะ logit(0) หาค่าไม่ได้</li>
+<li><strong>Map เข้า Internal rating</strong> ด้วย Master scale และ Assumption เดิม (Simple average และ B4 = √(B3 × B5))</li>
+<li><strong>เทียบกับ ODR</strong> ด้วยค่าเฉลี่ยถ่วงน้ำหนักด้วยจำนวนลูกหนี้ (N) เพราะ ODR ของ Portfolio = จำนวน Default ทั้งหมด / จำนวนลูกหนี้ทั้งหมด = 16 / 156</li>
+<li><strong>หา <img src="https://latex.codecogs.com/png.latex?c"></strong> ที่ทำให้สองค่าเท่ากัน PD เฉลี่ยเพิ่มขึ้นตาม <img src="https://latex.codecogs.com/png.latex?c"> เสมอ จึงมีคำตอบเดียว และหาได้ด้วย Root finding (<code>brentq</code>)</li>
+</ol>
+<p><img src="https://latex.codecogs.com/png.latex?%0APD'_j%20=%20%5Cfrac%7B1%7D%7B1%20+%20e%5E%7B-(%5Ctext%7Blogit%7D(%5Cwidehat%7BPD%7D_j)%20+%20c)%7D%7D%20%5Cqquad%20%5Ctext%7Bs.t.%7D%20%5Cquad%20%5Csum_k%20N_k%20%5C,%20PD'_k%20=%20%5Csum_k%20N_k%20%5C,%20ODR_k%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?j"> คือ Moody’s rating และ <img src="https://latex.codecogs.com/png.latex?k"> คือ Internal rating ได้ <img src="https://latex.codecogs.com/png.latex?c%20=%200.7809"> หรือ Odds ของทุกเกรดเพิ่ม <img src="https://latex.codecogs.com/png.latex?e%5E%7B0.7809%7D%20=%202.18"> เท่า</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> scipy.special <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> logit, expit</span>
+<span id="cb3-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> scipy.optimize <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> brentq</span>
+<span id="cb3-3"></span>
+<span id="cb3-4">n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> internalODR[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>].values</span>
+<span id="cb3-5">odr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.average(internalODR[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'ODR'</span>], weights <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> n)</span>
+<span id="cb3-6"></span>
+<span id="cb3-7"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Shift fitted default rate in logit space, 0% ratings kept as 0</span></span>
+<span id="cb3-8"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> shiftPD(c):</span>
+<span id="cb3-9">    pd_ <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> fittedResult[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'fittedDefault'</span>].values</span>
+<span id="cb3-10">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> np.where(pd_ <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, expit(logit(pd_) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> c), <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb3-11"></span>
+<span id="cb3-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Find c: weighted internal PD = portfolio ODR</span></span>
+<span id="cb3-13">c <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> brentq(<span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">lambda</span> c: np.average(toInternal(shiftPD(c)), weights <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> n) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> odr, <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>)</span>
+<span id="cb3-14">fittedResult[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'scaledDefault'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> shiftPD(c)</span></code></pre></div></div>
+<p><code>toInternal()</code> คือขั้นตอน Map เข้า Internal rating เดียวกับหัวข้อ Master scale (Simple average และ B4 = √(B3 × B5))</p>
+<table class="caption-top table">
+<caption>ผล Calibration</caption>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ODR เฉลี่ย (ถ่วงน้ำหนัก N)</td>
+<td>10.26%</td>
+</tr>
+<tr class="even">
+<td>Proxy PD เฉลี่ย (ถ่วงน้ำหนัก N)</td>
+<td>5.71%</td>
+</tr>
+<tr class="odd">
+<td>Logit shift (<img src="https://latex.codecogs.com/png.latex?c">)</td>
+<td>0.7809</td>
+</tr>
+</tbody>
+</table>
+<p>Calibrated PD สูงกว่า Proxy PD ทุกเกรด แต่ไม่ได้เพิ่มในสัดส่วนเดียวกัน เกรดดี (A1–B3) เพิ่มประมาณ 2.2 เท่า ส่วน C5 เพิ่ม 1.62 เท่า</p>
+<table class="caption-top table">
+<caption>Proxy PD และ Calibrated PD ราย Internal rating</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>Proxy PD</th>
+<th>Calibrated PD</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>2.18</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.08%</td>
+<td>0.17%</td>
+<td>2.18</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>0.20%</td>
+<td>0.43%</td>
+<td>2.18</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>0.30%</td>
+<td>0.66%</td>
+<td>2.18</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>0.46%</td>
+<td>0.99%</td>
+<td>2.17</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>0.85%</td>
+<td>1.84%</td>
+<td>2.16</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>1.59%</td>
+<td>3.42%</td>
+<td>2.14</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>2.42%</td>
+<td>5.13%</td>
+<td>2.12</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>4.61%</td>
+<td>9.53%</td>
+<td>2.07</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>10.62%</td>
+<td>20.51%</td>
+<td>1.93</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>19.41%</td>
+<td>34.46%</td>
+<td>1.78</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>29.43%</td>
+<td>47.66%</td>
+<td>1.62</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/external-migration-matrix/external-migration-matrix-calibration.png" class="img-fluid figure-img" alt="กราฟเส้น Proxy PD (เส้นประ) และ Calibrated PD จาก Logit shift ราย Internal rating Calibrated PD สูงกว่าทุกเกรด C5 เท่ากับ 47.66%"></p>
+<figcaption>Proxy PD และ Calibrated PD</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common pitfall
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>การคูณ PD ด้วย Scaling factor คงที่ทำให้สัดส่วนระหว่างเกรดตายตัว และเมื่อ Scaling factor สูง PD ของเกรดแย่เกิน 100% ได้ Logit shift ไม่มีปัญหานี้</p>
+</div>
+</div>
+</section>
+<section id="matrix-adjustment" class="level2">
+<h2 class="anchored" data-anchor-id="matrix-adjustment">Matrix adjustment</h2>
+<p>Calibrated PD ของทุก Moody’s rating ถูกใส่แทน Default column เดิมใน Migration matrix เมื่อ Default column เปลี่ยน ผลรวมของ Row จะไม่เท่ากับ 100% จึงต้อง Rescale คอลัมน์อื่นให้รวมกันเท่ากับ 1 − Calibrated PD</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ap'_%7Bij%7D%20=%20p_%7Bij%7D%20%5Ctimes%20%5Cfrac%7B1%20-%20PD'_i%7D%7B1%20-%20PD_i%7D%20%5Cquad%20(j%20%5Cneq%20D)%20%5Cqquad%20p'_%7BiD%7D%20=%20PD'_i%0A"></p>
+<ul>
+<li><img src="https://latex.codecogs.com/png.latex?p_%7Bij%7D"> คือโอกาสย้ายจาก Rating <img src="https://latex.codecogs.com/png.latex?i"> ไป Rating <img src="https://latex.codecogs.com/png.latex?j"> ใน Moody’s matrix</li>
+<li><img src="https://latex.codecogs.com/png.latex?PD_i"> คือ Default rate เดิม และ <img src="https://latex.codecogs.com/png.latex?PD'_i"> คือ Calibrated PD</li>
+<li>สัดส่วนการย้ายระหว่าง Rating ที่ไม่ใช่ Default ยังคงเดิม แต่ถูกย่อหรือขยายให้ Row sum = 1</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Rescale non-default columns so each row sums to 1</span></span>
+<span id="cb4-2">adjFactor <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> fittedResult[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'scaledDefault'</span>].values) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> externalMatrix[:<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Default'</span>].values)</span>
+<span id="cb4-3">matrixAdj <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> externalMatrix[:<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>].mul(adjFactor, axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb4-4">matrixAdj[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Default'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> fittedResult[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'scaledDefault'</span>].values</span>
+<span id="cb4-5"></span>
+<span id="cb4-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Add Default row back (absorbing state)</span></span>
+<span id="cb4-7">matrixAdj <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.concat([matrixAdj, externalMatrix[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>:]])</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/external-migration-matrix/external-migration-matrix-heatmap.png" class="img-fluid figure-img" alt="Heatmap 2 ช่องเทียบ Moody's migration matrix กับ Matrix ที่ Adjust แล้ว ตัวเลขใน Default column สูงขึ้น เช่น C จาก 23.3% เป็น 47.7%"></p>
+<figcaption>Migration matrix ก่อนและหลัง Adjustment</figcaption>
+</figure>
+</div>
+<p>ทุก Row ของ Adjusted matrix รวมกันเท่ากับ 1 Default column สูงขึ้นทุก Rating ที่ PD ไม่เท่ากับ 0 และ Rating C มีโอกาส Default (47.66%) สูงกว่าโอกาสอยู่ Rating เดิม (44.29%)</p>
+</section>
+<section id="lifetime-pd" class="level2">
+<h2 class="anchored" data-anchor-id="lifetime-pd">Lifetime PD</h2>
+<p>Lifetime PD สร้างจาก Matrix multiplication Matrix ปีที่ t คือ Adjusted matrix ยกกำลัง t และ Default column ของ Matrix นั้นคือ Cumulative PD ถึงปีที่ t</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AP(t)%20=%20P%5Et%20%5Cqquad%20%5Ctext%7BCumulative%20PD%7D_i(t)%20=%20%5Cleft%5BP%5Et%5Cright%5D_%7BiD%7D%0A"></p>
+<p>ผลลัพธ์ที่ได้ยังเป็น Moody’s rating จึงต้อง Map กลับเป็น Internal rating ด้วย Master scale และ Assumption เดิม (Simple average และ B4 = √(B3 × B5)) โดยทำทุกปี เนื่องจาก Cumulative PD ก็เพิ่มขึ้นแบบเกือบ exponential ตามเกรดเช่นกัน จึงใช้ Exponential interpolation ทุกปีเพื่อให้สอดคล้องกับปีที่ 1</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1">years <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">30</span></span>
+<span id="cb5-2">matrix <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> matrixAdj.to_numpy()</span>
+<span id="cb5-3"></span>
+<span id="cb5-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Cumulative PD = Default column of P^t, without Default row</span></span>
+<span id="cb5-5">lifetime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(</span>
+<span id="cb5-6">    [np.linalg.matrix_power(matrix, t)[:<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> t <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, years <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)],</span>
+<span id="cb5-7">    index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, years <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>),</span>
+<span id="cb5-8">    columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> matrixAdj.index[:<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]</span>
+<span id="cb5-9">)</span>
+<span id="cb5-10"></span>
+<span id="cb5-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Map to internal rating every year</span></span>
+<span id="cb5-12">lifetimeInternal <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> lifetime.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">apply</span>(toInternal, axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Cumulative PD ราย Internal rating</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>Year 1</th>
+<th>Year 5</th>
+<th>Year 10</th>
+<th>Year 20</th>
+<th>Year 30</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>0.01%</td>
+<td>0.16%</td>
+<td>0.59%</td>
+<td>2.56%</td>
+<td>6.08%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.17%</td>
+<td>1.20%</td>
+<td>3.29%</td>
+<td>9.25%</td>
+<td>16.15%</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>0.43%</td>
+<td>2.86%</td>
+<td>7.01%</td>
+<td>16.43%</td>
+<td>25.08%</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>0.66%</td>
+<td>4.35%</td>
+<td>10.46%</td>
+<td>22.51%</td>
+<td>31.99%</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>0.99%</td>
+<td>6.59%</td>
+<td>15.05%</td>
+<td>29.48%</td>
+<td>39.34%</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>1.84%</td>
+<td>11.28%</td>
+<td>23.16%</td>
+<td>39.84%</td>
+<td>49.61%</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>3.42%</td>
+<td>19.30%</td>
+<td>35.64%</td>
+<td>53.83%</td>
+<td>62.55%</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>5.13%</td>
+<td>26.17%</td>
+<td>44.74%</td>
+<td>62.52%</td>
+<td>70.13%</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>9.53%</td>
+<td>37.90%</td>
+<td>56.64%</td>
+<td>71.64%</td>
+<td>77.51%</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>20.51%</td>
+<td>61.91%</td>
+<td>77.21%</td>
+<td>86.14%</td>
+<td>89.24%</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>34.46%</td>
+<td>77.88%</td>
+<td>87.83%</td>
+<td>92.82%</td>
+<td>94.48%</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>47.66%</td>
+<td>89.24%</td>
+<td>93.34%</td>
+<td>95.15%</td>
+<td>95.96%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/external-migration-matrix/external-migration-matrix-lifetime.png" class="img-fluid figure-img" alt="กราฟเส้น Cumulative PD 30 ปีของ Internal rating 12 เกรด เกรดที่แย่กว่าสูงกว่าทุกปี C5 เกิน 89% ตั้งแต่ปีที่ 5"></p>
+<figcaption>Lifetime PD ราย Internal rating</figcaption>
+</figure>
+</div>
+<p>Lifetime PD เรียงตาม Internal rating ทุกปี และไม่มีเส้นใดตัดกัน</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>Blog ตอนนี้เป็นอีก 1 วิธีที่ใช้กับ Portfolio ที่ลูกหนี้น้อยและ Default ไม่บ่อย สำหรับสร้าง Migration matrix ของ Portfolio นั้น ๆ โดยใช้ข้อมูล Distribution ที่มีอยู่ให้มากที่สุด แต่แน่นอนว่านี่ไม่ได้เป็นวิธีเดียว ใน Blog ตอนถัด ๆ ไปจะมีอีกวิธีการที่ใช้สร้าง Migration matrix สำหรับข้อมูลในลักษณะนี้ รวมถึงเรื่องที่ยังติดไว้ คือการอธิบายพื้นฐานของ Migration matrix</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/externalMatrix.ipynb">GitHub: External migration matrix</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>PD</category>
+  <guid>https://naenumtou.github.io/posts/external-migration-matrix/</guid>
+  <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/external-migration-matrix/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>วิธีทำ Cross-validation สำหรับ Time series model</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
@@ -12435,480 +14015,6 @@ Residuals are heteroscedastic</code></pre>
   <guid>https://naenumtou.github.io/posts/heteroscedasticity-test/</guid>
   <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/heteroscedasticity-test/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
-</item>
-<item>
-  <title>A generator migration matrix for PD Model</title>
-  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
-  <link>https://naenumtou.github.io/posts/generator-matrix/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<section id="the-problem" class="level2">
-<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Fractional power ของ Migration matrix เช่น <img src="https://latex.codecogs.com/png.latex?P%5E%7B2.5%7D"> ไม่รับประกันว่าจะเป็น Migration matrix ที่ถูกต้อง ทางออกคือหา Generator matrix ซึ่งให้คำนวณ PD ได้ทุก Horizon</p>
-</div>
-</div>
-<p>การหา Cumulative PD จาก Annual migration matrix ที่ Horizon เป็นจำนวนเต็มทำได้ตรงไปตรงมาด้วยการคูณ Matrix เช่น <img src="https://latex.codecogs.com/png.latex?P%5E2"> หรือ <img src="https://latex.codecogs.com/png.latex?P%5E3"> แล้วนำค่า Default rate เพื่อมาใช้คำนวณ ECL แต่ในการคำนวณ Lifetime ECL ของ IFRS 9 นั้น Horizon ที่ต้องใช้มักไม่ใช่จำนวนเต็ม ไม่ว่าจะเป็นสัญญาที่มี Remaining term 2.5 ปี หรือการคำนวณ ECL เป็นรายเดือนที่ต้องการ PD ที่ 1 เดือน นอกการจากปรับที่วิธีการ Amortization แล้ว ยังมีวิธีการปรับด้วย Model เอง เพื่อให้ค่า PD ตาม Horizon ที่ต้องการ</p>
-<p>ปัญหาคือ <img src="https://latex.codecogs.com/png.latex?P%5E%7B2.5%7D"> หรือ <img src="https://latex.codecogs.com/png.latex?P%5E%7B1/12%7D"> โดยทั่วไปไม่ใช่ Migration matrix ที่ถูกต้อง เพราะ Fractional power ของ Matrix อาจให้ค่าความน่าจะเป็นที่ติดลบ หรือแม้กระทั่งเป็นจำนวนเชิงซ้อน เนื้อหาของ Blog ตอนนี้จึงเกี่ยวกับการแก้ปัญหานี้ด้วย Generator matrix</p>
-<p>ข้อมูลที่ใช้ใน Blog ตอนนี้คือ Annual migration matrix ของ 7 Rating และ Default (D) ซึ่งเป็น Absorbing state</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/generator-matrix/annual-migration-matrix.png" class="img-fluid figure-img" alt="Annual migration matrix ขนาด 8×8 ตั้งแต่ rating AAA ถึง D ค่าบน diagonal อยู่ระหว่าง 62.15% ที่ C ถึง 91.50% ที่ AAA และ A การย้ายไป rating ข้างเคียงมีโอกาสสูงกว่าการย้ายไป rating ที่ห่างออกไป PD 1 ปีในคอลัมน์ D เพิ่มขึ้นตามความเสี่ยง จาก 0.01% ที่ AAA เป็น 0.18% ที่ BBB, 3.50% ที่ B และ 25.00% ที่ C แถว D เท่ากับ 100% เพราะเป็น absorbing state"></p>
-<figcaption>Annual migration matrix</figcaption>
-</figure>
-</div>
-</section>
-<section id="key-logic" class="level2">
-<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<p>แนวคิดหลักคือการมอง Rating migration เป็น Continuous-time Markov chain แทนที่จะเป็น Chain ที่เปลี่ยนสถานะทีละปี ซึ่งในกรณีนี้สิ่งที่กำหนดการเปลี่ยน Rating คือ Generator matrix <img src="https://latex.codecogs.com/png.latex?Q"> ที่เก็บ Intensity ของการย้ายจาก Rating หนึ่งไปอีก Rating หนึ่งต่อหน่วยเวลา และ Migration matrix ที่ Horizon ใด ๆ คำนวณได้จาก</p>
-<p><img src="https://latex.codecogs.com/png.latex?P(t)%20=%20%5Cexp(tQ),%20%5Cqquad%20t%20%5Cge%200"></p>
-<p>โดย <img src="https://latex.codecogs.com/png.latex?%5Cexp(%5Ccdot)"> คือ Matrix exponential และ <img src="https://latex.codecogs.com/png.latex?t"> เป็นค่าใดก็ได้ ทั้ง <img src="https://latex.codecogs.com/png.latex?1/12"> หรือ <img src="https://latex.codecogs.com/png.latex?2.5"> ซึ่ง <img src="https://latex.codecogs.com/png.latex?P(t)"> จะเป็น Migration matrix ที่ถูกต้องเสมอ ถ้า <img src="https://latex.codecogs.com/png.latex?Q"> เป็น Generator ที่ Valid คือต้องมีึคุณสมบัติ</p>
-<ul>
-<li>Off-diagonal ต้องไม่ติดลบ (<img src="https://latex.codecogs.com/png.latex?q_%7Bij%7D%20%5Cge%200"> สำหรับ <img src="https://latex.codecogs.com/png.latex?i%20%5Cne%20j">) เพราะ Intensity ติดลบไม่มีความหมาย</li>
-<li>ผลรวมของแต่ละ Row ต้องเท่ากับศูนย์ (<img src="https://latex.codecogs.com/png.latex?%5Csum_j%20q_%7Bij%7D%20=%200">)</li>
-</ul>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>โจทย์จึงเปลี่ยนจาก “หา <img src="https://latex.codecogs.com/png.latex?P%5E%7B2.5%7D">” เป็น “หา <img src="https://latex.codecogs.com/png.latex?Q"> ที่ทำให้ <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q)%20=%20P">” ซึ่งเมื่อได้ <img src="https://latex.codecogs.com/png.latex?Q"> แล้ว PD ทุก Horizon จะมาจาก Model เดียวกัน</p>
-</div>
-</div>
-</section>
-<section id="log-series-generator" class="level2">
-<h2 class="anchored" data-anchor-id="log-series-generator">Log series generator</h2>
-<p>ถ้า <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q)%20=%20P"> แล้ว <img src="https://latex.codecogs.com/png.latex?Q%20=%20%5Cmathrm%7BLog%7D(P)"> แสดงว่าคำนวณได้จาก Log series</p>
-<p><img src="https://latex.codecogs.com/png.latex?Q_e%20=%20%5Csum_%7Bk%20%5Cge%201%7D%20%5Cfrac%7B(-1)%5E%7Bk+1%7D%20(P%20-%20I)%5Ek%7D%7Bk%7D"></p>
-<p>โดย <img src="https://latex.codecogs.com/png.latex?I"> คือ Identity matrix และ Series นี้จะ Converge เมื่อ <img src="https://latex.codecogs.com/png.latex?S%20=%20%5Cmax_%5Clambda%20%7C%5Clambda%20-%201%7C%5E2%20%3C%201"> สำหรับทุก Eigenvalue <img src="https://latex.codecogs.com/png.latex?%5Clambda"> ของ <img src="https://latex.codecogs.com/png.latex?P"> ซึ่งเงื่อนไขที่เช็กได้ง่ายกว่าคือ Diagonal ทุกตัว <img src="https://latex.codecogs.com/png.latex?p_%7Bii%7D%20%3E%200.5"> และ Rating matrix ส่วนใหญ่ผ่านเงื่อนไขนี้ เพราะลูกหนี้ส่วนใหญ่ยังคงอยู่ใน Rating เดิม</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> log_series_generator(P, tol <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1e-12</span>, max_terms <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1000</span>):</span>
-<span id="cb1-2">    n <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> P.shape[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb1-3">    a <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> P.values <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> np.eye(n)</span>
-<span id="cb1-4">    power, q <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.eye(n), np.zeros((n, n))</span>
-<span id="cb1-5">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> k <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, max_terms <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>):</span>
-<span id="cb1-6">        power <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> power <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">@</span> a</span>
-<span id="cb1-7">        term <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> ((<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">**</span> (k <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> power <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> k</span>
-<span id="cb1-8">        q <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+=</span> term</span>
-<span id="cb1-9">        <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>(np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(term)) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;</span> tol: <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#Stop when the latest term is negligible</span></span>
-<span id="cb1-10">            <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">break</span></span>
-<span id="cb1-11">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> pd.DataFrame(q, index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> P.index, columns <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> P.columns)</span></code></pre></div></div>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/generator-matrix/unadjusted-generator.png" class="img-fluid figure-img" alt="Heatmap ของ unadjusted generator Q_e = Log(P) ขนาด 8×8 ค่าบน diagonal ติดลบทุกแถวยกเว้น D ตั้งแต่ −0.0892 ที่ AAA ถึง −0.4839 ที่ C intensity นอก diagonal ไม่ติดลบ ยกเว้นช่องจาก C ไป AAA ที่มีกรอบเน้นไว้ ซึ่งมีค่า −1.4e-05 และเป็นค่าลบเพียงช่องเดียวที่ต้องปรับ intensity นอก diagonal ที่สูงที่สุดคือจาก C ไป D เท่ากับ 0.3126 แถว D เป็นศูนย์ทั้งแถว"></p>
-<figcaption>Unadjusted generator</figcaption>
-</figure>
-</div>
-<p>สำหรับข้อมูลตัวอย่าง Series converge ภายใน 28 Terms และ <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q_e)"> ให้ <img src="https://latex.codecogs.com/png.latex?P"> กลับมาแทบสมบูรณ์ด้วย L1 error ประมาณ <img src="https://latex.codecogs.com/png.latex?5.7%20%5Ctimes%2010%5E%7B-13%7D"> แต่ <img src="https://latex.codecogs.com/png.latex?Q_e"> มี Off-diagonal ติดลบหนึ่งตัว คือ Intensity จาก C ไป AAA ที่มีค่าประมาณ <img src="https://latex.codecogs.com/png.latex?-1.4%20%5Ctimes%2010%5E%7B-5%7D"> ซึ่งถ้านำ <img src="https://latex.codecogs.com/png.latex?Q_e"> ไปใช้ตรง ๆ ที่ <img src="https://latex.codecogs.com/png.latex?t"> เวลาสั้น ๆ เช่น 1 เดือน จะได้ความน่าจะเป็นที่ติดลบ</p>
-</section>
-<section id="diagnostics" class="level2">
-<h2 class="anchored" data-anchor-id="diagnostics">Diagnostics</h2>
-<p>ก่อนแก้ค่าติดลบ คำถามที่ต้องตอบคือปัญหานี้หลีกเลี่ยงได้หรือไม่ มีทฤษฎีบทสำหรับตรวจสอบไว้ 2 เรื่อง</p>
-<ul>
-<li><strong>Exact generator มีอยู่จริงหรือไม่?</strong> ตาม Theorem 3(c) ถ้า Rating <img src="https://latex.codecogs.com/png.latex?j"> ไปถึงได้จาก <img src="https://latex.codecogs.com/png.latex?i"> ผ่าน Rating อื่น แต่ <img src="https://latex.codecogs.com/png.latex?p_%7Bij%7D%20=%200"> จะไม่มี Valid generator ใดที่ให้ <img src="https://latex.codecogs.com/png.latex?P"> ได้แบบ Exact เหตุผลคือใน Continuous time ถ้า C ไป B ได้ และ B ไป A ได้ ไปเรื่อย ๆ จนถึง AAA แล้ว ใน 1 ปีก็ต้องมีโอกาสที่ C ไปถึง AAA แม้จะน้อยมาก แต่ข้อมูลบันทึก <img src="https://latex.codecogs.com/png.latex?p_%7B%5Ctext%7BC,AAA%7D%7D%20=%200"> ข้อมูลจึงขัดกับสมมติฐานของ Continuous-time chain เอง ซึ่งเป็นเรื่องปกติของ Empirical rating matrix เพราะ Migration ที่ไกลมาก ๆ แทบไม่เกิดขึ้นจริงและถูกบันทึกเป็นศูนย์</li>
-<li><strong><img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> เป็น Candidate เดียวหรือไม่?</strong> Matrix logarithm มีได้หลาย Branch ถ้ามี Branch อื่นที่ Valid การ Adjust <img src="https://latex.codecogs.com/png.latex?Q_e"> จะทำให้ Fit แย่ลงโดยไม่จำเป็น ตาม Theorem 4(c) ถ้า Eigenvalue ของ <img src="https://latex.codecogs.com/png.latex?P"> ต่างกันทั้งหมด และ <img src="https://latex.codecogs.com/png.latex?%5Cdet%20P%20%3E%20e%5E%7B-%5Cpi%7D"> แล้ว <img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> จะเป็น Candidate เดียว</li>
-</ul>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 42%">
-<col style="width: 33%">
-<col style="width: 23%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Check</th>
-<th>Result</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Log series converge (<img src="https://latex.codecogs.com/png.latex?S%20%3C%201">)</td>
-<td><img src="https://latex.codecogs.com/png.latex?S%20=%200.1695"></td>
-<td>PASS</td>
-</tr>
-<tr class="even">
-<td><img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> is the only candidate (Thm 4c)</td>
-<td><img src="https://latex.codecogs.com/png.latex?%5Cdet%20P%20=%200.2794%20%3E%20e%5E%7B-%5Cpi%7D%20=%200.0432"></td>
-<td>PASS</td>
-</tr>
-<tr class="odd">
-<td>Exact generator exists (Thm 3c)</td>
-<td><img src="https://latex.codecogs.com/png.latex?p_%7B%5Ctext%7BC,AAA%7D%7D%20=%200"> แต่ไปถึงได้</td>
-<td>Adjustment required</td>
-</tr>
-</tbody>
-</table>
-<div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Why diagnostics matter?
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>เหตุผลที่ต้อง Adjust เพราะ Exact generator พิสูจน์ได้ว่าไม่มี และ <img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> ไม่มี Branch อื่นให้เลือก การ Adjust จึงไม่ใช่ทางลัด แต่เป็นทางเดียวที่มี ซึ่งเป็นคำอธิบายที่ Model validator ต้องการเห็น</p>
-</div>
-</div>
-</section>
-<section id="adjust-negative-intensities" class="level2">
-<h2 class="anchored" data-anchor-id="adjust-negative-intensities">Adjust negative intensities</h2>
-<p>หลักการคือตั้ง Off-diagonal ที่ติดลบให้เป็นศูนย์ แล้วชดเชยส่วนต่างเพื่อให้ผลรวมของ Row ยังเป็นศูนย์ สามารถทำได้ 2 แบบที่ต่างกันตรงที่นำส่วนชดเชยไปไว้ที่ใด</p>
-<ul>
-<li><strong>Eq. (2):</strong> นำส่วนชดเชยทั้งหมดไปไว้ที่ Diagonal ซึ่งทำได้ง่าย แต่ถ้าค่าติดลบมีขนาดใหญ่ ความน่าจะเป็นที่จะอยู่ใน Rating เดิมจะเปลี่ยนไปอย่างชัดเจน</li>
-<li><strong>Eq. (20) (Blog เลือกใช้วิธีนี้):</strong> กระจายส่วนชดเชยไปทุก Entry ใน Row ตามสัดส่วนของขนาด ค่าที่ใหญ่รับมาก ค่าที่เล็กรับน้อย โครงสร้างของ Row จึงยังคงเดิม สูตรของ Eq. (20) สำหรับ Row <img src="https://latex.codecogs.com/png.latex?i"> คือ</li>
-</ul>
-<p><img src="https://latex.codecogs.com/png.latex?q_%7Bij%7D%20=%20q%5Ee_%7Bij%7D%20-%20%5Cfrac%7BB_i%20%5C,%20%7Cq%5Ee_%7Bij%7D%7C%7D%7BG_i%7D"></p>
-<p>โดย <img src="https://latex.codecogs.com/png.latex?G_i%20=%20%7Cq%5Ee_%7Bii%7D%7C%20+%20%5Csum_%7Bj%20%5Cne%20i%7D%20%5Cmax(q%5Ee_%7Bij%7D,%200)"> คือผลรวมขนาดของ Entry ที่ไม่ติดลบ และ <img src="https://latex.codecogs.com/png.latex?B_i%20=%20%5Csum_%7Bj%20%5Cne%20i%7D%20%5Cmax(-q%5Ee_%7Bij%7D,%200)"> คือผลรวมของค่าที่ติดลบ ส่วน Entry ที่ติดลบจะถูกตั้งเป็นศูนย์</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> adjust_generator_eq20(Q):</span>
-<span id="cb2-2">    q <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> Q.values</span>
-<span id="cb2-3">    n <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> q.shape[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb2-4">    off <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">~</span>np.eye(n, dtype <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">bool</span>)</span>
-<span id="cb2-5">    g <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(np.diag(q)) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> np.where(off, np.maximum(q, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>), <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb2-6">    b <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.where(off, np.maximum(<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span>q, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>), <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb2-7">    ratio <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.divide(b, g, out <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.zeros(n), where <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> g <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>)</span>
-<span id="cb2-8">    adjusted <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> q <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> ratio[:, <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(q)</span>
-<span id="cb2-9">    adjusted[off <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&amp;</span> (q <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>)] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span></span>
-<span id="cb2-10">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> pd.DataFrame(adjusted, index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> Q.index, columns <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> Q.columns)</span></code></pre></div></div>
-</section>
-<section id="pd-term-structure" class="level2">
-<h2 class="anchored" data-anchor-id="pd-term-structure">PD term structure</h2>
-<p>เมื่อได้ <img src="https://latex.codecogs.com/png.latex?Q"> ที่ Valid แล้ว Cumulative PD ที่ Horizon <img src="https://latex.codecogs.com/png.latex?t"> คือ Column ของ Default ใน <img src="https://latex.codecogs.com/png.latex?%5Cexp(tQ)"> ซึ่งคำนวณด้วย <code>scipy.linalg.expm</code> ที่แม่นยำทุก Horizon</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> cumulative_pd(Q, horizons):</span>
-<span id="cb3-2">    data <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> {t: expm(t <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> Q.values)[:, <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> t <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> horizons} <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#Default is the last state</span></span>
-<span id="cb3-3">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> pd.DataFrame(data, index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> Q.index)</span>
-<span id="cb3-4"></span>
-<span id="cb3-5">cum_pd <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> cumulative_pd(Q, [<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">12</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.5</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">3.0</span>])</span></code></pre></div></div>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Rating</th>
-<th>1M</th>
-<th>1Y</th>
-<th>2Y</th>
-<th>2.5Y</th>
-<th>3Y</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>AAA</td>
-<td>0.0005%</td>
-<td>0.0100%</td>
-<td>0.0283%</td>
-<td>0.0409%</td>
-<td>0.0557%</td>
-</tr>
-<tr class="even">
-<td>AA</td>
-<td>0.0007%</td>
-<td>0.0200%</td>
-<td>0.0646%</td>
-<td>0.0958%</td>
-<td>0.1326%</td>
-</tr>
-<tr class="odd">
-<td>A</td>
-<td>0.0037%</td>
-<td>0.0600%</td>
-<td>0.1577%</td>
-<td>0.2221%</td>
-<td>0.2973%</td>
-</tr>
-<tr class="even">
-<td>BBB</td>
-<td>0.0082%</td>
-<td>0.1800%</td>
-<td>0.5189%</td>
-<td>0.7410%</td>
-<td>0.9952%</td>
-</tr>
-<tr class="odd">
-<td>BB</td>
-<td>0.0420%</td>
-<td>0.8000%</td>
-<td>2.1460%</td>
-<td>2.9778%</td>
-<td>3.8936%</td>
-</tr>
-<tr class="even">
-<td>B</td>
-<td>0.2185%</td>
-<td>3.5000%</td>
-<td>8.1429%</td>
-<td>10.6288%</td>
-<td>13.1381%</td>
-</tr>
-<tr class="odd">
-<td>C</td>
-<td>2.5546%</td>
-<td>24.9996%</td>
-<td>40.9321%</td>
-<td>46.6768%</td>
-<td>51.3626%</td>
-</tr>
-</tbody>
-</table>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/generator-matrix/cumulative-pd-term-structure.png" class="img-fluid figure-img" alt="กราฟเส้น cumulative PD บนแกน log scale ของ 7 rating ตั้งแต่ AAA ถึง C ช่วง horizon 1 เดือนถึง 3 ปี มีจุดกำกับที่ 1 เดือน, 1 ปี, 2 ปี, 2.5 ปี และ 3 ปี เส้นไม่ตัดกันเลย rating ที่แย่กว่าจึงมี PD สูงกว่าทุก horizon ที่ 1 เดือน PD อยู่ระหว่าง 0.0005% ที่ AAA ถึง 2.55% ที่ C และที่ 3 ปีเพิ่มเป็น 0.056% ที่ AAA และ 51.36% ที่ C"></p>
-<figcaption>Cumulative PD term structure</figcaption>
-</figure>
-</div>
-<div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span><img src="https://latex.codecogs.com/png.latex?%5Cexp(nQ)"> vs <img src="https://latex.codecogs.com/png.latex?P%5En">
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ในทางทฤษฎี <img src="https://latex.codecogs.com/png.latex?%5Cexp(nQ)%20=%20%5Cexp(Q)%5En"> เสมอ แต่เพราะ <img src="https://latex.codecogs.com/png.latex?Q"> ผ่านการ Adjust แล้ว <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q)"> จึงใกล้ <img src="https://latex.codecogs.com/png.latex?P"> แต่ไม่เท่ากันพอดี ส่วนต่างที่ 1–3 ปีอยู่ประมาณ <img src="https://latex.codecogs.com/png.latex?10%5E%7B-5%7D"> หรือ 0.001 Percentage point ซึ่งไม่มีนัยสำคัญต่อ ECL</p>
-</div>
-</div>
-</section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>Generator matrix แก้ปัญหา PD ที่ Horizon ไม่ใช่จำนวนเต็มได้ภายใต้ Model เดียว โดยแลกกับ Fit ที่ปีจำนวนเต็มที่แตกต่างกันเพียงเล็กน้อย อาศัยหลักการ Time-homogeneous หมายความว่า Generator ตัวเดียวสมมติว่า Migration intensity คงที่ตลอดเวลา จึงเป็น Through-the-cycle term structure ที่ยังต้องปรับ Forward-looking เพิ่มเติมสำหรับ IFRS 9</p>
-</section>
-<section id="takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
-<ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/generatorMatrix.ipynb">GitHub: Generator matrix</a></li>
-</ul>
-
-
-</section>
-
- ]]></description>
-  <category>IFRS 9</category>
-  <category>PD</category>
-  <guid>https://naenumtou.github.io/posts/generator-matrix/</guid>
-  <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://naenumtou.github.io/posts/generator-matrix/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
 </item>
 </channel>
 </rss>

@@ -10,7 +10,1587 @@
 <atom:link href="https://naenumtou.github.io/en/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Building a migration matrix model from external ratings</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/external-migration-matrix/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>When a portfolio has too few defaults to build its own migration matrix, use Moody’s migration matrix, smoothed and calibrated to the portfolio’s ODR, then build lifetime PD by internal rating.</p>
+</div>
+</div>
+<p>Portfolios whose borrowers are medium to large businesses, such as corporates or financial institutions, usually have few borrowers and infrequent defaults. The number of default cases accumulated is therefore too small to develop a model from internal data alone.</p>
+<p>There are 2 common data limitations</p>
+<ul>
+<li><strong>The migration matrix cannot be built in-house.</strong> A matrix with many rating grades needs a large number of rating moves. With few borrowers, many cells are 0 or so volatile they cannot be used</li>
+<li><strong>The ODR is unstable.</strong> When each grade has only a few borrowers, 1 more default changes the ODR a lot. For example, 1 default among 3 borrowers gives an ODR of 33.33%, higher than an unsecured portfolio and at odds with the nature of the business, while a grade with no defaults gets ODR = 0</li>
+</ul>
+<p>The common solution is to use external data as the framework of the model and use internal data only where it is reliable, which is the ODR level of the whole portfolio. This post builds a PD model with a migration matrix for a portfolio whose internal data is not enough to build its own matrix, by borrowing a migration matrix from external ratings and adjusting it to fit the portfolio. The steps in this post are</p>
+<ol type="1">
+<li>Smooth the default rate from Moody’s migration matrix so it follows the order of risk</li>
+<li>Map the default rate to the internal ratings with a master scale</li>
+<li>Calibrate the PD level to equal the portfolio’s ODR</li>
+<li>Put the calibrated PD back into the migration matrix</li>
+<li>Build lifetime PD and map it back to the internal ratings</li>
+</ol>
+</section>
+<section id="external-rating" class="level2">
+<h2 class="anchored" data-anchor-id="external-rating">External rating</h2>
+<p>Rating agencies such as Moody’s or S&amp;P collect rating migration and default data from a sample larger and longer than the internal data of most financial institutions. This post uses Moody’s migration matrix, with 21 ratings plus default, 22 × 22 in total</p>
+<ul>
+<li>Each row is the probability that a borrower in that rating moves to each rating within 1 year; every row sums to 1</li>
+<li>Default is an absorbing state: once in default, the borrower does not move out</li>
+</ul>
+<table class="caption-top table">
+<caption>Example Moody’s one-year migration matrix (22 × 22)</caption>
+<colgroup>
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rating</th>
+<th>Aaa</th>
+<th>Aa1</th>
+<th>Aa2</th>
+<th>Aa3</th>
+<th>A1</th>
+<th>A2</th>
+<th>A3</th>
+<th>Baa1</th>
+<th>Baa2</th>
+<th>Baa3</th>
+<th>Ba1</th>
+<th>Ba2</th>
+<th>Ba3</th>
+<th>B1</th>
+<th>B2</th>
+<th>B3</th>
+<th>Caa1</th>
+<th>Caa2</th>
+<th>Caa3</th>
+<th>Ca</th>
+<th>C</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aaa</td>
+<td>93.80%</td>
+<td>4.15%</td>
+<td>1.55%</td>
+<td>0.24%</td>
+<td>0.11%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.07%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.02%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa1</td>
+<td>2.41%</td>
+<td>81.32%</td>
+<td>9.20%</td>
+<td>5.12%</td>
+<td>1.60%</td>
+<td>0.05%</td>
+<td>0.11%</td>
+<td>0.03%</td>
+<td>0.08%</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.03%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>Aa2</td>
+<td>0.79%</td>
+<td>4.08%</td>
+<td>79.35%</td>
+<td>10.40%</td>
+<td>3.62%</td>
+<td>1.43%</td>
+<td>0.13%</td>
+<td>0.09%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa3</td>
+<td>0.09%</td>
+<td>0.89%</td>
+<td>4.55%</td>
+<td>79.52%</td>
+<td>9.60%</td>
+<td>3.82%</td>
+<td>0.70%</td>
+<td>0.30%</td>
+<td>0.27%</td>
+<td>0.12%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.09%</td>
+</tr>
+<tr class="odd">
+<td>A1</td>
+<td>0.01%</td>
+<td>0.09%</td>
+<td>1.09%</td>
+<td>6.21%</td>
+<td>79.05%</td>
+<td>8.37%</td>
+<td>3.10%</td>
+<td>0.95%</td>
+<td>0.39%</td>
+<td>0.22%</td>
+<td>0.21%</td>
+<td>0.16%</td>
+<td>0.03%</td>
+<td>0.05%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.04%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.11%</td>
+<td>0.10%</td>
+<td>0.28%</td>
+<td>1.11%</td>
+<td>7.27%</td>
+<td>78.00%</td>
+<td>7.38%</td>
+<td>3.22%</td>
+<td>1.18%</td>
+<td>0.51%</td>
+<td>0.33%</td>
+<td>0.23%</td>
+<td>0.15%</td>
+<td>0.04%</td>
+<td>0.03%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.03%</td>
+</tr>
+<tr class="odd">
+<td>A3</td>
+<td>0.13%</td>
+<td>0.07%</td>
+<td>0.10%</td>
+<td>0.44%</td>
+<td>2.25%</td>
+<td>8.00%</td>
+<td>77.91%</td>
+<td>6.28%</td>
+<td>2.53%</td>
+<td>1.13%</td>
+<td>0.47%</td>
+<td>0.15%</td>
+<td>0.13%</td>
+<td>0.23%</td>
+<td>0.06%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.05%</td>
+</tr>
+<tr class="even">
+<td>Baa1</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.13%</td>
+<td>0.15%</td>
+<td>0.55%</td>
+<td>3.21%</td>
+<td>8.49%</td>
+<td>75.82%</td>
+<td>6.79%</td>
+<td>2.79%</td>
+<td>0.78%</td>
+<td>0.37%</td>
+<td>0.23%</td>
+<td>0.34%</td>
+<td>0.02%</td>
+<td>0.07%</td>
+<td>0.01%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.12%</td>
+</tr>
+<tr class="odd">
+<td>Baa2</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.10%</td>
+<td>0.10%</td>
+<td>0.28%</td>
+<td>1.05%</td>
+<td>4.14%</td>
+<td>9.10%</td>
+<td>75.34%</td>
+<td>6.30%</td>
+<td>1.47%</td>
+<td>0.45%</td>
+<td>0.53%</td>
+<td>0.51%</td>
+<td>0.23%</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>0.16%</td>
+<td>0.04%</td>
+<td>0.01%</td>
+<td>0.00%</td>
+<td>0.14%</td>
+</tr>
+<tr class="even">
+<td>Baa3</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.02%</td>
+<td>0.08%</td>
+<td>0.19%</td>
+<td>0.43%</td>
+<td>0.72%</td>
+<td>3.32%</td>
+<td>9.87%</td>
+<td>74.70%</td>
+<td>5.60%</td>
+<td>1.82%</td>
+<td>1.27%</td>
+<td>0.64%</td>
+<td>0.32%</td>
+<td>0.62%</td>
+<td>0.04%</td>
+<td>0.09%</td>
+<td>0.01%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.22%</td>
+</tr>
+<tr class="odd">
+<td>Ba1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.02%</td>
+<td>0.00%</td>
+<td>0.35%</td>
+<td>0.35%</td>
+<td>0.68%</td>
+<td>1.54%</td>
+<td>3.37%</td>
+<td>10.09%</td>
+<td>71.42%</td>
+<td>4.80%</td>
+<td>3.97%</td>
+<td>1.70%</td>
+<td>0.53%</td>
+<td>0.46%</td>
+<td>0.10%</td>
+<td>0.16%</td>
+<td>0.14%</td>
+<td>0.10%</td>
+<td>0.02%</td>
+<td>0.21%</td>
+</tr>
+<tr class="even">
+<td>Ba2</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.18%</td>
+<td>0.23%</td>
+<td>0.46%</td>
+<td>0.44%</td>
+<td>1.05%</td>
+<td>5.59%</td>
+<td>9.84%</td>
+<td>65.48%</td>
+<td>6.48%</td>
+<td>4.28%</td>
+<td>2.46%</td>
+<td>1.28%</td>
+<td>0.32%</td>
+<td>0.87%</td>
+<td>0.26%</td>
+<td>0.00%</td>
+<td>0.04%</td>
+<td>0.75%</td>
+</tr>
+<tr class="odd">
+<td>Ba3</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.39%</td>
+<td>0.76%</td>
+<td>0.33%</td>
+<td>0.09%</td>
+<td>1.13%</td>
+<td>1.65%</td>
+<td>4.74%</td>
+<td>8.95%</td>
+<td>65.28%</td>
+<td>7.07%</td>
+<td>2.50%</td>
+<td>1.73%</td>
+<td>0.92%</td>
+<td>2.13%</td>
+<td>0.04%</td>
+<td>0.63%</td>
+<td>0.02%</td>
+<td>1.63%</td>
+</tr>
+<tr class="even">
+<td>B1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.10%</td>
+<td>0.12%</td>
+<td>0.45%</td>
+<td>1.66%</td>
+<td>1.57%</td>
+<td>5.64%</td>
+<td>8.53%</td>
+<td>65.86%</td>
+<td>6.94%</td>
+<td>3.76%</td>
+<td>1.10%</td>
+<td>1.80%</td>
+<td>0.04%</td>
+<td>0.82%</td>
+<td>0.06%</td>
+<td>1.55%</td>
+</tr>
+<tr class="odd">
+<td>B2</td>
+<td>0.00%</td>
+<td>0.04%</td>
+<td>0.00%</td>
+<td>0.05%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.40%</td>
+<td>0.13%</td>
+<td>0.52%</td>
+<td>0.31%</td>
+<td>0.64%</td>
+<td>1.18%</td>
+<td>3.16%</td>
+<td>10.49%</td>
+<td>66.17%</td>
+<td>5.75%</td>
+<td>3.07%</td>
+<td>3.58%</td>
+<td>0.20%</td>
+<td>0.75%</td>
+<td>0.00%</td>
+<td>3.56%</td>
+</tr>
+<tr class="even">
+<td>B3</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.39%</td>
+<td>0.17%</td>
+<td>0.25%</td>
+<td>0.05%</td>
+<td>0.08%</td>
+<td>0.05%</td>
+<td>0.28%</td>
+<td>0.61%</td>
+<td>3.55%</td>
+<td>3.42%</td>
+<td>10.63%</td>
+<td>63.89%</td>
+<td>4.50%</td>
+<td>4.61%</td>
+<td>0.29%</td>
+<td>1.24%</td>
+<td>0.07%</td>
+<td>4.89%</td>
+</tr>
+<tr class="odd">
+<td>Caa1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.40%</td>
+<td>0.60%</td>
+<td>0.51%</td>
+<td>0.76%</td>
+<td>0.82%</td>
+<td>3.41%</td>
+<td>17.65%</td>
+<td>61.13%</td>
+<td>5.67%</td>
+<td>3.49%</td>
+<td>0.16%</td>
+<td>0.25%</td>
+<td>5.16%</td>
+</tr>
+<tr class="even">
+<td>Caa2</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.20%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.65%</td>
+<td>0.00%</td>
+<td>0.40%</td>
+<td>0.56%</td>
+<td>0.61%</td>
+<td>3.47%</td>
+<td>4.94%</td>
+<td>8.13%</td>
+<td>59.39%</td>
+<td>5.30%</td>
+<td>1.14%</td>
+<td>3.26%</td>
+<td>11.96%</td>
+</tr>
+<tr class="odd">
+<td>Caa3</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.09%</td>
+<td>0.43%</td>
+<td>4.15%</td>
+<td>7.18%</td>
+<td>12.08%</td>
+<td>52.53%</td>
+<td>4.83%</td>
+<td>3.56%</td>
+<td>14.15%</td>
+</tr>
+<tr class="even">
+<td>Ca</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.46%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.46%</td>
+<td>2.65%</td>
+<td>6.35%</td>
+<td>3.37%</td>
+<td>8.90%</td>
+<td>57.53%</td>
+<td>2.10%</td>
+<td>18.18%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.39%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>1.39%</td>
+<td>1.39%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.69%</td>
+<td>0.00%</td>
+<td>2.43%</td>
+<td>1.04%</td>
+<td>3.47%</td>
+<td>64.93%</td>
+<td>23.26%</td>
+</tr>
+<tr class="even">
+<td>Default</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>100.00%</td>
+</tr>
+</tbody>
+</table>
+<p>The column used as the PD reference is the default column. As the rating gets worse, PD should rise, but the default rate from Moody’s still has 4 points where a better rating has a higher PD</p>
+<table class="caption-top table">
+<caption>Ratings whose default rate does not follow the order of risk</caption>
+<thead>
+<tr class="header">
+<th>Better rating</th>
+<th>PD</th>
+<th>Worse rating</th>
+<th>PD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aa3</td>
+<td>0.09%</td>
+<td>A1</td>
+<td>0.04%</td>
+</tr>
+<tr class="even">
+<td>A1</td>
+<td>0.04%</td>
+<td>A2</td>
+<td>0.03%</td>
+</tr>
+<tr class="odd">
+<td>Baa3</td>
+<td>0.22%</td>
+<td>Ba1</td>
+<td>0.21%</td>
+</tr>
+<tr class="even">
+<td>Ba3</td>
+<td>1.63%</td>
+<td>B1</td>
+<td>1.55%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/external-migration-matrix/external-migration-matrix-moody-default.png" class="img-fluid figure-img" alt="Line chart of Moody's default rate by rating on a log axis. Blue circles mark points where a better rating has a higher PD. Aaa to Aa2 have PD = 0"></p>
+<figcaption>Default rate from Moody’s migration matrix</figcaption>
+</figure>
+</div>
+</section>
+<section id="smoothing-the-default-rate" class="level2">
+<h2 class="anchored" data-anchor-id="smoothing-the-default-rate">Smoothing the default rate</h2>
+<p>There are many ways to smooth. This post uses a linear regression with the log of the default rate as the target and the rating order (index i) as the feature. Transforming back with exp gives a curve that rises steadily with the rating</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cln(DR_i)%20=%20%5Cbeta_0%20+%20%5Cbeta_1%20i%20%5Cquad%20%5CRightarrow%20%5Cquad%20%5Cwidehat%7BDR%7D_i%20=%20e%5E%7B%5Cbeta_0%20+%20%5Cbeta_1%20i%7D%0A"></p>
+<ul>
+<li>Aaa, Aa1 and Aa2, whose default rate = 0, are left out of the fit, because log(0) is undefined, and they keep their value of 0</li>
+<li>R² is measured on the log scale</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Log-linear fit on rating index</span></span>
+<span id="cb1-2">model <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> LinearRegression().fit(x, np.log(y))</span>
+<span id="cb1-3"></span>
+<span id="cb1-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Fitted default rate</span></span>
+<span id="cb1-5">fittedDefault <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.exp(model.predict(x))</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Default rate from Moody’s and fitted default rate</caption>
+<thead>
+<tr class="header">
+<th>Rating</th>
+<th>Default rate</th>
+<th>Fitted</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aaa</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa1</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>Aa2</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr class="even">
+<td>Aa3</td>
+<td>0.09%</td>
+<td>0.02%</td>
+</tr>
+<tr class="odd">
+<td>A1</td>
+<td>0.04%</td>
+<td>0.04%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.03%</td>
+<td>0.06%</td>
+</tr>
+<tr class="odd">
+<td>A3</td>
+<td>0.05%</td>
+<td>0.09%</td>
+</tr>
+<tr class="even">
+<td>Baa1</td>
+<td>0.12%</td>
+<td>0.13%</td>
+</tr>
+<tr class="odd">
+<td>Baa2</td>
+<td>0.14%</td>
+<td>0.20%</td>
+</tr>
+<tr class="even">
+<td>Baa3</td>
+<td>0.22%</td>
+<td>0.30%</td>
+</tr>
+<tr class="odd">
+<td>Ba1</td>
+<td>0.21%</td>
+<td>0.46%</td>
+</tr>
+<tr class="even">
+<td>Ba2</td>
+<td>0.75%</td>
+<td>0.69%</td>
+</tr>
+<tr class="odd">
+<td>Ba3</td>
+<td>1.63%</td>
+<td>1.05%</td>
+</tr>
+<tr class="even">
+<td>B1</td>
+<td>1.55%</td>
+<td>1.59%</td>
+</tr>
+<tr class="odd">
+<td>B2</td>
+<td>3.56%</td>
+<td>2.42%</td>
+</tr>
+<tr class="even">
+<td>B3</td>
+<td>4.89%</td>
+<td>3.67%</td>
+</tr>
+<tr class="odd">
+<td>Caa1</td>
+<td>5.16%</td>
+<td>5.56%</td>
+</tr>
+<tr class="even">
+<td>Caa2</td>
+<td>11.96%</td>
+<td>8.44%</td>
+</tr>
+<tr class="odd">
+<td>Caa3</td>
+<td>14.15%</td>
+<td>12.79%</td>
+</tr>
+<tr class="even">
+<td>Ca</td>
+<td>18.18%</td>
+<td>19.41%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>23.26%</td>
+<td>29.43%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/external-migration-matrix/external-migration-matrix-smoothing.png" class="img-fluid figure-img" alt="Scatter of Moody's default rates and the fitted line from the log-linear regression on a log axis. The line rises steadily with the rating"></p>
+<figcaption>Log-linear smoothing of the default rate</figcaption>
+</figure>
+</div>
+<p>The fitted default rate follows the order of risk in every rating and is used as the proxy PD in the next steps.</p>
+</section>
+<section id="master-scale" class="level2">
+<h2 class="anchored" data-anchor-id="master-scale">Master scale</h2>
+<p>A master scale is a table that maps internal ratings to external ratings. Each institution has a <strong>different</strong> master scale, depending on the internal rating model it developed. This post builds a simple master scale to show the mapping process.</p>
+<table class="caption-top table">
+<caption>Master scale between 12 internal grades and 21 Moody’s grades</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>Moody’s rating</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>Aaa, Aa1, Aa2, Aa3</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>A1, A2, A3, Baa1</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>Baa2</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>Baa3</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>Ba1</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>B1</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>B2</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>B3, Caa1</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>Caa2, Caa3</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>Ca</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>C</td>
+</tr>
+</tbody>
+</table>
+<p>Moody’s Ba2 and Ba3 have no internal rating to map to, while internal B4 has no Moody’s rating behind it.</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Assumption
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>An internal rating mapped to more than 1 Moody’s grade uses the simple average of the fitted default rates. An internal rating with no Moody’s rating behind it (B4) uses exponential interpolation between the neighbouring grades, B4 = √(B3 × B5), because the fitted default rate grows exponentially with the grade.</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Simple average by internal rating</span></span>
+<span id="cb2-2">proxyPD <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> fittedResult.assign(</span>
+<span id="cb2-3">    internalRating <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> fittedResult[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Rating'</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">map</span>(ratingMapping)</span>
+<span id="cb2-4">).groupby(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'internalRating'</span>)[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'fittedDefault'</span>].mean()</span>
+<span id="cb2-5"></span>
+<span id="cb2-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Exponential interpolation for B4</span></span>
+<span id="cb2-7">proxyPD[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'B4'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.sqrt(proxyPD[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'B3'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> proxyPD[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'B5'</span>])</span></code></pre></div></div>
+<p>The proxy PD by internal rating is shown in the table of the calibration section.</p>
+</section>
+<section id="internal-default-data" class="level2">
+<h2 class="anchored" data-anchor-id="internal-default-data">Internal default data</h2>
+<p>The example portfolio has 156 borrowers spread across 12 internal ratings, 5–19 per grade, with only 16 defaults in total. Each grade has 0–4 defaults, so the ODR by grade moves up and down with just a few defaults and does not follow the order of risk.</p>
+<table class="caption-top table">
+<caption>ODR by internal rating</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>N</th>
+<th>Bad</th>
+<th>ODR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>12</td>
+<td>1</td>
+<td>8.33%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>15</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>18</td>
+<td>2</td>
+<td>11.11%</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>12</td>
+<td>1</td>
+<td>8.33%</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>7</td>
+<td>1</td>
+<td>14.29%</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>5</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>16</td>
+<td>1</td>
+<td>6.25%</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>14</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>19</td>
+<td>1</td>
+<td>5.26%</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>16</td>
+<td>3</td>
+<td>18.75%</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>9</td>
+<td>2</td>
+<td>22.22%</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>13</td>
+<td>4</td>
+<td>30.77%</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td><strong>156</strong></td>
+<td><strong>16</strong></td>
+<td><strong>10.26%</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/external-migration-matrix/external-migration-matrix-proxy-vs-odr.png" class="img-fluid figure-img" alt="Bar chart of ODR by internal rating with the number of bads per N, and a line of the proxy PD from Moody's rising with the grade. The ODR goes up and down out of order"></p>
+<figcaption>Proxy PD and ODR by internal rating</figcaption>
+</figure>
+</div>
+<p>The ODR by grade cannot be used directly as PD. Each grade has only 5–19 borrowers, so 1 more or 1 fewer default changes the ODR by 5–20 points. 3 grades have ODR = 0 (A2, B4, C1), which does not mean they carry no risk, and the ODR does not follow the order of risk; for example, A1 at 8.33% is higher than A2 at 0%, and B3 at 14.29% is higher than B5 at 6.25%. But the ODR of the whole portfolio (10.26%) still shows the portfolio’s level of risk. The proxy PD follows the order of risk but is at Moody’s level, not this portfolio’s. So the proxy PD is used only as a reference curve that shows the difference in risk between grades, while the PD level comes from the portfolio’s overall ODR in the calibration step.</p>
+</section>
+<section id="calibration" class="level2">
+<h2 class="anchored" data-anchor-id="calibration">Calibration</h2>
+<p>The proxy PD gives a reliable shape of risk between grades, but its level is Moody’s, not this portfolio’s (the average proxy PD is 5.71%, while the portfolio’s ODR = 10.26%). So calibration has to do 2 things at once</p>
+<ul>
+<li>Keep the order and shape of the PD from Moody’s</li>
+<li>Move the PD level so the portfolio’s average PD equals the average ODR</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Why logit shift
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>PD can only be between 0 and 1, but logit(PD) = ln(PD / (1 − PD)) can be anything from −∞ to +∞. Adding a constant <img src="https://latex.codecogs.com/png.latex?c"> on the logit scale and transforming back therefore always gives a PD between 0 and 1, however large <img src="https://latex.codecogs.com/png.latex?c"> is.</p>
+</div>
+</div>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7Blogit%7D(PD)%20=%20%5Cln%5Cleft(%5Cfrac%7BPD%7D%7B1%20-%20PD%7D%5Cright)%20=%20%5Cln(%5Ctext%7BOdds%7D)%20%5Cqquad%20%5Ctext%7Blogit%7D(PD')%20=%20%5Ctext%7Blogit%7D(%5Cwidehat%7BPD%7D)%20+%20c%20%5C;%5CRightarrow%5C;%20%5Ctext%7BOdds%7D'%20=%20e%5E%7Bc%7D%20%5Ctimes%20%5Cwidehat%7B%5Ctext%7BOdds%7D%7D%0A"></p>
+<p>Adding <img src="https://latex.codecogs.com/png.latex?c"> on the logit scale multiplies the odds of every grade by the same <img src="https://latex.codecogs.com/png.latex?e%5Ec">, so the effect on PD differs with the level of risk</p>
+<ul>
+<li><strong>Good grades (low PD):</strong> odds ≈ PD, so PD rises almost <img src="https://latex.codecogs.com/png.latex?e%5Ec"> times; for example, A2 0.08% → 0.17%</li>
+<li><strong>Bad grades (high PD):</strong> the odds also rise <img src="https://latex.codecogs.com/png.latex?e%5Ec"> times, but PD rises less because it is capped at 100%; for example, C5 odds 0.417 → 0.910, but PD 29.43% → 47.66%</li>
+</ul>
+<p>This is the same as adjusting the intercept of a logistic regression: the whole curve shifts up without changing its slope on the logit scale. The steps are</p>
+<ol type="1">
+<li><strong>Shift at the Moody’s rating level,</strong> because this set of PD must go back into the default column of the 21-row migration matrix. Ratings with PD = 0 (Aaa, Aa1, Aa2) stay at 0, because logit(0) is undefined</li>
+<li><strong>Map to the internal ratings</strong> with the master scale and the same assumptions (simple average and B4 = √(B3 × B5))</li>
+<li><strong>Compare with the ODR</strong> using an average weighted by the number of borrowers (N), because the portfolio’s ODR = total defaults / total borrowers = 16 / 156</li>
+<li><strong>Find <img src="https://latex.codecogs.com/png.latex?c"></strong> that makes the two values equal. The average PD always rises with <img src="https://latex.codecogs.com/png.latex?c">, so there is a single answer, which can be found with root finding (<code>brentq</code>)</li>
+</ol>
+<p><img src="https://latex.codecogs.com/png.latex?%0APD'_j%20=%20%5Cfrac%7B1%7D%7B1%20+%20e%5E%7B-(%5Ctext%7Blogit%7D(%5Cwidehat%7BPD%7D_j)%20+%20c)%7D%7D%20%5Cqquad%20%5Ctext%7Bs.t.%7D%20%5Cquad%20%5Csum_k%20N_k%20%5C,%20PD'_k%20=%20%5Csum_k%20N_k%20%5C,%20ODR_k%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?j"> is the Moody’s rating and <img src="https://latex.codecogs.com/png.latex?k"> the internal rating. This gives <img src="https://latex.codecogs.com/png.latex?c%20=%200.7809">, meaning the odds of every grade rise <img src="https://latex.codecogs.com/png.latex?e%5E%7B0.7809%7D%20=%202.18"> times.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> scipy.special <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> logit, expit</span>
+<span id="cb3-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> scipy.optimize <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> brentq</span>
+<span id="cb3-3"></span>
+<span id="cb3-4">n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> internalODR[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'N'</span>].values</span>
+<span id="cb3-5">odr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.average(internalODR[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'ODR'</span>], weights <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> n)</span>
+<span id="cb3-6"></span>
+<span id="cb3-7"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Shift fitted default rate in logit space, 0% ratings kept as 0</span></span>
+<span id="cb3-8"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> shiftPD(c):</span>
+<span id="cb3-9">    pd_ <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> fittedResult[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'fittedDefault'</span>].values</span>
+<span id="cb3-10">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> np.where(pd_ <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, expit(logit(pd_) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> c), <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb3-11"></span>
+<span id="cb3-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Find c: weighted internal PD = portfolio ODR</span></span>
+<span id="cb3-13">c <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> brentq(<span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">lambda</span> c: np.average(toInternal(shiftPD(c)), weights <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> n) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> odr, <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>)</span>
+<span id="cb3-14">fittedResult[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'scaledDefault'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> shiftPD(c)</span></code></pre></div></div>
+<p><code>toInternal()</code> is the same step of mapping to the internal ratings as in the master scale section (simple average and B4 = √(B3 × B5)).</p>
+<table class="caption-top table">
+<caption>Calibration results</caption>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Average ODR (weighted by N)</td>
+<td>10.26%</td>
+</tr>
+<tr class="even">
+<td>Average proxy PD (weighted by N)</td>
+<td>5.71%</td>
+</tr>
+<tr class="odd">
+<td>Logit shift (<img src="https://latex.codecogs.com/png.latex?c">)</td>
+<td>0.7809</td>
+</tr>
+</tbody>
+</table>
+<p>The calibrated PD is higher than the proxy PD in every grade, but not by the same proportion. The good grades (A1–B3) rise about 2.2 times, while C5 rises 1.62 times.</p>
+<table class="caption-top table">
+<caption>Proxy PD and calibrated PD by internal rating</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>Proxy PD</th>
+<th>Calibrated PD</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>0.01%</td>
+<td>0.01%</td>
+<td>2.18</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.08%</td>
+<td>0.17%</td>
+<td>2.18</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>0.20%</td>
+<td>0.43%</td>
+<td>2.18</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>0.30%</td>
+<td>0.66%</td>
+<td>2.18</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>0.46%</td>
+<td>0.99%</td>
+<td>2.17</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>0.85%</td>
+<td>1.84%</td>
+<td>2.16</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>1.59%</td>
+<td>3.42%</td>
+<td>2.14</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>2.42%</td>
+<td>5.13%</td>
+<td>2.12</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>4.61%</td>
+<td>9.53%</td>
+<td>2.07</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>10.62%</td>
+<td>20.51%</td>
+<td>1.93</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>19.41%</td>
+<td>34.46%</td>
+<td>1.78</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>29.43%</td>
+<td>47.66%</td>
+<td>1.62</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/external-migration-matrix/external-migration-matrix-calibration.png" class="img-fluid figure-img" alt="Line chart of the proxy PD (dashed) and the calibrated PD from the logit shift by internal rating. The calibrated PD is higher in every grade, with C5 at 47.66%"></p>
+<figcaption>Proxy PD and calibrated PD</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common pitfall
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Multiplying PD by a constant scaling factor fixes the ratios between grades, and with a high scaling factor the PD of bad grades can exceed 100%. The logit shift does not have this problem.</p>
+</div>
+</div>
+</section>
+<section id="matrix-adjustment" class="level2">
+<h2 class="anchored" data-anchor-id="matrix-adjustment">Matrix adjustment</h2>
+<p>The calibrated PD of every Moody’s rating replaces the original default column in the migration matrix. Once the default column changes, the row sums are no longer 100%, so the other columns must be rescaled to add up to 1 − calibrated PD</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ap'_%7Bij%7D%20=%20p_%7Bij%7D%20%5Ctimes%20%5Cfrac%7B1%20-%20PD'_i%7D%7B1%20-%20PD_i%7D%20%5Cquad%20(j%20%5Cneq%20D)%20%5Cqquad%20p'_%7BiD%7D%20=%20PD'_i%0A"></p>
+<ul>
+<li><img src="https://latex.codecogs.com/png.latex?p_%7Bij%7D"> is the probability of moving from rating <img src="https://latex.codecogs.com/png.latex?i"> to rating <img src="https://latex.codecogs.com/png.latex?j"> in Moody’s matrix</li>
+<li><img src="https://latex.codecogs.com/png.latex?PD_i"> is the original default rate and <img src="https://latex.codecogs.com/png.latex?PD'_i"> the calibrated PD</li>
+<li>The proportions of moves between non-default ratings stay the same, but are scaled down or up so the row sum = 1</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Rescale non-default columns so each row sums to 1</span></span>
+<span id="cb4-2">adjFactor <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> fittedResult[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'scaledDefault'</span>].values) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> externalMatrix[:<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Default'</span>].values)</span>
+<span id="cb4-3">matrixAdj <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> externalMatrix[:<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>].mul(adjFactor, axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb4-4">matrixAdj[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Default'</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> fittedResult[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'scaledDefault'</span>].values</span>
+<span id="cb4-5"></span>
+<span id="cb4-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Add Default row back (absorbing state)</span></span>
+<span id="cb4-7">matrixAdj <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.concat([matrixAdj, externalMatrix[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>:]])</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/external-migration-matrix/external-migration-matrix-heatmap.png" class="img-fluid figure-img" alt="Two heatmaps comparing Moody's migration matrix with the adjusted matrix. The numbers in the default column are higher, for example C from 23.3% to 47.7%"></p>
+<figcaption>Migration matrix before and after adjustment</figcaption>
+</figure>
+</div>
+<p>Every row of the adjusted matrix sums to 1. The default column is higher for every rating whose PD is not 0, and rating C has a higher chance of default (47.66%) than of staying in the same rating (44.29%).</p>
+</section>
+<section id="lifetime-pd" class="level2">
+<h2 class="anchored" data-anchor-id="lifetime-pd">Lifetime PD</h2>
+<p>Lifetime PD is built with matrix multiplication. The matrix for year t is the adjusted matrix raised to the power t, and the default column of that matrix is the cumulative PD up to year t</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AP(t)%20=%20P%5Et%20%5Cqquad%20%5Ctext%7BCumulative%20PD%7D_i(t)%20=%20%5Cleft%5BP%5Et%5Cright%5D_%7BiD%7D%0A"></p>
+<p>The result is still by Moody’s rating, so it must be mapped back to the internal ratings with the master scale and the same assumptions (simple average and B4 = √(B3 × B5)), done every year, because the cumulative PD also rises almost exponentially with the grade. Exponential interpolation is therefore used every year, consistent with year 1.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1">years <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">30</span></span>
+<span id="cb5-2">matrix <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> matrixAdj.to_numpy()</span>
+<span id="cb5-3"></span>
+<span id="cb5-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Cumulative PD = Default column of P^t, without Default row</span></span>
+<span id="cb5-5">lifetime <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(</span>
+<span id="cb5-6">    [np.linalg.matrix_power(matrix, t)[:<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> t <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, years <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)],</span>
+<span id="cb5-7">    index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, years <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>),</span>
+<span id="cb5-8">    columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> matrixAdj.index[:<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]</span>
+<span id="cb5-9">)</span>
+<span id="cb5-10"></span>
+<span id="cb5-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Map to internal rating every year</span></span>
+<span id="cb5-12">lifetimeInternal <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> lifetime.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">apply</span>(toInternal, axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Cumulative PD by internal rating</caption>
+<thead>
+<tr class="header">
+<th>Internal rating</th>
+<th>Year 1</th>
+<th>Year 5</th>
+<th>Year 10</th>
+<th>Year 20</th>
+<th>Year 30</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>0.01%</td>
+<td>0.16%</td>
+<td>0.59%</td>
+<td>2.56%</td>
+<td>6.08%</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>0.17%</td>
+<td>1.20%</td>
+<td>3.29%</td>
+<td>9.25%</td>
+<td>16.15%</td>
+</tr>
+<tr class="odd">
+<td>B1</td>
+<td>0.43%</td>
+<td>2.86%</td>
+<td>7.01%</td>
+<td>16.43%</td>
+<td>25.08%</td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>0.66%</td>
+<td>4.35%</td>
+<td>10.46%</td>
+<td>22.51%</td>
+<td>31.99%</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>0.99%</td>
+<td>6.59%</td>
+<td>15.05%</td>
+<td>29.48%</td>
+<td>39.34%</td>
+</tr>
+<tr class="even">
+<td>B4</td>
+<td>1.84%</td>
+<td>11.28%</td>
+<td>23.16%</td>
+<td>39.84%</td>
+<td>49.61%</td>
+</tr>
+<tr class="odd">
+<td>B5</td>
+<td>3.42%</td>
+<td>19.30%</td>
+<td>35.64%</td>
+<td>53.83%</td>
+<td>62.55%</td>
+</tr>
+<tr class="even">
+<td>C1</td>
+<td>5.13%</td>
+<td>26.17%</td>
+<td>44.74%</td>
+<td>62.52%</td>
+<td>70.13%</td>
+</tr>
+<tr class="odd">
+<td>C2</td>
+<td>9.53%</td>
+<td>37.90%</td>
+<td>56.64%</td>
+<td>71.64%</td>
+<td>77.51%</td>
+</tr>
+<tr class="even">
+<td>C3</td>
+<td>20.51%</td>
+<td>61.91%</td>
+<td>77.21%</td>
+<td>86.14%</td>
+<td>89.24%</td>
+</tr>
+<tr class="odd">
+<td>C4</td>
+<td>34.46%</td>
+<td>77.88%</td>
+<td>87.83%</td>
+<td>92.82%</td>
+<td>94.48%</td>
+</tr>
+<tr class="even">
+<td>C5</td>
+<td>47.66%</td>
+<td>89.24%</td>
+<td>93.34%</td>
+<td>95.15%</td>
+<td>95.96%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/external-migration-matrix/external-migration-matrix-lifetime.png" class="img-fluid figure-img" alt="Line chart of 30-year cumulative PD for 12 internal grades. Worse grades are higher in every year, and C5 is above 89% from year 5"></p>
+<figcaption>Lifetime PD by internal rating</figcaption>
+</figure>
+</div>
+<p>Lifetime PD follows the order of the internal ratings in every year, and no lines cross.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>This post is one more method for portfolios with few borrowers and infrequent defaults, to build a migration matrix for that portfolio while making the most of the distribution data available. Of course, it is not the only method. Later posts will cover another way to build a migration matrix for this kind of data, as well as the topic still pending: explaining the basics of the migration matrix.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/externalMatrix.ipynb">GitHub: External migration matrix</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>PD</category>
+  <guid>https://naenumtou.github.io/en/posts/external-migration-matrix/</guid>
+  <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/external-migration-matrix/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>Cross-validation for time series models</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
@@ -12443,480 +14023,6 @@ Residuals are heteroscedastic</code></pre>
   <guid>https://naenumtou.github.io/en/posts/heteroscedasticity-test/</guid>
   <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/heteroscedasticity-test/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
-</item>
-<item>
-  <title>A generator migration matrix for PD Model</title>
-  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
-  <link>https://naenumtou.github.io/en/posts/generator-matrix/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<section id="the-problem" class="level2">
-<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>A fractional power of a migration matrix, such as <img src="https://latex.codecogs.com/png.latex?P%5E%7B2.5%7D">, is not guaranteed to be a valid migration matrix. The way out is to find a generator matrix, which gives PD at any horizon.</p>
-</div>
-</div>
-<p>Finding cumulative PD from an annual migration matrix at whole-year horizons is straightforward: multiply the matrix, e.g.&nbsp;<img src="https://latex.codecogs.com/png.latex?P%5E2"> or <img src="https://latex.codecogs.com/png.latex?P%5E3">, then take the default rate to use in the ECL calculation. But in IFRS 9 lifetime ECL, the horizon needed is often not a whole number, whether it is a contract with a remaining term of 2.5 years or a monthly ECL calculation that needs a 1-month PD. Besides adjusting the amortization method, the model itself can also be adjusted to give PD at the horizon needed.</p>
-<p>The problem is that <img src="https://latex.codecogs.com/png.latex?P%5E%7B2.5%7D"> or <img src="https://latex.codecogs.com/png.latex?P%5E%7B1/12%7D"> is in general not a valid migration matrix, because a fractional power of a matrix can give negative probabilities or even complex numbers. This post is about solving that problem with a generator matrix.</p>
-<p>The data in this post is an annual migration matrix of 7 ratings plus default (D), which is an absorbing state.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/generator-matrix/annual-migration-matrix.png" class="img-fluid figure-img" alt="8×8 annual migration matrix from rating AAA to D. Diagonal values range from 62.15% at C to 91.50% at AAA and A. Moves to neighbouring ratings are more likely than moves to distant ones. The 1-year PD in column D rises with risk, from 0.01% at AAA to 0.18% at BBB, 3.50% at B and 25.00% at C. Row D is 100% because it is an absorbing state"></p>
-<figcaption>Annual migration matrix</figcaption>
-</figure>
-</div>
-</section>
-<section id="key-logic" class="level2">
-<h2 class="anchored" data-anchor-id="key-logic">Key logic</h2>
-<p>The main idea is to view rating migration as a continuous-time Markov chain instead of a chain that changes state once a year. Here, what drives rating changes is the generator matrix <img src="https://latex.codecogs.com/png.latex?Q">, which holds the intensity of moving from one rating to another per unit of time, and the migration matrix at any horizon is calculated from</p>
-<p><img src="https://latex.codecogs.com/png.latex?P(t)%20=%20%5Cexp(tQ),%20%5Cqquad%20t%20%5Cge%200"></p>
-<p>where <img src="https://latex.codecogs.com/png.latex?%5Cexp(%5Ccdot)"> is the matrix exponential and <img src="https://latex.codecogs.com/png.latex?t"> can be any value, <img src="https://latex.codecogs.com/png.latex?1/12"> or <img src="https://latex.codecogs.com/png.latex?2.5"> alike. <img src="https://latex.codecogs.com/png.latex?P(t)"> is always a valid migration matrix if <img src="https://latex.codecogs.com/png.latex?Q"> is a valid generator, which must have these properties</p>
-<ul>
-<li>Off-diagonal entries must not be negative (<img src="https://latex.codecogs.com/png.latex?q_%7Bij%7D%20%5Cge%200"> for <img src="https://latex.codecogs.com/png.latex?i%20%5Cne%20j">), because a negative intensity has no meaning</li>
-<li>Each row must sum to zero (<img src="https://latex.codecogs.com/png.latex?%5Csum_j%20q_%7Bij%7D%20=%200">)</li>
-</ul>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>So the problem changes from “find <img src="https://latex.codecogs.com/png.latex?P%5E%7B2.5%7D">” to “find <img src="https://latex.codecogs.com/png.latex?Q"> such that <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q)%20=%20P">”. Once <img src="https://latex.codecogs.com/png.latex?Q"> is found, PD at every horizon comes from the same model.</p>
-</div>
-</div>
-</section>
-<section id="log-series-generator" class="level2">
-<h2 class="anchored" data-anchor-id="log-series-generator">Log series generator</h2>
-<p>If <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q)%20=%20P">, then <img src="https://latex.codecogs.com/png.latex?Q%20=%20%5Cmathrm%7BLog%7D(P)">, which can be calculated with the log series</p>
-<p><img src="https://latex.codecogs.com/png.latex?Q_e%20=%20%5Csum_%7Bk%20%5Cge%201%7D%20%5Cfrac%7B(-1)%5E%7Bk+1%7D%20(P%20-%20I)%5Ek%7D%7Bk%7D"></p>
-<p>where <img src="https://latex.codecogs.com/png.latex?I"> is the identity matrix. The series converges when <img src="https://latex.codecogs.com/png.latex?S%20=%20%5Cmax_%5Clambda%20%7C%5Clambda%20-%201%7C%5E2%20%3C%201"> for every eigenvalue <img src="https://latex.codecogs.com/png.latex?%5Clambda"> of <img src="https://latex.codecogs.com/png.latex?P">. An easier condition to check is that every diagonal entry <img src="https://latex.codecogs.com/png.latex?p_%7Bii%7D%20%3E%200.5">, and most rating matrices pass it, because most borrowers stay in the same rating.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> log_series_generator(P, tol <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1e-12</span>, max_terms <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1000</span>):</span>
-<span id="cb1-2">    n <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> P.shape[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb1-3">    a <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> P.values <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> np.eye(n)</span>
-<span id="cb1-4">    power, q <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.eye(n), np.zeros((n, n))</span>
-<span id="cb1-5">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> k <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, max_terms <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>):</span>
-<span id="cb1-6">        power <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> power <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">@</span> a</span>
-<span id="cb1-7">        term <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> ((<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">**</span> (k <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> power <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> k</span>
-<span id="cb1-8">        q <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+=</span> term</span>
-<span id="cb1-9">        <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>(np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(term)) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;</span> tol: <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#Stop when the latest term is negligible</span></span>
-<span id="cb1-10">            <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">break</span></span>
-<span id="cb1-11">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> pd.DataFrame(q, index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> P.index, columns <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> P.columns)</span></code></pre></div></div>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/generator-matrix/unadjusted-generator.png" class="img-fluid figure-img" alt="8×8 heatmap of the unadjusted generator Q_e = Log(P). Diagonal values are negative in every row except D, from −0.0892 at AAA to −0.4839 at C. Off-diagonal intensities are non-negative except the highlighted cell from C to AAA, at −1.4e-05, the only negative value that needs adjusting. The largest off-diagonal intensity is from C to D at 0.3126. Row D is all zeros"></p>
-<figcaption>Unadjusted generator</figcaption>
-</figure>
-</div>
-<p>For the sample data, the series converges within 28 terms, and <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q_e)"> gives back <img src="https://latex.codecogs.com/png.latex?P"> almost perfectly, with an L1 error of about <img src="https://latex.codecogs.com/png.latex?5.7%20%5Ctimes%2010%5E%7B-13%7D">. But <img src="https://latex.codecogs.com/png.latex?Q_e"> has one negative off-diagonal entry, the intensity from C to AAA, at about <img src="https://latex.codecogs.com/png.latex?-1.4%20%5Ctimes%2010%5E%7B-5%7D">. Using <img src="https://latex.codecogs.com/png.latex?Q_e"> as it is at a short <img src="https://latex.codecogs.com/png.latex?t">, such as 1 month, would give a negative probability.</p>
-</section>
-<section id="diagnostics" class="level2">
-<h2 class="anchored" data-anchor-id="diagnostics">Diagnostics</h2>
-<p>Before fixing the negative value, the question to answer is whether the problem can be avoided. There are 2 theorems to check this</p>
-<ul>
-<li><strong>Does an exact generator exist?</strong> By Theorem 3(c), if rating <img src="https://latex.codecogs.com/png.latex?j"> can be reached from <img src="https://latex.codecogs.com/png.latex?i"> through other ratings but <img src="https://latex.codecogs.com/png.latex?p_%7Bij%7D%20=%200">, then no valid generator gives <img src="https://latex.codecogs.com/png.latex?P"> exactly. The reason is that in continuous time, if C can move to B, B can move to A, and so on up to AAA, then within 1 year there must be some chance, however small, that C reaches AAA. But the data records <img src="https://latex.codecogs.com/png.latex?p_%7B%5Ctext%7BC,AAA%7D%7D%20=%200">, so the data contradicts the continuous-time chain assumption itself. This is normal for an empirical rating matrix, because very distant migrations almost never happen and are recorded as zero.</li>
-<li><strong>Is <img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> the only candidate?</strong> A matrix logarithm can have several branches. If another branch is valid, adjusting <img src="https://latex.codecogs.com/png.latex?Q_e"> would worsen the fit for no reason. By Theorem 4(c), if the eigenvalues of <img src="https://latex.codecogs.com/png.latex?P"> are all distinct and <img src="https://latex.codecogs.com/png.latex?%5Cdet%20P%20%3E%20e%5E%7B-%5Cpi%7D">, then <img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> is the only candidate.</li>
-</ul>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 42%">
-<col style="width: 33%">
-<col style="width: 23%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Check</th>
-<th>Result</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Log series converge (<img src="https://latex.codecogs.com/png.latex?S%20%3C%201">)</td>
-<td><img src="https://latex.codecogs.com/png.latex?S%20=%200.1695"></td>
-<td>PASS</td>
-</tr>
-<tr class="even">
-<td><img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> is the only candidate (Thm 4c)</td>
-<td><img src="https://latex.codecogs.com/png.latex?%5Cdet%20P%20=%200.2794%20%3E%20e%5E%7B-%5Cpi%7D%20=%200.0432"></td>
-<td>PASS</td>
-</tr>
-<tr class="odd">
-<td>Exact generator exists (Thm 3c)</td>
-<td><img src="https://latex.codecogs.com/png.latex?p_%7B%5Ctext%7BC,AAA%7D%7D%20=%200"> but reachable</td>
-<td>Adjustment required</td>
-</tr>
-</tbody>
-</table>
-<div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Why diagnostics matter?
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The adjustment is needed because it can be proven that no exact generator exists and <img src="https://latex.codecogs.com/png.latex?%5Cmathrm%7BLog%7D(P)"> has no other branch to choose. So the adjustment is not a shortcut but the only way, and that is the explanation a model validator wants to see.</p>
-</div>
-</div>
-</section>
-<section id="adjust-negative-intensities" class="level2">
-<h2 class="anchored" data-anchor-id="adjust-negative-intensities">Adjust negative intensities</h2>
-<p>The principle is to set negative off-diagonal entries to zero, then offset the difference so the row still sums to zero. There are 2 ways to do this, which differ in where the offset goes</p>
-<ul>
-<li><strong>Eq. (2):</strong> put the whole offset on the diagonal. It is easy, but if the negative values are large, the probability of staying in the same rating changes noticeably.</li>
-<li><strong>Eq. (20) (the method this post uses):</strong> spread the offset across every entry in the row in proportion to its size, so large values take more and small values take less, and the row keeps its structure. Eq. (20) for row <img src="https://latex.codecogs.com/png.latex?i"> is</li>
-</ul>
-<p><img src="https://latex.codecogs.com/png.latex?q_%7Bij%7D%20=%20q%5Ee_%7Bij%7D%20-%20%5Cfrac%7BB_i%20%5C,%20%7Cq%5Ee_%7Bij%7D%7C%7D%7BG_i%7D"></p>
-<p>where <img src="https://latex.codecogs.com/png.latex?G_i%20=%20%7Cq%5Ee_%7Bii%7D%7C%20+%20%5Csum_%7Bj%20%5Cne%20i%7D%20%5Cmax(q%5Ee_%7Bij%7D,%200)"> is the total size of the non-negative entries and <img src="https://latex.codecogs.com/png.latex?B_i%20=%20%5Csum_%7Bj%20%5Cne%20i%7D%20%5Cmax(-q%5Ee_%7Bij%7D,%200)"> is the total of the negative values. The negative entries are set to zero.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> adjust_generator_eq20(Q):</span>
-<span id="cb2-2">    q <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> Q.values</span>
-<span id="cb2-3">    n <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> q.shape[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb2-4">    off <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">~</span>np.eye(n, dtype <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">bool</span>)</span>
-<span id="cb2-5">    g <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(np.diag(q)) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> np.where(off, np.maximum(q, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>), <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb2-6">    b <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.where(off, np.maximum(<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span>q, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>), <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb2-7">    ratio <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.divide(b, g, out <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.zeros(n), where <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> g <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>)</span>
-<span id="cb2-8">    adjusted <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> q <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> ratio[:, <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(q)</span>
-<span id="cb2-9">    adjusted[off <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&amp;</span> (q <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>)] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span></span>
-<span id="cb2-10">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> pd.DataFrame(adjusted, index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> Q.index, columns <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> Q.columns)</span></code></pre></div></div>
-</section>
-<section id="pd-term-structure" class="level2">
-<h2 class="anchored" data-anchor-id="pd-term-structure">PD term structure</h2>
-<p>With a valid <img src="https://latex.codecogs.com/png.latex?Q">, the cumulative PD at horizon <img src="https://latex.codecogs.com/png.latex?t"> is the default column of <img src="https://latex.codecogs.com/png.latex?%5Cexp(tQ)">, calculated with <code>scipy.linalg.expm</code>, which is accurate at every horizon.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> cumulative_pd(Q, horizons):</span>
-<span id="cb3-2">    data <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> {t: expm(t <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> Q.values)[:, <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> t <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> horizons} <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#Default is the last state</span></span>
-<span id="cb3-3">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> pd.DataFrame(data, index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> Q.index)</span>
-<span id="cb3-4"></span>
-<span id="cb3-5">cum_pd <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> cumulative_pd(Q, [<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">12</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.5</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">3.0</span>])</span></code></pre></div></div>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Rating</th>
-<th>1M</th>
-<th>1Y</th>
-<th>2Y</th>
-<th>2.5Y</th>
-<th>3Y</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>AAA</td>
-<td>0.0005%</td>
-<td>0.0100%</td>
-<td>0.0283%</td>
-<td>0.0409%</td>
-<td>0.0557%</td>
-</tr>
-<tr class="even">
-<td>AA</td>
-<td>0.0007%</td>
-<td>0.0200%</td>
-<td>0.0646%</td>
-<td>0.0958%</td>
-<td>0.1326%</td>
-</tr>
-<tr class="odd">
-<td>A</td>
-<td>0.0037%</td>
-<td>0.0600%</td>
-<td>0.1577%</td>
-<td>0.2221%</td>
-<td>0.2973%</td>
-</tr>
-<tr class="even">
-<td>BBB</td>
-<td>0.0082%</td>
-<td>0.1800%</td>
-<td>0.5189%</td>
-<td>0.7410%</td>
-<td>0.9952%</td>
-</tr>
-<tr class="odd">
-<td>BB</td>
-<td>0.0420%</td>
-<td>0.8000%</td>
-<td>2.1460%</td>
-<td>2.9778%</td>
-<td>3.8936%</td>
-</tr>
-<tr class="even">
-<td>B</td>
-<td>0.2185%</td>
-<td>3.5000%</td>
-<td>8.1429%</td>
-<td>10.6288%</td>
-<td>13.1381%</td>
-</tr>
-<tr class="odd">
-<td>C</td>
-<td>2.5546%</td>
-<td>24.9996%</td>
-<td>40.9321%</td>
-<td>46.6768%</td>
-<td>51.3626%</td>
-</tr>
-</tbody>
-</table>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/generator-matrix/cumulative-pd-term-structure.png" class="img-fluid figure-img" alt="Line chart of cumulative PD on a log scale for 7 ratings from AAA to C over horizons from 1 month to 3 years, marked at 1 month, 1 year, 2 years, 2.5 years and 3 years. The lines never cross, so a worse rating has a higher PD at every horizon. At 1 month PD ranges from 0.0005% at AAA to 2.55% at C, and at 3 years it rises to 0.056% at AAA and 51.36% at C"></p>
-<figcaption>Cumulative PD term structure</figcaption>
-</figure>
-</div>
-<div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span><img src="https://latex.codecogs.com/png.latex?%5Cexp(nQ)"> vs <img src="https://latex.codecogs.com/png.latex?P%5En">
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>In theory <img src="https://latex.codecogs.com/png.latex?%5Cexp(nQ)%20=%20%5Cexp(Q)%5En"> always, but because <img src="https://latex.codecogs.com/png.latex?Q"> has been adjusted, <img src="https://latex.codecogs.com/png.latex?%5Cexp(Q)"> is close to <img src="https://latex.codecogs.com/png.latex?P"> but not exactly equal. The difference at 1–3 years is about <img src="https://latex.codecogs.com/png.latex?10%5E%7B-5%7D">, or 0.001 percentage point, which has no material effect on ECL.</p>
-</div>
-</div>
-</section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>A generator matrix solves PD at horizons that are not whole years within a single model, at the cost of a very small difference in fit at whole years. It rests on time homogeneity, meaning a single generator assumes the migration intensities stay constant over time, so it is a through-the-cycle term structure that still needs a forward-looking adjustment for IFRS 9.</p>
-</section>
-<section id="takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
-<ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/generatorMatrix.ipynb">GitHub: Generator matrix</a></li>
-</ul>
-
-
-</section>
-
- ]]></description>
-  <category>IFRS 9</category>
-  <category>PD</category>
-  <guid>https://naenumtou.github.io/en/posts/generator-matrix/</guid>
-  <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://naenumtou.github.io/posts/generator-matrix/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
 </item>
 </channel>
 </rss>
