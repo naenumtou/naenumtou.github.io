@@ -458,6 +458,20 @@
      writes hreflang links when both versions exist; a Thai post with no English version yet
      stays where it is and says so. The other page opens at the same place (keepPlace). */
   const IS_EN = /^\/en(\/|$)/.test(location.pathname);
+
+  // One search index holds both languages: a page searches only the posts and pages in its own language
+  const plainFetch = window.fetch;
+  if (plainFetch) window.fetch = function (input, ...rest) {
+    const url = String((input && input.url) || input), answer = plainFetch.call(this, input, ...rest);
+    if (!/(^|\/)search\.json(\?|$)/.test(url)) return answer;
+    return answer.then(async (res) => {
+      if (!res.ok) return res;
+      try {
+        const docs = (await res.clone().json()).filter((d) => /^\/?en\//.test(d.href) === IS_EN);
+        return new Response(JSON.stringify(docs), { status: 200, headers: { "Content-Type": "application/json" } });
+      } catch (e) { return res; }
+    });
+  };
   function initLanguages() {
     if (IS_EN) {
       const top = /^\/(index\.html|blog\.html|projects\.html|about\.html)?$/;
@@ -1131,7 +1145,7 @@
       for (const m of muts) for (const n of m.addedNodes) {
         if (n.nodeType !== 1 || !n.classList.contains("aa-DetachedOverlay")) continue;
         const card = n.querySelector(".aa-DetachedContainer");
-        if (card) { panels.delete(card); apply(card, { radius: 22, bezel: 26, shift: 20, open: [] }); }
+        if (card) { panels.delete(card); apply(card, { radius: 32, bezel: 26, shift: 20, open: [] }); }
       }
     }).observe(document.body, { childList: true });
   }

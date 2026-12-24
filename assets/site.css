@@ -1759,7 +1759,7 @@ body.quarto-dark .tabs { background: linear-gradient(180deg, rgba(255,255,255,.0
 @media (hover: hover) and (pointer: fine) {
   .post-card { position: relative; isolation: isolate; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
   .post-card::before, .post-card::after {
-    content: ""; position: absolute; inset: -20px -12px; z-index: -1; pointer-events: none; border-radius: 26px;
+    content: ""; position: absolute; inset: calc(var(--tray) * -1); z-index: -1; pointer-events: none; border-radius: calc(var(--cr) + var(--tray));
     opacity: 0; transform: translateY(8px) scale(.97);
     transition: opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1);
   }
@@ -1767,19 +1767,19 @@ body.quarto-dark .tabs { background: linear-gradient(180deg, rgba(255,255,255,.0
   .post-card::before {
     background:
       radial-gradient(120% 70% at 20% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
-      radial-gradient(90% 60% at 90% 110%, color-mix(in srgb, var(--brand) 10%, rgba(255,255,255,0)), rgba(255,255,255,0) 70%),
+      radial-gradient(90% 60% at 90% 110%, rgba(110,114,132,.09), rgba(110,114,132,0) 70%),
       linear-gradient(180deg, rgba(255,255,255,.30), rgba(248,248,252,.16));
     -webkit-backdrop-filter: blur(6px) saturate(190%) brightness(1.06); backdrop-filter: blur(6px) saturate(190%) brightness(1.06);
     box-shadow:
       inset 0 1.5px 1px rgba(255,255,255,.95), inset 0 -1.5px 1px rgba(255,255,255,.55),
-      inset 10px 10px 24px -14px rgba(255,255,255,.9), inset -10px -12px 24px -14px color-mix(in srgb, var(--brand) 22%, transparent),
+      inset 10px 10px 24px -14px rgba(255,255,255,.9), inset -10px -12px 24px -14px rgba(110,114,132,.24),
       0 24px 48px -22px rgba(20,22,40,.30), 0 6px 14px -8px rgba(20,22,40,.14);
   }
-  /* the rim: bright at the top-left, a soft lilac glint at the bottom-right */
+  /* the rim: one thin grey line all the way round, light where the glass catches the light (top-left, bottom-right) */
   .post-card::after {
-    padding: 2px;
-    background: linear-gradient(150deg, rgba(255,255,255,1) 0%, rgba(255,255,255,.45) 22%, rgba(205,208,222,.35) 50%,
-      color-mix(in srgb, var(--brand) 35%, rgba(255,255,255,.5)) 82%, rgba(255,255,255,1) 100%);
+    padding: 1.5px;
+    background: linear-gradient(150deg, rgba(150,154,170,.62) 0%, rgba(150,154,170,.38) 25%, rgba(150,154,170,.30) 50%,
+      rgba(150,154,170,.42) 80%, rgba(150,154,170,.66) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
             mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
@@ -1789,14 +1789,14 @@ body.quarto-dark .tabs { background: linear-gradient(180deg, rgba(255,255,255,.0
   body.quarto-dark .post-card::before {
     background:
       radial-gradient(120% 70% at 20% 0%, rgba(255,255,255,.12), rgba(255,255,255,0) 60%),
-      radial-gradient(90% 60% at 90% 110%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 70%),
+      radial-gradient(90% 60% at 90% 110%, rgba(190,196,214,.08), transparent 70%),
       linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)), rgba(22,27,40,.35);
     -webkit-backdrop-filter: blur(6px) saturate(160%) brightness(.95); backdrop-filter: blur(6px) saturate(160%) brightness(.95);
     box-shadow: inset 0 1.5px 1px rgba(255,255,255,.22), inset 0 -1px 1px rgba(255,255,255,.08), 0 24px 48px -20px rgba(0,0,0,.65);
   }
   body.quarto-dark .post-card::after {
     background: linear-gradient(150deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 25%, rgba(255,255,255,.04) 50%,
-      color-mix(in srgb, var(--brand) 55%, rgba(255,255,255,.2)) 82%, rgba(255,255,255,.5) 100%);
+      rgba(255,255,255,.18) 82%, rgba(255,255,255,.5) 100%);
   }
 }
 
@@ -1883,7 +1883,7 @@ html.lg-refract body.quarto-dark .aa-DetachedContainer::before { box-shadow: 0 0
 /* Grid cards keep the gap to the next row inside the card (tags' bottom margin): end the tray just under the tags */
 @supports (grid-template-rows: subgrid) {
   @media (hover: hover) and (pointer: fine) {
-    .grid-3 .post-card::before, .grid-3 .post-card::after { bottom: 44px; }
+    .grid-3 .post-card::before, .grid-3 .post-card::after { bottom: calc(64px - var(--tray)); }
   }
 }
 
@@ -2019,3 +2019,30 @@ html.place-wait #quarto-content { visibility: hidden; }
   body.quarto-dark .tabs .tab:not([aria-selected="true"]):hover { background-color: rgba(255, 255, 255, .1); }
   body.quarto-dark .tabs .tab:not([aria-selected="true"]):active { background-color: rgba(255, 255, 255, .16); }
 }
+
+/* ---------- Nested corners share one centre: inner radius = outer radius - the gap between them ----------
+   --cr: the cover's radius; --tray: the gap from the cover to the glass tray behind it (same on every side);
+   labels on a cover sit half the radius in, so their own radius is the other half */
+.post-card { --cr: 16px; --tray: 16px; }
+.related-grid .post-card { --cr: 12px; }
+@media (max-width: 860px) { .recent .post-card.horizontal { --cr: 12px; } }
+.post-card .cover .read-badge { right: calc(var(--cr) / 2); bottom: calc(var(--cr) / 2); border-radius: calc(var(--cr) / 2); }
+.post-card .cover .project-label, .recent .post-card.horizontal .cover .project-label { left: calc(var(--cr) / 2); top: calc(var(--cr) / 2); border-radius: calc(var(--cr) / 2); }
+/* Search panel, three layers around one centre: the glass edge 32, the frosted middle 26 (6 in), then the field, Cancel and
+   the highlighted result 19 (7 further in), so nothing inside reaches past the frosted middle.
+   Code blocks use the same set as the covers: 16 outside, 8 between, 8 inside */
+.aa-DetachedContainer { border-radius: 32px !important; }
+html.lg-refract .aa-DetachedContainer::before { inset: 5px; border-radius: 26px; box-shadow: none; }
+html.lg-refract body.quarto-dark .aa-DetachedContainer::before { box-shadow: none; }
+/* Phone menu, the same way: glass edge 24, frosted middle 18 (6 in) */
+@media (max-width: 991.98px) {
+  html.lg-refract body > #navbarCollapse::before, html.lg-refract body.quarto-dark > #navbarCollapse::before { inset: 5px 5px 5px 0; border-radius: 0 18px 18px 0; box-shadow: none; }
+}
+.aa-DetachedContainer .aa-PanelLayout { padding-left: 12px !important; padding-right: 12px !important; }
+.aa-DetachedContainer .aa-Item .search-item { padding-right: 18px !important; }
+.aa-DetachedContainer .search-result-doc, .aa-DetachedContainer .aa-Item .search-item { border-radius: 19px; }
+div.sourceCode { border-radius: 16px !important; }
+.code-copy-button { top: 8px !important; right: 8px !important; margin: 0 !important; border-radius: 8px !important; }
+.code-lang { top: 8px; left: 8px; border-radius: 8px; }
+.code-copy-outer-scaffold div.sourceCode pre.sourceCode { padding-top: 54px !important; }
+.code-with-filename .code-with-filename-file { border-radius: 16px 16px 0 0; }
