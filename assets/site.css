@@ -1757,15 +1757,15 @@ body.quarto-dark .tabs { background: linear-gradient(180deg, rgba(255,255,255,.0
 
 /* ---------- Cards: a rounded liquid-glass tray floats up behind a card under the pointer ---------- */
 @media (hover: hover) and (pointer: fine) {
-  .post-card { position: relative; isolation: isolate; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
-  .post-card::before, .post-card::after {
+  :is(.post-card, .project-card) { position: relative; isolation: isolate; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  :is(.post-card, .project-card)::before, :is(.post-card, .project-card)::after {
     content: ""; position: absolute; inset: calc(var(--tray) * -1); z-index: -1; pointer-events: none; border-radius: calc(var(--cr) + var(--tray));
     opacity: 0; transform: translateY(8px) scale(.97);
     transition: opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1);
   }
   /* the glass: clear, a little brighter and more saturated than the page, with light caught along the edges;
      no grey inside in the light theme, only the shadow behind it */
-  .post-card::before {
+  :is(.post-card, .project-card)::before {
     background:
       radial-gradient(120% 70% at 20% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
       linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,.16));
@@ -1776,17 +1776,17 @@ body.quarto-dark .tabs { background: linear-gradient(180deg, rgba(255,255,255,.0
       var(--shadow-card-hover);
   }
   /* the rim: one thin grey line all the way round, light where the glass catches the light (top-left, bottom-right) */
-  .post-card::after {
+  :is(.post-card, .project-card)::after {
     padding: 1px;
     background: linear-gradient(150deg, rgba(150,154,170,.56) 0%, rgba(150,154,170,.34) 25%, rgba(150,154,170,.26) 50%,
       rgba(150,154,170,.36) 80%, rgba(150,154,170,.58) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
             mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
-  .post-card:hover { transform: translateY(-4px); }
-  .post-card:hover::before, .post-card:hover::after { opacity: 1; transform: none; }
+  :is(.post-card, .project-card):hover { transform: translateY(-4px); }
+  :is(.post-card, .project-card):hover::before, :is(.post-card, .project-card):hover::after { opacity: 1; transform: none; }
   .post-card:hover .cover { transform: none; box-shadow: none; }
-  body.quarto-dark .post-card::before {
+  body.quarto-dark :is(.post-card, .project-card)::before {
     background:
       radial-gradient(120% 70% at 20% 0%, rgba(255,255,255,.12), rgba(255,255,255,0) 60%),
       radial-gradient(90% 60% at 90% 110%, rgba(190,196,214,.08), transparent 70%),
@@ -1794,7 +1794,7 @@ body.quarto-dark .tabs { background: linear-gradient(180deg, rgba(255,255,255,.0
     -webkit-backdrop-filter: blur(6px) saturate(160%) brightness(.95); backdrop-filter: blur(6px) saturate(160%) brightness(.95);
     box-shadow: inset 0 1.5px 1px rgba(255,255,255,.22), inset 0 -1px 1px rgba(255,255,255,.08), var(--shadow-card-hover);
   }
-  body.quarto-dark .post-card::after {
+  body.quarto-dark :is(.post-card, .project-card)::after {
     padding: 1.5px;
     background: linear-gradient(150deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 25%, rgba(255,255,255,.04) 50%,
       rgba(255,255,255,.18) 82%, rgba(255,255,255,.5) 100%);
@@ -2055,5 +2055,23 @@ div.sourceCode { border-radius: 16px !important; }
 :root { --shadow-card: 2px 4px 12px rgba(0,0,0,.08); --shadow-card-hover: 2px 4px 16px rgba(0,0,0,.16); }
 /* 8% and 16% black disappear on a dark page, so the dark theme keeps the shape and the doubling but goes deeper */
 body.quarto-dark { --shadow-card: 2px 4px 12px rgba(0,0,0,.32); --shadow-card-hover: 2px 4px 16px rgba(0,0,0,.64); }
-.project-card { box-shadow: var(--shadow-card); }
-.project-card:hover { box-shadow: var(--shadow-card-hover); }
+/* Project cards have no cover, so the card itself is the tray: a quiet frame at rest, the same glass, rim, shadow and
+   lift as the post cards under the pointer. Same corner set: 28 outside, 16 between, 12 for the tags */
+.project-card {
+  --cr: 28px; --tray: 0px; padding: 16px; border: 0; border-radius: 28px; background: none;
+  box-shadow: inset 0 0 0 1px var(--border), var(--shadow-card);
+}
+.project-card .badge { height: 24px; }
+/* Phone and tablet: every card as tall as the tallest one, with the notebook count and the link at the bottom */
+@media (max-width: 1000px) {
+  .project-grid { grid-auto-rows: 1fr; }
+  .project-card { display: flex; grid-row: auto; }
+  .project-card .project-tags { align-self: flex-start; }
+  .project-card p:has(> .project-meta) { margin-top: auto !important; }
+  .project-card p:has(> .project-meta), .project-card > p:last-child { align-self: flex-start; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-card { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease; }
+  .project-card::before, .project-card::after { transform: none; }
+  .project-card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px transparent, 0 0 0 transparent; }
+}

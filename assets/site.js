@@ -130,7 +130,8 @@
      Cards that appear fade in with the same blur-fade as on scroll. */
   function fadeIn(cards, target) {
     if (!cards.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const phone = isPhone();
+    // the phone animation (picture, then text) is for post cards; project cards fade in as a whole everywhere
+    const phone = isPhone() && cards[0].classList.contains("post-card");
     // jump (no transition) back to the hidden state first
     cards.forEach((card) => {
       if (phone) { cardPieces(card); card.classList.add("pr-reset"); card.classList.remove("pr-in"); }
