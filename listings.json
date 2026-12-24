@@ -30,7 +30,7 @@
     ]
   },
   {
-    "listing": "/en/index.html",
+    "listing": "/en/blog.html",
     "items": [
       "/en/posts/external-migration-matrix/index.html",
       "/en/posts/time-series-cross-validation/index.html",
@@ -90,7 +90,7 @@
     ]
   },
   {
-    "listing": "/en/blog.html",
+    "listing": "/en/index.html",
     "items": [
       "/en/posts/external-migration-matrix/index.html",
       "/en/posts/time-series-cross-validation/index.html",

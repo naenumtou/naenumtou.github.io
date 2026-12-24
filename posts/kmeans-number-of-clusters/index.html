@@ -164,6 +164,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/kmeans-number-of-clusters/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/kmeans-number-of-clusters/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/kmeans-number-of-clusters/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/kmeans-number-of-clusters/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/kmeans-number-of-clusters/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -454,7 +457,7 @@ window.Quarto = {
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>K-Means เป็น Clustering ตัวพื้นฐานที่ได้เรียนในห้องเรียน แบบฝึกหัดในห้องเรียนโจทย์มักบอกมาเลยว่าให้แบ่ง Cluster เป็นทั้งหมดกี่กลุ่ม แต่พอทำงานจริงไม่มีใครบอกอะไรแบบนี้ ส่วนคำถามที่ตามมาและตอบยากที่สุดคือ ทำไมต้องเป็นเลขนี้</p>
+<p>K-Means เป็น Clustering ตัวพื้นฐานที่ได้เรียนในห้องเรียน ซึ่งโจทย์มักบอกมาเลยว่าให้แบ่ง Cluster เป็นทั้งหมดกี่กลุ่ม แต่พอทำงานจริงไม่มีใครบอกอะไรแบบนี้ ส่วนคำถามที่ตามมาและตอบยากที่สุดคือ ทำไมต้องเป็นเลขนี้</p>
 <p>K-Means ใช้ระยะทางกำหนดว่าข้อมูลแต่ละตัวอยู่ Cluster ไหน ส่วนจำนวน Cluster หรือ <span class="math inline">\(k\)</span> ผู้ใช้ต้องกำหนดเอง เนื้อหาของ Blog ตอนนี้เป็นการหา <span class="math inline">\(k\)</span> ด้วย 5 วิธีบนข้อมูลชุดเดียวกัน แล้วใช้ Cluster stability ช่วยเลือกเมื่อแต่ละวิธีให้คำตอบไม่ตรงกัน</p>
 </section>
 <section id="data" class="level2">
@@ -487,16 +490,16 @@ window.Quarto = {
 <p>ก่อนเข้า K-Means ต้อง Standardize ให้ทุกตัวแปรอยู่ในหน่วยเดียวกัน แล้ว Transpose ให้ 1 แถวคือ 1 ตัวแปร</p>
 </div>
 </div>
+<p><code>mev</code> คือตารางตัวแปรเศรษฐกิจ และ <code>logit_odr</code> คือ Logit ของ ODR ซึ่งเป็น Target</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.special <span class="im">import</span> logit</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Select 29 variables by absolute correlation</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>correlation <span class="op">=</span> mev.corrwith(logit_odr)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>selected <span class="op">=</span> correlation.<span class="bu">abs</span>().sort_values(ascending <span class="op">=</span> <span class="va">False</span>).index[:<span class="dv">29</span>]</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Standardize over time, then transpose</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> StandardScaler().fit_transform(mev[selected]).T</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Select 29 variables by absolute correlation</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>correlation <span class="op">=</span> mev.corrwith(logit_odr)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>selected <span class="op">=</span> correlation.<span class="bu">abs</span>().sort_values(ascending <span class="op">=</span> <span class="va">False</span>).index[:<span class="dv">29</span>]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Standardize over time, then transpose</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> StandardScaler().fit_transform(mev[selected]).T</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>หลัง Standardize แล้ว ระยะทางยกกำลังสองระหว่าง 2 ตัวแปรขึ้นกับ Correlation <span class="math inline">\(r\)</span> อย่างเดียว โดย <span class="math inline">\(T\)</span> คือจำนวนเดือน</p>
 <p><span class="math display">\[
 d^2 = 2T(1 - r)
@@ -561,7 +564,7 @@ d^2 = 2T(1 - r)
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>n_init</code> ใน K-Means เริ่มจากการสุ่ม Centroid และอาจหยุดที่คำตอบที่ไม่ดีที่สุด scikit-learn รุ่นปัจจุบันสุ่มจุดเริ่มแค่ 1 ครั้งเป็น Default ลอง 20 Seed กับข้อมูลชุดนี้ Elbow ให้ 3 อยู่ 6 ครั้ง และ 4 อยู่ 14 ครั้ง แต่ถ้าตั้ง <code>n_init = 50</code> ได้ 4 ทุกครั้ง</p>
+<p>K-Means เริ่มจากการสุ่ม Centroid และอาจหยุดที่คำตอบที่ไม่ดีที่สุด <code>n_init</code> คือจำนวนครั้งที่สุ่มจุดเริ่มใหม่ แล้วเก็บครั้งที่ WCSS ต่ำสุด scikit-learn รุ่นปัจจุบันสุ่มจุดเริ่มแค่ 1 ครั้งเป็น Default ลอง 20 Seed กับข้อมูลชุดนี้ Elbow ให้ 3 อยู่ 6 ครั้ง และ 4 อยู่ 14 ครั้ง แต่ถ้าตั้ง <code>n_init = 50</code> ได้ 4 ทุกครั้ง</p>
 </div>
 </div>
 </section>
@@ -805,7 +808,7 @@ s(i) = \frac{b(i) - a(i)}{\max\{a(i),\, b(i)\}}
 </figure>
 </div>
 <ul>
-<li><strong>k = 2:</strong> นิ่งที่สุด (0.992) แต่แยกได้แค่ CPI 5 ตัวออกจากอีก 24 ตัว หยาบเกินไปสำหรับการคัดตัวแปร</li>
+<li><strong>k = 2:</strong> นิ่งที่สุด (0.992) แต่แยกได้แค่กลุ่ม CPI level 5 ตัวออกจากอีก 24 ตัว หยาบเกินไปสำหรับการคัดตัวแปร</li>
 <li><strong>k = 4:</strong> นิ่งรองลงมา (0.905) และเป็นคำตอบของทั้ง Elbow และ Calinski–Harabasz</li>
 <li><strong>k = 5:</strong> นิ่งน้อยกว่า (0.851) โดยแยกกลุ่มกิจกรรมเศรษฐกิจออกเป็น 2 กลุ่ม</li>
 </ul>
@@ -848,11 +851,11 @@ s(i) = \frac{b(i) - a(i)}{\max\{a(i),\, b(i)\}}
 <figcaption>Variables in each cluster</figcaption>
 </figure>
 </div>
-<p>ตัวแปรที่มาจากตัวเดียวกันแต่คนละ Lag ส่วนใหญ่อยู่ด้วยกัน และแต่ละ Cluster มีรูปแบบการเคลื่อนไหวต่างกันชัดเจน จากตรงนี้เลือกตัวแทนจากแต่ละ Cluster ไปทำ Model ต่อได้</p>
+<p>ตัวแปรที่มาจากตัวเดียวกันแต่คนละ Lag อยู่ด้วยกันทั้งหมด และแต่ละ Cluster มีรูปแบบการเคลื่อนไหวต่างกันชัดเจน จากตรงนี้เลือกตัวแทนจากแต่ละ Cluster ไปทำ Model ต่อได้</p>
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>K-Means ต้องการจำนวน Cluster ก่อนเริ่ม แต่ไม่มีวิธีไหนให้คำตอบที่ถูกที่สุดเพียงวิธีเดียว เพราะทั้ง Elbow และ Calinski–Harabasz หรือ Silhouette และ Davies–Bouldin และ Gap statistic ก็ให้คำตอบต่างกัน เพราะแต่ละวิธีวัดคนละวิธี เมื่อคำตอบไม่ตรงกันจึงดูต่อว่ากลุ่มไหนนิ่งด้วยการสุ่มตัวแปรมาจัดกลุ่มใหม่ และกลุ่มไหนอธิบายและนำไปใช้ต่อได้ ซึ่งหาได้จากได้ ARI ประกอบกับกิจกรรมทางเศรษฐกิจ เพื่อให้ได้คำตอบสุดท้าย</p>
+<p>K-Means ต้องการจำนวน Cluster ก่อนเริ่ม แต่ไม่มีวิธีไหนให้คำตอบที่ถูกที่สุดเพียงวิธีเดียว Elbow และ Calinski–Harabasz ให้ 4 Silhouette และ Davies–Bouldin ให้ 2 ส่วน Gap statistic ให้ 5 เพราะแต่ละวิธีนิยาม Cluster ที่ดีไม่เหมือนกัน เมื่อคำตอบไม่ตรงกันจึงดูต่อว่า <span class="math inline">\(k\)</span> ไหนได้กลุ่มที่นิ่งด้วย ARI และกลุ่มไหนอธิบายในเชิงเศรษฐกิจและนำไปใช้ต่อได้ แล้วจึงตัดสินใจเลือกคำตอบสุดท้าย</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
