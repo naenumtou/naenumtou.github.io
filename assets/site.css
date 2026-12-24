@@ -2075,3 +2075,13 @@ body.quarto-dark { --shadow-card: 2px 4px 12px rgba(0,0,0,.32); --shadow-card-ho
   .project-card::before, .project-card::after { transform: none; }
   .project-card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px transparent, 0 0 0 transparent; }
 }
+
+/* Search field: iPhone Safari draws a dark 2px ring of its own around the field while typing. No ring from the browser here;
+   the thin purple edge and a soft glow (no hard spread) show that the field is active */
+.aa-DetachedContainer .aa-Form, .aa-DetachedContainer .aa-Form:focus-within,
+.aa-DetachedContainer .aa-InputWrapper, .aa-DetachedContainer .aa-Input, .aa-DetachedContainer .aa-Input:focus, .aa-DetachedContainer .aa-Input:focus-visible {
+  outline: 0 solid transparent !important; outline-offset: 0 !important; -webkit-tap-highlight-color: transparent;
+}
+.aa-DetachedContainer .aa-Input:focus, .aa-DetachedContainer .aa-Input:focus-visible { box-shadow: none !important; }
+.aa-DetachedContainer .aa-Form:focus-within { box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 10px color-mix(in srgb, var(--brand) 14%, transparent) !important; }
+body.quarto-dark .aa-DetachedContainer .aa-Form:focus-within { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 10px rgba(0,0,0,.25) !important; }
