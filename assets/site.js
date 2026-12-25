@@ -812,6 +812,65 @@
     });
   }
 
+  // About on phones: the page opens on a large photo. Scrolling folds it into a small rounded square, which then blurs, turns
+  // black and melts into the top edge of the screen. Everything is a function of the scroll position, so it runs backwards too.
+  function initAboutPhoto() {
+    const stage = document.querySelector(".ap-stage");
+    if (!stage || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const mq = matchMedia("(max-width: 767.98px)");
+    const win = stage.querySelector(".ap-win"), img = win.querySelector("img"), ink = win.querySelector(".ap-ink");
+    const neck = stage.querySelector(".ap-neck"), path = neck.querySelector("path");
+    const SRC = 1024, FACE = { x: 256, y: 302, r: 238 };       // the picture's size; the square around the face
+    const D = 124, CORNER = 28, TOP = 20, LIFT = 86, MELT = 150;            // portrait size, its gap to the top, name overlap, melt distance
+    const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const ease = (t) => t * t * (3 - 2 * t);
+    let W = 0, H = 0, queued = false;
+    const size = () => {
+      if (!mq.matches) { [win, img, ink].forEach((e) => e.removeAttribute("style")); neck.style.display = "none"; return; }
+      win.removeAttribute("style"); W = document.documentElement.clientWidth; H = win.offsetHeight; draw();
+    };
+    const draw = () => {
+      queued = false;
+      if (!mq.matches || !H) return;
+      const S = Math.max(0, scrollY), R = H - LIFT - D - TOP;
+      const t = clamp(S / R, 0, 1), e = ease(t), m = clamp((S - R) / MELT, 0, 1);
+      if (m >= 1) { stage.style.visibility = "hidden"; return; }
+      stage.style.visibility = "";
+      // the window: its top holds still while its bottom follows the name
+      const d = lerp(D, 56, m), past = Math.max(0, S - R);
+      const top = t < 1 ? lerp(0, TOP, t) : TOP + D - past * 1.12 - d;
+      const w = t < 1 ? lerp(W, D, e) : d, h = t < 1 ? Math.max(D, H - LIFT * ease(clamp(t * 2.6, 0, 1)) - S - top) : d;
+      win.style.width = w + "px"; win.style.height = h + "px";
+      win.style.transform = `translate3d(${(W - w) / 2}px,${top}px,0)`;
+      win.style.borderRadius = (m > 0 ? lerp(CORNER, d / 2, ease(Math.min(1, m * 2.2))) : Math.min(1, t * 4) * lerp(48, CORNER, t)) + "px";
+      // which part of the picture is seen: from the whole height to a square around the face
+      const c0 = Math.min(SRC, SRC * H / W);
+      const ch = lerp(c0, FACE.r * 2, e), k = Math.max(h / ch, w / SRC);
+      const cw = w / k, vh = h / k;
+      const x = clamp(lerp(c0 * W / H / 2, FACE.x, e) - cw / 2, 0, SRC - cw), y = clamp(lerp(c0 / 2, FACE.y, e) - vh / 2, 0, SRC - vh);
+      img.style.transform = `scale(${k}) translate(${-x}px,${-y}px)`;
+      win.style.setProperty("--fade", String(1 - ease(clamp((t - .12) / .6, 0, 1))));
+      // melting: black runs down from the top while the picture blurs
+      img.style.filter = m > 0 ? `blur(${(m * 14 / k * .6).toFixed(1)}px)` : "";
+      ink.style.background = m > 0 ? `linear-gradient(#000 ${lerp(-45, 100, Math.min(1, m * 1.5))}%, transparent ${lerp(0, 190, Math.min(1, m * 1.5))}%)` : "none";
+      // the neck between the top edge and the circle
+      const n = clamp((m - .06) / .34, 0, 1);
+      if (n > 0) {
+        const cx = W / 2, r = d / 2, cy = top + r, a = Math.max(lerp(.35, 1.5, ease(n)), n < 1 ? 0 : Math.acos(clamp((cy - .42 * (cy + r)) / r, -1, 1)));
+        const px = r * Math.sin(a), py = cy - r * Math.cos(a), hw = lerp(10, Math.sin(a) * r * 1.6, ease(n)), waist = lerp(.18, 1.04, ease(n)) * Math.min(px, hw);
+        const my = Math.max(0, py) * .5;
+        path.setAttribute("d", `M${cx - hw} -40 L${cx - hw} 0 C${cx - waist} 0 ${cx - waist} ${my} ${cx - px} ${py} L${cx + px} ${py} C${cx + waist} ${my} ${cx + waist} 0 ${cx + hw} 0 L${cx + hw} -40 Z`);
+        neck.style.display = "block"; neck.style.opacity = String(Math.min(1, n * 3));
+      } else neck.style.display = "none";
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+    addEventListener("scroll", queue, { passive: true });
+    let lastW = innerWidth;
+    addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; size(); } });   // not when the address bar folds
+    size();
+  }
+  initAboutPhoto();
+
   // Home hero: the eyebrow types itself out; the headline and the intro rise line by line from below, each line sliding up
   // out of its own mask (like text coming up through a slot), then the button fades in. Readers who ask for
   // less motion get the text at once.
@@ -1116,6 +1175,7 @@
       el.style.removeProperty("backdrop-filter");
       const cs = getComputedStyle(el);
       const base = cs.backdropFilter;
+      if (el.id === "quarto-header" && (!base || base === "none")) { p.key = ""; return; }   // clear header (About on phones)
       // the bend can be tuned from CSS: --lg-shift (px the edge content is pulled in) and --lg-bezel (rim width)
       const num = (v, d) => { const n = parseFloat(cs.getPropertyValue(v)); return isFinite(n) ? n : d; };
       const o = Object.assign({}, p.o, { shift: num("--lg-shift", p.o.shift), bezel: num("--lg-bezel", p.o.bezel) });

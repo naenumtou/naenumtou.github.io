@@ -2085,3 +2085,88 @@ body.quarto-dark { --shadow-card: 2px 4px 12px rgba(0,0,0,.32); --shadow-card-ho
 .aa-DetachedContainer .aa-Input:focus, .aa-DetachedContainer .aa-Input:focus-visible { box-shadow: none !important; }
 .aa-DetachedContainer .aa-Form:focus-within { box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 10px color-mix(in srgb, var(--brand) 14%, transparent) !important; }
 body.quarto-dark .aa-DetachedContainer .aa-Form:focus-within { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 10px rgba(0,0,0,.25) !important; }
+
+/* ---------- About on phones: a large photo that folds into a portrait and melts into the top edge (initAboutPhoto) ---------- */
+.ap-stage, .about-name { display: none; }
+@media (max-width: 767.98px) {
+  .about-page { --ap-h: 125vw; }
+  @supports (height: 1svh) { .about-page { --ap-h: min(125vw, 78svh); } }
+  .std-page .about-grid { padding-top: 0; }
+  .about-left { margin-top: -72px; }                       /* up behind the header */
+  .about-left > .cell-output-display:has(.ap-stage) { display: contents; }
+  .ap-stage { display: block; position: sticky; top: 0; height: 0; width: 100vw; margin-left: calc(50% - 50vw); z-index: 0; pointer-events: none; }
+  .ap-win {
+    position: absolute; left: 0; top: 0; width: 100%; height: var(--ap-h); overflow: hidden; transform-origin: 0 0; --fade: 1;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 54% * var(--fade)), rgba(0,0,0,calc(1 - .45 * var(--fade))) calc(100% - 36% * var(--fade)), rgba(0,0,0,calc(1 - .86 * var(--fade))) calc(100% - 22% * var(--fade)), rgba(0,0,0,calc(1 - var(--fade))) calc(100% - 11% * var(--fade)));
+    mask-image: linear-gradient(#000 calc(100% - 54% * var(--fade)), rgba(0,0,0,calc(1 - .45 * var(--fade))) calc(100% - 36% * var(--fade)), rgba(0,0,0,calc(1 - .86 * var(--fade))) calc(100% - 22% * var(--fade)), rgba(0,0,0,calc(1 - var(--fade))) calc(100% - 11% * var(--fade)));
+  }
+  .ap-win img { position: absolute; left: 0; top: 0; width: 1024px; height: 1024px; max-width: none; margin: 0; border-radius: 0; transform-origin: 0 0; transform: scale(calc(var(--ap-k, .48))); }
+  .ap-ink { position: absolute; inset: 0; }
+  .ap-neck { position: absolute; left: 0; top: 0; width: 100%; height: 160px; display: none; overflow: hidden; fill: #000; }
+  .about-page .about-title, .about-left p:has(> .about-photo), .about-left .quarto-figure:has(.about-photo) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .about-name { display: block; position: relative; z-index: 1; margin-top: calc(var(--ap-h) - 70px); text-align: center; }
+  .about-name p { margin: 0 0 20px; }
+  .about-name-main { display: block; font-size: min(30px, 7.63vw); line-height: 38px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+  .about-name-sub { display: block; margin-top: 4px; font-size: 16px; line-height: 24px; color: var(--ink-tertiary, var(--ink-secondary)); }
+  .about-links, .about-intro { position: relative; z-index: 1; }
+  .about-links .btn { padding-inline: 11px !important; }
+  .about-links { margin-inline: -24px; }                  /* three buttons on one line on small phones too */
+  /* the header lies clear over the photo */
+  html body.about-page #quarto-header#quarto-header { background: none !important; box-shadow: none !important; border-bottom-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .about-page #quarto-header::after { display: none; }
+  body.quarto-dark .ap-win::after {                       /* a little dimmer, and darker still behind the header icons */
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(rgba(12,17,29,calc(.72 * var(--fade))), rgba(12,17,29,calc(.5 * var(--fade))) 64px, rgba(12,17,29,0) 150px), rgba(12,17,29,.16);
+  }
+}
+
+@media (max-width: 767.98px) {
+  /* About on phones: each topic in a glass pane on the plain page; rim, highlights and shadow are the ones of the cards */
+  .about-grid { position: relative; isolation: isolate; }
+  .about-intro, .about-right > section.level2 {
+    border-radius: 28px; border: 1px solid rgba(150,154,170,.30);
+    background: linear-gradient(160deg, rgba(255,255,255,.80), rgba(255,255,255,.52) 45%, rgba(255,255,255,.66));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.45), var(--shadow-card);
+  }
+  body.quarto-dark .about-intro, body.quarto-dark .about-right > section.level2 {
+    border-color: rgba(255,255,255,.14); background: linear-gradient(160deg, rgba(255,255,255,.11), rgba(255,255,255,.045) 45%, rgba(255,255,255,.07));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.20), var(--shadow-card);
+  }
+  body.quarto-dark .about-intro p, body.quarto-dark .about-right p, body.quarto-dark .about-right li { color: #c3c8d2; }
+  /* the three buttons: capsules of the same glass */
+  .about-links .btn {
+    border-radius: 999px !important; border: 1px solid rgba(150,154,170,.34) !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(248,248,252,.75)) !important;
+    box-shadow: inset 0 1px 0 #fff, 0 3px 10px rgba(20,20,40,.08) !important;
+  }
+  body.quarto-dark .about-links .btn {
+    border-color: rgba(255,255,255,.16) !important; background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05)) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 3px 10px rgba(0,0,0,.3) !important;
+  }
+  .about-name { text-align: center; }
+  .about-name-main { display: block; font-size: 30px; line-height: 38px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+  .about-name-sub { display: block; margin-top: 4px; font-size: 16px; line-height: 24px; color: var(--ink-tertiary, var(--ink-secondary)); }
+  .about-intro p, .about-right p { font-size: 17px; line-height: 28px; margin: 0 0 16px; }
+  .about-intro p:last-child, .about-right section p:last-child { margin-bottom: 0; }
+  .page-plain.about-page main.content .about-right h2 { font-size: 22px; line-height: 30px; margin: 0 0 12px !important; padding: 0; }
+  /* Expertise: one row per item, a hairline between */
+  .about-right ul { list-style: none; padding: 0; margin: 0 0 -10px; }
+  .about-right li { position: relative; margin: 0; padding: 12px 0 12px 20px; font-size: 17px; line-height: 26px; border-top: 1px solid rgba(150,154,170,.26); }
+  .about-right li:first-child { border-top: 0; padding-top: 4px; }
+  .about-right li::before { content: ""; position: absolute; left: 2px; top: 22px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-strong); }
+  .about-right li:first-child::before { top: 14px; }
+  body.quarto-dark .about-right li { border-top-color: rgba(255,255,255,.12); }
+  .about-grid { gap: 16px !important; padding-bottom: 40px; }
+  .about-name-main { font-size: min(30px, 7.63vw); }
+  .about-links p { margin-bottom: 28px; }
+  .about-intro, .about-right > section.level2 { margin: 0 -24px !important; padding: 22px 20px; }
+  .about-right > section.level2 + section.level2 { margin-top: 16px !important; }
+  body.quarto-dark .about-links .btn { color: #d5d9e2 !important; }
+  /* line breaks: terms that belong together stay together (.nb in about.qmd), short lines are balanced, no lone last word */
+  .about-grid .nb { white-space: nowrap; }
+  .about-intro p, .about-right p { font-size: 16px; line-height: 27px; text-wrap: pretty; }
+  .about-right li { font-size: min(16px, 4vw); line-height: 25px; padding-left: 18px; text-wrap: balance; }
+}
+
+/* About, computer and tablet: the photo is a rounded square, no effects */
+.about-photo { border-radius: 20%; }
