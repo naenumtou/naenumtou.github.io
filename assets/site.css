@@ -2088,21 +2088,24 @@ body.quarto-dark .aa-DetachedContainer .aa-Form:focus-within { box-shadow: inset
 
 /* ---------- About on phones: a large photo that folds into a portrait and melts into the top edge (initAboutPhoto) ---------- */
 .ap-stage, .about-name { display: none; }
-@media (max-width: 767.98px) {
+@media (max-width: 559.98px) {
   .about-page { --ap-h: 125vw; }
-  @supports (height: 1svh) { .about-page { --ap-h: min(125vw, 78svh); } }
   .std-page .about-grid { padding-top: 0; }
   .about-left { margin-top: -72px; }                       /* up behind the header */
   .about-left > .cell-output-display:has(.ap-stage) { display: contents; }
   .ap-stage { display: block; position: sticky; top: 0; height: 0; width: 100vw; margin-left: calc(50% - 50vw); z-index: 0; pointer-events: none; }
-  .ap-win {
-    position: absolute; left: 0; top: 0; width: 100%; height: var(--ap-h); overflow: hidden; transform-origin: 0 0; --fade: 1;
-    -webkit-mask-image: linear-gradient(#000 calc(100% - 54% * var(--fade)), rgba(0,0,0,calc(1 - .45 * var(--fade))) calc(100% - 36% * var(--fade)), rgba(0,0,0,calc(1 - .86 * var(--fade))) calc(100% - 22% * var(--fade)), rgba(0,0,0,calc(1 - var(--fade))) calc(100% - 11% * var(--fade)));
-    mask-image: linear-gradient(#000 calc(100% - 54% * var(--fade)), rgba(0,0,0,calc(1 - .45 * var(--fade))) calc(100% - 36% * var(--fade)), rgba(0,0,0,calc(1 - .86 * var(--fade))) calc(100% - 22% * var(--fade)), rgba(0,0,0,calc(1 - var(--fade))) calc(100% - 11% * var(--fade)));
-  }
-  .ap-win img { position: absolute; left: 0; top: 0; width: 1024px; height: 1024px; max-width: none; margin: 0; border-radius: 0; transform-origin: 0 0; transform: scale(calc(var(--ap-k, .48))); }
-  .ap-ink { position: absolute; inset: 0; }
-  .ap-neck { position: absolute; left: 0; top: 0; width: 100%; height: 160px; display: none; overflow: hidden; fill: #000; }
+  /* layers painted once; only transform and opacity move them (see initAboutPhoto) */
+  .ap-fold { position: absolute; left: 0; top: 0; width: 100vw; height: 100vw; transform-origin: 50% 0; will-change: transform; }
+  .ap-fold img { display: block; max-width: none; margin: 0; border-radius: 0; }
+  .ap-open { position: absolute; left: 0; top: 0; width: 100vw; height: 125vw; will-change: opacity; }
+  .ap-win { position: absolute; left: 0; top: 0; width: 100vw; height: 100vw; overflow: hidden; opacity: 0; background: #17171a; will-change: opacity; }
+  .ap-face { position: absolute; left: 0; top: 0; width: 125vw; height: 125vw; transform-origin: 0 0; will-change: transform; }
+  .ap-soft { position: absolute; left: 0; top: 0; width: 100vw; height: 100vw; opacity: 0; will-change: opacity; }
+  .ap-ink { position: absolute; left: 0; top: 0; width: 100%; height: 300%; background: linear-gradient(#000 45%, transparent 85%); transform: translate3d(0,-86%,0); will-change: transform; }
+  .ap-disc { position: absolute; inset: 0; border-radius: 50%; background: #000; opacity: 0; will-change: opacity; }
+  .ap-neck { position: absolute; left: calc(50% - 80px); top: 0; width: 160px; height: 50px; display: block; fill: #000; transform-origin: 50% 0; transform: scale(0); will-change: transform; }
+  .ap-shade { display: none; }
+  html.ap-rest #quarto-header svg * { animation-play-state: paused !important; }
   .about-page .about-title, .about-left p:has(> .about-photo), .about-left .quarto-figure:has(.about-photo) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   .about-name { display: block; position: relative; z-index: 1; margin-top: calc(var(--ap-h) - 70px); text-align: center; }
   .about-name p { margin: 0 0 20px; }
@@ -2114,13 +2117,10 @@ body.quarto-dark .aa-DetachedContainer .aa-Form:focus-within { box-shadow: inset
   /* the header lies clear over the photo */
   html body.about-page #quarto-header#quarto-header { background: none !important; box-shadow: none !important; border-bottom-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .about-page #quarto-header::after { display: none; }
-  body.quarto-dark .ap-win::after {                       /* a little dimmer, and darker still behind the header icons */
-    content: ""; position: absolute; inset: 0;
-    background: linear-gradient(rgba(12,17,29,calc(.72 * var(--fade))), rgba(12,17,29,calc(.5 * var(--fade))) 64px, rgba(12,17,29,0) 150px), rgba(12,17,29,.16);
-  }
+  body.quarto-dark .ap-shade { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 150px; background: linear-gradient(rgba(12,17,29,.72), rgba(12,17,29,.5) 64px, rgba(12,17,29,0)); will-change: opacity; }
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 559.98px) {
   /* About on phones: each topic in a glass pane on the plain page; rim, highlights and shadow are the ones of the cards */
   .about-grid { position: relative; isolation: isolate; }
   .about-intro, .about-right > section.level2 {

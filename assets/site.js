@@ -813,61 +813,63 @@
   }
 
   // About on phones: the page opens on a large photo. Scrolling folds it into a small rounded square, which then blurs, turns
-  // black and melts into the top edge of the screen. Everything is a function of the scroll position, so it runs backwards too.
+  // black and melts into the top edge of the screen. Only transform and opacity change, on layers painted once, and the browser
+  // ties them to the scroll position itself (scroll timeline); where it cannot, a scroll listener moves the same animations.
   function initAboutPhoto() {
     const stage = document.querySelector(".ap-stage");
     if (!stage || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const mq = matchMedia("(max-width: 767.98px)");
-    const win = stage.querySelector(".ap-win"), img = win.querySelector("img"), ink = win.querySelector(".ap-ink");
-    const neck = stage.querySelector(".ap-neck"), path = neck.querySelector("path");
-    const SRC = 1024, FACE = { x: 256, y: 302, r: 238 };       // the picture's size; the square around the face
-    const D = 124, CORNER = 28, TOP = 20, LIFT = 86, MELT = 150;            // portrait size, its gap to the top, name overlap, melt distance
-    const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-    const ease = (t) => t * t * (3 - 2 * t);
-    let W = 0, H = 0, queued = false;
-    const size = () => {
-      if (!mq.matches) { [win, img, ink].forEach((e) => e.removeAttribute("style")); neck.style.display = "none"; return; }
-      win.removeAttribute("style"); W = document.documentElement.clientWidth; H = win.offsetHeight; draw();
+    const mq = matchMedia("(max-width: 559.98px)");
+    const native = CSS.supports("animation-timeline: scroll()") && CSS.supports("animation-range: 0px 100px");
+    const D = 124, CORNER = 28, TOP = 20, LIFT = 86, MELT = 150;   // portrait size and corner, gap to the top, name overlap, melt distance
+    const ZOOM = 819 / 476, FX = 18 / 819, FY = 64 / 819;          // the square around the face, within the picture
+    const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
+    const sheet = document.head.appendChild(document.createElement("style"));
+    let T = 1, moving = [];
+    const build = () => {
+      moving = []; sheet.textContent = "";
+      if (!mq.matches) return;
+      const W = document.documentElement.clientWidth, R = W * 1.25 - LIFT - D - TOP, s1 = D / W;
+      T = R + MELT;
+      const f = (n) => +n.toFixed(4), rules = [];
+      // stops: [scroll position, css]
+      const anim = (sel, name, stops) => {
+        rules.push(`@keyframes ${name}{${stops.map(([S, css]) => `${f(S / T * 100)}%{${css}}`).join("")}}`,
+          `${sel}{animation:${name} 1s linear both${native ? "" : " paused"};${native ? `animation-timeline:scroll(root block);animation-range:0px ${f(T)}px;` : ""}}`);
+      };
+      const m = (x) => R + MELT * x, op = (v) => `opacity:${v}`;
+      const fold = [[0, "transform:translate3d(0,0,0) scale(1)"]], neck = [[0, "transform:translate3d(0,0,0) scale(0)"]];
+      for (let k = 0; k <= 30; k++) {
+        const x = k / 30, d = lerp(D, 56, x), top = TOP + D - MELT * x * 1.12 - d, r = d / 2, cy = top + r;
+        fold.push([m(x), `transform:translate3d(0,${f(top)}px,0) scale(${f(d / W)})`]);
+        const n = clamp((x - .06) / .34, 0, 1);
+        const a = Math.max(lerp(.35, 1.5, ease(n)), n < 1 ? 0 : Math.acos(clamp((cy - .42 * (cy + r)) / r, -1, 1)));
+        const py = Math.max(0, cy - r * Math.cos(a) + 1.5), px = r * Math.sin(a);
+        neck.push([m(x), `transform:translate3d(0,0,0) scale(${n > 0 && cy + r > 0 ? f(px / 50) : 0},${n > 0 && cy + r > 0 ? f(py / 50) : 0})`]);
+      }
+      anim(".ap-fold", "ap-fold", fold);
+      anim(".ap-neck", "ap-neck", neck);
+      anim(".ap-open", "ap-open", [[0, op(1)], [R * .15, op(1)], [R * .34, op(0)], [T, op(0)]]);
+      // once all is black, the square's corners draw back into the disc behind it: square to round without repainting
+      const sq = (v, k) => `opacity:${v};transform:scale(${k})`;
+      anim(".ap-win", "ap-win", [[0, sq(0, 1)], [R * .02, sq(0, 1)], [R * .24, sq(1, 1)], [m(.32), sq(1, 1)], [m(.58), sq(1, .8)], [T, sq(1, .8)]]);
+      const z0 = "transform:translate3d(0,0,0) scale(1)", z1 = `transform:translate3d(${f(-FX * ZOOM * W)}px,${f(-FY * ZOOM * W)}px,0) scale(${f(ZOOM)})`;
+      anim(".ap-face", "ap-face", [[0, z0], [R * .42, z0], [R, z1], [T, z1]]);
+      anim(".ap-soft", "ap-soft", [[0, op(0)], [R, op(0)], [m(.3), op(1)], [T, op(1)]]);
+      anim(".ap-ink", "ap-ink", [[0, "transform:translate3d(0,-86%,0)"], [R, "transform:translate3d(0,-86%,0)"], [m(.32), "transform:translate3d(0,0,0)"], [T, "transform:translate3d(0,0,0)"]]);
+      anim(".ap-disc", "ap-disc", [[0, op(0)], [m(.2), op(0)], [m(.32), op(1)], [T, op(1)]]);
+      anim(".ap-shade", "ap-shade", [[0, op(1)], [R * .3, op(0)], [T, op(0)]]);
+      sheet.textContent = `.ap-win{border-radius:${f(CORNER / s1)}px}` + rules.join("");
+      if (!native) { moving = [...stage.querySelectorAll("*")].flatMap((e) => e.getAnimations()); move(); }
     };
-    const draw = () => {
-      queued = false;
-      if (!mq.matches || !H) return;
-      const S = Math.max(0, scrollY), R = H - LIFT - D - TOP;
-      const t = clamp(S / R, 0, 1), e = ease(t), m = clamp((S - R) / MELT, 0, 1);
-      if (m >= 1) { stage.style.visibility = "hidden"; return; }
-      stage.style.visibility = "";
-      // the window: its top holds still while its bottom follows the name
-      const d = lerp(D, 56, m), past = Math.max(0, S - R);
-      const top = t < 1 ? lerp(0, TOP, t) : TOP + D - past * 1.12 - d;
-      const w = t < 1 ? lerp(W, D, e) : d, h = t < 1 ? Math.max(D, H - LIFT * ease(clamp(t * 2.6, 0, 1)) - S - top) : d;
-      win.style.width = w + "px"; win.style.height = h + "px";
-      win.style.transform = `translate3d(${(W - w) / 2}px,${top}px,0)`;
-      win.style.borderRadius = (m > 0 ? lerp(CORNER, d / 2, ease(Math.min(1, m * 2.2))) : Math.min(1, t * 4) * lerp(48, CORNER, t)) + "px";
-      // which part of the picture is seen: from the whole height to a square around the face
-      const c0 = Math.min(SRC, SRC * H / W);
-      const ch = lerp(c0, FACE.r * 2, e), k = Math.max(h / ch, w / SRC);
-      const cw = w / k, vh = h / k;
-      const x = clamp(lerp(c0 * W / H / 2, FACE.x, e) - cw / 2, 0, SRC - cw), y = clamp(lerp(c0 / 2, FACE.y, e) - vh / 2, 0, SRC - vh);
-      img.style.transform = `scale(${k}) translate(${-x}px,${-y}px)`;
-      win.style.setProperty("--fade", String(1 - ease(clamp((t - .12) / .6, 0, 1))));
-      // melting: black runs down from the top while the picture blurs
-      img.style.filter = m > 0 ? `blur(${(m * 14 / k * .6).toFixed(1)}px)` : "";
-      ink.style.background = m > 0 ? `linear-gradient(#000 ${lerp(-45, 100, Math.min(1, m * 1.5))}%, transparent ${lerp(0, 190, Math.min(1, m * 1.5))}%)` : "none";
-      // the neck between the top edge and the circle
-      const n = clamp((m - .06) / .34, 0, 1);
-      if (n > 0) {
-        const cx = W / 2, r = d / 2, cy = top + r, a = Math.max(lerp(.35, 1.5, ease(n)), n < 1 ? 0 : Math.acos(clamp((cy - .42 * (cy + r)) / r, -1, 1)));
-        const px = r * Math.sin(a), py = cy - r * Math.cos(a), hw = lerp(10, Math.sin(a) * r * 1.6, ease(n)), waist = lerp(.18, 1.04, ease(n)) * Math.min(px, hw);
-        const my = Math.max(0, py) * .5;
-        path.setAttribute("d", `M${cx - hw} -40 L${cx - hw} 0 C${cx - waist} 0 ${cx - waist} ${my} ${cx - px} ${py} L${cx + px} ${py} C${cx + waist} ${my} ${cx + waist} 0 ${cx + hw} 0 L${cx + hw} -40 Z`);
-        neck.style.display = "block"; neck.style.opacity = String(Math.min(1, n * 3));
-      } else neck.style.display = "none";
-    };
-    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
-    addEventListener("scroll", queue, { passive: true });
+    // the logo's flowing colours repaint every frame: they rest while the photo is folding
+    const rest = () => document.documentElement.classList.toggle("ap-rest", mq.matches && scrollY > 4);
+    addEventListener("scroll", rest, { passive: true });
+    let queued = false;
+    const move = () => { queued = false; const t = clamp(scrollY / T, 0, 1) * 1000; moving.forEach((a) => { a.currentTime = t; }); };
+    if (!native) addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(move); } }, { passive: true });
     let lastW = innerWidth;
-    addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; size(); } });   // not when the address bar folds
-    size();
+    addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; build(); } });   // not when the address bar folds
+    build();
   }
   initAboutPhoto();
 
