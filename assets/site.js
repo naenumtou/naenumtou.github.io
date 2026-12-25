@@ -879,6 +879,17 @@
   }
   initAboutPhoto();
 
+  // Names with a hyphen (K-Means, K-Fold) never break after the hyphen in a title
+  document.querySelectorAll("h1.title, .post-title span").forEach((el) => {
+    [...el.childNodes].filter((n) => n.nodeType === 3 && /\b[A-Z]-[A-Z]/.test(n.data)).forEach((n) => {
+      const parts = n.data.split(/(\b[A-Z]-[A-Z][a-z]+)/).map((t, i) => {
+        if (i % 2 === 0) return t;
+        const span = document.createElement("span"); span.style.whiteSpace = "nowrap"; span.textContent = t; return span;
+      });
+      n.replaceWith(...parts);
+    });
+  });
+
   // Home hero: the eyebrow types itself out; the headline and the intro rise line by line from below, each line sliding up
   // out of its own mask (like text coming up through a slot), then the button fades in. Readers who ask for
   // less motion get the text at once.

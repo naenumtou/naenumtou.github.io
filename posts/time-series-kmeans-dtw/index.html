@@ -164,6 +164,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/time-series-kmeans-dtw/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/time-series-kmeans-dtw/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/time-series-kmeans-dtw/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/time-series-kmeans-dtw/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/time-series-kmeans-dtw/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -452,12 +455,12 @@ window.Quarto = {
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Clustering ใช้จัดข้อมูลที่มีลักษณะคล้ายกันให้อยู่กลุ่มเดียวกัน ในตอนที่เขียนเกี่ยวกับ<a href="../kmeans-number-of-clusters/">หาจำนวน Clusters ที่เหมาะสมสำหรับ K-Means</a> ตัวแปรที่ใช้เป็น Macroeconomic variables ที่มีจำนวนมากและหลายตัวเคลื่อนไหวคล้ายกัน การจัดกลุ่มก่อนช่วยให้เลือกตัวแปรได้ง่ายขึ้น</p>
-<p>ตัวแปรเหล่านี้เป็น Time series ซึ่งต่างจากข้อมูลทั่วไปตรงที่มีลำดับเวลา ตัวแปร 2 ตัวอาจมีรูปทรงเหมือนกันแต่ขยับช้าเร็วไม่เท่ากัน Blog <a href="../kmeans-number-of-clusters/">ตอนก่อนหน้านี้</a>แสดงให้เห็นถึงวิธีการหาจำนวน Cluster แต่พอข้อมูลเป็น Time series มีอะไรที่ต้องมากกว่านั้น Blog ตอนนี้จึงใช้ Dynamic Time Warping (DTW) วัดความต่างแทน Euclidean distance แล้วนำไปใช้กับ K-Means</p>
+<p>Clustering ใช้จัดข้อมูลที่มีลักษณะคล้ายกันให้อยู่กลุ่มเดียวกัน ใน Blog ตอน<a href="../kmeans-number-of-clusters/">หาจำนวน Clusters ที่เหมาะสมสำหรับ K-Means</a> ตัวแปรที่ใช้เป็น Macroeconomic variables ที่มีจำนวนมากและหลายตัวเคลื่อนไหวคล้ายกัน การจัดกลุ่มก่อนช่วยให้เลือกตัวแปรได้ง่ายขึ้น</p>
+<p>ตัวแปรเหล่านี้เป็น Time series ซึ่งต่างจากข้อมูลทั่วไปตรงที่มีลำดับเวลา ตัวแปร 2 ตัวอาจมีรูปทรงเหมือนกันแต่ขยับช้าเร็วไม่เท่ากัน Blog <a href="../kmeans-number-of-clusters/">ตอนก่อนหน้านี้</a>แสดงให้เห็นถึงวิธีการหาจำนวน Cluster แต่พอข้อมูลเป็น Time series มีเรื่องที่ต้องคิดมากกว่านั้น Blog ตอนนี้จึงใช้ Dynamic Time Warping (DTW) วัดความต่างแทน Euclidean distance แล้วนำไปใช้กับ K-Means</p>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>ข้อมูลเป็น MEV: Macroeconomic variables เป็น Time series ที่มีการ Transfomation มาแล้ว สุ่มข้อมูลมา 30 ตัว รายเดือน ทั้งหมด 59 เดือน แน่นอนว่า MEV แต่ละตัวมีหน่วยไม่เหมือนกัน บางตัวเป็นดัชนี บางตัวเป็นร้อยละ บางตัวเป็นจำนวนเงิน จึงต้อง Standardize ก่อน เพื่อให้อยู่ในหน่วยเดียวกันโดยรูปทรงยังเหมือนเดิม</p>
+<p>ข้อมูลเป็น MEV: Macroeconomic variables เป็น Time series ที่ผ่านการ Transformation มาแล้ว สุ่มข้อมูลมา 30 ตัว รายเดือน ทั้งหมด 59 เดือน แน่นอนว่า MEV แต่ละตัวมีหน่วยไม่เหมือนกัน บางตัวเป็นดัชนี บางตัวเป็นร้อยละ บางตัวเป็นจำนวนเงิน จึงต้อง Standardize ก่อน เพื่อให้อยู่ในหน่วยเดียวกันโดยรูปทรงยังเหมือนเดิม</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -472,7 +475,7 @@ window.Quarto = {
 </section>
 <section id="dtw-dynamic-time-warping" class="level2">
 <h2 class="anchored" data-anchor-id="dtw-dynamic-time-warping">DTW: Dynamic Time Warping</h2>
-<p>การบอกว่าข้อมูล 2 ชุดคล้ายกันหรือไม่ สามารถดูได้จากระยะห่าง Euclidean distance ที่คุ้นเคยกันจับคู่แบบ One-to-one คือเดือนที่ 1 เทียบกับเดือนที่ 1 เดือนที่ 2 เทียบกับเดือนที่ 2 ไปเรื่อย ๆ ถ้าเส้นหนึ่งขยับช้ากว่าอีกเส้น จุดสูงสุดของเส้นแรก จะไปเทียบกับช่วงขาลงของเส้นที่สอง ระยะห่างจึงมากทั้งที่รูปทรงเหมือนกัน</p>
+<p>การบอกว่าข้อมูล 2 ชุดคล้ายกันหรือไม่ ดูได้จากระยะห่าง Euclidean distance ที่คุ้นเคยกันจะจับคู่แบบ One-to-one คือเดือนที่ 1 เทียบกับเดือนที่ 1 เดือนที่ 2 เทียบกับเดือนที่ 2 ไปเรื่อย ๆ ถ้าเส้นหนึ่งขยับช้ากว่าอีกเส้น จุดสูงสุดของเส้นแรก จะไปเทียบกับช่วงขาลงของเส้นที่สอง ระยะห่างจึงมากทั้งที่รูปทรงเหมือนกัน</p>
 <p>DTW ยอมให้จับคู่ได้ทั้ง One-to-one, One-to-many และ Many-to-one เพื่อให้รูปทรงของทั้งสองเส้นตรงกันมากที่สุด</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -599,7 +602,7 @@ D(i, j) = (x_i - y_j)^2 + \min\{D(i-1, j),\; D(i, j-1),\; D(i-1, j-1)\}
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ถ้าไม่จำกัดอะไรเลย DTW จับคู่เดือนที่อยู่ห่างกันมากได้ ในข้อมูลชุดนี้บางคู่ตัวแปรถูกจับคู่ห่างกันถึง 44 จาก 59 เดือน ตัวแปรในกลุ่มเดียวกันจึงอาจนำหรือตามกันอยู่หลายเดือน และยังต้องเลือก Lag ของแต่ละตัวแยกต่างหาก ถ้าต้องการจำกัดระยะ ใช้ Sakoe-Chiba band ได้ผ่าน <code>global_constraint = "sakoe_chiba"</code></p>
+<p>ถ้าไม่จำกัดอะไรเลย DTW จับคู่เดือนที่อยู่ห่างกันมากได้ ในข้อมูลชุดนี้บางคู่ตัวแปรถูกจับคู่ห่างกันถึง 44 จาก 59 เดือน ตัวแปรในกลุ่มเดียวกันก็ยังห่างกันได้ถึง 29 เดือน จึงอาจนำหรือตามกันอยู่ และยังต้องเลือก Lag ของแต่ละตัวแยกต่างหาก ถ้าต้องการจำกัดระยะ ใช้ Sakoe-Chiba band ได้ผ่าน <code>global_constraint = "sakoe_chiba"</code></p>
 </div>
 </div>
 </section>
@@ -636,7 +639,7 @@ D(i, j) = (x_i - y_j)^2 + \min\{D(i-1, j),\; D(i, j-1),\; D(i-1, j-1)\}
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ช่วงของ k มีผลต่อคำตอบ โดยผลนี้มาจากการลอง k ถึง 29 จาก 30 ตัวแปร ถ้าจำกัด k ไม่เกิน 15 จะได้ 3 Clusters แทน ส่วน <code>n_init</code> ควรมากกว่า 1 เพราะ K-Means เริ่มจากการสุ่ม ลอง 8 Seed โดยสุ่มครั้งเดียว ได้คำตอบตั้งแต่ 4 ถึง 8</p>
+<p>ช่วงของ k มีผลต่อคำตอบ ถ้าจำกัด k ไม่เกิน 15 จะได้ 3 Clusters แต่ตัวแปรขาขึ้นกับตัวแปรที่แกว่งเป็นรอบจะถูกรวมไว้ด้วยกัน ตอนนี้จึงลอง k ถึง 29 และใช้ 6 Clusters เพื่อให้เห็นรูปทรงที่ต่างกันชัดเจน ส่วน <code>n_init</code> ควรมากกว่า 1 เพราะ K-Means เริ่มจากการสุ่ม ลอง 8 Seed โดยสุ่มครั้งเดียว ได้คำตอบตั้งแต่ 4 ถึง 8</p>
 </div>
 </div>
 </section>
@@ -1310,7 +1313,7 @@ D(i, j) = (x_i - y_j)^2 + \min\{D(i-1, j),\; D(i, j-1),\; D(i-1, j-1)\}
     </div>
   </div>
 </footer>
-<script src="../../assets/site.js?v=87579701"></script>
+<script src="../../assets/site.js?v=726b91b1"></script>
 <script data-goatcounter="https://naenumtou.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>
 <template id="author-card">
   <div class="author-card">
