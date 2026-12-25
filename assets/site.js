@@ -812,7 +812,7 @@
     });
   }
 
-  // About on phones: the page opens on a large photo. Scrolling folds it into a small rounded square, which then blurs, turns
+  // About on phones: the page opens on a large photo. Scrolling folds it into a small circle, which then blurs, turns
   // black and melts into the top edge of the screen. Only transform and opacity change, on layers painted once, and the browser
   // ties them to the scroll position itself (scroll timeline); where it cannot, a scroll listener moves the same animations.
   function initAboutPhoto() {
@@ -820,15 +820,15 @@
     if (!stage || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const mq = matchMedia("(max-width: 559.98px)");
     const native = CSS.supports("animation-timeline: scroll()") && CSS.supports("animation-range: 0px 100px");
-    const D = 124, CORNER = 28, TOP = 20, LIFT = 86, MELT = 150;   // portrait size and corner, gap to the top, name overlap, melt distance
-    const ZOOM = 819 / 476, FX = 18 / 819, FY = 64 / 819;          // the square around the face, within the picture
+    const D = 124, TOP = 20, LIFT = 86, MELT = 150;   // portrait size, gap to the top, name overlap, melt distance
+    const ZOOM = 819 / 580, FX = 0, FY = 40 / 819;                  // the square around the face, within the picture
     const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
     const sheet = document.head.appendChild(document.createElement("style"));
     let T = 1, moving = [];
     const build = () => {
       moving = []; sheet.textContent = "";
       if (!mq.matches) return;
-      const W = document.documentElement.clientWidth, R = W * 1.25 - LIFT - D - TOP, s1 = D / W;
+      const W = document.documentElement.clientWidth, R = W * 1.25 - LIFT - D - TOP;
       T = R + MELT;
       const f = (n) => +n.toFixed(4), rules = [];
       // stops: [scroll position, css]
@@ -848,17 +848,23 @@
       }
       anim(".ap-fold", "ap-fold", fold);
       anim(".ap-neck", "ap-neck", neck);
-      anim(".ap-open", "ap-open", [[0, op(1)], [R * .15, op(1)], [R * .34, op(0)], [T, op(0)]]);
-      // once all is black, the square's corners draw back into the disc behind it: square to round without repainting
-      const sq = (v, k) => `opacity:${v};transform:scale(${k})`;
-      anim(".ap-win", "ap-win", [[0, sq(0, 1)], [R * .02, sq(0, 1)], [R * .24, sq(1, 1)], [m(.32), sq(1, 1)], [m(.58), sq(1, .8)], [T, sq(1, .8)]]);
+      anim(".ap-open", "ap-open", [[0, op(1)], [R * .14, op(1)], [R * .32, op(0)], [T, op(0)]]);
+      // square to circle without repainting: the picture is cut by its own rounded square and by a ring that starts around the corners and
+      // closes in; the picture inside is scaled the other way, so it stays put
+      const ring = [[0, `${op(0)};transform:scale(1.084)`], [R * .02, `${op(0)};transform:scale(1.084)`]], hold = [[0, "transform:scale(.9225)"]];
+      for (let k = 0; k <= 24; k++) {
+        const x = k / 24, g = lerp(1.084, 1, ease(clamp((x - .1) / .9, 0, 1)));
+        ring.push([R * lerp(.22, .85, x), `${op(1)};transform:scale(${f(g)})`]); hold.push([R * lerp(.22, .85, x), `transform:scale(${f(1 / g)})`]);
+      }
+      ring.push([T, `${op(1)};transform:scale(1)`]); hold.push([T, "transform:scale(1)"]);
+      anim(".ap-ring", "ap-ring", ring);
+      anim(".ap-win", "ap-win", hold);
       const z0 = "transform:translate3d(0,0,0) scale(1)", z1 = `transform:translate3d(${f(-FX * ZOOM * W)}px,${f(-FY * ZOOM * W)}px,0) scale(${f(ZOOM)})`;
       anim(".ap-face", "ap-face", [[0, z0], [R * .42, z0], [R, z1], [T, z1]]);
       anim(".ap-soft", "ap-soft", [[0, op(0)], [R, op(0)], [m(.3), op(1)], [T, op(1)]]);
       anim(".ap-ink", "ap-ink", [[0, "transform:translate3d(0,-86%,0)"], [R, "transform:translate3d(0,-86%,0)"], [m(.32), "transform:translate3d(0,0,0)"], [T, "transform:translate3d(0,0,0)"]]);
-      anim(".ap-disc", "ap-disc", [[0, op(0)], [m(.2), op(0)], [m(.32), op(1)], [T, op(1)]]);
       anim(".ap-shade", "ap-shade", [[0, op(1)], [R * .3, op(0)], [T, op(0)]]);
-      sheet.textContent = `.ap-win{border-radius:${f(CORNER / s1)}px}` + rules.join("");
+      sheet.textContent = rules.join("");
       if (!native) { moving = [...stage.querySelectorAll("*")].flatMap((e) => e.getAnimations()); move(); }
     };
     // the logo's flowing colours repaint every frame: they rest while the photo is folding
