@@ -7,9 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="dcterms.date" content="2026-12-29">
+<meta name="description" content="Dynamic Time Warping, Elbow method และ Time series K-Means">
 
-<title>Article title – Credit Risk Diary</title>
+<title>จัดกลุ่ม Time series ด้วย Dynamic Time Warping และ K-Means – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -154,13 +155,12 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
 <link rel="stylesheet" href="../../assets/site.css?v=126ffaae">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:title" content="จัดกลุ่ม Time series ด้วย Dynamic Time Warping และ K-Means – Credit Risk Diary">
+<meta property="og:description" content="Dynamic Time Warping, Elbow method และ Time series K-Means">
+<meta property="og:image" content="https://naenumtou.github.io/posts/time-series-kmeans-dtw/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="756">
+<meta property="og:image:width" content="1344">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/time-series-kmeans-dtw/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/time-series-kmeans-dtw/">
@@ -168,11 +168,10 @@ window.Quarto = {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:locale" content="th_TH">
-<meta property="article:published_time" content="2026-12-01T00:00:00+07:00">
+<meta property="article:published_time" content="2026-12-29T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
-<meta property="article:tag" content="PD">
-<meta property="article:tag" content="IFRS 9">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/time-series-kmeans-dtw/", "url": "https://naenumtou.github.io/posts/time-series-kmeans-dtw/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-01T00:00:00+07:00", "dateModified": "2026-12-01T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["PD", "IFRS 9"]}</script>
+<meta property="article:tag" content="Machine Learning">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "จัดกลุ่ม Time series ด้วย Dynamic Time Warping และ K-Means", "mainEntityOfPage": "https://naenumtou.github.io/posts/time-series-kmeans-dtw/", "url": "https://naenumtou.github.io/posts/time-series-kmeans-dtw/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "Dynamic Time Warping, Elbow method และ Time series K-Means", "datePublished": "2026-12-29T00:00:00+07:00", "dateModified": "2026-12-29T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/time-series-kmeans-dtw/thumbnail.jpg", "keywords": ["Machine Learning"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -416,12 +415,13 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">Section</a></li>
-  <li><a href="#callout-boxes" id="toc-callout-boxes" class="nav-link" data-scroll-target="#callout-boxes">Callout Boxes</a></li>
-  <li><a href="#equation" id="toc-equation" class="nav-link" data-scroll-target="#equation">Equation</a></li>
-  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
-  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">Image</a></li>
-  <li><a href="#link" id="toc-link" class="nav-link" data-scroll-target="#link">Link</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  <li><a href="#dtw-dynamic-time-warping" id="toc-dtw-dynamic-time-warping" class="nav-link" data-scroll-target="#dtw-dynamic-time-warping">DTW: Dynamic Time Warping</a></li>
+  <li><a href="#number-of-clusters" id="toc-number-of-clusters" class="nav-link" data-scroll-target="#number-of-clusters">Number of clusters</a></li>
+  <li><a href="#time-series-k-means" id="toc-time-series-k-means" class="nav-link" data-scroll-target="#time-series-k-means">Time series K-Means</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
 </nav>
@@ -435,152 +435,197 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>Machine Learning</b><span data-read-time="">Article</span></span>
+    <h1 class="title">จัดกลุ่ม Time series ด้วย Dynamic Time Warping และ K-Means</h1>
+    <p class="lead">Dynamic Time Warping, Elbow method และ Time series K-Means</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">29 Dec 2026</p>
       </div>
     </div>
   </div>
-  
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">Section</h2>
-<section id="sub-section" class="level3">
-<h3 class="anchored" data-anchor-id="sub-section">Sub-section</h3>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Clustering ใช้จัดข้อมูลที่มีลักษณะคล้ายกันให้อยู่กลุ่มเดียวกัน ในตอนที่เขียนเกี่ยวกับ<a href="../kmeans-number-of-clusters/">หาจำนวน Clusters ที่เหมาะสมสำหรับ K-Means</a> ตัวแปรที่ใช้เป็น Macroeconomic variables ที่มีจำนวนมากและหลายตัวเคลื่อนไหวคล้ายกัน การจัดกลุ่มก่อนช่วยให้เลือกตัวแปรได้ง่ายขึ้น</p>
+<p>ตัวแปรเหล่านี้เป็น Time series ซึ่งต่างจากข้อมูลทั่วไปตรงที่มีลำดับเวลา ตัวแปร 2 ตัวอาจมีรูปทรงเหมือนกันแต่ขยับช้าเร็วไม่เท่ากัน Blog <a href="../kmeans-number-of-clusters/">ตอนก่อนหน้านี้</a>แสดงให้เห็นถึงวิธีการหาจำนวน Cluster แต่พอข้อมูลเป็น Time series มีอะไรที่ต้องมากกว่านั้น Blog ตอนนี้จึงใช้ Dynamic Time Warping (DTW) วัดความต่างแทน Euclidean distance แล้วนำไปใช้กับ K-Means</p>
 </section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>ข้อมูลเป็น MEV: Macroeconomic variables เป็น Time series ที่มีการ Transfomation มาแล้ว สุ่มข้อมูลมา 30 ตัว รายเดือน ทั้งหมด 59 เดือน แน่นอนว่า MEV แต่ละตัวมีหน่วยไม่เหมือนกัน บางตัวเป็นดัชนี บางตัวเป็นร้อยละ บางตัวเป็นจำนวนเงิน จึงต้อง Standardize ก่อน เพื่อให้อยู่ในหน่วยเดียวกันโดยรูปทรงยังเหมือนเดิม</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the selected variables and standardize over time</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(DATA_URL, index_col <span class="op">=</span> <span class="st">"Date"</span>)[VARIABLES]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>standardized <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    StandardScaler().fit_transform(df),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    index <span class="op">=</span> df.index,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    columns <span class="op">=</span> df.columns</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> standardized.T.to_numpy() <span class="co"># One row per variable</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="callout-boxes" class="level2">
-<h2 class="anchored" data-anchor-id="callout-boxes">Callout Boxes</h2>
+<section id="dtw-dynamic-time-warping" class="level2">
+<h2 class="anchored" data-anchor-id="dtw-dynamic-time-warping">DTW: Dynamic Time Warping</h2>
+<p>การบอกว่าข้อมูล 2 ชุดคล้ายกันหรือไม่ สามารถดูได้จากระยะห่าง Euclidean distance ที่คุ้นเคยกันจับคู่แบบ One-to-one คือเดือนที่ 1 เทียบกับเดือนที่ 1 เดือนที่ 2 เทียบกับเดือนที่ 2 ไปเรื่อย ๆ ถ้าเส้นหนึ่งขยับช้ากว่าอีกเส้น จุดสูงสุดของเส้นแรก จะไปเทียบกับช่วงขาลงของเส้นที่สอง ระยะห่างจึงมากทั้งที่รูปทรงเหมือนกัน</p>
+<p>DTW ยอมให้จับคู่ได้ทั้ง One-to-one, One-to-many และ Many-to-one เพื่อให้รูปทรงของทั้งสองเส้นตรงกันมากที่สุด</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="time-series-kmeans-dtw-matching.webp" class="img-fluid figure-img" alt="กราฟ 2 ช่องของ FDI_lg10 สีม่วงและ FDI_lg6 สีฟ้า ช่องซ้ายจับคู่เดือนเดียวกันด้วยเส้นตั้งตรง ได้ Euclidean distance 4.10 ช่องขวา DTW จับคู่ด้วยเส้นเฉียง จุดสูงสุดและต่ำสุดของทั้งสองเส้นถูกจับคู่กัน ได้ DTW distance 1.56"></p>
+<figcaption>Matched points of one-to-one matching and DTW</figcaption>
+</figure>
+</div>
+<p>FDI_lg6 กับ FDI_lg10 คือตัวแปรเดียวกันที่ Lag ห่างกัน 4 เดือน เส้นจับคู่ของ DTW จึงเฉียงไปทางเดียวกัน</p>
+<table class="caption-top table">
+<caption>ระยะห่างของตัวแปรที่มาจากตัวเดียวกัน</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">คู่ตัวแปร</th>
+<th style="text-align: left;">Euclidean</th>
+<th style="text-align: left;">DTW</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">FDI_lg6 กับ FDI_lg10</td>
+<td style="text-align: left;">4.10</td>
+<td style="text-align: left;">1.56</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">API_M6_lg5 กับ API_M12_lg7</td>
+<td style="text-align: left;">3.79</td>
+<td style="text-align: left;">1.12</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PII_M3_lg3 กับ PII_M6_lg7</td>
+<td style="text-align: left;">13.02</td>
+<td style="text-align: left;">4.49</td>
+</tr>
+</tbody>
+</table>
+<p>DTW หาชุดการจับคู่ <span class="math inline">\(\pi\)</span> ที่ทำให้ผลรวมของระยะห่างยกกำลังสองน้อยที่สุด</p>
+<p><span class="math display">\[
+\text{DTW}(x, y) = \min_{\pi} \sqrt{\sum_{(i, j) \in \pi} (x_i - y_j)^2}
+\]</span></p>
+<p>วิธีคำนวณคือเติมตารางต้นทุนสะสมทีละช่อง แต่ละช่องเท่ากับระยะห่างยกกำลังสองของคู่นั้น บวกกับค่าที่น้อยที่สุดของ 3 ช่องก่อนหน้า คือช่องบน ช่องซ้าย และช่องทแยง</p>
+<p><span class="math display">\[
+D(i, j) = (x_i - y_j)^2 + \min\{D(i-1, j),\; D(i, j-1),\; D(i-1, j-1)\}
+\]</span></p>
+<p>ลองกับตัวอย่างเล็ก ๆ <span class="math inline">\(x = (1, 2, 4, 2, 1)\)</span> และ <span class="math inline">\(y = (1, 1, 2, 4, 2)\)</span> ซึ่งมียอดเหมือนกันแต่ <span class="math inline">\(y\)</span> ช้ากว่า 1 จังหวะ</p>
+<table class="caption-top table">
+<caption>ตารางต้นทุนสะสม ตัวหนาคือ Warping path</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">y₁ = 1</th>
+<th style="text-align: left;">y₂ = 1</th>
+<th style="text-align: left;">y₃ = 2</th>
+<th style="text-align: left;">y₄ = 4</th>
+<th style="text-align: left;">y₅ = 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">x₁ = 1</td>
+<td style="text-align: left;"><strong>0</strong></td>
+<td style="text-align: left;"><strong>0</strong></td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">x₂ = 2</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"><strong>0</strong></td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">x₃ = 4</td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><strong>0</strong></td>
+<td style="text-align: left;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">x₄ = 2</td>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><strong>0</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">x₅ = 1</td>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">13</td>
+<td style="text-align: left;"><strong>1</strong></td>
+</tr>
+</tbody>
+</table>
+<p>ช่องสุดท้ายเท่ากับ 1 ดังนั้น DTW distance คือ <span class="math inline">\(\sqrt{1} = 1\)</span> ส่วน Euclidean distance ของคู่เดียวกันคือ 3.16 เส้นทางที่ให้ผลรวมน้อยที่สุดเรียกว่า <strong>Warping path</strong></p>
+<p>ใน Python ใช้ <code>dtw_path()</code> จาก <code>tslearn</code> ซึ่งคืนทั้ง Path และ DTW distance</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> tslearn.metrics <span class="im">import</span> dtw_path</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Warping path and DTW distance of two variables</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>path, distance <span class="op">=</span> dtw_path(standardized[<span class="st">"API_M6_lg5"</span>], standardized[<span class="st">"PCI_M3_lg2"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="time-series-kmeans-dtw-path.webp" class="img-fluid figure-img" alt="Heatmap ระยะห่างของทุกคู่เดือน 2 ช่อง สีเข้มคือค่าใกล้กัน สีอ่อนคือค่าห่างกัน ช่องซ้ายเทียบ PCI_M3_lg2 กับตัวเอง เส้นประสีขาวเป็นเส้นทแยงมุมตรง DTW เท่ากับ 0 ช่องขวาเทียบ PCI_M3_lg2 กับ API_M6_lg5 เส้นประมีช่วงแนวตั้งและแนวนอนหลายช่วง DTW เท่ากับ 13.14"></p>
+<figcaption>Warping path</figcaption>
+</figure>
+</div>
+<p>เส้นประสีขาวคือ Warping path ส่วนสีของแต่ละช่องคือระยะห่างระหว่างค่าของทั้งสองตัวแปรในคู่เดือนนั้น สีเข้มแปลว่าค่าใกล้กัน สีอ่อนแปลว่าค่าห่างกัน</p>
+<ul>
+<li><strong>ช่องซ้าย:</strong> เทียบตัวแปรกับตัวเอง Path เป็นเส้นทแยงมุมพอดี คือจับคู่แบบ One-to-one ทั้งหมด และ DTW เท่ากับ 0</li>
+<li><strong>ช่องขวา:</strong> เทียบตัวแปรคนละตัว Path มีช่วงแนวตั้งและแนวนอน ซึ่งคือ One-to-many และ Many-to-one ได้ DTW 13.14</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>DTW and Lag
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ถ้าไม่จำกัดอะไรเลย DTW จับคู่เดือนที่อยู่ห่างกันมากได้ ในข้อมูลชุดนี้บางคู่ตัวแปรถูกจับคู่ห่างกันถึง 44 จาก 59 เดือน ตัวแปรในกลุ่มเดียวกันจึงอาจนำหรือตามกันอยู่หลายเดือน และยังต้องเลือก Lag ของแต่ละตัวแยกต่างหาก ถ้าต้องการจำกัดระยะ ใช้ Sakoe-Chiba band ได้ผ่าน <code>global_constraint = "sakoe_chiba"</code></p>
+</div>
+</div>
+</section>
+<section id="number-of-clusters" class="level2">
+<h2 class="anchored" data-anchor-id="number-of-clusters">Number of clusters</h2>
+<p>K-Means ต้องกำหนดจำนวน Cluster ก่อน ตอนนี้ใช้ <a href="../kmeans-number-of-clusters/">Elbow method</a> ซึ่งเคยอธิบายไว้ใน Blog ตอน<a href="../kmeans-number-of-clusters/">หาจำนวน Clusters ที่เหมาะสมสำหรับ K-Means</a> โดยดูค่า Inertia คือค่าเฉลี่ยของ DTW distance ยกกำลังสองจากแต่ละตัวแปรถึง Centroid ที่ใกล้ที่สุด แล้วให้ <code>kneed</code> หาจุดที่กราฟหักมากที่สุด</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> kneed <span class="im">import</span> KneeLocator</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> tslearn.clustering <span class="im">import</span> TimeSeriesKMeans</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit time series K-Means for each k</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>models <span class="op">=</span> {</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    k: TimeSeriesKMeans(n_clusters <span class="op">=</span> k, metric <span class="op">=</span> <span class="st">"dtw"</span>, n_init <span class="op">=</span> <span class="dv">10</span>, random_state <span class="op">=</span> <span class="dv">42</span>).fit(X)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">30</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>inertia <span class="op">=</span> [model.inertia_ <span class="cf">for</span> model <span class="kw">in</span> models.values()]</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Find the elbow</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>locator <span class="op">=</span> KneeLocator(<span class="bu">list</span>(models), inertia, S <span class="op">=</span> <span class="fl">1.0</span>, curve <span class="op">=</span> <span class="st">"convex"</span>, direction <span class="op">=</span> <span class="st">"decreasing"</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>k_elbow <span class="op">=</span> <span class="bu">int</span>(locator.elbow)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="time-series-kmeans-dtw-elbow.webp" class="img-fluid figure-img" alt="กราฟเส้น Inertia ตามจำนวน Cluster ตั้งแต่ 1 ถึง 29 ลดเร็วจาก 18.58 ที่ k = 1 เหลือ 4.91 ที่ k = 6 ซึ่งเป็นจุดสีฟ้าที่ kneed เลือก แล้วค่อย ๆ ลดจนเกือบเป็น 0"></p>
+<figcaption>Elbow method with DTW</figcaption>
+</figure>
+</div>
+<p><code>kneed</code> เลือก 6 Clusters</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -591,9 +636,80 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ใส่เฉพาะ Key idea ทั่ว ๆ ไป</p>
+<p>ช่วงของ k มีผลต่อคำตอบ โดยผลนี้มาจากการลอง k ถึง 29 จาก 30 ตัวแปร ถ้าจำกัด k ไม่เกิน 15 จะได้ 3 Clusters แทน ส่วน <code>n_init</code> ควรมากกว่า 1 เพราะ K-Means เริ่มจากการสุ่ม ลอง 8 Seed โดยสุ่มครั้งเดียว ได้คำตอบตั้งแต่ 4 ถึง 8</p>
 </div>
 </div>
+</section>
+<section id="time-series-k-means" class="level2">
+<h2 class="anchored" data-anchor-id="time-series-k-means">Time series K-Means</h2>
+<p>ใช้ Model ที่ 6 Clusters แล้วดึงผลของแต่ละตัวแปรออกมา</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign variables to clusters</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>cluster <span class="op">=</span> pd.Series(models[k_elbow].labels_ <span class="op">+</span> <span class="dv">1</span>, index <span class="op">=</span> VARIABLES, name <span class="op">=</span> <span class="st">"cluster"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>ตัวแปรในแต่ละ Cluster</caption>
+<colgroup>
+<col style="width: 8%">
+<col style="width: 6%">
+<col style="width: 84%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Cluster</th>
+<th style="text-align: left;">จำนวน</th>
+<th style="text-align: left;">ตัวแปร</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">API_lg8, PIR_M6_lg4, HD_C_lg7, PIR_M3_lg7, API_M12_lg7, API_M6_lg5, CPI_C_lg11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">CCI_M12_lg5, PCI_C_lg3, MPI_C, PII_M6_lg7, Ex_M3_lg7, GDP_M3_lg1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">MPI_C_lg11, MPI_M9_lg1, Im_M3_lg10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">RSI_LN_lg5, PII_M3_lg3, RSI_lg7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">UR_LN_lg2, UR_lg5, PII_C_lg11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">HD_M9_lg8, FDI_M9_lg4, PCI_M3_lg2, HD_LN_lg3, PIR_C_lg8, FDI_lg10, Ex_M12_lg8, FDI_lg6</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="time-series-kmeans-dtw-clusters.webp" class="img-fluid figure-img" alt="กราฟเส้น 6 ช่องของตัวแปรหลัง Standardize ตั้งแต่ปี 2014 ถึง 2018 เส้นสีเทาคือตัวแปร เส้นสีม่วงคือ Centroid Cluster 1 เป็นขาลง Cluster 2 ค่อย ๆ ขึ้นและแกว่งเป็นรอบ Cluster 3 ลงแล้วกลับขึ้น Cluster 4 และ 5 แกว่งถี่ Cluster 6 เป็นขาขึ้นต่อเนื่อง"></p>
+<figcaption>Variables in each cluster</figcaption>
+</figure>
+</div>
+<p>เส้นสีเทาคือตัวแปรหลัง Standardize เส้นสีม่วงคือ Centroid ของ Cluster ซึ่งเป็น DTW barycenter คือเส้นเฉลี่ยที่หาโดยจับคู่แบบ DTW ไม่ใช่ค่าเฉลี่ยของแต่ละเดือน แต่ละกลุ่มมีรูปทรงต่างกันชัดเจน เช่น Cluster 1 เป็นขาลง Cluster 6 เป็นขาขึ้น ส่วน Cluster 4 แกว่งถี่</p>
+<p>ลองดู Warping path ของ 2 ตัวแปรจาก Cluster 6</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="time-series-kmeans-dtw-same-cluster.webp" class="img-fluid figure-img" alt="Heatmap ระยะห่างของ HD_M9_lg8 กับ FDI_lg6 พื้นที่ส่วนใหญ่เป็นสีเข้ม เส้นประ Warping path ผ่านบริเวณสีเข้มตลอด มีช่วงแนวตั้งยาวตรงกลาง DTW เท่ากับ 3.41"></p>
+<figcaption>Warping path within a cluster</figcaption>
+</figure>
+</div>
+<p>Path ผ่านบริเวณสีเข้มเกือบตลอด และ DTW อยู่ที่ 3.41 น้อยกว่าคู่ที่อยู่คนละ Cluster ข้างบนที่ได้ 13.14 มาก ช่วงแนวตั้งตรงกลางคือช่วงที่ FDI ขึ้นลงหลายเดือนขณะที่ HD ขึ้นต่อเนื่อง DTW จึงจับหลายเดือนของ FDI เข้ากับเดือนเดียวของ HD</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -604,87 +720,16 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ใส่เฉพาะสรุป</p>
+<p>DTW ทำให้ K-Means จัดกลุ่ม Macroeconomic variables ตามรูปทรงได้ แม้จังหวะของแต่ละตัวไม่ตรงกัน</p>
 </div>
 </div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือผิด</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือต้องมี Assumption</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง และสามารถถกเถียงกันได้</p>
-</div>
-</div>
+<p>Time series ที่รูปทรงเหมือนกันอาจดูต่างกันมากเมื่อวัดด้วย Euclidean distance เพราะเทียบกันเดือนต่อเดือน DTW แก้ด้วยการยอมให้หนึ่งจุดจับคู่กับหลายจุด เมื่อนำ DTW ไปใช้ใน K-Means และเลือกจำนวน Cluster ด้วย Elbow method จะได้ Cluster ที่แยกตัวแปรขาขึ้น ขาลง และตัวที่แกว่งถี่ออกจากกัน ซึ่งสามารถนำไปประยุกต์ใช้กับ Time series งานอื่น ๆ ได้เช่นกัน</p>
 </section>
-<section id="equation" class="level2">
-<h2 class="anchored" data-anchor-id="equation">Equation</h2>
-<p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
-\]</span></p>
-</section>
-<section id="code" class="level2">
-<h2 class="anchored" data-anchor-id="code">Code</h2>
-<section id="show" class="level3">
-<h3 class="anchored" data-anchor-id="show">Show</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="hide" class="level3">
-<h3 class="anchored" data-anchor-id="hide">Hide</h3>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</section>
-</section>
-<section id="image" class="level2">
-<h2 class="anchored" data-anchor-id="image">Image</h2>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img loading="lazy" decoding="async" src="image.png" class="img-fluid figure-img" alt="alt-text"></p>
-<figcaption>Caption</figcaption>
-</figure>
-</div>
-</section>
-<section id="link" class="level2">
-<h2 class="anchored" data-anchor-id="link">Link</h2>
-<p><a href="https://www.statsmodels.org">text</a></p>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/timeSeriesKMeans.ipynb">GitHub: Time series K-Means</a></li>
+</ul>
 
 
 </section>
