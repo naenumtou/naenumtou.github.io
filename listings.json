@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/one-way-anova/index.html",
       "/posts/external-migration-matrix/index.html",
       "/posts/time-series-cross-validation/index.html",
       "/posts/pca-pcr-pls-regression/index.html",
@@ -32,6 +33,7 @@
   {
     "listing": "/en/blog.html",
     "items": [
+      "/en/posts/one-way-anova/index.html",
       "/en/posts/external-migration-matrix/index.html",
       "/en/posts/time-series-cross-validation/index.html",
       "/en/posts/pca-pcr-pls-regression/index.html",
@@ -62,6 +64,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/one-way-anova/index.html",
       "/posts/external-migration-matrix/index.html",
       "/posts/time-series-cross-validation/index.html",
       "/posts/pca-pcr-pls-regression/index.html",
@@ -92,6 +95,7 @@
   {
     "listing": "/en/index.html",
     "items": [
+      "/en/posts/one-way-anova/index.html",
       "/en/posts/external-migration-matrix/index.html",
       "/en/posts/time-series-cross-validation/index.html",
       "/en/posts/pca-pcr-pls-regression/index.html",

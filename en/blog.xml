@@ -10,7 +10,774 @@
 <atom:link href="https://naenumtou.github.io/en/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Thu, 24 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Testing the difference between several group means with one-way ANOVA</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/one-way-anova/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>A t-test can compare the means of 2 groups. With many groups, such as 5 levels of car condition or 11 car colours, testing pair by pair takes many t-tests (5 groups have 10 pairs, 11 groups have 55 pairs), and the chance of finding a difference by luck grows with the number of tests.</p>
+<p>One-way ANOVA (Analysis of Variance) tests all the groups at once. This post uses used-car data to test whether car condition and car colour affect the residual value, looks at the size of the effect, and finds which groups really differ.</p>
+</section>
+<section id="one-way-anova" class="level2">
+<h2 class="anchored" data-anchor-id="one-way-anova">One-way ANOVA</h2>
+<p>One-way ANOVA has the following hypotheses.</p>
+<ul>
+<li><strong>H0:</strong> all group means are equal, μ₁ = μ₂ = … = μₖ</li>
+<li><strong>H1:</strong> at least one group mean differs from the others</li>
+</ul>
+<p>Interpretation at significance level α = 0.05</p>
+<ul>
+<li><strong>p-value &lt; 0.05:</strong> reject H0 and conclude that at least one group mean differs from the others. The group variable affects the mean of the dependent variable</li>
+<li><strong>p-value ≥ 0.05:</strong> fail to reject H0. There is not enough evidence that the means differ, but this does not prove that all groups are equal</li>
+</ul>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Hypothesis testing
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>H1 does not say that every group differs, nor does it say which group differs. ANOVA therefore has to be followed by a post-hoc test when H0 is rejected.</p>
+</div>
+</div>
+<p>Despite the name Analysis of Variance, ANOVA tests means. It does so by splitting the total variation of the data (SST: total sum of squares) into 2 parts.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ASST%20=%20%5Csum_%7Bj%7D%5Csum_%7Bi%7D%20(y_%7Bij%7D%20-%20%5Cbar%7By%7D)%5E2%20=%20SSB%20+%20SSW%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ASSB%20=%20%5Csum_%7Bj%7D%20n_j%20(%5Cbar%7By%7D_j%20-%20%5Cbar%7By%7D)%5E2,%20%5Cqquad%20SSW%20=%20%5Csum_%7Bj%7D%5Csum_%7Bi%7D%20(y_%7Bij%7D%20-%20%5Cbar%7By%7D_j)%5E2%0A"></p>
+<ul>
+<li><strong>SSB (Between groups):</strong> how far each group mean <img src="https://latex.codecogs.com/png.latex?%5Cbar%7By%7D_j"> is from the overall mean <img src="https://latex.codecogs.com/png.latex?%5Cbar%7By%7D">, weighted by the group size <img src="https://latex.codecogs.com/png.latex?n_j"></li>
+<li><strong>SSW (Within groups):</strong> how widely the observations spread around their own group mean</li>
+</ul>
+<p>The <strong>F statistic</strong> comes from dividing each sum of squares by its degrees of freedom to get a mean square, then comparing the two.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AF%20=%20%5Cfrac%7BSSB%20/%20(k%20-%201)%7D%7BSSW%20/%20(N%20-%20k)%7D%20=%20%5Cfrac%7BMSB%7D%7BMSW%7D%0A"></p>
+<ul>
+<li><strong><img src="https://latex.codecogs.com/png.latex?k">:</strong> number of groups</li>
+<li><strong><img src="https://latex.codecogs.com/png.latex?N">:</strong> total number of observations</li>
+</ul>
+<p>If H0 is true, MSB and MSW should be close, so F is close to 1. If the group means are far apart relative to the spread within the groups, F is high. F is then compared with the F distribution at df = (k − 1, N − k) to find the p-value.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/one-way-anova/one-way-anova-concept.png" class="img-fluid figure-img" alt="Two scatter panels of simulated data with 3 groups of 40 points each. On the left the group means are far apart and the spread is small, giving F = 670.2. On the right the group means are close and the spread is large, giving F = 2.5. Purple lines are the group means and the dashed line is the overall mean"></p>
+<figcaption>Between vs within group variation</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Left panel (F = 670.2):</strong> the purple mean lines of the 3 groups are far from the overall mean line (large SSB), and the points in each group sit close to their own line (small SSW). The groups are clearly separated, so F is very high</li>
+<li><strong>Right panel (F = 2.5):</strong> the purple mean lines are close to the overall mean line (small SSB), and the points spread so widely that all the groups overlap (large SSW). It is impossible to tell which point comes from which group, so F is low</li>
+</ul>
+<p>This figure shows that F does not only look at how far apart the means are, but how far apart they are <strong>relative to the spread</strong> within the groups. Means that differ only a little can still give a high F if the spread within the groups is small.</p>
+</section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>The data has 29,106 used cars. The dependent variable is <code>rv</code> (residual value), the sale price as a share of the original price, with an overall mean of 55.0% and no missing values. There are 2 group variables to test.</p>
+<ul>
+<li><strong>condition:</strong> car condition, 5 levels</li>
+<li><strong>color:</strong> car colour, 11 colours</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Summary of rv by condition</span></span>
+<span id="cb1-2">df.groupby(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"condition"</span>)[TARGET].agg([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"count"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mean"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"std"</span>]).sort_values(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mean"</span>, ascending <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)</span>
+<span id="cb1-3"></span>
+<span id="cb1-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Summary of rv by color</span></span>
+<span id="cb1-5">df.groupby(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"color"</span>)[TARGET].agg([<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"count"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mean"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"std"</span>]).sort_values(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mean"</span>, ascending <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Residual value by condition</caption>
+<thead>
+<tr class="header">
+<th>condition</th>
+<th>n</th>
+<th>Mean rv</th>
+<th>SD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Good</td>
+<td>12</td>
+<td>72.9%</td>
+<td>6.2%</td>
+</tr>
+<tr class="even">
+<td>Average</td>
+<td>3,549</td>
+<td>66.0%</td>
+<td>7.2%</td>
+</tr>
+<tr class="odd">
+<td>Fair</td>
+<td>19,976</td>
+<td>56.2%</td>
+<td>11.0%</td>
+</tr>
+<tr class="even">
+<td>Poor</td>
+<td>4,943</td>
+<td>46.1%</td>
+<td>12.7%</td>
+</tr>
+<tr class="odd">
+<td>Salvage</td>
+<td>626</td>
+<td>23.9%</td>
+<td>9.7%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/one-way-anova/one-way-anova-condition.png" class="img-fluid figure-img" alt="Strip plot of the residual value of each car by condition, ordered from the highest mean to the lowest: Good 72.9% (12 cars), Average 66.0%, Fair 56.2%, Poor 46.1% and Salvage 23.9%. The dashed line is the overall mean of 55.0%. The mean falls clearly with car condition"></p>
+<figcaption>Residual value by condition</figcaption>
+</figure>
+</div>
+<p>The means of the conditions are clearly apart, from 72.9% for Good down to 23.9% for Salvage. The group sizes are very different, though: Good has only 12 cars, while Fair has almost 20,000.</p>
+<table class="caption-top table">
+<caption>Residual value by color</caption>
+<thead>
+<tr class="header">
+<th>color</th>
+<th>n</th>
+<th>Mean rv</th>
+<th>SD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Green</td>
+<td>83</td>
+<td>63.0%</td>
+<td>8.5%</td>
+</tr>
+<tr class="even">
+<td>Silver</td>
+<td>6</td>
+<td>57.0%</td>
+<td>19.6%</td>
+</tr>
+<tr class="odd">
+<td>Blue</td>
+<td>104</td>
+<td>56.5%</td>
+<td>10.6%</td>
+</tr>
+<tr class="even">
+<td>Red</td>
+<td>413</td>
+<td>56.2%</td>
+<td>10.5%</td>
+</tr>
+<tr class="odd">
+<td>White</td>
+<td>16,123</td>
+<td>55.6%</td>
+<td>12.9%</td>
+</tr>
+<tr class="even">
+<td>Black</td>
+<td>3,530</td>
+<td>55.3%</td>
+<td>12.1%</td>
+</tr>
+<tr class="odd">
+<td>Orange</td>
+<td>135</td>
+<td>55.0%</td>
+<td>12.1%</td>
+</tr>
+<tr class="even">
+<td>Grey</td>
+<td>8,522</td>
+<td>53.8%</td>
+<td>13.5%</td>
+</tr>
+<tr class="odd">
+<td>Yellow</td>
+<td>18</td>
+<td>52.9%</td>
+<td>7.8%</td>
+</tr>
+<tr class="even">
+<td>Gold</td>
+<td>54</td>
+<td>52.6%</td>
+<td>8.9%</td>
+</tr>
+<tr class="odd">
+<td>Brown</td>
+<td>118</td>
+<td>43.3%</td>
+<td>13.1%</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/one-way-anova/one-way-anova-color.png" class="img-fluid figure-img" alt="Strip plot of residual value by car colour, 11 colours ordered from the highest mean to the lowest. Green is the highest at 63.0% and Brown the lowest at 43.3%. The other colours have means close to the overall mean line of 55.0%. The large groups are White with 16,123 cars, Grey with 8,522 and Black with 3,530"></p>
+<figcaption>Residual value by color</figcaption>
+</figure>
+</div>
+<p>Most colours have a mean close to the overall mean, except Green, which is higher, and Brown, which is lower. The spread within each colour is much wider than the differences between the means.</p>
+</section>
+<section id="one-way-anova-in-python" class="level2">
+<h2 class="anchored" data-anchor-id="one-way-anova-in-python">One-way ANOVA in Python</h2>
+<p>One-way ANOVA is a linear regression whose only explanatory variable is the group variable. <code>smf.ols()</code> takes <code>C(group)</code> to create a dummy variable for each group, then <code>anova_lm()</code> splits the sum of squares into SSB and SSW. The function below also returns η² (effect size), which is explained in a later section.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> one_way_anova(</span>
+<span id="cb2-2">    data: pd.DataFrame,</span>
+<span id="cb2-3">    group: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">str</span>,</span>
+<span id="cb2-4">    target: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">str</span></span>
+<span id="cb2-5">) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>:</span>
+<span id="cb2-6"></span>
+<span id="cb2-7">    model <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> smf.ols(<span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>target<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;"> ~ C(</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>group<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">)"</span>, data <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> data).fit()</span>
+<span id="cb2-8">    table <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.stats.anova_lm(model)</span>
+<span id="cb2-9">    ssb <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sum_sq"</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb2-10">    ssw <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sum_sq"</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]</span>
+<span id="cb2-11"></span>
+<span id="cb2-12">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {</span>
+<span id="cb2-13">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"table"</span>: table,</span>
+<span id="cb2-14">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"f"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"F"</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]),</span>
+<span id="cb2-15">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"p_value"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(table[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"PR(&gt;F)"</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]),</span>
+<span id="cb2-16">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ssb"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(ssb),</span>
+<span id="cb2-17">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ssw"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(ssw),</span>
+<span id="cb2-18">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"eta_squared"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(ssb <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (ssb <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> ssw))</span>
+<span id="cb2-19">    }</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>ANOVA table for condition</caption>
+<colgroup>
+<col style="width: 26%">
+<col style="width: 10%">
+<col style="width: 20%">
+<col style="width: 16%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>df</th>
+<th>Sum of squares</th>
+<th>Mean square</th>
+<th>F</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>condition (Between)</td>
+<td>4</td>
+<td>145.335</td>
+<td>36.334</td>
+<td>3,063.74</td>
+<td>&lt; 0.0001</td>
+</tr>
+<tr class="even">
+<td>Residual (Within)</td>
+<td>29,101</td>
+<td>345.117</td>
+<td>0.0119</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<caption>ANOVA table for color</caption>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 10%">
+<col style="width: 21%">
+<col style="width: 17%">
+<col style="width: 9%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>df</th>
+<th>Sum of squares</th>
+<th>Mean square</th>
+<th>F</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>color (Between)</td>
+<td>10</td>
+<td>4.122</td>
+<td>0.4122</td>
+<td>24.66</td>
+<td>4.5 × 10⁻⁴⁷</td>
+</tr>
+<tr class="even">
+<td>Residual (Within)</td>
+<td>29,095</td>
+<td>486.330</td>
+<td>0.0167</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The p-values of both variables are far below 0.05, so H0 is rejected for both: at least one condition and at least one colour has a mean residual value that differs from the other groups.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Interpretation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the p-value is above 0.05, the conclusion is fail to reject H0, meaning there is not enough evidence that the means differ. It does not mean that all group means are equal.</p>
+</div>
+</div>
+</section>
+<section id="assumptions" class="level2">
+<h2 class="anchored" data-anchor-id="assumptions">Assumptions</h2>
+<p>The ANOVA F-test is valid only when the data meets 3 assumptions.</p>
+<ul>
+<li><strong>Independence:</strong> the observations do not depend on each other. Each car is a separate sale</li>
+<li><strong>Normality:</strong> the residuals of each group are normally distributed</li>
+<li><strong>Homogeneity of variance:</strong> all groups have the same variance</li>
+</ul>
+<p>The Levene test checks the third assumption, with H0 that all group variances are equal. If the Levene test fails, confirm the result with Welch ANOVA instead, because it does not need to assume equal variance.</p>
+<section id="levene-test" class="level3">
+<h3 class="anchored" data-anchor-id="levene-test">Levene test</h3>
+<p>The Levene test has the following hypotheses.</p>
+<ul>
+<li><strong>H0:</strong> all group variances are equal, σ₁² = σ₂² = … = σₖ²</li>
+<li><strong>H1:</strong> at least one group variance differs from the others</li>
+</ul>
+<p>Interpretation at significance level α = 0.05</p>
+<ul>
+<li><strong>p-value &lt; 0.05:</strong> reject H0. The equal variance assumption fails</li>
+<li><strong>p-value ≥ 0.05:</strong> fail to reject H0. There is no evidence that the variances differ, so the ordinary ANOVA result can be used</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Levene test result
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A p-value &lt; 0.05 means the ANOVA F-test may be off, so confirm it with Welch ANOVA.</p>
+</div>
+</div>
+</section>
+<section id="welch-anova" class="level3">
+<h3 class="anchored" data-anchor-id="welch-anova">Welch ANOVA</h3>
+<p>Welch ANOVA has the same hypotheses (H0 and H1) as one-way ANOVA: all group means are equal, against at least one group differs. The difference from ordinary ANOVA is that it weights each group by nⱼ / sⱼ² instead of using a pooled variance, so it does not need to assume equal variance.</p>
+<ul>
+<li><strong>p-value &lt; 0.05:</strong> reject H0. The means differ even without assuming equal variance</li>
+<li><strong>p-value ≥ 0.05:</strong> fail to reject H0. If ordinary ANOVA rejects but Welch does not, the ordinary ANOVA result depends on the equal variance assumption, so trust the Welch result</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Levene test and Welch ANOVA</span></span>
+<span id="cb3-2"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> group <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> GROUPS:</span>
+<span id="cb3-3">    samples <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [values.to_numpy() <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> _, values <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> df.groupby(group)[TARGET]]</span>
+<span id="cb3-4">    lev <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> levene(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span>samples, center <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"median"</span>)</span>
+<span id="cb3-5">    welch <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> anova_oneway(df[TARGET], df[group], use_var <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"unequal"</span>, welch_correction <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Levene test and Welch ANOVA</caption>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Levene W</th>
+<th>Levene p-value</th>
+<th>Welch F</th>
+<th>Welch p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>condition</td>
+<td>231.82</td>
+<td>&lt; 0.0001</td>
+<td>4,051.90</td>
+<td>&lt; 0.0001</td>
+</tr>
+<tr class="even">
+<td>color</td>
+<td>11.19</td>
+<td>&lt; 0.0001</td>
+<td>27.23</td>
+<td>&lt; 0.0001</td>
+</tr>
+</tbody>
+</table>
+<p>The Levene test rejects equal variance for both variables. The SD of condition ranges from 6.2% to 12.7%, and the group sizes are very different. Welch ANOVA still gives a p-value below 0.0001 for both variables, so the conclusion does not change.</p>
+<p>In the QQ plot of the residuals, the tails depart from the normal line with a skew to the left. With a large amount of data, however, the mean of each group is distributed close to normal by the central limit theorem, so the F-test is not very sensitive to this. The exception is very small groups such as Good (12 cars) or Silver (6 cars), whose results should be read with care.</p>
+</section>
+</section>
+<section id="effect-size" class="level2">
+<h2 class="anchored" data-anchor-id="effect-size">Effect size</h2>
+<p>The p-value tells whether the means really differ, but not by how much, because F grows with the amount of data. η² (eta squared) is the share of the total variation that the group variable explains, like the R-squared of a regression.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ceta%5E2%20=%20%5Cfrac%7BSSB%7D%7BSST%7D%20=%20%5Cfrac%7BSSB%7D%7BSSB%20+%20SSW%7D%0A"></p>
+<p>Calculated from the ANOVA table</p>
+<ul>
+<li><strong>condition:</strong> 145.335 / (145.335 + 345.117) = 145.335 / 490.452 = <strong>0.296</strong></li>
+<li><strong>color:</strong> 4.122 / (4.122 + 486.330) = 4.122 / 490.452 = <strong>0.008</strong></li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/one-way-anova/one-way-anova-variance-decomposition.png" class="img-fluid figure-img" alt="Two horizontal stacked bars splitting the total sum of squares into between groups in purple and within groups in grey. The between share is 29.6% for condition and only 0.8% for color. The rest is within groups"></p>
+<figcaption>Variance explained by each variable</figcaption>
+</figure>
+</div>
+<p>Car condition explains 29.6% of the residual value, while car colour explains only 0.8%, even though the p-value of color is as low as 4.5 × 10⁻⁴⁷. The difference between colours is statistically real, but very small compared with the differences between individual cars. The p-value can be this low because the data has 29,106 cars.</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Confounding
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Car condition is related to car age and mileage. The mean age (age) rises from 5.9 months for Good to 48.0 months for Salvage, and the mean mileage rises from 3,691 to 171,160 kilometres, while the correlation between age and rv is −0.695. The η² of 29.6% for condition therefore includes the effects of age and mileage. One-way ANOVA cannot separate these effects.</p>
+</div>
+</div>
+</section>
+<section id="tukey-hsd" class="level2">
+<h2 class="anchored" data-anchor-id="tukey-hsd">Tukey HSD</h2>
+<p>ANOVA only says that some group differs. Tukey HSD (Honestly Significant Difference, a post-hoc test) compares the means of every pair and adjusts the p-value so that the chance of at least one false difference stays within α (family-wise error rate). Pairs whose 95% confidence interval of the difference does not cover 0 are the ones that differ.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Tukey HSD for condition</span></span>
+<span id="cb4-2">tukey_condition <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pairwise_tukeyhsd(df[TARGET], df[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"condition"</span>], alpha <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ALPHA)</span>
+<span id="cb4-3"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(tukey_condition.summary())</span></code></pre></div></div>
+<p>Tukey HSD tests one pair at a time (group i against group j).</p>
+<ul>
+<li><strong>H0:</strong> μᵢ = μⱼ, the two group means are equal</li>
+<li><strong>H1:</strong> μᵢ ≠ μⱼ, the two group means differ</li>
+</ul>
+<p>Interpretation at significance level α = 0.05</p>
+<ul>
+<li><strong>p-adj &lt; 0.05:</strong> reject H0. This pair differs, which matches a 95% confidence interval of the difference (lower to upper) that does not cover 0</li>
+<li><strong>p-adj ≥ 0.05:</strong> fail to reject H0. There is no evidence that this pair differs, and the confidence interval covers 0</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>p-value adjusted
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>p-adj is the p-value adjusted for testing many pairs at once, so it is higher than the p-value of a t-test on each pair.</p>
+</div>
+</div>
+<table class="caption-top table">
+<caption>Tukey HSD for condition</caption>
+<colgroup>
+<col style="width: 32%">
+<col style="width: 14%">
+<col style="width: 12%">
+<col style="width: 24%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pair (group2 − group1)</th>
+<th>Mean diff</th>
+<th>p-adj</th>
+<th>95% CI</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fair − Average</td>
+<td>−0.098</td>
+<td>&lt; 0.001</td>
+<td>−0.103 to −0.092</td>
+<td>Difference</td>
+</tr>
+<tr class="even">
+<td>Good − Average</td>
+<td>+0.069</td>
+<td>0.180</td>
+<td>−0.017 to 0.155</td>
+<td>Same</td>
+</tr>
+<tr class="odd">
+<td>Poor − Average</td>
+<td>−0.198</td>
+<td>&lt; 0.001</td>
+<td>−0.205 to −0.192</td>
+<td>Difference</td>
+</tr>
+<tr class="even">
+<td>Salvage − Average</td>
+<td>−0.421</td>
+<td>&lt; 0.001</td>
+<td>−0.434 to −0.408</td>
+<td>Difference</td>
+</tr>
+<tr class="odd">
+<td>Good − Fair</td>
+<td>+0.167</td>
+<td>&lt; 0.001</td>
+<td>0.081 to 0.253</td>
+<td>Difference</td>
+</tr>
+<tr class="even">
+<td>Poor − Fair</td>
+<td>−0.101</td>
+<td>&lt; 0.001</td>
+<td>−0.105 to −0.096</td>
+<td>Difference</td>
+</tr>
+<tr class="odd">
+<td>Salvage − Fair</td>
+<td>−0.323</td>
+<td>&lt; 0.001</td>
+<td>−0.335 to −0.311</td>
+<td>Difference</td>
+</tr>
+<tr class="even">
+<td>Poor − Good</td>
+<td>−0.268</td>
+<td>&lt; 0.001</td>
+<td>−0.353 to −0.182</td>
+<td>Difference</td>
+</tr>
+<tr class="odd">
+<td>Salvage − Good</td>
+<td>−0.490</td>
+<td>&lt; 0.001</td>
+<td>−0.577 to −0.403</td>
+<td>Difference</td>
+</tr>
+<tr class="even">
+<td>Salvage − Poor</td>
+<td>−0.222</td>
+<td>&lt; 0.001</td>
+<td>−0.235 to −0.210</td>
+<td>Difference</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/one-way-anova/one-way-anova-tukey.png" class="img-fluid figure-img" alt="95% confidence intervals of the difference in mean residual value for the 10 pairs of condition, ordered by difference from Salvage − Good at −0.490 to Good − Fair at +0.167. All purple pairs differ. The exception is Good − Average at +0.069 in grey, whose confidence interval covers 0. The intervals of pairs with Good are very wide because it has only 12 cars"></p>
+<figcaption>Tukey HSD: pairs of condition</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>9 of 10 pairs differ:</strong> the worse the condition, the lower the residual value, step by step. The largest gap is between Salvage and Good, at 49.0 percentage points</li>
+<li><strong>Good and Average do not differ (p-adj 0.180):</strong> the difference is +6.9 percentage points, but Good has only 12 cars, so the confidence interval is wide (−0.017 to 0.155) and covers 0</li>
+<li><strong>The confidence interval depends on group size:</strong> every pair with Good is wide, while the pair of Fair and Poor is very narrow</li>
+</ul>
+<p>For color, 18 of 55 pairs differ, mostly pairs with Brown (the lowest) or Green (the highest). The main colours, White, Grey and Black, differ by no more than 1.8 percentage points, although some of these pairs are significant because the groups are very large.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/one-way-anova/one-way-anova-tukey-color.png" class="img-fluid figure-img" alt="95% confidence intervals of the difference in mean residual value for all 55 pairs of car colours, ordered by difference. The 18 purple pairs differ and sit at the top and bottom of the chart, mostly pairs with Brown or Green. The 37 grey pairs do not differ because their confidence interval covers 0. Pairs with Silver or Yellow have very wide confidence intervals because there are few cars"></p>
+<figcaption>Tukey HSD: pairs of color</figcaption>
+</figure>
+</div>
+<p>The purple pairs are at the top and bottom of the chart, and almost all of them include Brown or Green. For most pairs in the middle, the confidence interval covers 0. The exceptions are White − Grey, Grey − Black and Red − Grey, which differ by only 1.5 to 2.4 percentage points but are significant because the groups are large (Grey 8,522 cars, White 16,123, Black 3,530 and Red 413), so the confidence intervals are fairly narrow.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Variance
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Tukey HSD assumes equal variance, like ANOVA. This data fails the Levene test, so pairs with a p-adj close to 0.05 should be read with care.</p>
+</div>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>In summary, one-way ANOVA splits the variation into between and within groups and compares them with the F statistic. Rejecting H0 means that at least one group differs. Before using the result, check equal variance with the Levene test, and if it fails, confirm with Welch ANOVA instead. Then always look at the effect size together with the p-value, because the more data there is, the more easily the p-value becomes low. Finally, use Tukey HSD to find which pairs differ while controlling the chance of error from testing many pairs.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/1_WayANOVA.ipynb">GitHub: One-way ANOVA test</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/en/posts/one-way-anova/</guid>
+  <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/one-way-anova/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>Building a migration matrix model from external ratings</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
@@ -13453,576 +14220,6 @@ Wall time: 932 ms</code></pre>
   <guid>https://naenumtou.github.io/en/posts/credit-scoring-random-sampling/</guid>
   <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/credit-scoring-random-sampling/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
-</item>
-<item>
-  <title>Heteroscedasticity tests for a linear regression model in Python</title>
-  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
-  <link>https://naenumtou.github.io/en/posts/heteroscedasticity-test/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<section id="introduction" class="level2">
-<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Charts only give a first look at heteroscedasticity. To draw a conclusion, use a statistical test whose assumptions fit the residuals, because some tests need normal residuals and can give different results.</p>
-</div>
-</div>
-<p>This post stays with linear regression model assumptions, following on from the <a href="../normality-test/">Normality test</a> post. This time it tests heteroscedasticity, one of the assumptions that make the OLS estimator BLUE (Best Linear Unbiased Estimator).</p>
-</section>
-<section id="homoscedasticity" class="level2">
-<h2 class="anchored" data-anchor-id="homoscedasticity">Homoscedasticity</h2>
-<p>A linear regression model must be homoscedastic, meaning the variance of the residuals (errors) must be constant at every level of the independent variables (X)</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BVar%7D(%5Cvarepsilon_i%20%5Cmid%20X)%20=%20%5Csigma%5E2%0A"></p>
-<p>On the other hand, if the variance is not constant but changes with X, it is called heteroscedasticity</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BVar%7D(%5Cvarepsilon_i%20%5Cmid%20X)%20=%20%5Csigma_i%5E2%20=%20f(X_i)%0A"></p>
-<p>When a model is heteroscedastic, the OLS coefficients are still unbiased but no longer the most efficient. More importantly, the usual standard errors are calculated wrongly, which makes the t-tests and p-values of the coefficients unreliable. So a variable that looks significant at α may not really be significant.</p>
-</section>
-<section id="model" class="level2">
-<h2 class="anchored" data-anchor-id="model">Model</h2>
-<div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Forward-looking model
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The model is still the same IFRS 9 forward-looking model. You can use the model from the <a href="../normality-test/">Normality</a> post (2 macroeconomic variables, <code>GDP_C_lg12</code> and <code>MPI_C_lg12</code>).</p>
-</div>
-</div>
-<p>Heteroscedasticity can be tested in 2 ways, like the <a href="../normality-test/">Normality test</a></p>
-<ul>
-<li><strong>Graphical method:</strong> use charts to look at how the residuals spread. It is easy, but it depends on each person’s eye, so it suits a first look at the data. These are <strong>residual vs fitted</strong> and <strong>residual over time</strong></li>
-<li><strong>Statistical method:</strong> use hypothesis tests that give a clear conclusion. These are <strong>Breusch-Pagan, White</strong> and <strong>Goldfeld-Quandt</strong></li>
-</ul>
-</section>
-<section id="graphical-method" class="level2">
-<h2 class="anchored" data-anchor-id="graphical-method">Graphical method</h2>
-<section id="residual-vs-fitted" class="level3">
-<h3 class="anchored" data-anchor-id="residual-vs-fitted">Residual vs Fitted</h3>
-<p>The easiest method is to plot the fitted values on the X axis and the residuals on the Y axis, then see whether the width of the spread changes with the fitted value.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/heteroscedasticity-test/residual-patterns.png" class="img-fluid figure-img" alt="Three panels of simulated data showing residuals that spread wider in a funnel shape, narrower, and evenly across the fitted values"></p>
-<figcaption>Residual patterns</figcaption>
-</figure>
-</div>
-<p>Of the common examples, the first 2 are heteroscedastic, because the width of the residuals changes with the fitted value, either growing wider (a funnel shape) or narrower. The last one is homoscedastic, because the residuals spread evenly throughout.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/heteroscedasticity-test/residual-fitted.png" class="img-fluid figure-img" alt="Scatter of residuals against fitted values where most points cluster between −3.06 and −2.88, making the variance pattern hard to judge from the chart"></p>
-<figcaption>Residual fitted</figcaption>
-</figure>
-</div>
-<p>For the example model, most fitted values cluster in a narrow range, about −3.06 to −2.88, with only a few points further away, so it is hard to tell from the chart whether the variance is constant.</p>
-</section>
-<section id="residual-over-time" class="level3">
-<h3 class="anchored" data-anchor-id="residual-over-time">Residual over time</h3>
-<p>For a regression on time-series data, another method is to plot the residuals over time. If the residuals in some periods are clearly larger than in others, the variance may not be constant.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/heteroscedasticity-test/residual-time.png" class="img-fluid figure-img" alt="Line chart of monthly residuals from 2014 to 2018, larger in late 2017 to 2018 than in other periods"></p>
-<figcaption>Residual in time series</figcaption>
-</figure>
-</div>
-<p>This chart is still hard to read. The residuals in late 2017 to 2018 are larger than in other periods, but not clearly enough to draw a conclusion. When the graphical method cannot give a conclusion (which happens often), a statistical method is needed.</p>
-</section>
-</section>
-<section id="statistical-method" class="level2">
-<h2 class="anchored" data-anchor-id="statistical-method">Statistical method</h2>
-<p>The problem with judging by charts is human bias, so statistical tests are recommended. The tests in this post share the same hypotheses</p>
-<ul>
-<li><strong>H0:</strong> the residuals are homoscedastic (constant variance)</li>
-<li><strong>H1:</strong> the residuals are heteroscedastic</li>
-</ul>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>A p-value &gt; 5% (α) is what tells you this model meets the residual homoscedasticity assumption.</p>
-</div>
-</div>
-<p>At a 5% significance level (α), if the p-value ≤ α, reject H0: the residuals are heteroscedastic. If the p-value &gt; α, H0 cannot be rejected, and the conclusion is that the residuals are homoscedastic.</p>
-<section id="breusch-pagan" class="level3">
-<h3 class="anchored" data-anchor-id="breusch-pagan">Breusch-Pagan</h3>
-<p>Breusch-Pagan regresses the squared residuals, which stand in for the variance, on the explanatory variables (called an auxiliary regression). If those variables explain the squared residuals well, the variance changes with the variables, which is heteroscedasticity. The statistic is the Lagrange multiplier (LM)</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0ALM%20=%20n%20%5Ctimes%20R%5E2_%7Baux%7D%20%5Csim%20%5Cchi%5E2_%7Bk%7D%0A"></p>
-<p>where <img src="https://latex.codecogs.com/png.latex?n"> is the number of observations, <img src="https://latex.codecogs.com/png.latex?R%5E2_%7Baux%7D"> is the R² of the auxiliary regression and <img src="https://latex.codecogs.com/png.latex?k"> is the number of variables in the auxiliary regression (excluding the intercept).</p>
-<p>Breusch-Pagan tests whether the variance is a linear function of the model’s variables, with an auxiliary regression of the squared residuals on the model’s original variables</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0Ae_i%5E2%20=%20%5Cgamma_0%20+%20%5Cgamma_1%20%5Ctext%7BGDP%7D_i%20+%20%5Cgamma_2%20%5Ctext%7BMPI%7D_i%20+%20v_i%0A"></p>
-<p>Breusch-Pagan comes in 2 forms that can give different results</p>
-<ul>
-<li><strong>Original Breusch-Pagan:</strong> assumes the residuals are <strong>normally distributed</strong>, which gives <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BVar%7D(e%5E2)%20=%202%5Csigma%5E4">, and uses this value to calculate LM</li>
-<li><strong>Koenker:</strong> a studentized version that uses <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BVar%7D(e%5E2)"> estimated from the actual data instead, so it does not need normal residuals and gives <img src="https://latex.codecogs.com/png.latex?LM%20=%20n%20%5Ctimes%20R%5E2_%7Baux%7D"> directly</li>
-</ul>
-<p>The relationship between the 2 forms depends on the kurtosis (<img src="https://latex.codecogs.com/png.latex?%5Ckappa">) of the residuals</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0ALM_%7BBP%7D%20=%20LM_%7BKoenker%7D%20%5Ctimes%20%5Cfrac%7B%5Ckappa%20-%201%7D%7B2%7D%0A"></p>
-<p>If the residuals really are normal (<img src="https://latex.codecogs.com/png.latex?%5Ckappa%20=%203">), both forms give the same value. But if the residuals have heavier tails than normal (<img src="https://latex.codecogs.com/png.latex?%5Ckappa%20%3E%203">), the original form gives too high an LM and rejects H0 more easily than it should.</p>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Caution
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><code>het_breuschpagan()</code> in Statsmodels uses the Koenker form by default (<code>robust = True</code>). For the original form, set <code>robust = False</code>.</p>
-</div>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Breusch-Pagan test (Koenker, studentized)</span></span>
-<span id="cb1-2">bpKoenker <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> het_breuschpagan(result.resid, X, robust <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">True</span>)</span>
-<span id="cb1-3"></span>
-<span id="cb1-4"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return test statistic -&gt; bpKoenker[0]</span></span>
-<span id="cb1-5"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return p-value -&gt; bpKoenker[1]</span></span>
-<span id="cb1-6"></span>
-<span id="cb1-7"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Breusch-Pagan test (original)</span></span>
-<span id="cb1-8">bpClassic <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> het_breuschpagan(result.resid, X, robust <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)</span>
-<span id="cb1-9"></span>
-<span id="cb1-10"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return test statistic -&gt; bpClassic[0]</span></span>
-<span id="cb1-11"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return p-value -&gt; bpClassic[1]</span></span></code></pre></div></div>
-<pre><code>Breusch-Pagan (Koenker) statistic: 4.1140
-Breusch-Pagan (Koenker) p-value: 0.1278
-Residuals are homoscedastic
-
-Breusch-Pagan (original) statistic: 6.9527
-Breusch-Pagan (original) p-value: 0.0309
-Residuals are heteroscedastic</code></pre>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The residuals of this model have a kurtosis of 4.38, which makes the LM of the original form 1.69 times that of the Koenker form (<img src="https://latex.codecogs.com/png.latex?(4.38%20-%201)%20/%202%20=%201.69">), enough to change the conclusion from homoscedasticity to heteroscedasticity.</p>
-</div>
-</div>
-</section>
-<section id="white" class="level3">
-<h3 class="anchored" data-anchor-id="white">White</h3>
-<p>The <strong>White test</strong> still uses an auxiliary regression, but it does not assume the variance is a linear function of the variables. It adds squared terms and interactions (cross products) to the auxiliary regression, so it can catch non-linear patterns. For a model with 2 variables, the auxiliary regression has 5 variables in total</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0Ae_i%5E2%20=%20%5Cgamma_0%20+%20%5Cgamma_1%20%5Ctext%7BGDP%7D_i%20+%20%5Cgamma_2%20%5Ctext%7BMPI%7D_i%20+%20%5Cgamma_3%20%5Ctext%7BGDP%7D_i%5E2%20+%20%5Cgamma_4%20%5Ctext%7BMPI%7D_i%5E2%20+%20%5Cgamma_5%20%5Ctext%7BGDP%7D_i%20%5Ctext%7BMPI%7D_i%20+%20v_i%0A"></p>
-<p><img src="https://latex.codecogs.com/png.latex?%0ALM%20=%20n%20%5Ctimes%20R%5E2_%7Baux%7D%20%5Csim%20%5Cchi%5E2_%7B5%7D%0A"></p>
-<p>The White test uses an <img src="https://latex.codecogs.com/png.latex?n%20%5Ctimes%20R%5E2"> LM like Koenker, so it does not need normal residuals. But because it covers a wider range of patterns, the White test is also sensitive to model misspecification, such as leaving out a squared term that should be there.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># White test</span></span>
-<span id="cb3-2">white <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> het_white(result.resid, X)</span>
-<span id="cb3-3"></span>
-<span id="cb3-4"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return test statistic -&gt; white[0]</span></span>
-<span id="cb3-5"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return p-value -&gt; white[1]</span></span></code></pre></div></div>
-<p><strong>White specification test.</strong> Statsmodels has another function, <code>spec_white()</code>, which is also a White test, using the same variables and the same df = 5. The only difference is how it estimates the variance of the squared residuals used as the divisor. Let <img src="https://latex.codecogs.com/png.latex?z_i"> be the 5 variables of observation <img src="https://latex.codecogs.com/png.latex?i">. Both forms start from the same sum, neither needs normal residuals, and they give close results when there is plenty of data.</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0Ad%20=%20%5Csum_%7Bi=1%7D%5E%7Bn%7D%20z_i%20%5Cleft(%20e_i%5E2%20-%20%5Cbar%7Be%5E2%7D%20%5Cright)%0A"></p>
-<ul>
-<li><strong><code>het_white()</code></strong> assumes the variance of the squared residuals is constant across the whole dataset, so it uses a single average as the divisor, which gives the same result as <img src="https://latex.codecogs.com/png.latex?n%20%5Ctimes%20R%5E2_%7Baux%7D"></li>
-</ul>
-<p><img src="https://latex.codecogs.com/png.latex?%0ALM%20=%20%5Cfrac%7Bd%5E%5Ctop%20%5Cleft%5B%20%5Csum_%7Bi%7D%20(z_i%20-%20%5Cbar%7Bz%7D)(z_i%20-%20%5Cbar%7Bz%7D)%5E%5Ctop%20%5Cright%5D%5E%7B-1%7D%20d%7D%7B%5Cfrac%7B1%7D%7Bn%7D%20%5Csum_%7Bi%7D%20%5Cleft(%20e_i%5E2%20-%20%5Cbar%7Be%5E2%7D%20%5Cright)%5E2%7D%0A"></p>
-<ul>
-<li><strong><code>spec_white()</code></strong> does not make this assumption, but weights each observation by its own <img src="https://latex.codecogs.com/png.latex?(e_i%5E2%20-%20%5Cbar%7Be%5E2%7D)%5E2">, which is White’s original form</li>
-</ul>
-<p><img src="https://latex.codecogs.com/png.latex?%0AW%20=%20d%5E%5Ctop%20%5Cleft%5B%20%5Csum_%7Bi%7D%20(z_i%20-%20%5Cbar%7Bz%7D)(z_i%20-%20%5Cbar%7Bz%7D)%5E%5Ctop%20%5Cleft(%20e_i%5E2%20-%20%5Cbar%7Be%5E2%7D%20%5Cright)%5E2%20%5Cright%5D%5E%7B-1%7D%20d%20%5Csim%20%5Cchi%5E2_%7B5%7D%0A"></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># White specification test</span></span>
-<span id="cb4-2">specWhite <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> spec_white(result.resid, X)</span>
-<span id="cb4-3"></span>
-<span id="cb4-4"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return test statistic -&gt; specWhite[0]</span></span>
-<span id="cb4-5"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return p-value -&gt; specWhite[1]</span></span></code></pre></div></div>
-<pre><code>White statistic: 6.9122
-White p-value: 0.2273
-Residuals are homoscedastic
-
-White (spec_white) statistic: 6.4371
-White (spec_white) p-value: 0.2660
-Residuals are homoscedastic</code></pre>
-<p><strong>White test with fitted values.</strong> The number of variables in the White test’s auxiliary regression grows very fast with the number of variables in the model; a 5-variable model, for example, gives 20 in the auxiliary regression, which costs many degrees of freedom when data is limited. The alternative is to use the fitted value and the fitted value² to stand in for all the variables, which always gives just 2</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0Ae_i%5E2%20=%20%5Cdelta_0%20+%20%5Cdelta_1%20%5Chat%7By%7D_i%20+%20%5Cdelta_2%20%5Chat%7By%7D_i%5E2%20+%20v_i,%20%5Cqquad%20LM%20=%20n%20%5Ctimes%20R%5E2_%7Baux%7D%20%5Csim%20%5Cchi%5E2_%7B2%7D%0A"></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Define auxiliary regression LM test</span></span>
-<span id="cb6-2"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> auxiliaryTest(resid, Z):</span>
-<span id="cb6-3">  aux <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> sm.OLS(resid <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>, sm.add_constant(Z)).fit() <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#Regress squared residuals on Z</span></span>
-<span id="cb6-4">  lm <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> aux.nobs <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> aux.rsquared <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#LM = n * R-squared</span></span>
-<span id="cb6-5">  df <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> Z.shape[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]</span>
-<span id="cb6-6">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> {<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"LM"</span>: lm, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"LM p-value"</span>: chi2.sf(lm, df), <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"R-squared"</span>: aux.rsquared, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"df"</span>: df}</span>
-<span id="cb6-7"></span>
-<span id="cb6-8"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># White test using fitted values</span></span>
-<span id="cb6-9">ZFitted <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> pd.DataFrame(</span>
-<span id="cb6-10">  {</span>
-<span id="cb6-11">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Fitted"</span>: result.fittedvalues,</span>
-<span id="cb6-12">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Fitted^2"</span>: result.fittedvalues <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span></span>
-<span id="cb6-13">  }</span>
-<span id="cb6-14">)</span>
-<span id="cb6-15">whiteFitted <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> auxiliaryTest(result.resid, ZFitted)</span>
-<span id="cb6-16"></span>
-<span id="cb6-17"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return test statistic -&gt; whiteFitted["LM"]</span></span>
-<span id="cb6-18"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Return p-value -&gt; whiteFitted["LM p-value"]</span></span></code></pre></div></div>
-<pre><code>White (fitted) statistic: 2.4665
-White (fitted) p-value: 0.2913
-Residuals are homoscedastic</code></pre>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The statistic differs from the usual White test, but the conclusion stays the same.</p>
-</div>
-</div>
-</section>
-<section id="goldfeld-quandt" class="level3">
-<h3 class="anchored" data-anchor-id="goldfeld-quandt">Goldfeld-Quandt</h3>
-<p>Goldfeld-Quandt takes a different approach: it measures what the graphical method looks at, but with statistics. Sort the data by the variable suspected of changing the variance, split it into 2 groups, fit a regression on each, then compare the residual variance of the 2 groups with an F-test</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0AF%20=%20%5Cfrac%7BSSR_2%20/%20(n_2%20-%20k)%7D%7BSSR_1%20/%20(n_1%20-%20k)%7D%20%5Csim%20F_%7Bn_2%20-%20k,%20%5C;%20n_1%20-%20k%7D%0A"></p>
-<p>where <img src="https://latex.codecogs.com/png.latex?SSR"> is the sum of squared residuals of each group and <img src="https://latex.codecogs.com/png.latex?k"> is the number of model parameters (including the intercept). If the variance is constant, F should be close to 1.</p>
-<p>This F-test gives a correct p-value only when the residuals are normally distributed. The example splits the data in half (29 and 30 months) and uses a two-sided test, because no direction was set in advance. It runs 3 versions: sorted by time (the data’s original order), sorted by <code>GDP_C_lg12</code> and sorted by <code>MPI_C_lg12</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Define Goldfeld-Quandt test</span></span>
-<span id="cb8-2"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> gqTest(y, X, sortBy <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span>):</span>
-<span id="cb8-3">  idx <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> sortBy <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">is</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span> X.columns.get_loc(sortBy) <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#None = keep time order</span></span>
-<span id="cb8-4">  F, pValue, _ <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> het_goldfeldquandt(y, X, idx <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> idx, alternative <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"two-sided"</span>)</span>
-<span id="cb8-5">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> F, pValue</span>
-<span id="cb8-6"></span>
-<span id="cb8-7">gqResults <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> {}</span>
-<span id="cb8-8"><span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> sortBy <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> [<span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"GDP_C_lg12"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"MPI_C_lg12"</span>]:</span>
-<span id="cb8-9">  name <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"Goldfeld-Quandt (</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>sortBy <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">or</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'Time'</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">)"</span></span>
-<span id="cb8-10">  gqResults[name] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> gqTest(y, X, sortBy)</span>
-<span id="cb8-11">  testResult(name, <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span>gqResults[name])</span></code></pre></div></div>
-<pre><code>Goldfeld-Quandt (Time) statistic: 2.1565
-Goldfeld-Quandt (Time) p-value: 0.0537
-Residuals are homoscedastic
-
-Goldfeld-Quandt (GDP_C_lg12) statistic: 4.1036
-Goldfeld-Quandt (GDP_C_lg12) p-value: 0.0006
-Residuals are heteroscedastic
-
-Goldfeld-Quandt (MPI_C_lg12) statistic: 5.5425
-Goldfeld-Quandt (MPI_C_lg12) p-value: 0.0000
-Residuals are heteroscedastic</code></pre>
-<p>Sorted by time, the p-value of 0.0537 is close to the threshold, which matches the residual-over-time chart, where the later residuals are larger. Sorted by the variables, the variance of the group with high values is about 4 to 5.5 times that of the group with low values, so H0 is rejected.</p>
-</section>
-</section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The tests that do not need normal residuals agree that this model is homoscedastic, while the tests that need normal residuals reject H0, because the residuals have heavier tails than normal.</p>
-</div>
-</div>
-<p>The graphical method gives a first picture, but conclusions need statistical tests, and the tests must be chosen so their assumptions fit the data. If the residuals are not clearly normal, use the Koenker form of Breusch-Pagan or the White test, and know which form your library calculates.</p>
-<table class="caption-top table">
-<caption>Heteroscedasticity test results of the residuals (α = 5%)</caption>
-<colgroup>
-<col style="width: 25%">
-<col style="width: 19%">
-<col style="width: 20%">
-<col style="width: 9%">
-<col style="width: 7%">
-<col style="width: 17%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Test</th>
-<th>Variance changes with</th>
-<th>Needs normal residuals</th>
-<th>Statistic</th>
-<th>p-value</th>
-<th>Result</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Breusch-Pagan (Koenker)</td>
-<td>Linear in X</td>
-<td>No</td>
-<td>4.1140</td>
-<td>0.1278</td>
-<td>Homoscedasticity</td>
-</tr>
-<tr class="even">
-<td>Breusch-Pagan (original)</td>
-<td>Linear in X</td>
-<td>Yes</td>
-<td>6.9527</td>
-<td>0.0309</td>
-<td>Heteroscedasticity</td>
-</tr>
-<tr class="odd">
-<td>White</td>
-<td>X, X², Cross product</td>
-<td>No</td>
-<td>6.9122</td>
-<td>0.2273</td>
-<td>Homoscedasticity</td>
-</tr>
-<tr class="even">
-<td>White (spec_white)</td>
-<td>X, X², Cross product</td>
-<td>No</td>
-<td>6.4371</td>
-<td>0.2660</td>
-<td>Homoscedasticity</td>
-</tr>
-<tr class="odd">
-<td>White (fitted)</td>
-<td>Fitted, Fitted²</td>
-<td>No</td>
-<td>2.4665</td>
-<td>0.2913</td>
-<td>Homoscedasticity</td>
-</tr>
-<tr class="even">
-<td>Goldfeld-Quandt (Time)</td>
-<td>2 groups by time</td>
-<td>Yes</td>
-<td>2.1565</td>
-<td>0.0537</td>
-<td>Homoscedasticity</td>
-</tr>
-<tr class="odd">
-<td>Goldfeld-Quandt (GDP_C_lg12)</td>
-<td>2 groups by GDP</td>
-<td>Yes</td>
-<td>4.1036</td>
-<td>0.0006</td>
-<td>Heteroscedasticity</td>
-</tr>
-<tr class="even">
-<td>Goldfeld-Quandt (MPI_C_lg12)</td>
-<td>2 groups by MPI</td>
-<td>Yes</td>
-<td>5.5425</td>
-<td>0.0000</td>
-<td>Heteroscedasticity</td>
-</tr>
-</tbody>
-</table>
-<p>The results fall into 2 groups by the tests’ assumptions</p>
-<ul>
-<li><strong>Tests that do not need normal residuals</strong> (Koenker Breusch-Pagan and all 3 White versions) agree that the residuals are homoscedastic</li>
-<li><strong>Tests that need normal residuals</strong> (original Breusch-Pagan and Goldfeld-Quandt) all reject H0, except Goldfeld-Quandt sorted by time, which is close to the threshold</li>
-</ul>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>For a forward-looking model in IFRS 9, use methods that do not need normal residuals, and <a href="../normality-test/">test normality</a> separately.</p>
-</div>
-</div>
-<p>Of course, if you want to fix heteroscedasticity, you can use the HAC adjustment, explained in <a href="../newey-west-hac/">this post</a>.</p>
-</section>
-<section id="takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
-<ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/heteroTest.ipynb">GitHub: Residual heteroscedasticity tests</a></li>
-</ul>
-
-
-</section>
-
- ]]></description>
-  <category>Statistic</category>
-  <guid>https://naenumtou.github.io/en/posts/heteroscedasticity-test/</guid>
-  <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://naenumtou.github.io/posts/heteroscedasticity-test/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
 </item>
 </channel>
 </rss>
