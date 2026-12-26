@@ -10,7 +10,622 @@
 <atom:link href="https://naenumtou.github.io/en/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Fri, 25 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sat, 26 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Handling missing values with Multiple Imputation by Chained Equations</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/missing-values-mice/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Almost every real dataset used to build a model has missing values, so these gaps must be handled before modelling starts. Besides dropping data, the gaps can be filled in to make the data more complete. Filling the missing cells under some assumption is called imputation.</p>
+<p>Imputation falls broadly into 2 types.</p>
+<ul>
+<li><strong>Single imputation:</strong> fill each cell with one value, such as the mean, median or mode of the available data in that column. These methods are simple, but use no information from the other variables</li>
+<li><strong>Multiple imputation:</strong> use the other variables to estimate the missing values, and create several filled datasets to show the uncertainty that comes from the imputation</li>
+</ul>
+<p>MICE (Multiple Imputation by Chained Equations) belongs to the second type. This post explains how MICE works, tries it on a sample dataset, and creates several datasets whose results are combined with Rubin’s rules.</p>
+</section>
+<section id="missing-mechanisms" class="level2">
+<h2 class="anchored" data-anchor-id="missing-mechanisms">Missing mechanisms</h2>
+<p>Before filling in values, first look at why the data is missing. Rubin (1976) divides missingness into 3 types.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/missing-values-mice/missing-values-mice-mechanisms.png" class="img-fluid figure-img" alt="Three-panel diagram. In MCAR no arrow points to the missingness of Y, in MAR an arrow goes from observed X to the missingness of Y, and in MNAR an arrow goes from the value of Y itself to the missingness of Y"></p>
+<figcaption>Missing mechanisms</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Missing completely at random (MCAR):</strong> missingness does not depend on any value, observed or missing. For example, some forms are lost in the post. The remaining data still represents the whole well, but this is rare in practice</li>
+<li><strong>Missing at random (MAR):</strong> missingness depends on other observed variables. For example, younger customers leave income blank more often. If age is in the data, it can help estimate the missing income. MICE rests on this assumption</li>
+<li><strong>Missing not at random (MNAR):</strong> missingness depends on the missing value itself. For example, people with very high incomes choose not to report them. The other observed variables cannot fully explain this missingness, so imputation from the available data is still biased</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Assumption
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The observed data alone cannot separate MAR from MNAR. Knowledge of where the data comes from is needed.</p>
+</div>
+</div>
+</section>
+<section id="mice-multiple-imputation-by-chained-equations" class="level2">
+<h2 class="anchored" data-anchor-id="mice-multiple-imputation-by-chained-equations">MICE: Multiple Imputation by Chained Equations</h2>
+<p>MICE fills in one variable at a time. Each variable with missing values is regressed on all the other variables, and the predictions replace the missing cells. The steps are as follows.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/missing-values-mice/missing-values-mice-cycle.png" class="img-fluid figure-img" alt="Diagram of one MICE cycle. It starts by filling every missing cell with the mean, then loops over setting Var back to missing, regressing Var on the other variables and replacing the values with predictions before moving to the next variable"></p>
+<figcaption>MICE cycle</figcaption>
+</figure>
+</div>
+<ol type="1">
+<li>Fill every missing cell with a simple imputation such as the mean. The values filled in this round are called place holders</li>
+<li>Pick one variable (called Var) and set its place holders back to missing</li>
+<li>Use Var as the dependent variable and all the other variables as independent variables, and fit a regression on the rows where Var has a value</li>
+<li>Replace the missing cells of Var with the predictions. These new values are used as an independent variable immediately when filling the next variable</li>
+<li>Repeat steps 2–4 for every variable with missing values. One full round is called 1 cycle</li>
+<li>Repeat for several cycles, because the filled values keep changing from round to round. 10 cycles in total may be used</li>
+</ol>
+<p>The steps above give 1 filled dataset. The word multiple comes from repeating the whole process m times, each time drawing the filled values from the predictive distribution instead of using the predictions directly. This gives m datasets that differ only in the missing cells.</p>
+</section>
+<section id="dataset" class="level2">
+<h2 class="anchored" data-anchor-id="dataset">Dataset</h2>
+<p>The sample data is simulated, with 100 rows and 10 columns from a multivariate normal distribution where every pair of columns has correlation <img src="https://latex.codecogs.com/png.latex?%5Crho%20=%200.7">, so that each column carries information about the others. Then 30% of all cells are randomly set to <code>NaN</code>. Choosing the positions at random like this is MCAR.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Relationship
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the columns are not related at all, the regression has nothing to learn, and the filled values are no better than the mean. In a test with the same settings but <img src="https://latex.codecogs.com/png.latex?%5Crho%20=%200">, MICE gives an RMSE of 1.0077, close to mean imputation at 1.0158.</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Create a correlated dataset with missing values</span></span>
+<span id="cb1-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> create_dataset(n_sample, n_features, rho, missing_rate, seed):</span>
+<span id="cb1-3">    rng <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.random.default_rng(seed)</span>
+<span id="cb1-4">    cov <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.full((n_features, n_features), rho)</span>
+<span id="cb1-5">    np.fill_diagonal(cov, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb1-6">    full <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(rng.multivariate_normal(np.zeros(n_features), cov, n_sample))</span>
+<span id="cb1-7"></span>
+<span id="cb1-8">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Pick cells to remove without replacement</span></span>
+<span id="cb1-9">    n_missing <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">round</span>(missing_rate <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> full.size))</span>
+<span id="cb1-10">    flat <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> rng.choice(full.size, n_missing, replace <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)</span>
+<span id="cb1-11">    values <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> full.to_numpy().copy()</span>
+<span id="cb1-12">    values[np.unravel_index(flat, values.shape)] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.nan</span>
+<span id="cb1-13">    missing <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(values, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> full.columns)</span>
+<span id="cb1-14">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"full"</span>: full, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"missing"</span>: missing}</span>
+<span id="cb1-15"></span>
+<span id="cb1-16">data <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> create_dataset(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.7</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.3</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span>)</span>
+<span id="cb1-17">full, missing <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> data[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"full"</span>], data[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"missing"</span>]</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Missing values in the sample data</caption>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Missing cells</td>
+<td>300 of 1,000 (30%)</td>
+</tr>
+<tr class="even">
+<td>Missing per column</td>
+<td>24 to 40</td>
+</tr>
+<tr class="odd">
+<td>Complete rows</td>
+<td>7 of 100</td>
+</tr>
+</tbody>
+</table>
+<p>Dropping every row with a missing value (listwise deletion) would leave only 7 rows.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/missing-values-mice/missing-values-mice-missing.png" class="img-fluid figure-img" alt="Line charts in 2 panels for columns 0 and 1. The grey line is the complete data and the purple line is the data after removing 30%, with several gaps along the way"></p>
+<figcaption>Data with missing values</figcaption>
+</figure>
+</div>
+</section>
+<section id="mice-with-iterativeimputer" class="level2">
+<h2 class="anchored" data-anchor-id="mice-with-iterativeimputer">MICE with IterativeImputer</h2>
+<p>MICE in scikit-learn is <code>IterativeImputer</code>, which is still in an experimental phase, so <code>enable_iterative_imputer</code> must be imported before <code>IterativeImputer</code>. There are 3 parameters to set.</p>
+<ul>
+<li><code>estimator</code>: the regression model for each variable. This uses <code>BayesianRidge</code>, which is the default and supports the random draws in the next section</li>
+<li><code>max_iter</code>: the number of cycles, set to 10 following Azur et al.&nbsp;(2011)</li>
+<li><code>initial_strategy</code>: the simple imputation for the place holders, set to <code>"mean"</code></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.experimental <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> enable_iterative_imputer <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Required before importing IterativeImputer</span></span>
+<span id="cb2-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.impute <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> IterativeImputer, SimpleImputer</span>
+<span id="cb2-3"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.linear_model <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> BayesianRidge</span>
+<span id="cb2-4"></span>
+<span id="cb2-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Fit MICE</span></span>
+<span id="cb2-6">imputer <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> IterativeImputer(</span>
+<span id="cb2-7">    estimator <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> BayesianRidge(),</span>
+<span id="cb2-8">    max_iter <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>,</span>
+<span id="cb2-9">    initial_strategy <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mean"</span>,</span>
+<span id="cb2-10">    random_state <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span></span>
+<span id="cb2-11">)</span>
+<span id="cb2-12">mice_imputed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(imputer.fit_transform(missing), columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> missing.columns)</span>
+<span id="cb2-13"></span>
+<span id="cb2-14"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Baseline: mean imputation</span></span>
+<span id="cb2-15">mean_imputed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(SimpleImputer(strategy <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mean"</span>).fit_transform(missing), columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> missing.columns)</span></code></pre></div></div>
+<p>The filled values are compared with the true values, only on the missing cells, using RMSE.</p>
+<table class="caption-top table">
+<caption>RMSE of the filled values on the 300 missing cells</caption>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean imputation</td>
+<td>1.0142</td>
+</tr>
+<tr class="even">
+<td>MICE (BayesianRidge)</td>
+<td>0.7019</td>
+</tr>
+</tbody>
+</table>
+<p>MICE reduces the RMSE from 1.0142 to 0.7019 because it uses the correlation with the other columns, while mean imputation fills the whole column with the same value.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/missing-values-mice/missing-values-mice-imputed.png" class="img-fluid figure-img" alt="Line charts in 2 panels for columns 0 and 1. The purple line is the data after MICE, drawn over the grey line of the true data. Blue dots are the filled cells, most of them close to the true line"></p>
+<figcaption>MICE imputed values</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>ConvergenceWarning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>At 10 cycles, scikit-learn raises a <code>ConvergenceWarning</code>, because its stopping rule requires the largest change of any single cell between 2 cycles to be below <code>tol</code> times the largest absolute value in the data, which is very strict. The values filled by a deterministic estimator keep feeding into the regressions of the next round, so they take many cycles to settle. This dataset takes 123 cycles.</p>
+</div>
+</div>
+</section>
+<section id="multiple-imputation" class="level2">
+<h2 class="anchored" data-anchor-id="multiple-imputation">Multiple imputation</h2>
+<p>The MICE above gives a single dataset. Analysing it as if it were real data leaves out the uncertainty from the imputation. Multiple imputation fixes this by creating m datasets.</p>
+<p>Setting <code>sample_posterior = True</code> makes <code>BayesianRidge</code> draw the filled values from the posterior predictive distribution instead of using the mean prediction, and <code>random_state</code> changes for each dataset.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Create m imputed datasets</span></span>
+<span id="cb3-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> multiple_imputation(missing, m, max_iter, seed):</span>
+<span id="cb3-3">    datasets <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> []</span>
+<span id="cb3-4">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> i <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(m):</span>
+<span id="cb3-5">        imputer <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> IterativeImputer(</span>
+<span id="cb3-6">            estimator <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> BayesianRidge(),</span>
+<span id="cb3-7">            sample_posterior <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>,</span>
+<span id="cb3-8">            max_iter <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> max_iter,</span>
+<span id="cb3-9">            initial_strategy <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mean"</span>,</span>
+<span id="cb3-10">            random_state <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> seed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> i</span>
+<span id="cb3-11">        )</span>
+<span id="cb3-12">        imputed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> imputer.fit_transform(missing)</span>
+<span id="cb3-13">        datasets.append(pd.DataFrame(imputed, columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> missing.columns))</span>
+<span id="cb3-14"></span>
+<span id="cb3-15">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> datasets</span>
+<span id="cb3-16"></span>
+<span id="cb3-17">datasets <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> multiple_imputation(missing, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span>)</span></code></pre></div></div>
+<p>The same cell gets a different value in each dataset. This difference is the uncertainty from the imputation.</p>
+<table class="caption-top table">
+<caption>Filled values in column 0 across 5 datasets (first 5 missing cells)</caption>
+<colgroup>
+<col style="width: 7%">
+<col style="width: 13%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Row</th>
+<th>True</th>
+<th>Dataset 1</th>
+<th>Dataset 2</th>
+<th>Dataset 3</th>
+<th>Dataset 4</th>
+<th>Dataset 5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>−0.7036</td>
+<td>−0.6036</td>
+<td>−0.5414</td>
+<td>−1.6234</td>
+<td>−1.1456</td>
+<td>−0.4352</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>1.3384</td>
+<td>0.7439</td>
+<td>0.8255</td>
+<td>2.5062</td>
+<td>1.5180</td>
+<td>0.0427</td>
+</tr>
+<tr class="odd">
+<td>14</td>
+<td>−0.2725</td>
+<td>−1.2491</td>
+<td>0.1576</td>
+<td>−0.6134</td>
+<td>−0.6550</td>
+<td>−0.5069</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>0.8034</td>
+<td>0.1666</td>
+<td>0.5319</td>
+<td>0.3008</td>
+<td>0.4369</td>
+<td>0.8819</td>
+</tr>
+<tr class="odd">
+<td>18</td>
+<td>−0.2580</td>
+<td>−2.1181</td>
+<td>−1.9256</td>
+<td>−1.2344</td>
+<td>−1.7086</td>
+<td>−2.5820</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/missing-values-mice/missing-values-mice-draws.png" class="img-fluid figure-img" alt="Chart of column 0. The grey line is the true data. Purple dots are the values filled in 5 datasets for each missing cell, scattered around the blue crosses, which are the true values"></p>
+<figcaption>Imputed values across 5 datasets</figcaption>
+</figure>
+</div>
+<section id="rubins-rules" class="level3">
+<h3 class="anchored" data-anchor-id="rubins-rules">Rubin’s rules</h3>
+<p>Analyse each dataset separately, then combine the results with Rubin’s rules. Let <img src="https://latex.codecogs.com/png.latex?Q_i"> be the estimate from dataset <img src="https://latex.codecogs.com/png.latex?i"> and <img src="https://latex.codecogs.com/png.latex?U_i"> the variance of that estimate.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbar%7BQ%7D%20=%20%5Cfrac%7B1%7D%7Bm%7D%5Csum_%7Bi=1%7D%5E%7Bm%7D%20Q_i%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AT%20=%20%5Cbar%7BU%7D%20+%20%5Cleft(1%20+%20%5Cfrac%7B1%7D%7Bm%7D%5Cright)B,%20%5Cqquad%20%5Cbar%7BU%7D%20=%20%5Cfrac%7B1%7D%7Bm%7D%5Csum_%7Bi=1%7D%5E%7Bm%7D%20U_i,%20%5Cqquad%20B%20=%20%5Cfrac%7B1%7D%7Bm-1%7D%5Csum_%7Bi=1%7D%5E%7Bm%7D%5Cleft(Q_i%20-%20%5Cbar%7BQ%7D%5Cright)%5E2%0A"></p>
+<ul>
+<li><img src="https://latex.codecogs.com/png.latex?%5Cbar%7BU%7D"> is the variance within a dataset, as with complete data</li>
+<li><img src="https://latex.codecogs.com/png.latex?B"> is the variance between datasets, which comes from the imputation</li>
+<li>The standard error of the combined value is <img src="https://latex.codecogs.com/png.latex?%5Csqrt%7BT%7D"></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Pool the mean of one column with Rubin's rules</span></span>
+<span id="cb4-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> pool_mean(datasets, column):</span>
+<span id="cb4-3">    m <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(datasets)</span>
+<span id="cb4-4">    q <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.array([d[column].mean() <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> d <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> datasets])</span>
+<span id="cb4-5">    u <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.array([d[column].var(ddof <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(d) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> d <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> datasets])</span>
+<span id="cb4-6">    within <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> u.mean()</span>
+<span id="cb4-7">    between <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> q.var(ddof <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb4-8">    total <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> within <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> m) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> between</span>
+<span id="cb4-9">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"estimate"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(q.mean()), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"within"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(within), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"between"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(between), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"se"</span>: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(np.sqrt(total))}</span>
+<span id="cb4-10"></span>
+<span id="cb4-11">pooled <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pool_mean(datasets, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span></code></pre></div></div>
+<p>As an example, take the mean of column 0. The estimates from the 5 datasets are −0.0624, −0.0892, −0.0567, −0.0732 and −0.1579, giving <img src="https://latex.codecogs.com/png.latex?%5Cbar%7BU%7D"> = 0.011667 and <img src="https://latex.codecogs.com/png.latex?B"> = 0.001687.</p>
+<table class="caption-top table">
+<caption>Mean of column 0 and its standard error</caption>
+<thead>
+<tr class="header">
+<th>Approach</th>
+<th>Mean</th>
+<th>SE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Complete data</td>
+<td>−0.0610</td>
+<td>0.1030</td>
+</tr>
+<tr class="even">
+<td>Single MICE</td>
+<td>−0.0708</td>
+<td>0.1103</td>
+</tr>
+<tr class="odd">
+<td>Multiple imputation (m = 5)</td>
+<td>−0.0879</td>
+<td>0.1170</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Single MICE:</strong> the SE is calculated as if this dataset were all real data, so it has no <img src="https://latex.codecogs.com/png.latex?B"> part</li>
+<li><strong>Multiple imputation:</strong> <img src="https://latex.codecogs.com/png.latex?(1%20+%201/5)B"> makes up 14.8% of the total variance. This part is the uncertainty from the imputation</li>
+</ul>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>MICE fills missing values one variable at a time with regressions on the other variables over several rounds, and works well only when the variables are related.</p>
+</div>
+</div>
+<p>MICE rests on the MAR assumption, meaning the missingness can be explained by the observed variables. Under MNAR, the filled values are still biased. The method fills place holders with the mean, then regresses one variable at a time until all are done, which counts as 1 cycle, and repeats for 10 cycles. On data whose columns are related (<img src="https://latex.codecogs.com/png.latex?%5Crho%20=%200.7">), MICE reduces the RMSE from 1.0142 for mean imputation to 0.7019.</p>
+<p>If the columns are independent of each other, however, MICE is no better than filling with the mean, so check the relationships between the variables before using it. If the result will be analysed further, create m datasets with <code>sample_posterior = True</code> and combine them with Rubin’s rules, so that the standard error includes the uncertainty from the imputation.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/MICE.ipynb">GitHub: MICE</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Machine Learning</category>
+  <guid>https://naenumtou.github.io/en/posts/missing-values-mice/</guid>
+  <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/missing-values-mice/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>Testing the difference between several group means with one-way ANOVA</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
@@ -13396,830 +14011,6 @@ font-style: inherit;">abs</span>().mean()})</span></code></pre></div></div>
   <guid>https://naenumtou.github.io/en/posts/arima-model/</guid>
   <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/arima-model/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
-</item>
-<item>
-  <title>Random sampling for a credit scoring model</title>
-  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
-  <link>https://naenumtou.github.io/en/posts/credit-scoring-random-sampling/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<section id="introduction" class="level2">
-<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Splitting a dataset into a training set and a testing set is a standard step in building a model, to test whether the model still works well on data it has never seen and to catch overfitting.</p>
-<p>For a credit scoring model, sampling needs a little more care than usual, especially for a behaviour score (B-Score), where the data is monthly transactions. This post shares a way to do random sampling with several conditions and to make the sampling fast when it has to handle large amounts of data.</p>
-</section>
-<section id="data-preparation" class="level2">
-<h2 class="anchored" data-anchor-id="data-preparation">Data preparation</h2>
-<p>The data is monthly transactions with behaviour variables about the borrowers’ payments already built. Before the train/test split, create the target and remove the data not used to build the B-Score. Why it is removed is not covered in detail in this post.</p>
-<ul>
-<li><strong>Target:</strong> <code>everDefault6</code> is an account that is 60+ DPD at least once in the next 6 months (6-month performance window)</li>
-<li><strong>Exclusion:</strong>
-<ul>
-<li>Accounts with MOB below 12 months, because the variables need 12 months of history</li>
-<li>Transactions already in default at the observation point</li>
-<li>Transactions without a full 6-month performance window ahead</li>
-<li>The last transaction of each account, which has no next-month data</li>
-</ul></li>
-</ul>
-<p>After the exclusions, the average default rate of the whole dataset is 4.24%.</p>
-</section>
-<section id="srs-simple-random-sampling" class="level2">
-<h2 class="anchored" data-anchor-id="srs-simple-random-sampling">SRS: Simple Random Sampling</h2>
-<p>Scikit-learn has <code>train_test_split()</code>, which splits the data in one command. Set the testing set to 30% and use <code>stratify</code> on the target, so that the share of defaults in train and test equals that of the source data.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Normal train/test split</span></span>
-<span id="cb1-2">train, test <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> train_test_split(</span>
-<span id="cb1-3">    transaction,</span>
-<span id="cb1-4">    test_size <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> TEST_SIZE,</span>
-<span id="cb1-5">    stratify <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> transaction[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"everDefault6"</span>],</span>
-<span id="cb1-6">    random_state <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">101</span></span>
-<span id="cb1-7">)</span></code></pre></div></div>
-<table class="caption-top table">
-<caption>Results of simple random sampling (SRS)</caption>
-<thead>
-<tr class="header">
-<th>Dataset</th>
-<th>Rows</th>
-<th>Default rate</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Total</td>
-<td>419,710</td>
-<td>4.24%</td>
-</tr>
-<tr class="even">
-<td>Train</td>
-<td>293,797</td>
-<td>4.24%</td>
-</tr>
-<tr class="odd">
-<td>Test</td>
-<td>125,913</td>
-<td>4.24%</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="the-problem" class="level2">
-<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>B-Score data is monthly transactions, so the train/test split has to sample at account level and control the default rate both overall and by month. Using <code>stratify</code> on the target alone is not enough.</p>
-</div>
-</div>
-<p>Looking at the overall default rate, there is no problem. But there are 2 more things <code>stratify</code> does not take care of</p>
-<section id="accounts-in-both-train-and-test" class="level3">
-<h3 class="anchored" data-anchor-id="accounts-in-both-train-and-test">Accounts in both train and test</h3>
-<p>B-Score data is monthly transactions, so 1 account has many rows, one per month. But <code>train_test_split()</code> samples row by row, so it does not check that the same account stays in one dataset.</p>
-<p>For example, account A has almost all of its transactions in the training set, but some months slip into the testing set. This account’s behaviour is then used in both train and test. If account A is a good borrower, the test results look better than they really are, or the opposite can happen. This problem is called data leakage.</p>
-<p>Every account can be checked by finding the accounts that appear in both datasets</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Define check overlap function</span></span>
-<span id="cb2-2"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> checkOverlap(trainset, testset, key <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Br_Con"</span>):</span>
-<span id="cb2-3">  <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">"""Return number of accounts found in both datasets and total accounts"""</span></span>
-<span id="cb2-4">  overlap <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.intersect1d(trainset[key].unique(), testset[key].unique())</span>
-<span id="cb2-5">  total <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.union1d(trainset[key].unique(), testset[key].unique())</span>
-<span id="cb2-6">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> overlap.size, total.size</span></code></pre></div></div>
-<pre><code>Accounts in both datasets: 16,574 of 17,772 (93.3%)</code></pre>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Data leakage
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Almost every account has data in both datasets.</p>
-</div>
-</div>
-</section>
-<section id="monthly-default-rate-is-not-stable" class="level3">
-<h3 class="anchored" data-anchor-id="monthly-default-rate-is-not-stable">Monthly default rate is not stable</h3>
-<p>Even though the overall default rate is the same in all 3 datasets (train, test and total), that does not guarantee the default rate of each month will be close. The testing set swings far from the total, especially in the early months, where test reaches 15.38% while total is 11.11%.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/credit-scoring-random-sampling/monthly-rate-normal.png" class="img-fluid figure-img" alt="Line chart of the monthly default rate from 2015 to 2019 where test swings far from total, especially in the first month, where it reaches 15.38%"></p>
-<figcaption>Monthly default rate from simple random sampling</figcaption>
-</figure>
-</div>
-</section>
-</section>
-<section id="modified-sampling" class="level2">
-<h2 class="anchored" data-anchor-id="modified-sampling">Modified sampling</h2>
-<p>To fix all of these problems, the sampling has to meet 3 conditions</p>
-<ol type="1">
-<li><strong>Account level:</strong> sample at account level, not transaction level, so each account is in either train or test only</li>
-<li><strong>Overall default rate:</strong> the overall default rate of train and test must not differ from total by more than a threshold</li>
-<li><strong>Monthly default rate:</strong> the monthly default rate of train and test must not differ from the total of the same month by more than a threshold</li>
-</ol>
-<p>The straightforward way is to sample accounts again, filter the transactions into train/test, and recalculate the default rates over and over until every condition is met. It works, but it is very slow, for 2 reasons</p>
-<ul>
-<li><strong>It needs many draws:</strong> the first month has only 45 observations, so the testing set gets about 13 observations for that month, and the default rate easily jumps to 0%, 7.7% or 15.4%. About half of the draws fail condition 3 because of this one month alone</li>
-<li><strong>Each draw is heavy:</strong> every draw has to filter the whole transaction table, with hundreds of columns, again</li>
-</ul>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/credit-scoring-random-sampling/observations-per-month.png" class="img-fluid figure-img" alt="Line chart of the number of observations per month, starting from only 45 in the first month and rising to over 11,000 in 2019"></p>
-<figcaption>Number of observations per month</figcaption>
-</figure>
-</div>
-</section>
-<section id="modified-sampling-make-it-fast" class="level2">
-<h2 class="anchored" data-anchor-id="modified-sampling-make-it-fast">Modified sampling (Make it fast!)</h2>
-<p>The key observation is that the default rate of train and test is calculated from only 2 values, the number of observations and the number of defaults in each month, so there is no need to filter the transaction table on every draw.</p>
-<ol type="1">
-<li>Aggregate the data once into an account × month table, giving the number of observations <img src="https://latex.codecogs.com/png.latex?N_%7Bi,t%7D"> and the number of defaults <img src="https://latex.codecogs.com/png.latex?B_%7Bi,t%7D"> of account <img src="https://latex.codecogs.com/png.latex?i"> in month <img src="https://latex.codecogs.com/png.latex?t"></li>
-<li>Draw many account splits at once. Let <img src="https://latex.codecogs.com/png.latex?m_%7Bk,i%7D%20=%201"> if account <img src="https://latex.codecogs.com/png.latex?i"> is in the testing set of split <img src="https://latex.codecogs.com/png.latex?k">, sampling the accounts that have ever defaulted and those that never have separately so their shares are equal (stratify at account level)</li>
-<li>The observations and defaults of the testing set of every split come from a single matrix multiplication, and the training set is total minus test</li>
-</ol>
-<p><img src="https://latex.codecogs.com/png.latex?%0AN%5E%7Btest%7D_%7Bk,t%7D%20=%20%5Csum_%7Bi%7D%20m_%7Bk,i%7D%20N_%7Bi,t%7D,%20%5Cqquad%20B%5E%7Btest%7D_%7Bk,t%7D%20=%20%5Csum_%7Bi%7D%20m_%7Bk,i%7D%20B_%7Bi,t%7D%0A"></p>
-<ol start="4" type="1">
-<li>Calculate the default rates of every split, then choose the one with the lowest total difference (overall + monthly) among those that pass the thresholds</li>
-<li>Filter the real transaction table only once, with the chosen split</li>
-</ol>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Train/Test Split custom function</span></span>
-<span id="cb4-2"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> modified_train_test(</span>
-<span id="cb4-3">    data: pd.DataFrame,</span>
-<span id="cb4-4">    id_col: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">str</span>,</span>
-<span id="cb4-5">    default_col: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">str</span>,</span>
-<span id="cb4-6">    period_col: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">str</span>,</span>
-<span id="cb4-7">    test_size: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>,</span>
-<span id="cb4-8">    threshold1: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>,</span>
-<span id="cb4-9">    threshold2: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>,</span>
-<span id="cb4-10">    max_iter: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">int</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2000</span>,</span>
-<span id="cb4-11">    random_state: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">int</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span>,</span>
-<span id="cb4-12">    batch_size: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">int</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">500</span>,</span>
-<span id="cb4-13">    patience: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">int</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1000</span></span>
-<span id="cb4-14">) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">tuple</span>[pd.DataFrame, pd.DataFrame, <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">dict</span>]:</span>
-<span id="cb4-15"></span>
-<span id="cb4-16">    <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Contract x period matrix of observations and defaults</span></span>
-<span id="cb4-17">    grp <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> data.groupby([id_col, period_col])[default_col].agg([<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"size"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"sum"</span>])</span>
-<span id="cb4-18">    n <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> grp[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"size"</span>].unstack(fill_value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>)</span>
-<span id="cb4-19">    bad <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> grp[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"sum"</span>].unstack(fill_value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>)</span>
-<span id="cb4-20">    contracts <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> n.index.to_numpy()</span>
-<span id="cb4-21">    n, bad <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> n.to_numpy(np.float64), bad.to_numpy(np.float64)</span>
-<span id="cb4-22">    ever_bad <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> bad.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span></span>
-<span id="cb4-23"></span>
-<span id="cb4-24">    total_n, total_bad <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> n.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>), bad.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>)</span>
-<span id="cb4-25">    total_odr <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> total_bad.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> total_n.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>()</span>
-<span id="cb4-26">    monthly_odr <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> total_bad <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> total_n</span>
-<span id="cb4-27"></span>
-<span id="cb4-28">    rng <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.random.default_rng(random_state)</span>
-<span id="cb4-29">    strata <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [np.flatnonzero(ever_bad), np.flatnonzero(<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">~</span>ever_bad)]</span>
-<span id="cb4-30">    n_test <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">int</span>(<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">round</span>(test_size <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> s.size)) <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> s <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> strata]</span>
-<span id="cb4-31"></span>
-<span id="cb4-32">    best <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"score"</span>: np.inf}</span>
-<span id="cb4-33">    no_improve, iterations <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span></span>
-<span id="cb4-34"></span>
-<span id="cb4-35">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> batch_start <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, max_iter, batch_size):</span>
-<span id="cb4-36">        size <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">min</span>(batch_size, max_iter <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> batch_start)</span>
-<span id="cb4-37"></span>
-<span id="cb4-38">        <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Candidate test masks, stratified by ever-default contract</span></span>
-<span id="cb4-39">        masks <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.zeros((size, contracts.size), dtype <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">bool</span>)</span>
-<span id="cb4-40">        <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> idx, k <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">zip</span>(strata, n_test):</span>
-<span id="cb4-41">            pick <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.argsort(rng.random((size, idx.size)), axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)[:, :k]</span>
-<span id="cb4-42">            masks[np.arange(size)[:, <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span>], idx[pick]] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">True</span></span>
-<span id="cb4-43"></span>
-<span id="cb4-44">        <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Train and test counts of every candidate</span></span>
-<span id="cb4-45">        test_n, test_bad <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> masks <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">@</span> n, masks <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">@</span> bad</span>
-<span id="cb4-46">        train_n, train_bad <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> total_n <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> test_n, total_bad <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> test_bad</span>
-<span id="cb4-47"></span>
-<span id="cb4-48">        <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Overall ODR difference</span></span>
-<span id="cb4-49">        train_odr <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> train_bad.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> train_n.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb4-50">        test_odr <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> test_bad.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> test_n.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb4-51">        d_total <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>(</span>
-<span id="cb4-52">            [np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(total_odr <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> train_odr), np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(total_odr <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> test_odr), np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(train_odr <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> test_odr)],</span>
-<span id="cb4-53">            axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span></span>
-<span id="cb4-54">        )</span>
-<span id="cb4-55"></span>
-<span id="cb4-56">        <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Monthly ODR difference (Empty period is not allowed)</span></span>
-<span id="cb4-57">        <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">with</span> np.errstate(invalid <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ignore"</span>, divide <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ignore"</span>):</span>
-<span id="cb4-58">            train_monthly, test_monthly <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> train_bad <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> train_n, test_bad <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> test_n</span>
-<span id="cb4-59">            d_monthly <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>(</span>
-<span id="cb4-60">                [np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(monthly_odr <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> train_monthly), np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(monthly_odr <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> test_monthly), np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">abs</span>(train_monthly <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> test_monthly)],</span>
-<span id="cb4-61">                axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span></span>
-<span id="cb4-62">            )</span>
-<span id="cb4-63">        d_monthly <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.nan_to_num(d_monthly, nan <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.inf).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb4-64"></span>
-<span id="cb4-65">        score <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> d_total <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> d_monthly</span>
-<span id="cb4-66">        passed <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (d_total <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;=</span> threshold1) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&amp;</span> (d_monthly <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;=</span> threshold2)</span>
-<span id="cb4-67">        <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> passed.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">any</span>():</span>
-<span id="cb4-68">            score <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.where(passed, score, np.inf) <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">#Keep only candidates that meet thresholds</span></span>
-<span id="cb4-69"></span>
-<span id="cb4-70">        iterations <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+=</span> size</span>
-<span id="cb4-71">        i <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">int</span>(score.argmin())</span>
-<span id="cb4-72">        <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> score[i] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;</span> best[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"score"</span>]:</span>
-<span id="cb4-73">            best <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> {</span>
-<span id="cb4-74">                <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"score"</span>: score[i], <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"d_total"</span>: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>(d_total[i]), <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"d_monthly"</span>: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>(d_monthly[i]),</span>
-<span id="cb4-75">                <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"passed"</span>: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">bool</span>(passed[i]), <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"mask"</span>: masks[i]</span>
-<span id="cb4-76">            }</span>
-<span id="cb4-77">            no_improve <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span></span>
-<span id="cb4-78">        <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span>:</span>
-<span id="cb4-79">            no_improve <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+=</span> size</span>
-<span id="cb4-80"></span>
-<span id="cb4-81">        <span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Early stopping</span></span>
-<span id="cb4-82">        <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> passed.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">any</span>() <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">or</span> no_improve <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;=</span> patience:</span>
-<span id="cb4-83">            <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">break</span></span>
-<span id="cb4-84"></span>
-<span id="cb4-85">    test_mask <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> data[id_col].isin(contracts[best[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"mask"</span>]])</span>
-<span id="cb4-86">    info <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"iterations"</span>: iterations, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"d_total"</span>: best[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"d_total"</span>], <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"d_monthly"</span>: best[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"d_monthly"</span>], <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"passed"</span>: best[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"passed"</span>]}</span>
-<span id="cb4-87"></span>
-<span id="cb4-88">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> data[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">~</span>test_mask], data[test_mask], info</span></code></pre></div></div>
-</details>
-<p>Set the overall threshold at 0.007 and the monthly threshold at 0.07 as before, and set <code>random_state</code> so that re-running gives the same result</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Conditional train/test split</span></span>
-<span id="cb5-2">trainNew, testNew, info <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> modified_train_test(</span>
-<span id="cb5-3">    data <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> transaction,</span>
-<span id="cb5-4">    id_col <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Br_Con"</span>,</span>
-<span id="cb5-5">    default_col <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"everDefault6"</span>,</span>
-<span id="cb5-6">    period_col <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Monthkey"</span>,</span>
-<span id="cb5-7">    test_size <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> TEST_SIZE,</span>
-<span id="cb5-8">    threshold1 <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.007</span>,</span>
-<span id="cb5-9">    threshold2 <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.07</span>,</span>
-<span id="cb5-10">    max_iter <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2000</span>,</span>
-<span id="cb5-11">    random_state <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> SEED</span>
-<span id="cb5-12">)</span></code></pre></div></div>
-<pre><code>Candidate splits evaluated: 500
-Overall ODR difference: 0.0018
-Monthly ODR difference: 0.0101
-Meet thresholds: True
-Training size: 292509
-Testing size: 127201
-Wall time: 932 ms</code></pre>
-<p>The first batch of 500 splits has splits that pass both thresholds, so it stops and picks the best split in that batch. The whole run takes less than 1 second, compared with about 0.75 seconds per single draw with the old method.</p>
-<div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Threshold
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The thresholds can be low but cannot be set to 0, because no dataset gives the same default rate in every month after sampling. For this dataset, the monthly difference can go down to about 1 percentage point at best, because the first month has only 45 observations. If the threshold is set lower than that, the function returns the best split it can find, with <code>passed = False</code>.</p>
-</div>
-</div>
-</section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
-<table class="caption-top table">
-<caption>Comparison of simple random sampling and modified sampling</caption>
-<colgroup>
-<col style="width: 49%">
-<col style="width: 28%">
-<col style="width: 22%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Comparison</th>
-<th>Simple random sampling</th>
-<th>Modified sampling</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Train default rate</td>
-<td>4.24%</td>
-<td>4.29%</td>
-</tr>
-<tr class="even">
-<td>Test default rate</td>
-<td>4.24%</td>
-<td>4.12%</td>
-</tr>
-<tr class="odd">
-<td>Max monthly difference from Total (Train)</td>
-<td>1.74 pp</td>
-<td>0.43 pp</td>
-</tr>
-<tr class="even">
-<td>Max monthly difference from Total (Test)</td>
-<td>4.27 pp</td>
-<td>0.67 pp</td>
-</tr>
-<tr class="odd">
-<td>Accounts in both datasets</td>
-<td>16,574</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/credit-scoring-random-sampling/monthly-rate-modified.png" class="img-fluid figure-img" alt="Line chart of the monthly default rate where train and test follow the total line throughout, never more than 0.67 percentage point apart"></p>
-<figcaption>Monthly default rate from modified sampling</figcaption>
-</figure>
-</div>
-<p>The overall default rate of modified sampling is slightly further from total, but still within the threshold set. The monthly default rates are clearly closer to total, including the early months that used to be a problem, and most importantly, no account is in both datasets.</p>
-</section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p><code>train_test_split()</code> with <code>stratify</code> is enough for data where 1 row is 1 customer, which may suit an A-Score. But for the monthly transaction data of a B-Score, 2 more things need to be controlled: each account must be in only one dataset, and the monthly default rate must be stable between train and test. This helps the resulting model work consistently on data it has never seen.</p>
-</section>
-<section id="takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
-<ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/creditrisk/blob/main/modifySampling.ipynb">GitHub: Modify sampling</a></li>
-</ul>
-
-
-</section>
-
- ]]></description>
-  <category>Credit Risk</category>
-  <guid>https://naenumtou.github.io/en/posts/credit-scoring-random-sampling/</guid>
-  <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://naenumtou.github.io/posts/credit-scoring-random-sampling/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
 </item>
 </channel>
 </rss>

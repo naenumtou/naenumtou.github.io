@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/missing-values-mice/index.html",
       "/posts/one-way-anova/index.html",
       "/posts/external-migration-matrix/index.html",
       "/posts/time-series-cross-validation/index.html",
@@ -33,6 +34,7 @@
   {
     "listing": "/en/index.html",
     "items": [
+      "/en/posts/missing-values-mice/index.html",
       "/en/posts/one-way-anova/index.html",
       "/en/posts/external-migration-matrix/index.html",
       "/en/posts/time-series-cross-validation/index.html",
@@ -64,6 +66,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/missing-values-mice/index.html",
       "/posts/one-way-anova/index.html",
       "/posts/external-migration-matrix/index.html",
       "/posts/time-series-cross-validation/index.html",
@@ -95,6 +98,7 @@
   {
     "listing": "/en/blog.html",
     "items": [
+      "/en/posts/missing-values-mice/index.html",
       "/en/posts/one-way-anova/index.html",
       "/en/posts/external-migration-matrix/index.html",
       "/en/posts/time-series-cross-validation/index.html",
