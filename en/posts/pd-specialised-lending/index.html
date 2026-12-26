@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Sasiwut Chaiyadecha">
+<meta name="dcterms.date" content="2026-12-31">
+<meta name="description" content="Supervisory slotting, Implied LGD, Asset correlation and PD over time">
+
+<title>Extracting the PD of specialised lending from Basel risk weights – Credit Risk Diary</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../assets/favicon.png?v=48513bb8" rel="icon" type="image/png">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-2608596a51214d3b8866dabb22c79d87.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png?v=a4358cda">
+<script>try{var p=JSON.parse(sessionStorage.getItem("crd-place"));if(p&&p.path===location.pathname&&p.y>=40&&Date.now()-p.time<15000){document.documentElement.classList.add("place-wait");setTimeout(function(){document.documentElement.classList.remove("place-wait")},2500)}}catch(e){}</script>
+<script>window.__vt={revealed:false,arrival:false};addEventListener("pagereveal",function(e){__vt.revealed=true;__vt.arrival=!!e.viewTransition;if(__vt.cb)__vt.cb();});</script>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hr-pending");</script>
+<meta name="theme-color" content="#ffffff"><script>(function(){try{var s=localStorage.getItem("quarto-color-scheme");var d=s?s==="alternate":matchMedia("(prefers-color-scheme: dark)").matches;document.querySelector('meta[name="theme-color"]').content=d?"#0c111d":"#ffffff";}catch(e){}})();</script>
+<meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
+<meta name="quarto:status" content="draft">
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/tokens.css?v=f17b4091">
+<link rel="stylesheet" href="../../../assets/site.css?v=126ffaae">
+<meta property="og:title" content="Extracting the PD of specialised lending from Basel risk weights – Credit Risk Diary">
+<meta property="og:description" content="Supervisory slotting, Implied LGD, Asset correlation and PD over time">
+<meta property="og:image" content="https://naenumtou.github.io/posts/pd-specialised-lending/thumbnail.jpg">
+<meta property="og:site_name" content="Credit Risk Diary">
+<meta property="og:image:height" content="756">
+<meta property="og:image:width" content="1344">
+<!-- seo-meta -->
+<link rel="canonical" href="https://naenumtou.github.io/en/posts/pd-specialised-lending/">
+<meta property="og:url" content="https://naenumtou.github.io/en/posts/pd-specialised-lending/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/pd-specialised-lending/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/pd-specialised-lending/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/pd-specialised-lending/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-31T00:00:00+07:00">
+<meta property="article:author" content="Sasiwut Chaiyadecha">
+<meta property="article:tag" content="IFRS 9">
+<meta property="article:tag" content="PD">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Extracting the PD of specialised lending from Basel risk weights", "mainEntityOfPage": "https://naenumtou.github.io/en/posts/pd-specialised-lending/", "url": "https://naenumtou.github.io/en/posts/pd-specialised-lending/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "en", "description": "Supervisory slotting, Implied LGD, Asset correlation and PD over time", "datePublished": "2026-12-31T00:00:00+07:00", "dateModified": "2026-12-31T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/pd-specialised-lending/thumbnail.jpg", "keywords": ["IFRS 9", "PD"]}</script>
+</head>
+
+<body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Draft</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo light-content">
+    <img src="../../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Credit Risk Diary</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/naenumtou"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/sasiwut-chaiyadecha/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#supervisory-slotting" id="toc-supervisory-slotting" class="nav-link" data-scroll-target="#supervisory-slotting">Supervisory slotting</a></li>
+  <li><a href="#the-50-lgd" id="toc-the-50-lgd" class="nav-link" data-scroll-target="#the-50-lgd">The 50% LGD</a></li>
+  <li><a href="#from-risk-weight-to-pd" id="toc-from-risk-weight-to-pd" class="nav-link" data-scroll-target="#from-risk-weight-to-pd">From risk weight to PD</a></li>
+  <li><a href="#implied-asset-correlation" id="toc-implied-asset-correlation" class="nav-link" data-scroll-target="#implied-asset-correlation">Implied asset correlation</a></li>
+  <li><a href="#borrow-the-credit-cycle" id="toc-borrow-the-credit-cycle" class="nav-link" data-scroll-target="#borrow-the-credit-cycle">Borrow the credit cycle</a></li>
+  <li><a href="#before-ifrs-9" id="toc-before-ifrs-9" class="nav-link" data-scroll-target="#before-ifrs-9">Before IFRS 9</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+  <div class="article-hero">
+    <span class="crumbs"><b>IFRS 9 · PD</b><span data-read-time="">Article</span></span>
+    <h1 class="title">Extracting the PD of specialised lending from Basel risk weights</h1>
+    <p class="lead">Supervisory slotting, Implied LGD, Asset correlation and PD over time</p>
+    <div class="byline">
+      <img class="avatar avatar-photo" src="../../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
+      <div>
+        <p class="name">Sasiwut Chaiyadecha</p>
+        <p class="sub">31 Dec 2026</p>
+      </div>
+    </div>
+  </div>
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="../../../posts/pd-specialised-lending/thumbnail.webp" alt=""></div></div>
+</header>
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Most PD models start by counting defaults, but some portfolios have almost none to count. The example here is specialised lending, such as project loans for power plants or office buildings for rent. A bank may have only a few dozen of these obligors and only a few defaults, so the calculated default rate swings too much to be usable. Or there may be no defaults at all, so no PD can be obtained for provisioning.</p>
+<p>To solve this, the PD has to be estimated from information other than default behaviour. Basel already sets the risk weights for this type of lending, and a PD can be extracted from these numbers. This post presents that method using a single LGD, then borrows the movement of a corporate portfolio with enough data to make the PD change with the economy (PiT: Point-in-Time).</p>
+</section>
+<section id="supervisory-slotting" class="level2">
+<h2 class="anchored" data-anchor-id="supervisory-slotting">Supervisory slotting</h2>
+<p>Banks that use the IRB approach but cannot estimate the PD of specialised lending themselves use supervisory slotting instead. Obligors are placed into 5 categories by qualitative criteria, and the risk weight set for each category is then used.</p>
+<p>Each category has 2 risk weights.</p>
+<ul>
+<li><strong>EL risk weight:</strong> for the expected loss, the average loss that is anticipated</li>
+<li><strong>UL risk weight:</strong> for the unexpected loss, the loss above the average when the economy is very bad, which must be covered by capital</li>
+</ul>
+<table class="caption-top table">
+<caption>Risk weights of specialised lending from <a href="https://www.bis.org/committees/bcbs/basel-framework/81371/chapter.pdf">Basel Framework CRE33</a></caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">EL risk weight</th>
+<th style="text-align: left;">UL risk weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Strong</td>
+<td style="text-align: left;">5%</td>
+<td style="text-align: left;">70%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Good</td>
+<td style="text-align: left;">10%</td>
+<td style="text-align: left;">90%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Satisfactory</td>
+<td style="text-align: left;">35%</td>
+<td style="text-align: left;">115%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Weak</td>
+<td style="text-align: left;">100%</td>
+<td style="text-align: left;">250%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Default</td>
+<td style="text-align: left;">625%</td>
+<td style="text-align: left;">0%</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Basel Framework CRE33.8:</strong> …multiplying 8% by the risk-weighted assets produced from the appropriate risk weights…</p>
+</div>
+</div>
+<p>The EL amount is 8% × EL risk weight × Exposure at default (EAD), so the EL per 1 baht of debt is EL risk weight × 8%. UL follows the same logic, because 8% is the minimum capital ratio to risk-weighted assets.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>HVCRE: High-volatility commercial real estate
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>HVCRE is commercial real estate lending with more volatile losses than other specialised lending, such as loans to buy land and construct buildings that have no tenants yet, where the building must be sold or let before there is money to repay the debt. Basel sets separate risk weights for this group. This post only uses the table for exposures that are <strong>not</strong> HVCRE.</p>
+</div>
+</div>
+</section>
+<section id="the-50-lgd" class="level2">
+<h2 class="anchored" data-anchor-id="the-50-lgd">The 50% LGD</h2>
+<p>The EL per 1 baht of debt equals PD times LGD.</p>
+<p><span class="math display">\[
+\text{EL} = \text{PD} \times \text{LGD}
+\]</span></p>
+<p>For the Strong to Weak categories, only the EL is known. One equation has 2 unknowns, so PD and LGD cannot be separated. The Default category is different: the obligors have already defaulted, so the PD is certainly 100%, which leaves LGD as the only unknown.</p>
+<p><span class="math display">\[
+\text{LGD} = \frac{\text{EL}_{\text{Default}}}{\text{PD}_{\text{Default}}} = \frac{625\% \times 8\%}{100\%} = 50\%
+\]</span></p>
+<p>The UL risk weight of the Default category is consistent with this. It is 0% because the PD is already 100%. However bad the economy gets, the PD cannot rise any further, so there is no unexpected loss left from the PD.</p>
+<p>Changing the LGD to other values and calculating the PD back shows why it has to be 50%.</p>
+<table class="caption-top table">
+<caption>PD extracted with different LGD values</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">LGD</th>
+<th style="text-align: left;">PD of Default</th>
+<th style="text-align: left;">PD of Strong</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">40%</td>
+<td style="text-align: left;">125.00%</td>
+<td style="text-align: left;">1.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>50%</strong></td>
+<td style="text-align: left;"><strong>100.00%</strong></td>
+<td style="text-align: left;"><strong>0.80%</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">60%</td>
+<td style="text-align: left;">83.33%</td>
+<td style="text-align: left;">0.67%</td>
+</tr>
+</tbody>
+</table>
+<p>An LGD of 40% pushes the PD above 100%, which is impossible, while an LGD of 60% gives obligors that have already defaulted a PD of only 83.33%. Only 50% gives the Default category a PD of exactly 100%.</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Assumptions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The 50% comes from the Default category only. Using it for Strong to Weak assumes that the LGD is the same in every category. If better categories actually have a lower LGD, the PD extracted for those categories is too low.</p>
+</div>
+</div>
+</section>
+<section id="from-risk-weight-to-pd" class="level2">
+<h2 class="anchored" data-anchor-id="from-risk-weight-to-pd">From risk weight to PD</h2>
+<p>Once the LGD is known, dividing back gives 2 PDs.</p>
+<p><span class="math display">\[
+\text{PD}_{\text{TTC}} = \frac{\text{EL}}{\text{LGD}}, \quad \text{PD}_{\text{Downturn}} = \frac{\text{EL} + \text{UL}}{\text{LGD}}
+\]</span></p>
+<ul>
+<li><strong>PD (TTC):</strong> the average over the economic cycle (Through-the-cycle), from the EL</li>
+<li><strong>PD (Downturn):</strong> the value in a year when the economy is very bad, from the EL plus the UL, which IRB sets at the 99.9% confidence level</li>
+</ul>
+<p>For example, for Strong, EL = 5% × 8% = 0.4% and UL = 70% × 8% = 5.6%, so PD (TTC) = 0.4% ÷ 50% = 0.8% and PD (Downturn) = (0.4% + 5.6%) ÷ 50% = 6.0% ÷ 50% = 12%.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Supervisory slotting risk weights</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>slotting <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"el_rw"</span>: [<span class="fl">0.05</span>, <span class="fl">0.10</span>, <span class="fl">0.35</span>, <span class="fl">1.00</span>, <span class="fl">6.25</span>],</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"ul_rw"</span>: [<span class="fl">0.70</span>, <span class="fl">0.90</span>, <span class="fl">1.15</span>, <span class="fl">2.50</span>, <span class="fl">0.00</span>]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    index <span class="op">=</span> [<span class="st">"Strong"</span>, <span class="st">"Good"</span>, <span class="st">"Satisfactory"</span>, <span class="st">"Weak"</span>, <span class="st">"Default"</span>]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>loss <span class="op">=</span> slotting <span class="op">*</span> <span class="fl">0.08</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># LGD from the Default category, then the PD of every category</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>lgd <span class="op">=</span> loss.loc[<span class="st">"Default"</span>, <span class="st">"el_rw"</span>] <span class="op">/</span> <span class="fl">1.0</span> <span class="co"># PD of Default is 100%</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>slotting[<span class="st">"pd_ttc"</span>] <span class="op">=</span> loss[<span class="st">"el_rw"</span>] <span class="op">/</span> lgd</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>slotting[<span class="st">"pd_downturn"</span>] <span class="op">=</span> loss.<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">1</span>) <span class="op">/</span> lgd</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/pd-specialised-lending/pd-specialised-lending-risk-weight.webp" class="img-fluid figure-img" alt="Horizontal bar chart of the PD of each category. The purple part is the TTC PD and the blue part is what is added in a bad economy. Strong 0.8% to 12%, Good 1.6% to 16%, Satisfactory 5.6% to 24%, Weak 16% to 56% and Default 100%"></p>
+<figcaption>TTC and downturn PD of each category</figcaption>
+</figure>
+</div>
+<p>The PD (TTC) of Strong is very low, but its PD (Downturn) is 15 times as high, while that of Weak is 3.5 times as high. These 2 PDs can be used to find how sensitive each category is to the economy, but the multiple alone is not enough because it also depends on the level of the PD. It therefore has to be converted into an asset correlation in the next section.</p>
+</section>
+<section id="implied-asset-correlation" class="level2">
+<h2 class="anchored" data-anchor-id="implied-asset-correlation">Implied asset correlation</h2>
+<p>The Vasicek model links the PD (TTC) to the PD in each state of the economy through a single variable, <span class="math inline">\(Z\)</span>.</p>
+<p><span class="math display">\[
+\text{PD}(Z) = \Phi\left(\frac{\Phi^{-1}(\text{PD}_{\text{TTC}}) + \sqrt{\rho}\, Z}{\sqrt{1 - \rho}}\right)
+\]</span></p>
+<p>where <span class="math inline">\(Z\)</span> is the state of the economy, with a higher value meaning a worse economy in this post, and <span class="math inline">\(\rho\)</span> is the asset correlation, which tells how sensitive the PD is to the economy.</p>
+<p>At the 99.9% level, <span class="math inline">\(Z\)</span> equals <span class="math inline">\(\Phi^{-1}(0.999) = 3.09\)</span> and the PD must equal the PD (Downturn), so <span class="math inline">\(\rho\)</span> is the only unknown. Squaring both sides gives a quadratic equation in <span class="math inline">\(\sqrt{\rho}\)</span>.</p>
+<p><span class="math display">\[
+(d^2 + z^2)\,\rho + 2tz\,\sqrt{\rho} + (t^2 - d^2) = 0
+\]</span></p>
+<p>where <span class="math inline">\(t = \Phi^{-1}(\text{PD}_{\text{TTC}})\)</span>, <span class="math inline">\(d = \Phi^{-1}(\text{PD}_{\text{Downturn}})\)</span> and <span class="math inline">\(z = \Phi^{-1}(0.999)\)</span>.</p>
+<p>This equation has 2 solutions because squaring removes the sign. Each one must be substituted back, keeping the one that reproduces the original PD (Downturn).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> norm</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Conditional PD of the Vasicek model, a higher z is a worse economy</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_conditional_pd(pd_ttc, rho, z):</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> norm.cdf((norm.ppf(pd_ttc) <span class="op">+</span> np.sqrt(rho) <span class="op">*</span> z) <span class="op">/</span> np.sqrt(<span class="dv">1</span> <span class="op">-</span> rho))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Asset correlation that links the TTC PD and the downturn PD</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> solve_asset_correlation(pd_ttc, pd_downturn, confidence <span class="op">=</span> <span class="fl">0.999</span>):</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    x_ttc, x_downturn, z <span class="op">=</span> norm.ppf(pd_ttc), norm.ppf(pd_downturn), norm.ppf(confidence)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Quadratic coefficients in sqrt(rho)</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> x_downturn <span class="op">**</span> <span class="dv">2</span> <span class="op">+</span> z <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> x_ttc <span class="op">*</span> z</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> x_ttc <span class="op">**</span> <span class="dv">2</span> <span class="op">-</span> x_downturn <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    root <span class="op">=</span> np.sqrt(b <span class="op">**</span> <span class="dv">2</span> <span class="op">-</span> <span class="dv">4</span> <span class="op">*</span> a <span class="op">*</span> c)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    rho <span class="op">=</span> (np.array([<span class="op">-</span>b <span class="op">-</span> root, <span class="op">-</span>b <span class="op">+</span> root]) <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> a)) <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Keep the root that reproduces the downturn PD</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    error <span class="op">=</span> np.<span class="bu">abs</span>(get_conditional_pd(pd_ttc, rho, z) <span class="op">-</span> pd_downturn)</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.take_along_axis(rho, error.argmin(axis <span class="op">=</span> <span class="dv">0</span>)[<span class="va">None</span>], axis <span class="op">=</span> <span class="dv">0</span>)[<span class="dv">0</span>]</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>segments <span class="op">=</span> slotting.drop(index <span class="op">=</span> <span class="st">"Default"</span>)</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>rho <span class="op">=</span> solve_asset_correlation(segments[<span class="st">"pd_ttc"</span>].to_numpy(), segments[<span class="st">"pd_downturn"</span>].to_numpy())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>Asset correlation extracted from the risk weights</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">PD (TTC)</th>
+<th style="text-align: left;">PD (Downturn)</th>
+<th style="text-align: left;">Asset correlation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Strong</td>
+<td style="text-align: left;">0.80%</td>
+<td style="text-align: left;">12.00%</td>
+<td style="text-align: left;">0.1915</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Good</td>
+<td style="text-align: left;">1.60%</td>
+<td style="text-align: left;">16.00%</td>
+<td style="text-align: left;">0.1591</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Satisfactory</td>
+<td style="text-align: left;">5.60%</td>
+<td style="text-align: left;">24.00%</td>
+<td style="text-align: left;">0.0876</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Weak</td>
+<td style="text-align: left;">16.00%</td>
+<td style="text-align: left;">56.00%</td>
+<td style="text-align: left;">0.1349</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/pd-specialised-lending/pd-specialised-lending-conditional.webp" class="img-fluid figure-img" alt="Line chart of PD against Z for the 4 categories. Every line rises as Z increases, reaching 12%, 16%, 24% and 56% at the 99.9% level. The grey band is the range of Z found in the corporate portfolio, from -1.86 to 1.50"></p>
+<figcaption>Conditional PD of each category</figcaption>
+</figure>
+</div>
+<p>Every line reaches its PD (Downturn) exactly at the 99.9% level. The grey band is the range of <span class="math inline">\(Z\)</span> actually found in the corporate portfolio, which is derived in the next section.</p>
+</section>
+<section id="borrow-the-credit-cycle" class="level2">
+<h2 class="anchored" data-anchor-id="borrow-the-credit-cycle">Borrow the credit cycle</h2>
+<p>The PD and the asset correlation are now available, but the <span class="math inline">\(Z\)</span> of each month is still missing. Specialised lending does not have enough data to find it, so it is borrowed from another portfolio that is likely to move with the economy in the same way and has enough data to build a series. This is usually the corporate portfolio, because it is also business lending. This example uses the 12-month corporate ODR, with an average of 3.03%, a low of 1.43% and a high of 4.79%.</p>
+<p>The first step is to find the asset correlation of the corporate portfolio itself. In the Vasicek model, the variance of <span class="math inline">\(\Phi^{-1}(\text{ODR})\)</span> equals <span class="math inline">\(\rho / (1 - \rho)\)</span>, so it can be calculated back directly.</p>
+<p><span class="math display">\[
+\rho_{\text{corp}} = \frac{\sigma^2}{1 + \sigma^2}, \quad Z_t = \frac{\sqrt{1 - \rho_{\text{corp}}}\;\Phi^{-1}(\text{ODR}_t) - \Phi^{-1}(\overline{\text{ODR}})}{\sqrt{\rho_{\text{corp}}}}
+\]</span></p>
+<p>where <span class="math inline">\(\sigma^2\)</span> is the variance of <span class="math inline">\(\Phi^{-1}(\text{ODR}_t)\)</span>. This gives <span class="math inline">\(\rho_{\text{corp}} = 0.0237\)</span> and a <span class="math inline">\(Z\)</span> with an average close to 0 and a standard deviation of 1.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/pd-specialised-lending/pd-specialised-lending-cycle.webp" class="img-fluid figure-img" alt="Two line charts over months 1 to 100. In the top panel, the ODR stays around 4% during the first 50 months and then falls to a low of 1.43%. In the bottom panel, Z moves with the ODR, with a high of 1.50 and a low of -1.86"></p>
+<figcaption>Corporate ODR and the credit cycle</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Single factor Z
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(Z\)</span> is the state of the economy, so the same month must use the same value for every category. If <span class="math inline">\(Z\)</span> were calculated separately from the asset correlation of each category, the asset correlation would cancel out almost entirely, and the PD would simply be the ODR shifted up or down by a constant on the probit scale.</p>
+</div>
+</div>
+<p>This set of <span class="math inline">\(Z\)</span> is then substituted into the Vasicek model, using the PD (TTC) and the asset correlation of each category.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Asset correlation and systematic factor of the corporate portfolio</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>odr <span class="op">=</span> pd.read_csv(DATA_URL)[<span class="st">"ODR"</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>probit <span class="op">=</span> norm.ppf(odr)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>variance <span class="op">=</span> probit.var(ddof <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>rho_corporate <span class="op">=</span> variance <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> variance)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> (np.sqrt(<span class="dv">1</span> <span class="op">-</span> rho_corporate) <span class="op">*</span> probit <span class="op">-</span> norm.ppf(odr.mean())) <span class="op">/</span> np.sqrt(rho_corporate)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># PD of each category, one row per month</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>simulated <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    get_conditional_pd(segments[<span class="st">"pd_ttc"</span>].to_numpy(), rho, z[:, <span class="va">None</span>]),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    columns <span class="op">=</span> segments.index</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/pd-specialised-lending/pd-specialised-lending-over-time.webp" class="img-fluid figure-img" alt="Four line charts of PD by month, one per category, with a dashed line for the TTC PD. Every category is above the dashed line for almost all of roughly the first 45 to 48 months and below it afterwards. The highest PD is 2.56% for Strong, 4.59% for Good, 11.52% for Satisfactory and 31.66% for Weak"></p>
+<figcaption>PD of each category over time</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>PD over the 100 months</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">PD (TTC)</th>
+<th style="text-align: left;">Average</th>
+<th style="text-align: left;">Lowest</th>
+<th style="text-align: left;">Highest</th>
+<th style="text-align: left;">PD (Downturn)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Strong</td>
+<td style="text-align: left;">0.80%</td>
+<td style="text-align: left;">0.75%</td>
+<td style="text-align: left;">0.02%</td>
+<td style="text-align: left;">2.56%</td>
+<td style="text-align: left;">12.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Good</td>
+<td style="text-align: left;">1.60%</td>
+<td style="text-align: left;">1.56%</td>
+<td style="text-align: left;">0.08%</td>
+<td style="text-align: left;">4.59%</td>
+<td style="text-align: left;">16.00%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Satisfactory</td>
+<td style="text-align: left;">5.60%</td>
+<td style="text-align: left;">5.60%</td>
+<td style="text-align: left;">1.25%</td>
+<td style="text-align: left;">11.52%</td>
+<td style="text-align: left;">24.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Weak</td>
+<td style="text-align: left;">16.00%</td>
+<td style="text-align: left;">16.06%</td>
+<td style="text-align: left;">3.57%</td>
+<td style="text-align: left;">31.66%</td>
+<td style="text-align: left;">56.00%</td>
+</tr>
+</tbody>
+</table>
+<p>The average is close to the PD (TTC) in every category, and the highest value is still far from the PD (Downturn), because the worst month in the data has a <span class="math inline">\(Z\)</span> of only 1.50, while the 99.9% level is 3.09.</p>
+<p>Notice that the PD swings more than the ODR it borrows from. The highest ODR is 1.6 times its average, but the highest PD of Strong is 3.2 times its PD (TTC), because the asset correlation from the risk weights (0.09 to 0.19) is much higher than the one seen in the corporate portfolio (0.02).</p>
+</section>
+<section id="before-ifrs-9" class="level2">
+<h2 class="anchored" data-anchor-id="before-ifrs-9">Before IFRS 9</h2>
+<p>This PD is a starting point when there is no data of your own. 4 things should be considered before using it.</p>
+<ul>
+<li><strong>Not an estimate from real data:</strong> the PD and the asset correlation come from numbers used to set capital. They should be compared with actual defaults as far as possible</li>
+<li><strong>The borrowed cycle:</strong> it assumes that specialised lending moves with the same economy as corporates. If the portfolio is concentrated in one industry, this assumption may not hold</li>
+<li><strong>Maturity:</strong> the UL risk weights may include the effect of the contract maturity, which this method does not separate, so the extracted asset correlation is an implied value</li>
+<li><strong>The LGD used for ECL:</strong> the 50% is only used to extract the PD. ECL should use the LGD of the portfolio itself</li>
+</ul>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The Default category reveals an LGD of 50%, which is used to extract a PD (TTC) from 0.80% to 16% and an asset correlation from the Basel risk weights. Combined with the Z from the corporate ODR, this gives a PD over time.</p>
+</div>
+</div>
+<p>What deserves the most thought is the gap between the asset correlation from the risk weights (0.09 to 0.19) and the one seen in the corporate portfolio (0.02). It may be because Basel builds in a large safety margin, or because the 100 months of data have never been through a real crisis. The two answers lead in different directions. If you believe the first, the PD for IFRS 9 should swing less than this. If you believe the second, the data may look calmer than it really is.</p>
+<p>Another thing that can follow immediately is that <span class="math inline">\(Z\)</span> in this post only looks backwards. If <span class="math inline">\(Z\)</span> can be linked to economic variables (a forward-looking model), an economic forecast becomes the future PD of a portfolio that has never had a default to count.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/PDAssumedLGD.ipynb">GitHub: PD Assumed LGD</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/naenumtou\.github\.io");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Credit Risk Diary · by Sasiwut Chaiyadecha</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/naenumtou">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/sasiwut-chaiyadecha/">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script src="../../../assets/site.js?v=726b91b1"></script>
+<script data-goatcounter="https://naenumtou.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>
+<template id="author-card">
+  <div class="author-card">
+    <img loading="lazy" decoding="async" class="avatar avatar-photo" src="/assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
+    <div>
+      <h4>Sasiwut Chaiyadecha</h4>
+      <p>Quantitative credit risk modeller in Thailand — IFRS 9 / TFRS 9 / Scoring model development and independent validation.</p>
+    </div>
+  </div>
+</template>
+
+
+
+
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

@@ -164,6 +164,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/pd-specialised-lending/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/pd-specialised-lending/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/pd-specialised-lending/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/pd-specialised-lending/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/pd-specialised-lending/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -455,8 +458,8 @@ window.Quarto = {
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>โมเดล PD ส่วนใหญ่เริ่มจากการนับพฤติกรรม Default แต่บาง Portfolio แทบไม่มีให้นับ ตัวอย่างในที่นี้คือ Specialised lending เช่น สินเชื่อโครงการโรงไฟฟ้าหรืออาคารสำนักงานให้เช่า ธนาคารหนึ่งอาจมีลูกหนี้กลุ่มนี้ไม่กี่สิบราย และ Default ไม่กี่ราย Default rate ที่คำนวณได้จึงแกว่งมากจนใช้ไม่ได้ หรือในทางกลับกันอาจจะไม่มีลูกหนี้ที่ Default เลย จนไม่หาค่า PD ในการตั้งสำรองได้</p>
-<p>เพื่อแก้ปัญหานี้ จำเป็นต้องใช้วิธีการประมาณต่า PD ด้วยข้อมูลอื่นที่ไม่ได้มาจากพฤติกรรม Default โดย Basel กำหนด Risk weight ของสินเชื่อกลุ่มนี้ไว้แล้ว และตัวเลขเหล่านี้สามารถถอดค่า PD ออกมาได้ Blog นำเสนอวิธีการทำดังกล่าวโดยใช้ LGD ตัวเดียว จากนั้นยืมความเคลื่อนไหวของ Corporate portfolio ที่มีข้อมูลมากพอ มาทำให้ PD เปลี่ยนตามเศรษฐกิจ (PiT: Point-in-Time)</p>
+<p>โมเดล PD ส่วนใหญ่เริ่มจากการนับพฤติกรรม Default แต่บาง Portfolio แทบไม่มีให้นับ ตัวอย่างในที่นี้คือ Specialised lending เช่น สินเชื่อโครงการโรงไฟฟ้าหรืออาคารสำนักงานให้เช่า ธนาคารหนึ่งอาจมีลูกหนี้กลุ่มนี้ไม่กี่สิบราย และ Default ไม่กี่ราย Default rate ที่คำนวณได้จึงแกว่งมากจนใช้ไม่ได้ หรือในทางกลับกันอาจจะไม่มีลูกหนี้ที่ Default เลย จนหาค่า PD สำหรับตั้งสำรองไม่ได้</p>
+<p>เพื่อแก้ปัญหานี้ จำเป็นต้องใช้วิธีการประมาณค่า PD ด้วยข้อมูลอื่นที่ไม่ได้มาจากพฤติกรรม Default โดย Basel กำหนด Risk weight ของสินเชื่อกลุ่มนี้ไว้แล้ว และตัวเลขเหล่านี้สามารถถอดค่า PD ออกมาได้ Blog ตอนนี้นำเสนอวิธีดังกล่าวโดยใช้ LGD ค่าเดียว จากนั้นยืมความเคลื่อนไหวของ Corporate portfolio ที่มีข้อมูลมากพอ มาทำให้ PD เปลี่ยนตามเศรษฐกิจ (PiT: Point-in-Time)</p>
 </section>
 <section id="supervisory-slotting" class="level2">
 <h2 class="anchored" data-anchor-id="supervisory-slotting">Supervisory slotting</h2>
@@ -516,7 +519,7 @@ window.Quarto = {
 <p><strong>Basel Framework CRE33.8:</strong> …multiplying 8% by the risk-weighted assets produced from the appropriate risk weights…</p>
 </div>
 </div>
-<p>จำนวน EL ได้จากการนำ 8% คูณกับ Risk-weighted assets ที่ได้จาก Risk weight ของ Category นั้น และคูณ Exposure at default (EAD) ดังนั้น EL ต่อหนี้ 1 บาทคือ EL risk weight × 8% ส่วน UL ใช้หลักเดียวกัน เพราะ 8% คืออัตราเงินกองทุนขั้นต่ำต่อ Risk-weighted assets</p>
+<p>จำนวน EL คือ 8% × EL risk weight × Exposure at default (EAD) ดังนั้น EL ต่อหนี้ 1 บาทคือ EL risk weight × 8% ส่วน UL ใช้หลักเดียวกัน เพราะ 8% คืออัตราเงินกองทุนขั้นต่ำต่อ Risk-weighted assets</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -618,7 +621,7 @@ window.Quarto = {
 <figcaption>TTC and downturn PD of each category</figcaption>
 </figure>
 </div>
-<p>PD (TTC) ของ Strong ต่ำมาก แต่ PD (Downturn) สูงกว่าถึง 15 เท่า ส่วน Weak สูงกว่า 3.5 เท่า ระยะห่างระหว่าง PD 2 ตัวนี้บอกว่าแต่ละ Category ไวต่อเศรษฐกิจแค่ไหน ซึ่งจะใช้ในหัวข้อถัดไป</p>
+<p>PD (TTC) ของ Strong ต่ำมาก แต่ PD (Downturn) สูงกว่าถึง 15 เท่า ส่วน Weak สูงกว่า 3.5 เท่า PD 2 ตัวนี้ใช้หาได้ว่าแต่ละ Category ไวต่อเศรษฐกิจแค่ไหน แต่ดูจากจำนวนเท่าอย่างเดียวไม่ได้ เพราะขึ้นกับระดับของ PD ด้วย จึงต้องถอดเป็น Asset correlation ในหัวข้อถัดไป</p>
 </section>
 <section id="implied-asset-correlation" class="level2">
 <h2 class="anchored" data-anchor-id="implied-asset-correlation">Implied asset correlation</h2>
@@ -704,7 +707,7 @@ window.Quarto = {
 </section>
 <section id="borrow-the-credit-cycle" class="level2">
 <h2 class="anchored" data-anchor-id="borrow-the-credit-cycle">Borrow the credit cycle</h2>
-<p>ตอนนี้มี PD และ Asset correlation แล้ว แต่ยังขาด <span class="math inline">\(Z\)</span> ของแต่ละเดือน ซึ่งใน Specialised lending ไม่มีข้อมูลพอจะหาเอง จึงยืมจาก Portfolio อื่นที่มีความเสี่ยงต่ำ แต่ยังมีข้อมูลมากพอที่จะสร้างเป็น Series ได้ โดยส่วนมากแล้วจะเป็น Corporate portfolio ที่มีความเสี่ยงน่าจะต่ำที่สุดแล้ว Blog ตอนนี้ยืมค่าจาก Corporate เช่นโดย ODR เฉลี่ย 3.03% ต่ำสุด 1.43% และสูงสุด 4.79%</p>
+<p>ตอนนี้มี PD และ Asset correlation แล้ว แต่ยังขาด <span class="math inline">\(Z\)</span> ของแต่ละเดือน ซึ่งใน Specialised lending ไม่มีข้อมูลพอจะหาเอง จึงยืมจาก Portfolio อื่นที่น่าจะเคลื่อนไหวตามเศรษฐกิจแบบเดียวกัน และมีข้อมูลมากพอจะสร้างเป็น Series ได้ ส่วนมากใช้ Corporate portfolio เพราะเป็นสินเชื่อธุรกิจเหมือนกัน ในตัวอย่างนี้ใช้ ODR 12 เดือนของ Corporate เฉลี่ย 3.03% ต่ำสุด 1.43% และสูงสุด 4.79%</p>
 <p>ขั้นแรกหา Asset correlation ของ Corporate portfolio เอง ใน Vasicek model ความแปรปรวนของ <span class="math inline">\(\Phi^{-1}(\text{ODR})\)</span> เท่ากับ <span class="math inline">\(\rho / (1 - \rho)\)</span> จึงคำนวณกลับได้โดยตรง</p>
 <p><span class="math display">\[
 \rho_{\text{corp}} = \frac{\sigma^2}{1 + \sigma^2}, \quad Z_t = \frac{\sqrt{1 - \rho_{\text{corp}}}\;\Phi^{-1}(\text{ODR}_t) - \Phi^{-1}(\overline{\text{ODR}})}{\sqrt{\rho_{\text{corp}}}}
@@ -744,7 +747,7 @@ window.Quarto = {
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="pd-specialised-lending-over-time.webp" class="img-fluid figure-img" alt="กราฟเส้น 4 ช่องของ PD ตามเดือน แต่ละช่องคือ 1 Category เส้นประคือ PD แบบ TTC ทุก Category สูงกว่าเส้นประเกือบตลอด 45 เดือนแรก แล้วต่ำกว่าเส้นประหลังจากนั้น PD สูงสุดของ Strong 2.56% Good 4.59% Satisfactory 11.52% และ Weak 31.66%"></p>
+<p><img loading="lazy" decoding="async" src="pd-specialised-lending-over-time.webp" class="img-fluid figure-img" alt="กราฟเส้น 4 ช่องของ PD ตามเดือน แต่ละช่องคือ 1 Category เส้นประคือ PD แบบ TTC ทุก Category สูงกว่าเส้นประเกือบตลอดประมาณ 45 ถึง 48 เดือนแรก แล้วต่ำกว่าเส้นประหลังจากนั้น PD สูงสุดของ Strong 2.56% Good 4.59% Satisfactory 11.52% และ Weak 31.66%"></p>
 <figcaption>PD of each category over time</figcaption>
 </figure>
 </div>
@@ -824,7 +827,7 @@ window.Quarto = {
 </div>
 </div>
 <p>เรื่องที่น่าคิดต่อที่สุดคือช่องว่างระหว่าง Asset correlation จาก Risk weight (0.09 ถึง 0.19) กับที่เห็นใน Corporate portfolio (0.02) อาจเป็นเพราะ Basel เผื่อความปลอดภัยไว้มาก หรืออาจเป็นเพราะข้อมูล 100 เดือนยังไม่เคยเจอวิกฤตจริง ๆ สองคำตอบนี้พาไปคนละทาง ถ้าเชื่ออย่างแรก PD สำหรับ IFRS 9 ควรแกว่งน้อยกว่านี้ แต่ถ้าเชื่ออย่างหลัง ข้อมูลอาจดูสงบเกินจริง</p>
-<p>อีกเรื่องที่ต่อได้ทันทีคือ <span class="math inline">\(Z\)</span> ในตอนนี้มองย้อนหลังเท่านั้น ถ้าเชื่อม <span class="math inline">\(Z\)</span> กับตัวแปรเศรษฐกิจได้ (Forward-looking model) ค่าพยากรณ์เศรษฐกิจก็จะกลายเป็น PD ในอนาคตของ Portfolio ที่ไม่เคยมี Default ให้นับได้ทันที</p>
+<p>อีกเรื่องที่ต่อได้ทันทีคือ <span class="math inline">\(Z\)</span> ในตอนนี้มองย้อนหลังเท่านั้น ถ้าเชื่อม <span class="math inline">\(Z\)</span> กับตัวแปรเศรษฐกิจได้ (Forward-looking model) ค่าพยากรณ์เศรษฐกิจก็จะกลายเป็น PD ในอนาคตของ Portfolio ที่ไม่เคยมี Default ให้นับได้</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
