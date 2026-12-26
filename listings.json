@@ -1,6 +1,6 @@
 [
   {
-    "listing": "/en/blog.html",
+    "listing": "/en/index.html",
     "items": [
       "/en/posts/missing-values-mice/index.html",
       "/en/posts/one-way-anova/index.html",
@@ -64,7 +64,7 @@
     ]
   },
   {
-    "listing": "/en/index.html",
+    "listing": "/en/blog.html",
     "items": [
       "/en/posts/missing-values-mice/index.html",
       "/en/posts/one-way-anova/index.html",

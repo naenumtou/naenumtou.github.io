@@ -164,6 +164,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/outlier-influence-test/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/outlier-influence-test/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/outlier-influence-test/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/outlier-influence-test/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/outlier-influence-test/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -422,6 +425,7 @@ window.Quarto = {
   <li><a href="#studentised-residual" id="toc-studentised-residual" class="nav-link" data-scroll-target="#studentised-residual">Studentised residual</a></li>
   <li><a href="#cooks-distance" id="toc-cooks-distance" class="nav-link" data-scroll-target="#cooks-distance">Cook’s distance</a></li>
   <li><a href="#one-chart-for-all-three-measures" id="toc-one-chart-for-all-three-measures" class="nav-link" data-scroll-target="#one-chart-for-all-three-measures">One chart for all three measures</a></li>
+  <li><a href="#refitting" id="toc-refitting" class="nav-link" data-scroll-target="#refitting">Refitting</a></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
@@ -454,7 +458,7 @@ window.Quarto = {
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Blog ตอนนี้เขียนต่อเกี่ยวกับเรื่อง Linear regression model ต่อจากหลาย ๆ ตอนที่มีการทดสอบ Model assumption เช่น <a href="../normality-test/">Normality test</a>, <a href="../heteroscedasticity-test/">Homoscedasticity</a>, <a href="../autocorrelation-test/">Autocorrelation test</a> และ <a href="../time-series-stationary/">Stationary test</a> รวมไปถึงการทดสอบ <a href="../multicollinearity-test/">Multicollinearity</a></p>
+<p>Blog ตอนนี้เขียนเรื่อง Linear regression model ต่อจากหลาย ๆ ตอนที่มีการทดสอบ Model assumption เช่น <a href="../normality-test/">Normality test</a>, <a href="../heteroscedasticity-test/">Homoscedasticity</a>, <a href="../autocorrelation-test/">Autocorrelation test</a> และ <a href="../time-series-stationary/">Stationary test</a> รวมไปถึงการทดสอบ <a href="../multicollinearity-test/">Multicollinearity</a></p>
 <p>โดยครั้งนี้เป็นการทดสอบ Outlier ซึ่งโมเดลที่มีข้อมูลน้อยเจอเรื่องนี้ได้เสมอ คำถามจึงไม่ใช่แค่ว่าโมเดลผ่าน Assumption หรือไม่ แต่คือผลลัพธ์มาจากข้อมูลทั้งชุด หรือมาจากไม่กี่เดือน Blog ตอนนี้ใช้เครื่องมือ 2 ตัวที่ตอบคนละคำถาม</p>
 <ul>
 <li><strong>Studentised residual:</strong> เดือนนี้โมเดลทายพลาดผิดปกติหรือไม่</li>
@@ -526,7 +530,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>Error เท่ากัน แต่เดือนแรกแทบไม่มีผล ส่วนเดือนหลังทำให้ GDP กลับเครื่องหมาย กลายเป็นว่าเศรษฐกิจโตแล้ว Default เพิ่ม สิ่งที่ต่างกันคือตำแหน่งของเดือนนั้น ซึ่งวัดได้ด้วย Leverage</p>
+<p>Error เท่ากัน แต่เมษายน 2016 แทบไม่มีผล ส่วนมกราคม 2014 ทำให้ GDP กลับเครื่องหมาย กลายเป็นว่าเศรษฐกิจโตแล้ว Default เพิ่ม สิ่งที่ต่างกันคือตำแหน่งของเดือนนั้น ซึ่งวัดได้ด้วย Leverage</p>
 </section>
 <section id="leverage" class="level2">
 <h2 class="anchored" data-anchor-id="leverage">Leverage</h2>
@@ -686,7 +690,7 @@ D_i = \frac{\sum_{j=1}^{n} (\hat{y}_j - \hat{y}_{j(i)})^2}{p\, s^2} = \frac{r_i^
 </section>
 <section id="one-chart-for-all-three-measures" class="level2">
 <h2 class="anchored" data-anchor-id="one-chart-for-all-three-measures">One chart for all three measures</h2>
-<p>รวมทุก Test แล้วแสดงผลในรูปเดียว รูปนี้ใช้แกน X คือ Leverage แกน Y คือ Studentised residual และขนาดจุดคือ Cook’s distance</p>
+<p>รวมทั้ง 3 ค่าไว้ในรูปเดียว แกน X คือ Leverage แกน Y คือ Studentised residual และขนาดจุดคือ Cook’s distance</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img loading="lazy" decoding="async" src="outlier-influence-test-bubble.webp" class="img-fluid figure-img" alt="กราฟฟองของ 59 เดือน แกน X คือ Leverage แกน Y คือ Studentised residual มกราคม 2014 เป็นจุดใหญ่ที่สุดอยู่มุมขวาบน พฤศจิกายน 2018 อยู่ซ้ายบน ตุลาคมและพฤศจิกายน 2017 อยู่ซ้ายล่างเป็นจุดเล็ก อีก 3 เดือนมี Leverage สูงแต่ Residual ใกล้ศูนย์"></p>
@@ -699,14 +703,17 @@ D_i = \frac{\sum_{j=1}^{n} (\hat{y}_j - \hat{y}_{j(i)})^2}{p\, s^2} = \frac{r_i^
 <li><strong>ซ้ายล่าง:</strong> ตุลาคมและพฤศจิกายน 2017 เป็น Outlier ที่แทบไม่มีผล</li>
 <li><strong>ขวากลาง:</strong> กุมภาพันธ์ถึงเมษายน 2014 อยู่ไกล แต่โมเดลทายได้ดี จึงไม่มีปัญหา</li>
 </ul>
-<p>ต่อมาคือจะทำอย่างไรเมื่อเกิด Outlier วิธีการตรวจที่ตรงที่สุดสุดคือตัดออกทีละเดือน Fit ใหม่ แล้วดูว่า Coefficient เปลี่ยนแค่ไหน</p>
+</section>
+<section id="refitting" class="level2">
+<h2 class="anchored" data-anchor-id="refitting">Refitting</h2>
+<p>ต่อมาคือจะทำอย่างไรเมื่อเกิด Outlier วิธีตรวจที่ตรงที่สุดคือตัดออกทีละเดือน Fit ใหม่ แล้วดูว่า Coefficient เปลี่ยนแค่ไหน</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img loading="lazy" decoding="async" src="outlier-influence-test-leave-one-out.webp" class="img-fluid figure-img" alt="กราฟ Coefficient ของ GDP เมื่อตัดออกทีละเดือน เส้นประคือ -1.93 จากข้อมูลทั้ง 59 เดือน ตัดมกราคม 2014 ได้ -2.52 ตัดพฤศจิกายน 2018 ได้ -1.71 เดือนอื่นอยู่ระหว่าง -2.13 ถึง -1.75"></p>
 <figcaption>GDP coefficient without each month</figcaption>
 </figure>
 </div>
-<p>ไม่ว่าจะตัดเดือนไหน GDP ยังเป็นลบ ทิศทางของโมเดลจึงเชื่อถือได้ แต่ขนาดของ Coefficient ขึ้นกับมกราคม 2014 มาก</p>
+<p>ไม่ว่าจะตัดเดือนไหน GDP ยังเป็นลบ ทิศทางของโมเดลจึงไม่ได้มาจากเดือนใดเดือนเดียว แต่ขนาดของ Coefficient ขึ้นกับมกราคม 2014 มาก</p>
 <table class="caption-top table">
 <caption>เทียบโมเดล ODR ที่พยากรณ์ใช้ GDP และ MPI ต่ำสุดที่เคยเกิดในข้อมูล</caption>
 <thead>
@@ -753,7 +760,7 @@ D_i = \frac{\sum_{j=1}^{n} (\hat{y}_j - \hat{y}_{j(i)})^2}{p\, s^2} = \frac{r_i^
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ตัด 4 เดือนที่เกินเกณฑ์ออก Adj. R² เพิ่มจาก 67.66% เป็น 77.84% ทันที แต่โมเดลไม่ได้เก่งขึ้น แค่ไม่ถูกวัดกับเดือนที่ทายยาก และเดือนที่ผิดปกติอาจเป็นช่วงวิกฤตที่ Forward-looking model ต้องอธิบายให้ได้</p>
+<p>ตัด 4 เดือนที่ Studentised residual เกินเกณฑ์ออก Adj. R² เพิ่มจาก 67.66% เป็น 77.84% ทันที แต่โมเดลไม่ได้เก่งขึ้น แค่ไม่ถูกวัดกับเดือนที่ทายยาก และเดือนที่ผิดปกติอาจเป็นช่วงวิกฤตที่ Forward-looking model ต้องอธิบายให้ได้</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -785,7 +792,7 @@ D_i = \frac{\sum_{j=1}^{n} (\hat{y}_j - \hat{y}_{j(i)})^2}{p\, s^2} = \frac{r_i^
 <p>Studentised residual บอกว่าเดือนไหนโมเดลทายพลาด ส่วน Cook’s distance บอกว่าเดือนไหนเปลี่ยนโมเดล</p>
 </div>
 </div>
-<p>Outlier กับ Influential point เป็นคนละเรื่อง เดือนที่ทายพลาดมากอาจไม่มีผลต่อโมเดลเลยถ้าตัวแปรอยู่ใกล้ค่าเฉลี่ย ส่วนเดือนที่ Residual ไม่ได้ใหญ่ที่สุดอาจดึงโมเดลทั้งตัวถ้าตัวแปรอยู่ไกล การคิด Leverage เป็นการวัดระยะ ส่วน Studentised residual เป็นการวัดความพลาด และ Cook’s distance รวมทั้ง 2 อย่างเข้าด้วยกัน การดู Residual อย่างเดียวจึงไม่พอ โดยเฉพาะโมเดลที่มีข้อมูลน้อย เมื่อเจอเดือนที่เกินเกณฑ์ให้กลับไปตรวจข้อมูล และเทียบผลที่มีกับไม่มีเดือนนั้น แล้วค่อยตัดสินใจไม่ใช่ตัดทิ้งทันที</p>
+<p>Outlier กับ Influential point เป็นคนละเรื่อง เดือนที่ทายพลาดมากอาจไม่มีผลต่อโมเดลเลยถ้าตัวแปรอยู่ใกล้ค่าเฉลี่ย ส่วนเดือนที่ Residual ไม่ได้ใหญ่ที่สุดอาจดึงโมเดลทั้งตัวถ้าตัวแปรอยู่ไกล การคิด Leverage เป็นการวัดระยะ ส่วน Studentised residual เป็นการวัดความพลาด และ Cook’s distance รวมทั้ง 2 อย่างเข้าด้วยกัน การดู Residual อย่างเดียวจึงไม่พอ โดยเฉพาะโมเดลที่มีข้อมูลน้อย เมื่อเจอเดือนที่เกินเกณฑ์ให้กลับไปตรวจข้อมูล และเทียบผลที่มีกับไม่มีเดือนนั้น แล้วค่อยตัดสินใจ ไม่ใช่ตัดทิ้งทันที</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
