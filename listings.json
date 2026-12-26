@@ -1,38 +1,6 @@
 [
   {
-    "listing": "/en/index.html",
-    "items": [
-      "/en/posts/missing-values-mice/index.html",
-      "/en/posts/one-way-anova/index.html",
-      "/en/posts/external-migration-matrix/index.html",
-      "/en/posts/time-series-cross-validation/index.html",
-      "/en/posts/pca-pcr-pls-regression/index.html",
-      "/en/posts/optimum-binning-coarse-classing/index.html",
-      "/en/posts/chi-squared-test/index.html",
-      "/en/posts/pd-cohort-lifetime/index.html",
-      "/en/posts/pd-cohort-forward-looking/index.html",
-      "/en/posts/pd-cohort-unbias/index.html",
-      "/en/posts/pd-cohort-overview/index.html",
-      "/en/posts/time-series-stationary/index.html",
-      "/en/posts/multicollinearity-test/index.html",
-      "/en/posts/ifrs9-weighted-scenarios/index.html",
-      "/en/posts/sir-seir-model/index.html",
-      "/en/posts/autocorrelation-test/index.html",
-      "/en/posts/reference-lifetime-curve/index.html",
-      "/en/posts/simplified-cci/index.html",
-      "/en/posts/nelson-siegel-lifetime-pd/index.html",
-      "/en/posts/arima-model/index.html",
-      "/en/posts/credit-scoring-random-sampling/index.html",
-      "/en/posts/heteroscedasticity-test/index.html",
-      "/en/posts/generator-matrix/index.html",
-      "/en/posts/normality-test/index.html",
-      "/en/posts/os-hybrid-loan/index.html",
-      "/en/posts/credit-scoring-evaluation-metrics/index.html",
-      "/en/posts/newey-west-hac/index.html"
-    ]
-  },
-  {
-    "listing": "/blog.html",
+    "listing": "/index.html",
     "items": [
       "/posts/missing-values-mice/index.html",
       "/posts/one-way-anova/index.html",
@@ -96,7 +64,7 @@
     ]
   },
   {
-    "listing": "/index.html",
+    "listing": "/blog.html",
     "items": [
       "/posts/missing-values-mice/index.html",
       "/posts/one-way-anova/index.html",
@@ -125,6 +93,38 @@
       "/posts/os-hybrid-loan/index.html",
       "/posts/credit-scoring-evaluation-metrics/index.html",
       "/posts/newey-west-hac/index.html"
+    ]
+  },
+  {
+    "listing": "/en/index.html",
+    "items": [
+      "/en/posts/missing-values-mice/index.html",
+      "/en/posts/one-way-anova/index.html",
+      "/en/posts/external-migration-matrix/index.html",
+      "/en/posts/time-series-cross-validation/index.html",
+      "/en/posts/pca-pcr-pls-regression/index.html",
+      "/en/posts/optimum-binning-coarse-classing/index.html",
+      "/en/posts/chi-squared-test/index.html",
+      "/en/posts/pd-cohort-lifetime/index.html",
+      "/en/posts/pd-cohort-forward-looking/index.html",
+      "/en/posts/pd-cohort-unbias/index.html",
+      "/en/posts/pd-cohort-overview/index.html",
+      "/en/posts/time-series-stationary/index.html",
+      "/en/posts/multicollinearity-test/index.html",
+      "/en/posts/ifrs9-weighted-scenarios/index.html",
+      "/en/posts/sir-seir-model/index.html",
+      "/en/posts/autocorrelation-test/index.html",
+      "/en/posts/reference-lifetime-curve/index.html",
+      "/en/posts/simplified-cci/index.html",
+      "/en/posts/nelson-siegel-lifetime-pd/index.html",
+      "/en/posts/arima-model/index.html",
+      "/en/posts/credit-scoring-random-sampling/index.html",
+      "/en/posts/heteroscedasticity-test/index.html",
+      "/en/posts/generator-matrix/index.html",
+      "/en/posts/normality-test/index.html",
+      "/en/posts/os-hybrid-loan/index.html",
+      "/en/posts/credit-scoring-evaluation-metrics/index.html",
+      "/en/posts/newey-west-hac/index.html"
     ]
   }
 ]
