@@ -1893,14 +1893,14 @@ html.lg-refract body.quarto-dark .aa-DetachedContainer::before { box-shadow: 0 0
   }
 }
 
-/* ---------- Home hero: lines rise up out of a mask, one after another (site.js initHeroRise) ---------- */
-.hero.hr-ready .hr-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
-.hero.hr-ready .hr-i { display: inline-block; animation: hr-rise .9s cubic-bezier(.2,.8,.2,1) var(--hr-d, 0ms) both; }
+/* ---------- Home hero, Blog and Projects titles: lines rise up out of a mask, one after another (site.js riseLines) ---------- */
+.hr-ready .hr-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+.hr-ready .hr-i { display: inline-block; animation: hr-rise .9s cubic-bezier(.2,.8,.2,1) var(--hr-d, 0ms) both; }
 .hero.hr-ready .btn-row { animation: hr-fade .8s cubic-bezier(.2,.8,.2,1) var(--hr-btn-delay, 600ms) both; }
 @keyframes hr-rise { from { transform: translateY(110%); opacity: 0; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
 @keyframes hr-fade { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 /* until site.js has split the hero into lines, keep it hidden (and show it anyway after 1.5 s if the script never runs) */
-html.hr-pending .hero:not(.hr-ready) > * { opacity: 0; animation: hr-show 0s 1.5s forwards; }
+html.hr-pending .hero:not(.hr-ready) > *, html.hr-pending .page-head:not(.hr-ready) > *, html.hr-pending .page-head:not(.hr-ready) + p { opacity: 0; animation: hr-show 0s 1.5s forwards; }
 @keyframes hr-show { to { opacity: 1; } }
 /* Hero eyebrow: typed out with a blinking cursor */
 .hero .eyebrow .tw-caret { display: inline-block; width: 2px; height: 1.15em; margin-left: 2px; vertical-align: -0.2em;

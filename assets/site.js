@@ -800,7 +800,7 @@
   function initBlurFade() {
     if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const items = document.querySelectorAll(
-      ".post-card, .project-card, .section-head, .related-grid > *, .page-head, .about-grid > *"
+      ".post-card, .project-card, .section-head, .related-grid > *, .about-grid > *"
     );
     const phone = isPhone();
     const pieces = cardPieces;
@@ -914,6 +914,49 @@
     });
   });
 
+  // Cuts the text of the given elements into words and gives every visual line its own delay (ms), counted on from
+  // one element to the next. The words slide up once their container has the class "hr-ready". Returns the last line's number.
+  function riseLines(parts, start) {
+    // wrap every word: <span class="hr-w"><span class="hr-i">word</span></span>
+    parts.forEach((el) => {
+      const walk = (node) => {
+        [...node.childNodes].forEach((n) => {
+          if (n.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            n.textContent.split(/(\s+)/).forEach((t) => {
+              if (!t) return;
+              if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
+              (t.match(/[^-]+-?|-/g) || [t]).forEach((piece) => {                  // "end-to-end" may still break at its hyphens
+                const w = document.createElement("span"); w.className = "hr-w";
+                const i = document.createElement("span"); i.className = "hr-i"; i.textContent = piece;
+                w.appendChild(i); frag.appendChild(w);
+              });
+            });
+            n.replaceWith(frag);
+          } else if (n.nodeType === 1 && !n.classList.contains("hr-w")) walk(n);
+        });
+      };
+      walk(el);
+    });
+    // one delay per visual line, in reading order across eyebrow, headline and intro
+    let line = -1, lastTop = null, lastPart = null;
+    parts.forEach((el) => el.querySelectorAll(".hr-i").forEach((i) => {
+      const top = Math.round(i.parentNode.getBoundingClientRect().top);
+      if (el !== lastPart || lastTop === null || Math.abs(top - lastTop) > 4) { line++; lastTop = top; lastPart = el; }
+      i.style.setProperty("--hr-d", (start + line * 110) + "ms");
+    }));
+    return line;
+  }
+
+  // Blog and Projects: the page title and the text under it rise line by line, as on the home page
+  function initPageHeadRise() {
+    const head = document.querySelector(".page-head");
+    if (!head || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const next = head.nextElementSibling, hosts = next && next.tagName === "P" ? [head, next] : [head];
+    riseLines([...head.querySelectorAll(".page-title, .page-lead"), ...hosts.slice(1)], 200);
+    hosts.forEach((h) => h.classList.add("hr-ready"));
+  }
+
   // Home hero: the eyebrow types itself out; the headline and the intro rise line by line from below, each line sliding up
   // out of its own mask (like text coming up through a slot), then the button fades in. Readers who ask for
   // less motion get the text at once.
@@ -940,33 +983,7 @@
       typeEnd = START + full.length * STEP;
       setTimeout(() => eyebrow.classList.add("tw-done"), typeEnd);
     }
-    const parts = [hero.querySelector("h1"), hero.querySelector(".lead")].filter(Boolean);
-    // wrap every word: <span class="hr-w"><span class="hr-i">word</span></span>
-    parts.forEach((el) => {
-      const walk = (node) => {
-        [...node.childNodes].forEach((n) => {
-          if (n.nodeType === 3) {
-            const frag = document.createDocumentFragment();
-            n.textContent.split(/(\s+)/).forEach((t) => {
-              if (!t) return;
-              if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
-              const w = document.createElement("span"); w.className = "hr-w";
-              const i = document.createElement("span"); i.className = "hr-i"; i.textContent = t;
-              w.appendChild(i); frag.appendChild(w);
-            });
-            n.replaceWith(frag);
-          } else if (n.nodeType === 1 && !n.classList.contains("hr-w")) walk(n);
-        });
-      };
-      walk(el);
-    });
-    // one delay per visual line, in reading order across eyebrow, headline and intro
-    let line = -1, lastTop = null, lastPart = null;
-    parts.forEach((el) => el.querySelectorAll(".hr-i").forEach((i) => {
-      const top = Math.round(i.parentNode.getBoundingClientRect().top);
-      if (el !== lastPart || lastTop === null || Math.abs(top - lastTop) > 4) { line++; lastTop = top; lastPart = el; }
-      i.style.setProperty("--hr-d", (450 + line * 110) + "ms");
-    }));
+    const line = riseLines([hero.querySelector("h1"), hero.querySelector(".lead")].filter(Boolean), 450);
     const btn = hero.querySelector(".btn-row");
     if (btn) btn.style.setProperty("--hr-btn-delay", Math.max(550 + (line + 1) * 110, typeEnd) + "ms");
     hero.classList.add("hr-ready");
@@ -1415,6 +1432,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     initLanguages();
     initHeroRise();
+    initPageHeadRise();
     if (!("onpagereveal" in window) || !window.__vt || window.__vt.revealed) startBlurFade();
     else window.__vt.cb = startBlurFade;
     initTableScroll();
