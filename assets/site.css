@@ -662,6 +662,11 @@ div.sourceCode pre code > span { white-space: pre !important; }
   ::view-transition-group(root) { animation-duration: .4s; }
   ::view-transition-old(root) { animation: vt-out .4s cubic-bezier(.4,0,.2,1) both; }
   ::view-transition-new(root) { animation: vt-in .4s cubic-bezier(.2,.8,.2,1) both; }
+  /* The header and its theme switch do not fade: the new page's own header shows from the first frame. Without this the header's
+     glass blurs a second copy of the logo and buttons behind it (purple smudges) and the old header hangs on until the end. */
+  ::view-transition-group(site-header), ::view-transition-group(theme-toggle) { animation: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  ::view-transition-old(site-header), ::view-transition-old(theme-toggle) { display: none; }
+  ::view-transition-new(site-header), ::view-transition-new(theme-toggle) { animation: none; opacity: 1; mix-blend-mode: normal; }
 }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
