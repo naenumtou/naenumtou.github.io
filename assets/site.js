@@ -134,6 +134,7 @@
     const phone = isPhone() && cards[0].classList.contains("post-card");
     // jump (no transition) back to the hidden state first
     cards.forEach((card) => {
+      card._shown = true;
       if (phone) { cardPieces(card); card.classList.add("pr-reset"); card.classList.remove("pr-in"); }
       else { card.classList.add("bf", "bf-reset"); card.classList.remove("bf-in"); }
     });
@@ -194,6 +195,7 @@
     const back = { backgroundColor: getComputedStyle(document.body).backgroundColor, borderRadius: "20px" };
     let n = 0;
     now.forEach(([c, b]) => {
+      if (seen(b)) c._shown = true;
       c.classList.add("bf-reset", "bf", "bf-in");                                 // shown at once: this animation replaces the scroll fade
       const was = old.get(c);
       if (was && (seen(was) || seen(b))) {
@@ -856,8 +858,23 @@
     );
     const phone = isPhone();
     const pieces = cardPieces;
+    // Computers: post cards are dealt out, one after another from left to right, when a page opens and when they scroll in
+    let opening = true;
+    const deal = (cards) => {
+      const at = (c) => c.getBoundingClientRect(), wait = opening ? 180 : 0;      // on opening, just after the page title starts to rise
+      cards.map((c) => [c, at(c)]).sort((p, q) => p[1].top - q[1].top || p[1].left - q[1].left).forEach(([c], i) => {
+        c.classList.add("bf-reset", "bf-in");
+        c._tagfx = [c.animate([{ opacity: 0, transform: "translateY(44px) scale(.95)" }, { opacity: 1, transform: "none" }],
+          { duration: 520, delay: wait + Math.min(i, 8) * 60, easing: "cubic-bezier(.22, .8, .2, 1)", fill: "backwards" })];
+        requestAnimationFrame(() => c.classList.remove("bf-reset"));
+      });
+    };
+    const isDealt = (el) => !phone && el.classList.contains("post-card");
     const io = new IntersectionObserver((entries) => {
-      entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+      const come = entries.filter((e) => e.isIntersecting), cards = come.map((e) => e.target).filter(isDealt);
+      if (cards.length) { cards.forEach((c) => io.unobserve(c)); deal(cards.filter((c) => !c._shown)); }   // _shown: a tag change or Load more brought it in
+      setTimeout(() => { opening = false; }, 600);
+      come.filter((e) => !isDealt(e.target)).forEach((e, i) => {
         e.target.style.setProperty("--bf-delay", `${Math.min(i, 5) * 80}ms`);
         e.target.classList.add(e.target.classList.contains("pr") ? "pr-in" : "bf-in");
         io.unobserve(e.target);
@@ -881,7 +898,7 @@
         return;
       }
       el.classList.add("bf");
-      if (arriving && inView) {
+      if (arriving && inView && !isDealt(el)) {
         el.classList.add("bf-reset", "bf-in");
         requestAnimationFrame(() => el.classList.remove("bf-reset"));
       } else io.observe(el);
