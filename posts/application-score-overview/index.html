@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="A-score คืออะไร อ่าน Scorecard อย่างไร และข้อมูลที่ใช้">
+<meta name="description" content="A-Score คืออะไร อ่าน Scorecard อย่างไร และข้อมูลที่ใช้">
 
 <title>[End-to-End: Application score] ตอนที่ 1: Overview – Credit Risk Diary</title>
 <style>
@@ -120,7 +120,7 @@ window.Quarto = {
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
 <link rel="stylesheet" href="../../assets/site.css?v=126ffaae">
 <meta property="og:title" content="[End-to-End: Application score] ตอนที่ 1: Overview – Credit Risk Diary">
-<meta property="og:description" content="A-score คืออะไร อ่าน Scorecard อย่างไร และข้อมูลที่ใช้">
+<meta property="og:description" content="A-Score คืออะไร อ่าน Scorecard อย่างไร และข้อมูลที่ใช้">
 <meta property="og:image" content="https://naenumtou.github.io/posts/application-score-overview/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
 <meta property="og:image:height" content="756">
@@ -128,6 +128,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/application-score-overview/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/application-score-overview/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/application-score-overview/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/application-score-overview/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/application-score-overview/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -135,7 +138,7 @@ window.Quarto = {
 <meta property="article:published_time" content="2027-01-04T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
 <meta property="article:tag" content="Credit Risk">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "[End-to-End: Application score] ตอนที่ 1: Overview", "mainEntityOfPage": "https://naenumtou.github.io/posts/application-score-overview/", "url": "https://naenumtou.github.io/posts/application-score-overview/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "A-score คืออะไร อ่าน Scorecard อย่างไร และข้อมูลที่ใช้", "datePublished": "2027-01-04T00:00:00+07:00", "dateModified": "2027-01-04T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/application-score-overview/thumbnail.jpg", "keywords": ["Credit Risk"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "[End-to-End: Application score] ตอนที่ 1: Overview", "mainEntityOfPage": "https://naenumtou.github.io/posts/application-score-overview/", "url": "https://naenumtou.github.io/posts/application-score-overview/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "A-Score คืออะไร อ่าน Scorecard อย่างไร และข้อมูลที่ใช้", "datePublished": "2027-01-04T00:00:00+07:00", "dateModified": "2027-01-04T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/application-score-overview/thumbnail.jpg", "keywords": ["Credit Risk"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -380,7 +383,7 @@ window.Quarto = {
    
   <ul class="collapse">
   <li><a href="#a-score-model-series" id="toc-a-score-model-series" class="nav-link active" data-scroll-target="#a-score-model-series">A-Score model series</a></li>
-  <li><a href="#what-is-an-a-score" id="toc-what-is-an-a-score" class="nav-link" data-scroll-target="#what-is-an-a-score">What is an A-score?</a></li>
+  <li><a href="#what-is-an-a-score" id="toc-what-is-an-a-score" class="nav-link" data-scroll-target="#what-is-an-a-score">What is an A-Score?</a></li>
   <li><a href="#the-traditional-scorecard-model" id="toc-the-traditional-scorecard-model" class="nav-link" data-scroll-target="#the-traditional-scorecard-model">The traditional scorecard model</a></li>
   <li><a href="#how-to-read-a-scorecard" id="toc-how-to-read-a-scorecard" class="nav-link" data-scroll-target="#how-to-read-a-scorecard">How to read a scorecard</a></li>
   <li><a href="#from-score-to-decision" id="toc-from-score-to-decision" class="nav-link" data-scroll-target="#from-score-to-decision">From score to decision</a></li>
@@ -403,7 +406,7 @@ window.Quarto = {
   <div class="article-hero">
     <span class="crumbs"><b>Credit Risk</b><span data-read-time="">Article</span></span>
     <h1 class="title">[End-to-End: Application score] ตอนที่ 1: Overview</h1>
-    <p class="lead">A-score คืออะไร อ่าน Scorecard อย่างไร และข้อมูลที่ใช้</p>
+    <p class="lead">A-Score คืออะไร อ่าน Scorecard อย่างไร และข้อมูลที่ใช้</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
@@ -418,7 +421,7 @@ window.Quarto = {
 
 <section id="a-score-model-series" class="level2">
 <h2 class="anchored" data-anchor-id="a-score-model-series">A-Score model series</h2>
-<p>Blog ตอนนี้เป็นตอนแรกของซีรีส์วิธีสร้าง A-score แบบทั่วไปที่ใช้กันใน Market จนเรียกได้ว่าเป็นมาตรฐาน หรือวิธีการดั่งเดิม ตั้งแต่ข้อมูลดิบจนถึงการประเมินผล โดยใช้ข้อมูล Home Credit จาก Kaggle ตอนแรกนี้ขอเริ่มจากผลลัพธ์ก่อน คือ Scorecard หน้าตาเป็นอย่างไร อ่านอย่างไร และนำไปใช้ตัดสินใจอย่างไร วิธีการสร้างอยู่ใน 3 ตอนถัดไป</p>
+<p>Blog ตอนนี้เป็นตอนแรกของซีรีส์วิธีสร้าง A-Score แบบทั่วไปที่ใช้กันใน Market จนเรียกได้ว่าเป็นมาตรฐาน หรือวิธีการดั้งเดิม ตั้งแต่ข้อมูลดิบจนถึงการประเมินผล โดยใช้ข้อมูล Home Credit จาก Kaggle ตอนแรกนี้ขอเริ่มจากผลลัพธ์ก่อน คือ Scorecard หน้าตาเป็นอย่างไร อ่านอย่างไร และนำไปใช้ตัดสินใจอย่างไร วิธีการสร้างอยู่ใน 3 ตอนถัดไป</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 7%">
@@ -433,7 +436,7 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">1</td>
-<td style="text-align: left;">A-score คืออะไร วิธีอ่าน Scorecard และข้อมูลที่ใช้</td>
+<td style="text-align: left;">A-Score คืออะไร วิธีอ่าน Scorecard และข้อมูลที่ใช้</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">2</td>
@@ -451,26 +454,26 @@ window.Quarto = {
 </table>
 </section>
 <section id="what-is-an-a-score" class="level2">
-<h2 class="anchored" data-anchor-id="what-is-an-a-score">What is an A-score?</h2>
-<p>เมื่อมีคนยื่นขอสินเชื่อ ธนาคารต้องตัดสินใจจากข้อมูล 3 ส่วนที่มีในวันนั้น คือใบสมัคร (เช่น อายุงาน อาชีพ และราคาสินค้า) ประวัติสินเชื่อกับสถาบันอื่น (จาก Credit bureau) และประวัติการสมัครครั้งก่อน โดยยังไม่เคยเห็นว่าผู้สมัครผ่อนสินเชื่อก้อนนี้อย่างไร Application score หรือ A-score คือเครื่องมือที่สรุปข้อมูลทั้ง 3 ส่วนนี้เป็นคะแนนเดียว คะแนนยิ่งสูง ความเสี่ยงที่จะ Default ยิ่งต่ำ</p>
+<h2 class="anchored" data-anchor-id="what-is-an-a-score">What is an A-Score?</h2>
+<p>เมื่อมีคนยื่นขอสินเชื่อ ธนาคารต้องตัดสินใจจากข้อมูล 3 ส่วนที่มีในวันนั้น คือใบสมัคร (เช่น อายุงาน อาชีพ และราคาสินค้า) ประวัติสินเชื่อกับสถาบันอื่น (จาก Credit bureau) และประวัติการสมัครครั้งก่อน โดยยังไม่เคยเห็นว่าผู้สมัครผ่อนสินเชื่อก้อนนี้อย่างไร Application score หรือ A-Score คือเครื่องมือที่สรุปข้อมูลทั้ง 3 ส่วนนี้เป็นคะแนนเดียว คะแนนยิ่งสูง ความเสี่ยงที่จะ Default ยิ่งต่ำ</p>
 <p>แน่นอนว่าธนาคารไม่ได้มีแค่ A-Score เป็นเครื่องมือวัดความเสี่ยงเพียงอย่างเดียว ธนาคารมีสิ่งที่เรียกรวม ๆ กันว่า Credit score ที่ธนาคารใช้แบ่งได้ 3 แบบ ตามช่วงชีวิตของสินเชื่อ สิ่งที่ต่างกันคือข้อมูลที่มีในตอนนั้น และการตัดสินใจที่ต้องการคำตอบ</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="application-score-overview-lifecycle.webp" class="img-fluid figure-img" alt="แผนภาพ 3 ช่วงของสินเชื่อ ช่วงยื่นขอใช้ A-score จากใบสมัคร Bureau และประวัติการสมัคร เพื่ออนุมัติหรือปฏิเสธ ช่วงผ่อนปกติใช้ B-score จากพฤติกรรมการชำระรายเดือน เพื่อปรับวงเงินและเตือนล่วงหน้า ช่วงค้างชำระใช้ C-score จากประวัติค้างชำระและการติดต่อ เพื่อจัดลำดับการติดตามหนี้"></p>
-<figcaption>A-score, B-score and C-score in the credit life cycle</figcaption>
+<p><img loading="lazy" decoding="async" src="application-score-overview-lifecycle.webp" class="img-fluid figure-img" alt="แผนภาพ 3 ช่วงของสินเชื่อ ช่วงยื่นขอใช้ A-Score จากใบสมัคร Bureau และประวัติการสมัคร เพื่ออนุมัติหรือปฏิเสธ ช่วงผ่อนปกติใช้ B-Score จากพฤติกรรมการชำระรายเดือน เพื่อปรับวงเงินและเตือนล่วงหน้า ช่วงค้างชำระใช้ C-Score จากประวัติค้างชำระและการติดต่อ เพื่อจัดลำดับการติดตามหนี้"></p>
+<figcaption>A-Score, B-Score and C-Score in the credit life cycle</figcaption>
 </figure>
 </div>
 <p>โดยแต่ละ Scoring model มีหน้าที่ต่างกันดังนี้</p>
 <ul>
-<li><strong>A-score (Application):</strong> ให้คะแนนตอนยื่นขอสินเชื่อ ใช้ข้อมูลจากใบสมัคร Credit bureau และประวัติการสมัครครั้งก่อน เพื่อตัดสินใจว่าจะอนุมัติหรือไม่</li>
-<li><strong>B-score (Behavioural):</strong> ให้คะแนนลูกหนี้ที่มีบัญชีอยู่แล้ว ใช้พฤติกรรมการชำระรายเดือน เพื่อปรับวงเงินหรือเตือนความเสี่ยงล่วงหน้า</li>
-<li><strong>C-score (Collection):</strong> ให้คะแนนลูกหนี้ที่ค้างชำระแล้ว เพื่อจัดลำดับว่าควรติดตามรายไหนก่อน</li>
+<li><strong>A-Score (Application):</strong> ให้คะแนนตอนยื่นขอสินเชื่อ ใช้ข้อมูลจากใบสมัคร Credit bureau และประวัติการสมัครครั้งก่อน เพื่อตัดสินใจว่าจะอนุมัติหรือไม่</li>
+<li><strong>B-Score (Behavioural):</strong> ให้คะแนนลูกหนี้ที่มีบัญชีอยู่แล้ว ใช้พฤติกรรมการชำระรายเดือน เพื่อปรับวงเงินหรือเตือนความเสี่ยงล่วงหน้า</li>
+<li><strong>C-Score (Collection):</strong> ให้คะแนนลูกหนี้ที่ค้างชำระแล้ว เพื่อจัดลำดับว่าควรติดตามรายไหนก่อน</li>
 </ul>
-<p>A-score มีข้อมูลน้อยที่สุด เพราะยังไม่เห็นพฤติกรรมการชำระของสินเชื่อก้อนนี้ แต่ผลการตัดสินใจอยู่กับธนาคารไปตลอดอายุสัญญา</p>
+<p>A-Score มีข้อมูลน้อยที่สุด เพราะยังไม่เห็นพฤติกรรมการชำระของสินเชื่อก้อนนี้ แต่ผลการตัดสินใจอยู่กับธนาคารไปตลอดอายุสัญญา</p>
 </section>
 <section id="the-traditional-scorecard-model" class="level2">
 <h2 class="anchored" data-anchor-id="the-traditional-scorecard-model">The traditional scorecard model</h2>
-<p>ถ้าย้อนกลับไป 10 ปี วิธีที่กำลังเขียนใน Blog ตอนนี้คงเป็นวิธีที่ยังใหม่มาก และยังไม่เป็นที่รู้จักกันอย่างแพร่หลาย แต่ถ้าพูดใน Context ปัจจุบันนี้ วิธีนี้ถือเป็นวิธีดั้งเดิม แต่ก็ยังมีใช้กันอยู่ใน Market กล่าวโดยสรุปคือวิธีนี้ใช้การแบ่งแต่ละ Factor เป็นช่วง แปลงเป็น Weight of Evidence (WoE) แล้วใช้ Logistic regression ก่อนแปลงเป็นคะแนน ข้อดีคือทุกคะแนนอธิบายได้ ผู้ใช้เปิดตารางแล้วบวกเลขเองก็ได้คำตอบเดียวกับโมเดล และบอกได้ว่าผู้สมัครเสียคะแนนจาก Factor ไหน</p>
+<p>วิธีนี้ใช้กันในธนาคารมาหลายสิบปี ปัจจุบันจึงถือเป็นวิธีดั้งเดิม แต่ก็ยังมีใช้กันอยู่ใน Market กล่าวโดยสรุปคือวิธีนี้ใช้การแบ่งแต่ละ Factor เป็นช่วง แปลงเป็น Weight of Evidence (WoE) แล้วใช้ Logistic regression ก่อนแปลงเป็นคะแนน ข้อดีคือทุกคะแนนอธิบายได้ ผู้ใช้เปิดตารางแล้วบวกเลขเองก็ได้คำตอบเดียวกับโมเดล และบอกได้ว่าผู้สมัครเสียคะแนนจาก Factor ไหน</p>
 </section>
 <section id="how-to-read-a-scorecard" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-read-a-scorecard">How to read a scorecard</h2>
@@ -541,7 +544,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ส่วนผู้สมัครที่ไม่มีข้อมูลมีช่วงของตัวเอง จะได้คะแนนได้โดยไม่ต้องเติมค่าแทน</p>
+<p>ผู้สมัครที่ไม่มีข้อมูลมีช่วงของตัวเอง จึงได้คะแนนโดยไม่ต้องเติมค่าแทน</p>
 </div>
 </div>
 <p>สมมติผู้สมัคร 1 ราย ประกอบอาชีพอิสระ ทำงานปัจจุบันมา 3 ปี ขอสินเชื่อซื้อสินค้าราคา 500,000 และไม่เคยถูกปฏิเสธสินเชื่อมาก่อน</p>
@@ -647,7 +650,7 @@ window.Quarto = {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Score is not telling the reason
+<span class="screen-reader-only">Important</span>A score does not explain the reason
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -708,11 +711,11 @@ window.Quarto = {
 <figcaption>Default rate and applications by score band</figcaption>
 </figure>
 </div>
-<p>Default rate จริงลดลงทุก Band จาก 21.46% เหลือ 1.70% คะแนนจึงเรียงความเสี่ยงได้ถูกทิศ ผู้สมัครในตัวอย่างอยู่ Band 540 to 559 ซึ่งมี Default rate 10.14% ใกล้กับ PD 10.5% ที่คำนวณจาก Scale</p>
+<p>Default rate จริงใน Development ลดลงทุก Band จาก 21.46% เหลือ 1.70% คะแนนจึงเรียงความเสี่ยงได้ถูกทิศ ผู้สมัครในตัวอย่างอยู่ Band 540 to 559 ซึ่งมี Default rate 10.14% ใกล้กับ PD 10.5% ที่คำนวณจาก Scale</p>
 </section>
 <section id="cut-off" class="level3">
 <h3 class="anchored" data-anchor-id="cut-off">Cut-off</h3>
-<p>Cut-off คือคะแนนขั้นต่ำที่ธนาคารจะอนุมัติ เช่น ถ้าตั้งไว้ที่ 540 ผู้สมัครรายนี้ผ่าน แต่ถ้าตั้งไว้ที่ 560 จะไม่ผ่าน Cut-off ที่สูงขึ้นกันลูกหนี้เสียออกได้มากขึ้น แต่ก็ปฏิเสธลูกหนี้ดีมากขึ้นด้วยท โมเดลตัวอย่างนี้บอกได้แค่ความเสี่ยงของแต่ละคะแนน ส่วน Cut-off เป็นการตัดสินใจทางธุรกิจที่ขึ้นกับกำไร ต้นทุน และความเสี่ยงที่ธนาคารรับได้ ใน Blog ตอนที่ 4 จะคำนวณผลของการเลือก Cut-off แต่ละจุด</p>
+<p>Cut-off คือคะแนนขั้นต่ำที่ธนาคารจะอนุมัติ เช่น ถ้าตั้งไว้ที่ 540 ผู้สมัครรายนี้ผ่าน แต่ถ้าตั้งไว้ที่ 560 จะไม่ผ่าน Cut-off ที่สูงขึ้นกันลูกหนี้เสียออกได้มากขึ้น แต่ก็ปฏิเสธลูกหนี้ดีมากขึ้นด้วย โมเดลตัวอย่างนี้บอกได้แค่ความเสี่ยงของแต่ละคะแนน ส่วน Cut-off เป็นการตัดสินใจทางธุรกิจที่ขึ้นกับกำไร ต้นทุน และความเสี่ยงที่ธนาคารรับได้ ใน Blog ตอนที่ 4 จะคำนวณผลของการเลือก Cut-off แต่ละจุด</p>
 </section>
 </section>
 <section id="model-building" class="level2">
@@ -721,7 +724,7 @@ window.Quarto = {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img loading="lazy" decoding="async" src="application-score-overview-steps.webp" class="img-fluid figure-img" alt="แผนภาพ 5 ขั้นตอน ข้อมูล 356,255 ใบสมัคร 109 Factors คัดเลือกเหลือ 10 Factors ด้วย Binning WoE และ IV จากนั้นทำ Logistic regression แปลงเป็น Scorecard คะแนนจำนวนเต็ม 5 Bands และประเมินผลด้วย AUC Gini KS PSI และ CSI"></p>
-<figcaption>Five steps of the A-score development</figcaption>
+<figcaption>Five steps of the A-Score development</figcaption>
 </figure>
 </div>
 <ol type="1">
@@ -736,7 +739,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="home-credit-data">Home Credit data</h2>
 <p>ข้อมูลมาจาก <a href="https://www.kaggle.com/competitions/home-credit-default-risk/data">Home Credit Default Risk</a> บน Kaggle ใช้ทั้งหมด 4 ตาราง</p>
 <table class="caption-top table">
-<caption>ข้อมูลที่ใช้การพัฒนาโมเดล</caption>
+<caption>ข้อมูลที่ใช้ในการพัฒนาโมเดล</caption>
 <thead>
 <tr class="header">
 <th style="text-align: left;">ตาราง</th>
@@ -762,7 +765,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>ใบสมัครที่รู้ผลแบ่ง 70:30 เป็น Development สำหรับสร้างโมเดล และ Validation สำหรับทดสอบ ส่วน <code>application_test</code> เก็บไว้เป็นอีก Sample เรียกว่า OOT (Out-of-time) คือการลองใช้โมเดลกับข้อมูลที่ยังไม่เคยเจอมาก่อน และไม่มี Target เหมือนเป็นข้อมูลที่ได้จากการรับลูกหนี้จริงเข้า Portfolio</p>
+<p>ใบสมัครที่รู้ผลแบ่ง 70:30 เป็น Development สำหรับสร้างโมเดล และ Validation สำหรับทดสอบ ส่วน <code>application_test</code> เก็บไว้เป็นอีก Sample เรียกว่า OOT (Out-of-time) ซึ่งปกติหมายถึงข้อมูลจากช่วงเวลาหลัง Development ใช้จำลองการนำโมเดลไปใช้กับผู้สมัครใหม่ที่ยังไม่รู้ผล</p>
 <table class="caption-top table">
 <caption>Sample ที่ใช้พัฒนาและทดสอบโมเดล</caption>
 <thead>
@@ -790,11 +793,11 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<section id="data-limiation" class="level3">
-<h3 class="anchored" data-anchor-id="data-limiation">Data limiation</h3>
+<section id="data-limitation" class="level3">
+<h3 class="anchored" data-anchor-id="data-limitation">Data limitation</h3>
 <p>มี 3 เรื่องที่ข้อมูลชุดนี้ไม่ได้ให้คำตอบไว้</p>
 <ul>
-<li><strong>นิยาม Default ไม่เปิดเผย:</strong> <code>TARGET</code> = 1 คือผู้ที่จ่ายช้าเกิน X วัน อย่างน้อย 1 งวดใน Y งวดแรก โดยไม่บอกค่า X และ Y PD ในซีรีส์นี้จึงเทียบกับ PD ตามนิยาม 90 วัน (IFRS 9) ของธนาคารโดยตรงไม่ได้</li>
+<li><strong>นิยาม Default ไม่เปิดเผย:</strong> <code>TARGET</code> = 1 คือผู้ที่จ่ายช้าเกิน X วัน อย่างน้อย 1 งวดใน Y งวดแรก โดยไม่บอกว่า X และ Y คือเท่าไร ดังนั้น PD ในซีรีส์นี้จึงเทียบกับ PD ตามนิยาม 90 วัน (IFRS 9) ของธนาคารโดยตรงไม่ได้</li>
 <li><strong>เห็นเฉพาะใบสมัครที่รู้ผล:</strong> ผู้ที่ถูกปฏิเสธไม่มีผลการชำระให้เรียนรู้ แต่โมเดลที่ใช้งานจริงต้องให้คะแนนผู้สมัครทุกราย การแก้ปัญหานี้เรียกว่า Reject inference ซึ่งซีรีส์นี้ไม่ได้ Cover ส่วนนี้</li>
 <li><strong>ไม่มีวันที่ตามปฏิทิน:</strong> จึงยืนยันไม่ได้ว่า OOT เกิดขึ้นหลัง Development จริง</li>
 </ul>
@@ -803,9 +806,9 @@ window.Quarto = {
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
 <p>เหตุผลที่ Scorecard ยังอยู่ในธนาคารมาจนถึงวันนี้อาจไม่ใช่เรื่องความแม่น แต่เป็นเพราะทุกคนในห้องประชุมถกเถียงกันได้ คนอนุมัติสินเชื่อชี้ได้ว่าแถวไหนไม่ตรงกับประสบการณ์ ผู้ตรวจสอบบวกคะแนนตามได้ และผู้สมัครที่ถูกปฏิเสธมีคำตอบว่าเพราะอะไร เวลาเลือกโมเดลไปใช้กับการตัดสินใจที่กระทบคนจริง ๆ คำถามที่ควรถามคู่กับ “แม่นแค่ไหน” คือ “ถ้ามันผิด จะมีใครมองออกไหม”</p>
-<p>อีกเรื่องที่น่าคิดคือคะแนนส่วนใหญ่ขึ้นกับ <code>EXT_SOURCE_2</code> และ <code>EXT_SOURCE_3</code> ซึ่งเป็นคะแนนจากภายนอก มองได้ 2 ทาง ทางแรกคือข้อมูลภายนอกเก่งจริง เงินลงทุนก้อนต่อไปจึงควรไปที่การหาข้อมูลภายนอกให้ครบมากขึ้น มากกว่าการเพิ่ม Factor จากใบสมัคร ทางที่สองคือเรากำลังฝากการตัดสินใจไว้กับคะแนนที่ไม่รู้ว่าสร้างมาอย่างไร วันที่ผู้ให้บริการเปลี่ยนวิธีคำนวณ โมเดลของเราก็เปลี่ยนตามโดยไม่มีใครแก้อะไรเลย</p>
-<p>และเมื่อคะแนนแปลงเป็น PD ได้แล้ว คำตอบก็ไม่จำเป็นต้องมีแค่อนุมัติหรือปฏิเสธ ผู้สมัครที่ได้ 549 คะแนนอาจไม่ผ่านที่วงเงินเต็ม แต่อาจผ่านที่วงเงินต่ำลงหรืออัตราดอกเบี้ยที่ชดเชยความเสี่ยงได้ A-score จึงเป็นจุดเริ่มต้นของการกำหนดเงื่อนไขสินเชื่อรายคน ไม่ใช่แค่ประตูที่เปิดหรือปิด</p>
-<p>ตอนที่ 2 จะย้อนกลับไปที่ข้อมูลดิบ แล้วคัดจาก 109 Factors ให้เหลือ 10 Factors ที่ได้กล่างถึงใน Blog ตอนนี้</p>
+<p>อีกเรื่องที่น่าคิดคือคะแนนส่วนใหญ่ขึ้นกับ <code>EXT_SOURCE_2</code> และ <code>EXT_SOURCE_3</code> ซึ่งเป็นคะแนนจากภายนอก (98 จาก 176 คะแนนของช่วงคะแนนทั้งหมด หรือ 56%) มองได้ 2 ทาง ทางแรกคือข้อมูลภายนอกเก่งจริง เงินลงทุนก้อนต่อไปจึงควรไปที่การหาข้อมูลภายนอกให้ครบมากขึ้น มากกว่าการเพิ่ม Factor จากใบสมัคร ทางที่สองคือเรากำลังฝากการตัดสินใจไว้กับคะแนนที่ไม่รู้ว่าสร้างมาอย่างไร วันที่ผู้ให้บริการเปลี่ยนวิธีคำนวณ โมเดลของเราก็เปลี่ยนตามโดยไม่มีใครแก้อะไรเลย</p>
+<p>และเมื่อคะแนนแปลงเป็น PD ได้แล้ว คำตอบก็ไม่จำเป็นต้องมีแค่อนุมัติหรือปฏิเสธ ผู้สมัครที่ได้ 549 คะแนนอาจไม่ผ่านที่วงเงินเต็ม แต่อาจผ่านที่วงเงินต่ำลงหรืออัตราดอกเบี้ยที่ชดเชยความเสี่ยงได้ A-Score จึงเป็นจุดเริ่มต้นของการกำหนดเงื่อนไขสินเชื่อรายคน ไม่ใช่แค่ประตูที่เปิดหรือปิด</p>
+<p>ตอนที่ 2 จะย้อนกลับไปที่ข้อมูลดิบ แล้วคัดจาก 109 Factors ให้เหลือ 10 Factors ที่ได้กล่าวถึงใน Blog ตอนนี้</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>

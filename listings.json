@@ -1,6 +1,6 @@
 [
   {
-    "listing": "/en/blog.html",
+    "listing": "/en/index.html",
     "items": [
       "/en/posts/kmeans-number-of-clusters/index.html",
       "/en/posts/loan-amortization-schedule/index.html",
@@ -68,7 +68,7 @@
     ]
   },
   {
-    "listing": "/en/index.html",
+    "listing": "/en/blog.html",
     "items": [
       "/en/posts/kmeans-number-of-clusters/index.html",
       "/en/posts/loan-amortization-schedule/index.html",
