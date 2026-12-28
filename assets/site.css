@@ -669,6 +669,11 @@ div.sourceCode pre code > span { white-space: pre !important; }
 /* "Load more" under the home page post grid (same look as the View all button) */
 .load-more-row { display: flex; justify-content: center; margin-top: 32px; }
 .load-more-row[hidden] { display: none; }
+/* phones: the next cards load by themselves on scroll (site.js autoLoad); the row is only the marker that is watched */
+@media (max-width: 991.98px) {
+  .load-more-row.auto-load { height: 1px; margin: 0; }
+  .load-more-row.auto-load .btn { display: none; }
+}
 .project-card[hidden] { display: none !important; }
 
 /* Phones: the glass header is a bit more solid, so text scrolling under the
@@ -2167,3 +2172,11 @@ body.quarto-dark .aa-DetachedContainer .aa-Form:focus-within { box-shadow: inset
   .about-intro p, .about-right p { font-size: 16px; line-height: 27px; text-wrap: pretty; }
   .about-right li { font-size: min(16px, 4vw); line-height: 25px; padding-left: 18px; text-wrap: balance; }
 }
+
+/* ---------- GitHub button: press feedback (site.js initPressButton) ----------
+   Finger down: the button sinks and light spreads from the touch point. Finger up: it springs back and sends out a soft ring. */
+.btn-press { position: relative; isolation: isolate; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.btn-press .bp-light { position: absolute; inset: -1px; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.btn-press .bp-light i { position: absolute; left: var(--bp-x, 50%); top: var(--bp-y, 50%); width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, .4), rgba(255, 255, 255, .16) 45%, rgba(255, 255, 255, 0) 70%); }
+.btn-press .bp-ring { position: absolute; inset: -1px; z-index: -2; border-radius: inherit; pointer-events: none; }

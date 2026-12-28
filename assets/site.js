@@ -148,6 +148,20 @@
     }));
   }
 
+  // Phones: no "Load more" button. The next batch is added well before the reader reaches the end of the list; the cards
+  // then come up on scroll like the first ones (initBlurFade). The button stays in the page for computers.
+  function autoLoad(row, load) {
+    if (!("IntersectionObserver" in window)) return;
+    row.classList.add("auto-load");
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[entries.length - 1].isIntersecting || row.hidden || !isPhone()) return;
+      load();
+      io.unobserve(row);                                                          // look again: a short batch may not fill the gap
+      requestAnimationFrame(() => io.observe(row));
+    }, { rootMargin: "0px 0px 1200px 0px" });
+    io.observe(row);
+  }
+
   function initTabs() {
     document.querySelectorAll("[data-filter-tabs]").forEach((tabs) => {
       const target = document.getElementById(tabs.dataset.filterTabs);
@@ -273,6 +287,7 @@
           limit += size;
           fadeIn(apply(false), target);
         });
+        autoLoad(more, () => { limit += size; apply(false); });
       }
     });
   }
@@ -303,6 +318,7 @@
         limit += size;
         fadeIn(apply(), grid);
       });
+      autoLoad(more, () => { limit += size; apply(); });
     });
   }
 
@@ -544,19 +560,27 @@
     return [0, ...tops, document.documentElement.scrollHeight];
   };
   const shownCards = () => document.querySelectorAll(".post-card:not([hidden]), .project-card:not([hidden])").length;
-  function savePlace(path) {
+  function savePlace(path, key = PLACE_KEY) {
     const marks = placeMarks(), at = scrollY + PLACE_LINE;
     let i = 0;
     while (i < marks.length - 2 && marks[i + 1] <= at) i += 1;
     const tab = document.querySelector('[data-filter-tabs] .tab[aria-selected="true"]');
     const state = { path, time: Date.now(), y: scrollY, n: marks.length, i, part: (at - marks[i]) / Math.max(1, marks[i + 1] - marks[i]),
       ratio: scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), tag: tab ? tab.dataset.tag : "", cards: shownCards() };
-    try { sessionStorage.setItem(PLACE_KEY, JSON.stringify(state)); } catch (e) { /* storage off: the page opens at the top */ }
+    try { sessionStorage.setItem(key, JSON.stringify(state)); } catch (e) { /* storage off: the page opens at the top */ }
   }
   function keepPlace() {
     let st = null;
     try { st = JSON.parse(sessionStorage.getItem(PLACE_KEY)); sessionStorage.removeItem(PLACE_KEY); } catch (e) { return; }
-    if (!st || st.path !== location.pathname || Date.now() - st.time > 15000) return;
+    if (st && (st.path !== location.pathname || Date.now() - st.time > 15000)) st = null;
+    // Back from a post to a page with cards: as many cards as before, so the reader lands on the same one
+    const back = "crd-back:" + location.pathname;
+    if (document.querySelector(".load-more-row")) {
+      const nav = performance.getEntriesByType("navigation")[0];
+      if (!st && nav && nav.type === "back_forward") { try { st = JSON.parse(sessionStorage.getItem(back)); } catch (e) { /* none saved */ } }
+      addEventListener("pagehide", () => savePlace(location.pathname, back));
+    }
+    if (!st) return;
     if (st.tag && st.tag !== "all") {
       const tab = [...document.querySelectorAll("[data-filter-tabs] .tab")].find((t) => t.dataset.tag === st.tag);
       if (tab) tab.click();
@@ -946,6 +970,61 @@
     const btn = hero.querySelector(".btn-row");
     if (btn) btn.style.setProperty("--hr-btn-delay", Math.max(550 + (line + 1) * 110, typeEnd) + "ms");
     hero.classList.add("hr-ready");
+  }
+
+  // GitHub button on the home page: sinks under the finger with light spreading from the touch point, then springs back and
+  // sends out a soft ring. The link opens in a new tab, so a plain click waits a moment (240 ms) for the answer to be seen.
+  // Clicks made by scripts skip all of this.
+  function initPressButton() {
+    const btn = document.querySelector(".hero .btn-primary");
+    if (!btn || !btn.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    btn.classList.add("btn-press");
+    const layer = (cls, html) => { const s = document.createElement("span"); s.className = cls; s.setAttribute("aria-hidden", "true"); s.innerHTML = html; btn.appendChild(s); return s; };
+    const light = layer("bp-light", "<i></i>").firstChild, ring = layer("bp-ring", "");
+    const PRESSED = .93;
+    let held = false, sink = null, glow = null, pending = false;
+    const scaleNow = () => { const m = new DOMMatrix(getComputedStyle(btn).transform); return m.a || 1; };
+
+    const press = (x, y) => {
+      const r = btn.getBoundingClientRect();
+      btn.style.setProperty("--bp-x", (x === undefined ? r.width / 2 : x - r.left) + "px");
+      btn.style.setProperty("--bp-y", (y === undefined ? r.height / 2 : y - r.top) + "px");
+      held = true;
+      const from = scaleNow();
+      if (sink) sink.cancel();
+      if (glow) glow.cancel();
+      sink = btn.animate([{ transform: `scale(${from})` }, { transform: `scale(${PRESSED})` }], { duration: 140, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
+      glow = light.animate([{ transform: "scale(.15)", opacity: 1 }, { transform: "scale(1)", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" });
+    };
+    const release = (tapped) => {
+      if (!held) return;
+      held = false;
+      const from = scaleNow(), old = sink;
+      // a very short tap still goes all the way down before it springs back
+      sink = btn.animate(tapped
+        ? [{ transform: `scale(${from})`, easing: "ease-out" }, { transform: `scale(${PRESSED})`, offset: .1, easing: "cubic-bezier(.3,0,.3,1)" },
+           { transform: "scale(1.045)", offset: .42, easing: "ease-in-out" }, { transform: "scale(.988)", offset: .7, easing: "ease-in-out" }, { transform: "scale(1)" }]
+        : [{ transform: `scale(${from})` }, { transform: "scale(1)" }], { duration: tapped ? 560 : 200, easing: "ease-out" });
+      if (old) old.cancel();
+      light.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480, easing: "ease-out", fill: "forwards" }).onfinish = (e) => { if (!held) { if (glow) glow.cancel(); e.target.cancel(); } };
+      if (tapped) ring.animate([{ boxShadow: "0 0 0 0 rgba(127, 86, 217, .5)" }, { boxShadow: "0 0 0 16px rgba(127, 86, 217, 0)" }], { duration: 620, delay: 60, easing: "cubic-bezier(.2,.7,.3,1)" });
+    };
+
+    btn.addEventListener("pointerdown", (e) => { if (e.button === 0) press(e.clientX, e.clientY); });
+    btn.addEventListener("pointercancel", () => release(false));
+    btn.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") release(false); });   // touch fires this before the click
+    btn.addEventListener("pointerup", () => setTimeout(() => release(false), 80));                       // lifted elsewhere: no click follows
+    btn.addEventListener("dragstart", (e) => e.preventDefault());
+    btn.addEventListener("click", (e) => {
+      if (!e.isTrusted) return;                                                   // our own delayed click
+      if (!held) press();                                                         // keyboard
+      release(true);
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (pending) return;
+      pending = true;
+      setTimeout(() => { pending = false; btn.click(); }, 240);
+    });
   }
 
   // Blur-fade waits for "pagereveal" (just before the first paint) where the
@@ -1344,6 +1423,7 @@
     initRelated();
     initTabs();
     initProjectPaging();
+    initPressButton();
     initArticle();
     initBackToTop();
     initLightbox();
