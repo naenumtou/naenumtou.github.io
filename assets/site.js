@@ -128,8 +128,19 @@
   /* Post grids: tag filter tabs, plus "Load more" paging where the listing
      sits inside an element with data-page-size (the home page: 6 at a time).
      Cards that appear fade in with the same blur-fade as on scroll. */
+  // Computers: cards are dealt out, one after another from left to right: when a page opens (after `wait` ms, just after the
+  // title starts to rise), when they scroll in, and on "Load more"
+  function deal(cards, wait) {
+    cards.map((c) => [c, c.getBoundingClientRect()]).sort((p, q) => p[1].top - q[1].top || p[1].left - q[1].left).forEach(([c], i) => {
+      c.classList.add("bf-reset", "bf", "bf-in");
+      c._tagfx = [c.animate([{ opacity: 0, transform: "translateY(44px) scale(.95)" }, { opacity: 1, transform: "none" }],
+        { duration: 520, delay: wait + Math.min(i, 8) * 60, easing: "cubic-bezier(.22, .8, .2, 1)", fill: "backwards" })];
+      requestAnimationFrame(() => c.classList.remove("bf-reset"));
+    });
+  }
   function fadeIn(cards, target) {
     if (!cards.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!isPhone() && target.animate) { cards.forEach((c) => { c._shown = true; }); deal(cards, 0); return; }
     // the phone animation (picture, then text) is for post cards; project cards fade in as a whole everywhere
     const phone = isPhone() && cards[0].classList.contains("post-card");
     // jump (no transition) back to the hidden state first
@@ -858,21 +869,11 @@
     );
     const phone = isPhone();
     const pieces = cardPieces;
-    // Computers: post cards are dealt out, one after another from left to right, when a page opens and when they scroll in
     let opening = true;
-    const deal = (cards) => {
-      const at = (c) => c.getBoundingClientRect(), wait = opening ? 180 : 0;      // on opening, just after the page title starts to rise
-      cards.map((c) => [c, at(c)]).sort((p, q) => p[1].top - q[1].top || p[1].left - q[1].left).forEach(([c], i) => {
-        c.classList.add("bf-reset", "bf-in");
-        c._tagfx = [c.animate([{ opacity: 0, transform: "translateY(44px) scale(.95)" }, { opacity: 1, transform: "none" }],
-          { duration: 520, delay: wait + Math.min(i, 8) * 60, easing: "cubic-bezier(.22, .8, .2, 1)", fill: "backwards" })];
-        requestAnimationFrame(() => c.classList.remove("bf-reset"));
-      });
-    };
     const isDealt = (el) => !phone && el.classList.contains("post-card");
     const io = new IntersectionObserver((entries) => {
       const come = entries.filter((e) => e.isIntersecting), cards = come.map((e) => e.target).filter(isDealt);
-      if (cards.length) { cards.forEach((c) => io.unobserve(c)); deal(cards.filter((c) => !c._shown)); }   // _shown: a tag change or Load more brought it in
+      if (cards.length) { cards.forEach((c) => io.unobserve(c)); deal(cards.filter((c) => !c._shown), opening ? 180 : 0); }   // _shown: a tag change or Load more brought it in
       setTimeout(() => { opening = false; }, 600);
       come.filter((e) => !isDealt(e.target)).forEach((e, i) => {
         e.target.style.setProperty("--bf-delay", `${Math.min(i, 5) * 80}ms`);
