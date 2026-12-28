@@ -2200,3 +2200,6 @@ html.lg-refract .aa-DetachedContainer.sx-moving { -webkit-backdrop-filter: blur(
 body.quarto-dark .sx-pill { background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04)); box-shadow: inset 0 1px 0 rgba(255,255,255,.10); }
 .aa-DetachedContainer.sx-has-pill .aa-Item[aria-selected="true"] .search-item,
 body.quarto-dark .aa-DetachedContainer.sx-has-pill .aa-Item[aria-selected="true"] .search-item { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+
+/* Tag change on computers (site.js rearrange): copies of the leaving cards are placed over the grid */
+.tag-grid { position: relative; align-content: start; }

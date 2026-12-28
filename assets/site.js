@@ -162,11 +162,62 @@
     io.observe(row);
   }
 
+  // Computers: picking a tag rearranges the cards. Cards in both tags glide to their new place, the others shrink away,
+  // new ones come up one after another, and the list grows or shrinks to its new height. `change` shows the new set.
+  function rearrange(cards, target, change) {
+    const box = target.getBoundingClientRect(), seen = (b) => b.bottom > -200 && b.top < innerHeight + 200;
+    const old = new Map(cards.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]));
+    const looks = new Map([...old.keys()].map((c) => [c, getComputedStyle(c).opacity]));
+    const ghosts = new Map();
+    old.forEach((b, c) => {                                                       // copies that stay behind while the real cards move on
+      if (!seen(b) || +looks.get(c) < .05) return;
+      const g = c.cloneNode(true), w = c.offsetWidth, h = c.offsetHeight, k = b.width / w || 1;
+      // the grid sets the rows inside a card; a copy outside the grid needs every piece pinned where it is now
+      const pieces = (e) => [e.querySelector(".cover"), ...e.querySelectorAll(".post-body > *")].filter(Boolean), real = pieces(c);
+      const spots = real.map((x) => x.getBoundingClientRect());
+      pieces(g).forEach((x, i) => { const s = spots[i]; x.classList.remove("pr-img", "pr-txt");
+        x.style.cssText += `;position:absolute;margin:0;box-sizing:border-box;left:${(s.left - b.left) / k}px;top:${(s.top - b.top) / k}px;width:${s.width / k}px;height:${s.height / k}px`; });
+      const body = g.querySelector(".post-body"); if (body) body.style.position = "static";
+      g.classList.remove("bf", "bf-in", "bf-reset"); g.classList.add("tag-ghost"); g.setAttribute("aria-hidden", "true"); g.inert = true;
+      g.style.cssText = `position:absolute;left:${b.left - box.left + (b.width - w) / 2}px;top:${b.top - box.top + (b.height - h) / 2}px;width:${w}px;height:${h}px;margin:0;z-index:0;pointer-events:none`;
+      ghosts.set(c, g);
+    });
+    target.querySelectorAll(".tag-ghost").forEach((g) => g.remove());
+    cards.forEach((c) => (c._tagfx || []).forEach((a) => a.cancel()));
+    (target._tagfx || []).forEach((a) => a.cancel());
+    change();
+    const h1 = target.offsetHeight, SOFT = "cubic-bezier(.22, .8, .2, 1)";
+    const now = cards.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]).sort((p, q) => p[1].top - q[1].top || p[1].left - q[1].left);
+    if (Math.abs(h1 - box.height) > 1) target._tagfx = [target.animate([{ height: box.height + "px" }, { height: h1 + "px" }], { duration: 480, easing: SOFT })];
+    // a gliding card passes over the others: a plain page-coloured back keeps the texts apart
+    // and the one with the longest way is on top
+    const back = { backgroundColor: getComputedStyle(document.body).backgroundColor, borderRadius: "20px" };
+    let n = 0;
+    now.forEach(([c, b]) => {
+      c.classList.add("bf-reset", "bf", "bf-in");                                 // shown at once: this animation replaces the scroll fade
+      const was = old.get(c);
+      if (was && (seen(was) || seen(b))) {
+        const dx = was.left - b.left, dy = was.top - b.top, over = Object.assign({ zIndex: 1 + Math.round(Math.hypot(dx, dy)) }, back);
+        if (Math.abs(dx) + Math.abs(dy) > 1) c._tagfx = [c.animate([Object.assign({ transform: `translate(${dx}px, ${dy}px)` }, over), Object.assign({ transform: "none" }, over)], { duration: 520, easing: "cubic-bezier(.3, .1, .15, 1)" })];
+        ghosts.delete(c);
+      } else if (seen(b)) {
+        const from = { opacity: 0, transform: "translateY(26px) scale(.965)" };
+        c._tagfx = [c.animate([from, { opacity: 1, transform: "none" }], { duration: 440, delay: 150 + n++ * 45, easing: SOFT, fill: "backwards" })];
+      }
+    });
+    ghosts.forEach((g) => {
+      target.appendChild(g);
+      g.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.92)" }], { duration: 230, easing: "cubic-bezier(.4, 0, .6, 1)", fill: "forwards" }).onfinish = () => g.remove();
+    });
+    requestAnimationFrame(() => now.forEach(([c]) => c.classList.remove("bf-reset")));
+  }
+
   function initTabs() {
     document.querySelectorAll("[data-filter-tabs]").forEach((tabs) => {
       const target = document.getElementById(tabs.dataset.filterTabs);
       if (!target) return;
       const cards = [...target.querySelectorAll(".post-card")];
+      target.classList.add("tag-grid");
       const host = target.closest("[data-page-size]");
       const size = host ? Math.max(1, parseInt(host.dataset.pageSize, 10) || 6) : Infinity;
       let key = "all";
@@ -278,8 +329,9 @@
         place(false);
         key = btn.dataset.tag;
         limit = size;
-        ordered = order();
-        fadeIn(apply(true), target);
+        const show = () => { ordered = order(); return apply(true); };
+        if (!e.isTrusted || isPhone() || matchMedia("(prefers-reduced-motion: reduce)").matches || !target.animate) fadeIn(show(), target);
+        else rearrange(cards, target, show);
       });
 
       if (more) {
