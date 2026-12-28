@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/kmeans-number-of-clusters/index.html",
       "/posts/loan-amortization-schedule/index.html",
       "/posts/missing-values-mice/index.html",
       "/posts/one-way-anova/index.html",
@@ -35,6 +36,7 @@
   {
     "listing": "/en/index.html",
     "items": [
+      "/en/posts/kmeans-number-of-clusters/index.html",
       "/en/posts/loan-amortization-schedule/index.html",
       "/en/posts/missing-values-mice/index.html",
       "/en/posts/one-way-anova/index.html",
@@ -68,6 +70,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/kmeans-number-of-clusters/index.html",
       "/posts/loan-amortization-schedule/index.html",
       "/posts/missing-values-mice/index.html",
       "/posts/one-way-anova/index.html",
@@ -101,6 +104,7 @@
   {
     "listing": "/en/blog.html",
     "items": [
+      "/en/posts/kmeans-number-of-clusters/index.html",
       "/en/posts/loan-amortization-schedule/index.html",
       "/en/posts/missing-values-mice/index.html",
       "/en/posts/one-way-anova/index.html",

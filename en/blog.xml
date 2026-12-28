@@ -10,7 +10,763 @@
 <atom:link href="https://naenumtou.github.io/en/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Sun, 27 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 28 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Finding the optimal number of clusters for K-Means</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/en/posts/kmeans-number-of-clusters/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>K-Means is the basic clustering method taught in class, where the exercise usually says how many clusters to split the data into. In real work, nobody tells you this. The question that follows, and the hardest one to answer, is why it should be this number.</p>
+<p>K-Means uses distance to decide which cluster each observation belongs to. The number of clusters, <img src="https://latex.codecogs.com/png.latex?k">, has to be set by the user. This post finds <img src="https://latex.codecogs.com/png.latex?k"> with 5 methods on the same data, then uses cluster stability to help choose when the methods do not agree.</p>
+</section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>The task here is to group variables. The data is 59 months of monthly macroeconomic variables, 1,456 in total, which include the same original variables under several transformations and lags. The 29 variables with the highest absolute correlation with the model target are selected.</p>
+<p>Many of these variables move almost identically. Grouping them makes it possible to pick a representative from each group for the model, without including variables that carry the same information.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Time series
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The data is a time series, and there are certainly better clustering methods for it than K-Means. This post uses it only as an example.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Standardization
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Before K-Means, standardize so that every variable is on the same scale, then transpose so that 1 row is 1 variable.</p>
+</div>
+</div>
+<p><code>mev</code> is the table of macroeconomic variables, and <code>logit_odr</code> is the logit of the ODR, which is the target.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> pandas <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> pd</span>
+<span id="cb1-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.preprocessing <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> StandardScaler</span>
+<span id="cb1-3"></span>
+<span id="cb1-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Select 29 variables by absolute correlation</span></span>
+<span id="cb1-5">correlation <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> mev.corrwith(logit_odr)</span>
+<span id="cb1-6">selected <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> correlation.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>().sort_values(ascending <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>).index[:<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">29</span>]</span>
+<span id="cb1-7"></span>
+<span id="cb1-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Standardize over time, then transpose</span></span>
+<span id="cb1-9">X <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> StandardScaler().fit_transform(mev[selected]).T</span></code></pre></div></div>
+<p>After standardization, the squared distance between 2 variables depends only on their correlation <img src="https://latex.codecogs.com/png.latex?r">, where <img src="https://latex.codecogs.com/png.latex?T"> is the number of months.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ad%5E2%20=%202T(1%20-%20r)%0A"></p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Negative correlation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Variables with a strong negative correlation are far apart and are split into different groups, even though they carry almost the same information in the opposite direction. To put them in the same group, flip the sign of the variable first.</p>
+</div>
+</div>
+</section>
+<section id="fit-k-means" class="level2">
+<h2 class="anchored" data-anchor-id="fit-k-means">Fit K-Means</h2>
+<p>Every method uses the same K-Means results: try <img src="https://latex.codecogs.com/png.latex?k"> from 1 to 10 and keep the values for comparison.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Search range
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Do not try k up to almost the number of observations, because most clusters would be left with a single member and WCSS would approach 0. If the range is extended to 28 on these 29 variables, Calinski–Harabasz and Davies–Bouldin choose k = 28, while Elbow changes from 4 to 5.</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> numpy <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> np</span>
+<span id="cb2-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.cluster <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> KMeans</span>
+<span id="cb2-3"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.metrics <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> calinski_harabasz_score, davies_bouldin_score, silhouette_score</span>
+<span id="cb2-4"></span>
+<span id="cb2-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Fit K-Means and compute the scores</span></span>
+<span id="cb2-6">models <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {</span>
+<span id="cb2-7">    k: KMeans(n_clusters <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> k, n_init <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50</span>, random_state <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>).fit(X)</span>
+<span id="cb2-8">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> k <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">11</span>)</span>
+<span id="cb2-9">}</span>
+<span id="cb2-10">wcss <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.array([model.inertia_ <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> model <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> models.values()])</span>
+<span id="cb2-11"></span>
+<span id="cb2-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># The scores need at least 2 clusters</span></span>
+<span id="cb2-13">scores <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame({</span>
+<span id="cb2-14">    k: {</span>
+<span id="cb2-15">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"silhouette"</span>: silhouette_score(X, model.labels_),</span>
+<span id="cb2-16">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"calinski_harabasz"</span>: calinski_harabasz_score(X, model.labels_),</span>
+<span id="cb2-17">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"davies_bouldin"</span>: davies_bouldin_score(X, model.labels_)</span>
+<span id="cb2-18">    }</span>
+<span id="cb2-19">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> k, model <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> models.items() <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> k <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb2-20">}).T</span></code></pre></div></div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>K-Means starts from random centroids and may stop at a solution that is not the best. <code>n_init</code> is the number of random starts, from which the run with the lowest WCSS is kept. Current versions of scikit-learn use only 1 random start by default. Over 20 seeds on this data, Elbow gives 3 in 6 runs and 4 in 14 runs, but with <code>n_init = 50</code> it gives 4 every time.</p>
+</div>
+</div>
+</section>
+<section id="elbow-method" class="level2">
+<h2 class="anchored" data-anchor-id="elbow-method">Elbow method</h2>
+<p>The elbow method looks at the Within-Cluster Sum of Squares (WCSS), the sum of squared distances between each observation <img src="https://latex.codecogs.com/png.latex?x_i"> and the centroid <img src="https://latex.codecogs.com/png.latex?%5Cmu_j"> of the cluster <img src="https://latex.codecogs.com/png.latex?C_j"> it belongs to.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BWCSS%7D(k)%20=%20%5Csum_%7Bj=1%7D%5E%7Bk%7D%20%5Csum_%7Bi%20%5Cin%20C_j%7D%20%5ClVert%20x_i%20-%20%5Cmu_j%20%5CrVert%5E2%0A"></p>
+<p>This value falls as <img src="https://latex.codecogs.com/png.latex?k"> increases, because there are more centroids and each observation is closer to its own. Looking for the minimum is therefore useless. What matters is the bend in the curve, the point where adding a cluster no longer reduces WCSS by much.</p>
+<p>To find the bend without judging by eye, draw a straight line from the first point to the last, then choose the <img src="https://latex.codecogs.com/png.latex?k"> where the WCSS curve is furthest from that line.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Find the elbow of a WCSS curve</span></span>
+<span id="cb3-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> find_elbow(wcss):</span>
+<span id="cb3-3">    line <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.linspace(wcss[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>], wcss[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>], <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(wcss))</span>
+<span id="cb3-4">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>(np.argmax(line <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> wcss)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb3-5"></span>
+<span id="cb3-6">k_elbow <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> find_elbow(wcss)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/kmeans-number-of-clusters/kmeans-number-of-clusters-elbow.png" class="img-fluid figure-img" alt="Line chart of WCSS by k from 1 to 10. It falls quickly from 1,060 at k = 1 to 295 at k = 4, then more slowly to 123 at k = 10. The dashed line is the straight reference line, and the blue line marks the largest distance at k = 4"></p>
+<figcaption>Elbow method</figcaption>
+</figure>
+</div>
+<p>WCSS falls from 1,059.8 at <img src="https://latex.codecogs.com/png.latex?k%20=%201"> to 294.8 at <img src="https://latex.codecogs.com/png.latex?k%20=%204">. After that, moving to 5 clusters reduces it by only another 49.8. This method therefore gives <img src="https://latex.codecogs.com/png.latex?k%20=%204">.</p>
+</section>
+<section id="silhouette-analysis-calinskiharabasz-and-daviesbouldin" class="level2">
+<h2 class="anchored" data-anchor-id="silhouette-analysis-calinskiharabasz-and-daviesbouldin">Silhouette analysis, Calinski–Harabasz and Davies–Bouldin</h2>
+<section id="silhouette-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="silhouette-analysis">Silhouette analysis</h3>
+<p>Silhouette measures how similar each observation is to its own cluster, compared with the nearest other cluster.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0As(i)%20=%20%5Cfrac%7Bb(i)%20-%20a(i)%7D%7B%5Cmax%5C%7Ba(i),%5C,%20b(i)%5C%7D%7D%0A"></p>
+<ul>
+<li><img src="https://latex.codecogs.com/png.latex?a(i)">: mean distance from observation <img src="https://latex.codecogs.com/png.latex?i"> to the others in the same cluster</li>
+<li><img src="https://latex.codecogs.com/png.latex?b(i)">: mean distance from observation <img src="https://latex.codecogs.com/png.latex?i"> to the members of the nearest other cluster</li>
+</ul>
+<p>The value lies in [-1, 1]. A value close to 1 means the observation is in the right group and far from the others, a value close to 0 means it lies between 2 groups, and a negative value means it is closer to another group than to its own. The silhouette score is the average over all observations, and the <img src="https://latex.codecogs.com/png.latex?k"> with the highest value is chosen.</p>
+<p>The other 2 methods both compare the separation between clusters with the spread within clusters, but calculate it differently.</p>
+</section>
+<section id="calinskiharabasz" class="level3">
+<h3 class="anchored" data-anchor-id="calinskiharabasz">Calinski–Harabasz</h3>
+<p>Calinski–Harabasz compares the variance between clusters (Between-Cluster Sum of Squares, or BCSS) with the variance within clusters (WCSS), adjusted by the number of observations <img src="https://latex.codecogs.com/png.latex?n"> and <img src="https://latex.codecogs.com/png.latex?k">. The <img src="https://latex.codecogs.com/png.latex?k"> with the highest value is chosen.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BCH%7D(k)%20=%20%5Cfrac%7B%5Ctext%7BBCSS%7D%20/%20(k%20-%201)%7D%7B%5Ctext%7BWCSS%7D%20/%20(n%20-%20k)%7D%0A"></p>
+</section>
+<section id="daviesbouldin" class="level3">
+<h3 class="anchored" data-anchor-id="daviesbouldin">Davies–Bouldin</h3>
+<p>Davies–Bouldin pairs each cluster with the cluster it is least well separated from, where <img src="https://latex.codecogs.com/png.latex?S_i"> is the mean distance from the members to the centroid of cluster <img src="https://latex.codecogs.com/png.latex?i"> and <img src="https://latex.codecogs.com/png.latex?d_%7Bij%7D"> is the distance between the 2 centroids. The <img src="https://latex.codecogs.com/png.latex?k"> with the lowest value is chosen.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BDB%7D(k)%20=%20%5Cfrac%7B1%7D%7Bk%7D%20%5Csum_%7Bi=1%7D%5E%7Bk%7D%20%5Cmax_%7Bj%20%5Cneq%20i%7D%20%5Cfrac%7BS_i%20+%20S_j%7D%7Bd_%7Bij%7D%7D%0A"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/kmeans-number-of-clusters/kmeans-number-of-clusters-scores.png" class="img-fluid figure-img" alt="Three line charts by k from 2 to 10. Left: Silhouette is highest at 0.486 at k = 2, then keeps falling. Middle: Calinski–Harabasz is highest at 21.6 at k = 4. Right: Davies–Bouldin is lowest at 0.547 at k = 2 and highest at k = 5"></p>
+<figcaption>Internal validation scores</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>Scores for each k. Bold marks the best value over k = 2 to 10</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">k</th>
+<th style="text-align: left;">Silhouette</th>
+<th style="text-align: left;">Calinski–Harabasz</th>
+<th style="text-align: left;">Davies–Bouldin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;"><strong>0.486</strong></td>
+<td style="text-align: left;">20.605</td>
+<td style="text-align: left;"><strong>0.547</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">0.456</td>
+<td style="text-align: left;">18.912</td>
+<td style="text-align: left;">0.756</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">0.402</td>
+<td style="text-align: left;"><strong>21.624</strong></td>
+<td style="text-align: left;">0.915</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">0.378</td>
+<td style="text-align: left;">19.951</td>
+<td style="text-align: left;">1.149</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">0.367</td>
+<td style="text-align: left;">18.111</td>
+<td style="text-align: left;">0.998</td>
+</tr>
+</tbody>
+</table>
+<p>Silhouette and Davies–Bouldin give <img src="https://latex.codecogs.com/png.latex?k%20=%202">, while Calinski–Harabasz gives <img src="https://latex.codecogs.com/png.latex?k%20=%204">.</p>
+</section>
+</section>
+<section id="gap-statistic" class="level2">
+<h2 class="anchored" data-anchor-id="gap-statistic">Gap statistic</h2>
+<p>The first 4 methods only tell which <img src="https://latex.codecogs.com/png.latex?k"> is better than another. They do not tell whether the data really has groups. The gap statistic compares the WCSS of the real data with that of <img src="https://latex.codecogs.com/png.latex?B"> random datasets that have no groups.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BGap%7D(k)%20=%20%5Cfrac%7B1%7D%7BB%7D%20%5Csum_%7Bb=1%7D%5E%7BB%7D%20%5Clog%20%5Ctext%7BWCSS%7D_b(k)%20-%20%5Clog%20%5Ctext%7BWCSS%7D(k)%0A"></p>
+<p>The higher the gap, the more tightly the real data is grouped compared with random data. The rule then takes the first <img src="https://latex.codecogs.com/png.latex?k"> that meets this condition, where <img src="https://latex.codecogs.com/png.latex?s_%7Bk+1%7D"> is the standard error from the random draws.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BGap%7D(k)%20%5Cgeq%20%5Ctext%7BGap%7D(k%20+%201)%20-%20s_%7Bk+1%7D%0A"></p>
+<p>Put simply, stop adding clusters when the gain in the gap is within the error of the random draws. It is also the only method in this post that can answer <img src="https://latex.codecogs.com/png.latex?k%20=%201">, meaning no groups at all.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Compute the gap statistic for k = 1, 2, ..., K</span></span>
+<span id="cb4-2"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> compute_gap_statistic(data, wcss, n_reference <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">300</span>, seed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>):</span>
+<span id="cb4-3">    rng <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.random.default_rng(seed)</span>
+<span id="cb4-4"></span>
+<span id="cb4-5">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Box aligned with the principal components of the data</span></span>
+<span id="cb4-6">    centered <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> data <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> data.mean(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb4-7">    components <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.linalg.svd(centered, full_matrices <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>)[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>]</span>
+<span id="cb4-8">    rotated <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> centered <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">@</span> components.T</span>
+<span id="cb4-9">    low, high <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> rotated.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">min</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>), rotated.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb4-10"></span>
+<span id="cb4-11">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Log WCSS of the reference datasets</span></span>
+<span id="cb4-12">    k_values <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(wcss) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb4-13">    log_reference <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.array([</span>
+<span id="cb4-14">        [</span>
+<span id="cb4-15">            np.log(KMeans(n_clusters <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> k, n_init <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>, random_state <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>).fit(reference).inertia_)</span>
+<span id="cb4-16">            <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> k <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> k_values</span>
+<span id="cb4-17">        ]</span>
+<span id="cb4-18">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> reference <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> (rng.uniform(low, high, rotated.shape) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> _ <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(n_reference))</span>
+<span id="cb4-19">    ])</span>
+<span id="cb4-20">    gap <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> log_reference.mean(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> np.log(wcss)</span>
+<span id="cb4-21">    std_error <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> log_reference.std(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> np.sqrt(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> n_reference)</span>
+<span id="cb4-22">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> pd.DataFrame({<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gap"</span>: gap, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"std_error"</span>: std_error}, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> k_values)</span>
+<span id="cb4-23"></span>
+<span id="cb4-24">gap <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> compute_gap_statistic(X, wcss)</span>
+<span id="cb4-25">passed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> gap[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gap"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> (gap[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gap"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> gap[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"std_error"</span>]).shift(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb4-26">k_gap <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>(gap.index[passed][<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>])</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/kmeans-number-of-clusters/kmeans-number-of-clusters-gap.png" class="img-fluid figure-img" alt="Line chart of the gap with error bars by k from 1 to 10. It rises quickly from 0.083 at k = 1 to 0.711 at k = 4, then more slowly. The blue point at k = 5, with a value of 0.790, is the first k that meets the condition"></p>
+<figcaption>Gap statistic</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>Condition of the gap statistic</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">k</th>
+<th style="text-align: left;">Gap(k)</th>
+<th style="text-align: left;">Gap(k+1) − s(k+1)</th>
+<th style="text-align: left;">Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">0.462</td>
+<td style="text-align: left;">0.652</td>
+<td style="text-align: left;">Not met</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">0.711</td>
+<td style="text-align: left;">0.729</td>
+<td style="text-align: left;">Not met</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">0.790</td>
+<td style="text-align: left;">0.762</td>
+<td style="text-align: left;">Met</td>
+</tr>
+</tbody>
+</table>
+<p>This method gives <img src="https://latex.codecogs.com/png.latex?k%20=%205">, but <img src="https://latex.codecogs.com/png.latex?k%20=%204"> misses by only 0.018.</p>
+</section>
+<section id="cluster-stability" class="level2">
+<h2 class="anchored" data-anchor-id="cluster-stability">Cluster stability</h2>
+<p>The 5 methods give 3 different answers, because each defines a good cluster differently.</p>
+<table class="caption-top table">
+<caption>Number of clusters from each method</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Selection rule</th>
+<th style="text-align: left;">k</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Elbow</td>
+<td style="text-align: left;">Furthest from the straight line</td>
+<td style="text-align: left;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Silhouette</td>
+<td style="text-align: left;">Highest value</td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Calinski–Harabasz</td>
+<td style="text-align: left;">Highest value</td>
+<td style="text-align: left;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Davies–Bouldin</td>
+<td style="text-align: left;">Lowest value</td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gap statistic</td>
+<td style="text-align: left;">First k that meets the condition</td>
+<td style="text-align: left;">5</td>
+</tr>
+</tbody>
+</table>
+<p>Good clusters should come back even when the data changes slightly. So 80% of the variables are drawn at random, clustered again and compared with the original clusters using the Adjusted Rand Index (ARI). This is repeated 500 times and averaged. A value of 1 means the same clusters every time, while a value close to 0 is no different from random.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.metrics <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> adjusted_rand_score</span>
+<span id="cb5-2"></span>
+<span id="cb5-3"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Mean ARI between the full-data clusters and the resampled clusters</span></span>
+<span id="cb5-4">rng <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.random.default_rng(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb5-5">n_items <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(X)</span>
+<span id="cb5-6">stability <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {}</span>
+<span id="cb5-7"></span>
+<span id="cb5-8"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> k <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">11</span>):</span>
+<span id="cb5-9">    ari <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> []</span>
+<span id="cb5-10">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> _ <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">500</span>):</span>
+<span id="cb5-11">        idx <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.sort(rng.choice(n_items, <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> n_items), replace <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>))</span>
+<span id="cb5-12">        labels <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> KMeans(n_clusters <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> k, n_init <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>, random_state <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>).fit_predict(X[idx])</span>
+<span id="cb5-13">        ari.append(adjusted_rand_score(models[k].labels_[idx], labels))</span>
+<span id="cb5-14">    stability[k] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.mean(ari)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/kmeans-number-of-clusters/kmeans-number-of-clusters-stability.png" class="img-fluid figure-img" alt="Bar chart of mean ARI by k from 2 to 10. k = 2 is the highest at 0.992, k = 3 the lowest at 0.697, k = 4 is 0.905 and k = 5 is 0.851. Purple bars are the k chosen by at least one method: 2, 4 and 5"></p>
+<figcaption>Cluster stability</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>k = 2:</strong> the most stable (0.992), but it only separates the 5 variables of the CPI level group from the other 24, which is too coarse for variable selection</li>
+<li><strong>k = 4:</strong> the next most stable (0.905), and the answer of both Elbow and Calinski–Harabasz</li>
+<li><strong>k = 5:</strong> less stable (0.851), splitting the economic activity group in 2</li>
+</ul>
+<p>This post therefore chooses <img src="https://latex.codecogs.com/png.latex?k%20=%204">. The decision combines the scores, the stability and the intended use, and is not the result of any single statistic.</p>
+<table class="caption-top table">
+<caption>Variables in each cluster. The cluster names come from the variables inside</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Cluster</th>
+<th style="text-align: left;">Count</th>
+<th style="text-align: left;">Variables</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Economic activity</td>
+<td style="text-align: left;">13</td>
+<td style="text-align: left;">GDP, MPI, RSI, PCI, PIR</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Oil and prices</td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">OP, PII, CPI_C</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CPI level</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">CPI_M6, CPI_M9, CPI_M12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">API_C</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/kmeans-number-of-clusters/kmeans-number-of-clusters-profiles.png" class="img-fluid figure-img" alt="Four line charts of the standardized variables from 2014 to 2018. Grey lines are the individual variables and the purple line is the cluster mean. Variables in the same cluster move in the same direction. CPI level is the tightest group and Economic activity the most spread out"></p>
+<figcaption>Variables in each cluster</figcaption>
+</figure>
+</div>
+<p>Variables that come from the same series at different lags all stay together, and each cluster has a clearly different pattern of movement. From here, a representative of each cluster can be picked for the model.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>K-Means needs the number of clusters before it starts, but no single method gives the one correct answer. Elbow and Calinski–Harabasz give 4, Silhouette and Davies–Bouldin give 2, and the gap statistic gives 5, because each method defines a good cluster differently. When the answers do not agree, look at which <img src="https://latex.codecogs.com/png.latex?k"> gives stable clusters using ARI, and which clusters can be explained economically and used further, before deciding on the final answer.</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/kmeansClusters.ipynb">GitHub: K-Means clusters</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Machine Learning</category>
+  <guid>https://naenumtou.github.io/en/posts/kmeans-number-of-clusters/</guid>
+  <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/kmeans-number-of-clusters/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>Building a loan amortization schedule in Python, from one account to millions</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
@@ -14731,565 +15487,6 @@ Table&nbsp;1: Result of finding ρ
   <guid>https://naenumtou.github.io/en/posts/simplified-cci/</guid>
   <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/simplified-cci/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
-</item>
-<item>
-  <title>Nelson-Siegel fitting curve for Lifetime PD</title>
-  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
-  <link>https://naenumtou.github.io/en/posts/nelson-siegel-lifetime-pd/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<section id="introduction" class="level2">
-<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Nelson-Siegel can extrapolate marginal PD for both humped and downward curves, finding β with OLS at each value of τ, but the extrapolated part must always be checked, because the curve converges to β0.</p>
-</div>
-</div>
-<p>Under IFRS 9, borrowers in Stage 2 need lifetime ECL, which means calculating PD over the remaining life of the contract. But the data for building lifetime PD is often limited. For example, there may be only 10 years of history, while some loans, such as mortgages, have contracts of 20 to 30 years. PD for years beyond the available data has to be extrapolated. This post describes how to extrapolate lifetime PD with the Nelson-Siegel model.</p>
-</section>
-<section id="nelson-siegel-model" class="level2">
-<h2 class="anchored" data-anchor-id="nelson-siegel-model">Nelson-Siegel model</h2>
-<p>Nelson-Siegel was proposed by Charles Nelson and Andrew Siegel in 1987 to fit bond yield curves. Its strength is that it uses only 4 parameters (parsimonious) yet can produce many curve shapes: upward, downward and humped. Svensson (1994) later added a fifth and sixth term so the curve can have 2 humps, known as Nelson-Siegel-Svensson. Both are widely used by central banks; most central banks that report yield curve data to the BIS use Nelson-Siegel or Svensson.</p>
-<p>In lifetime PD work, the shape of the equation is used to extrapolate marginal PD, because marginal PD often looks like a yield curve: it rises early on and then gradually falls towards a long-term level. It has nothing to do with yields directly. Nelson-Siegel is used more often than Svensson, because marginal PD has a single hump, so the extra parameters are not needed.</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0Ay(t)%20=%20%5Cbeta_0%20+%20%5Cbeta_1%20%5Cleft%5B%5Cfrac%7B1%20-%20e%5E%7B-t/%5Ctau%7D%7D%7Bt/%5Ctau%7D%5Cright%5D%20+%20%5Cbeta_2%20%5Cleft%5B%5Cfrac%7B1%20-%20e%5E%7B-t/%5Ctau%7D%7D%7Bt/%5Ctau%7D%20-%20e%5E%7B-t/%5Ctau%7D%5Cright%5D%0A"></p>
-<p>where <img src="https://latex.codecogs.com/png.latex?t"> is the year (1, 2, …, n) and each term in brackets is called a factor loading</p>
-<ul>
-<li><strong>β0 (Level):</strong> its loading is always 1. As t grows, the loadings of β1 and β2 fall towards zero, so the curve converges to β0. β0 is therefore the long-term level of marginal PD</li>
-<li><strong>β1 (Slope):</strong> its loading starts at 1 and falls towards zero, setting the difference between the early years and the long term</li>
-<li><strong>β2 (Curvature):</strong> its loading starts at 0, rises to a peak and then falls, giving the curve its hump</li>
-<li><strong>τ (Decay):</strong> sets how fast the loadings of β1 and β2 fall. A small τ means the loadings fall fast</li>
-</ul>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/ns-loadings.png" class="img-fluid figure-img" alt="Three factor loading lines at τ equal to 0.4353: level constant at 1, slope falling from 1 towards zero, and curvature peaking around 0.3 in the first year and then falling"></p>
-<figcaption>Factor loadings of Nelson-Siegel</figcaption>
-</figure>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> nelson_siegel_loadings(</span>
-<span id="cb1-2">    t: np.ndarray,</span>
-<span id="cb1-3">    tau: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span></span>
-<span id="cb1-4">) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-&gt;</span> np.ndarray:</span>
-<span id="cb1-5"></span>
-<span id="cb1-6">    x <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> t <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> tau</span>
-<span id="cb1-7">    slope <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> np.exp(<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span>x)) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> x</span>
-<span id="cb1-8"></span>
-<span id="cb1-9">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> np.column_stack([np.ones_like(t, dtype <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>), slope, slope <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> np.exp(<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span>x)])</span></code></pre></div></div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Watch the order of division in the code
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The term <img src="https://latex.codecogs.com/png.latex?%5Cfrac%7B1%20-%20e%5E%7B-t/%5Ctau%7D%7D%7Bt/%5Ctau%7D"> must be written as <code>(1 - np.exp(-t / tau)) / (t / tau)</code>. Writing <code>(1 - np.exp(-t / tau)) / t / tau</code> divides by <img src="https://latex.codecogs.com/png.latex?t%20%5Ctimes%20%5Ctau"> instead. In β2, <img src="https://latex.codecogs.com/png.latex?e%5E%7B-t/%5Ctau%7D"> must also sit inside the brackets multiplied by β2. A wrong equation can still fit 10 data points closely, because it has 4 parameters, but the values it gives will not be Nelson-Siegel parameters.</p>
-</div>
-</div>
-</section>
-<section id="lifetime-pd" class="level2">
-<h2 class="anchored" data-anchor-id="lifetime-pd">Lifetime PD</h2>
-<p>The sample data is the 10-year cumulative PD of the Aging 1 group (1 to 30 DPD), the far end of Stage 1, about to become Stage 2. Risk of this kind gives the most humped curve.</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0APD%5E%7Bmar%7D_t%20=%20PD%5E%7Bcum%7D_t%20-%20PD%5E%7Bcum%7D_%7Bt-1%7D,%20%5Cqquad%20PD%5E%7Bcum%7D_0%20=%200%0A"></p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/lifetime-pd.png" class="img-fluid figure-img" alt="Two lines: cumulative PD rising from 3.83% to 25.26% in year 10, and marginal PD peaking at 4.29% in year 2 and then gradually falling to 1.58%"></p>
-<figcaption>Cumulative PD and marginal PD</figcaption>
-</figure>
-</div>
-<p>Marginal PD peaks in year 2 and then gradually falls. This shape is called a humped curve, similar to the yield curves Nelson-Siegel was built to fit.</p>
-</section>
-<section id="fitting" class="level2">
-<h2 class="anchored" data-anchor-id="fitting">Fitting</h2>
-<p>The straightforward way is to optimise all 4 parameters together to minimise the sum of squared errors (SSE), but this is very sensitive to the starting point. Some starting values send the optimiser to values in the thousands or millions. A more stable way uses the property that once τ is fixed, the equation is linear in all three β, so the β can be found directly with OLS</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Chat%7B%5Cboldsymbol%7B%5Cbeta%7D%7D(%5Ctau)%20=%20(X_%5Ctau%5E%5Ctop%20X_%5Ctau)%5E%7B-1%7D%20X_%5Ctau%5E%5Ctop%20%5Cmathbf%7By%7D%0A"></p>
-<p>where <img src="https://latex.codecogs.com/png.latex?X_%5Ctau"> is the matrix of factor loadings at that τ. Then search for the τ that minimises SSE, which is a one-variable search: scan τ on a grid first, then search finely around the best value.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> fit_nelson_siegel(</span>
-<span id="cb2-2">    t: np.ndarray,</span>
-<span id="cb2-3">    y: np.ndarray,</span>
-<span id="cb2-4">    tau_grid: np.ndarray</span>
-<span id="cb2-5">) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">dict</span>:</span>
-<span id="cb2-6"></span>
-<span id="cb2-7">    <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> sse_at(tau):</span>
-<span id="cb2-8">        x_mat <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> nelson_siegel_loadings(t, tau)</span>
-<span id="cb2-9">        betas <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.linalg.lstsq(x_mat, y, rcond <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span>)[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb2-10">        <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>(np.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>((x_mat <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">@</span> betas <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> y) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>)), betas</span>
-<span id="cb2-11"></span>
-<span id="cb2-12">    grid_sse <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [sse_at(tau)[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>] <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> tau <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> tau_grid]</span>
-<span id="cb2-13">    step <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> tau_grid[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> tau_grid[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb2-14">    tau_start <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> tau_grid[<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">int</span>(np.argmin(grid_sse))]</span>
-<span id="cb2-15">    result <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> minimize_scalar(</span>
-<span id="cb2-16">        <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">lambda</span> tau: sse_at(tau)[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>],</span>
-<span id="cb2-17">        bounds <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>(tau_start <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> step, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1e-3</span>), tau_start <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> step),</span>
-<span id="cb2-18">        method <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bounded"</span>,</span>
-<span id="cb2-19">        options <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"xatol"</span>: <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1e-8</span>}</span>
-<span id="cb2-20">    )</span>
-<span id="cb2-21">    sse, betas <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> sse_at(result.x)</span>
-<span id="cb2-22"></span>
-<span id="cb2-23">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> {</span>
-<span id="cb2-24">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"beta0"</span>: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>(betas[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]),</span>
-<span id="cb2-25">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"beta1"</span>: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>(betas[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]),</span>
-<span id="cb2-26">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"beta2"</span>: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>(betas[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>]),</span>
-<span id="cb2-27">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"tau"</span>: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>(result.x),</span>
-<span id="cb2-28">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"sse"</span>: sse</span>
-<span id="cb2-29">    }</span></code></pre></div></div>
-<table class="caption-top table">
-<caption>Nelson-Siegel parameters (Aging 1, 1-30 DPD)</caption>
-<thead>
-<tr class="header">
-<th>Parameter</th>
-<th>Result</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>β0</td>
-<td>0.0069</td>
-</tr>
-<tr class="even">
-<td>β1</td>
-<td>−0.2302</td>
-</tr>
-<tr class="odd">
-<td>β2</td>
-<td>0.4176</td>
-</tr>
-<tr class="even">
-<td>τ</td>
-<td>0.4353</td>
-</tr>
-<tr class="odd">
-<td>SSE</td>
-<td>2.61 × 10⁻⁶</td>
-</tr>
-</tbody>
-</table>
-<p>β0 equals 0.69%, meaning marginal PD gradually falls towards 0.69% a year in the long run. β1 and β2 have opposite signs and work together to create the hump in the early years, so neither value has a direct meaning on its own. The fitted values differ from the actual values by no more than 0.08 percentage point in every year.</p>
-</section>
-<section id="extrapolation" class="level2">
-<h2 class="anchored" data-anchor-id="extrapolation">Extrapolation</h2>
-<p>Use the same parameters to calculate the marginal PD of years 11 to 20, then accumulate it on top of the year-10 cumulative PD</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0APD%5E%7Bcum%7D_t%20=%20PD%5E%7Bcum%7D_%7B10%7D%20+%20%5Csum_%7Bk=11%7D%5E%7Bt%7D%20%5Chat%7By%7D(k),%20%5Cqquad%20t%20=%2011,%20%5Cdots,%2020%0A"></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> extend_lifetime_pd(</span>
-<span id="cb3-2">    cumulative: pd.Series,</span>
-<span id="cb3-3">    params: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">dict</span>,</span>
-<span id="cb3-4">    n_extend: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">int</span></span>
-<span id="cb3-5">) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-&gt;</span> pd.DataFrame:</span>
-<span id="cb3-6"></span>
-<span id="cb3-7">    n_obs <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">len</span>(cumulative)</span>
-<span id="cb3-8">    years <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.arange(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, n_obs <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> n_extend <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb3-9">    fitted <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> nelson_siegel_loadings(years.astype(<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>), params[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"tau"</span>]) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">@</span> np.array(</span>
-<span id="cb3-10">        [params[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"beta0"</span>], params[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"beta1"</span>], params[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"beta2"</span>]]</span>
-<span id="cb3-11">    )</span>
-<span id="cb3-12">    actual_marginal <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> cumulative.diff().fillna(cumulative.iloc[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]).to_numpy()</span>
-<span id="cb3-13">    extended_cumulative <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.concatenate([</span>
-<span id="cb3-14">        cumulative.to_numpy(),</span>
-<span id="cb3-15">        cumulative.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> np.cumsum(fitted[n_obs:])</span>
-<span id="cb3-16">    ])</span>
-<span id="cb3-17"></span>
-<span id="cb3-18">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> pd.DataFrame(</span>
-<span id="cb3-19">      {</span>
-<span id="cb3-20">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"actual_marginal"</span>: np.concatenate([actual_marginal, np.full(n_extend, np.nan)]),</span>
-<span id="cb3-21">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"fitted_marginal"</span>: fitted,</span>
-<span id="cb3-22">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"cumulative_pd"</span>: extended_cumulative,</span>
-<span id="cb3-23">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"extrapolated"</span>: years <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;</span> n_obs</span>
-<span id="cb3-24">      },</span>
-<span id="cb3-25">      index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> pd.Index(years, name <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"year"</span>)</span>
-<span id="cb3-26">    )</span></code></pre></div></div>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/ns-fit.png" class="img-fluid figure-img" alt="Actual marginal PD for years 1 to 10 with the Nelson-Siegel line following the actual values, continuing as a dashed line in years 11 to 20 that gradually falls from 1.43% to 1.10%"></p>
-<figcaption>Fitted and extrapolated marginal PD</figcaption>
-</figure>
-</div>
-<table class="caption-top table">
-<caption>Extrapolation results (Aging 1, 1-30 DPD)</caption>
-<thead>
-<tr class="header">
-<th>Year</th>
-<th>Marginal PD</th>
-<th>Cumulative PD</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>11</td>
-<td>1.43%</td>
-<td>26.69%</td>
-</tr>
-<tr class="even">
-<td>15</td>
-<td>1.23%</td>
-<td>31.88%</td>
-</tr>
-<tr class="odd">
-<td>20</td>
-<td>1.10%</td>
-<td>37.61%</td>
-</tr>
-</tbody>
-</table>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/cumulative-extended.png" class="img-fluid figure-img" alt="Cumulative PD for years 1 to 10 from actual data, continuing as a dashed line in years 11 to 20 extrapolated up to 37.61% in year 20"></p>
-<figcaption>20-year cumulative PD</figcaption>
-</figure>
-</div>
-<p>The extrapolated marginal PD keeps falling along the existing trend towards β0, so the cumulative PD rises at a slower and slower rate, reaching 37.61% in year 20.</p>
-</section>
-<section id="other-curves-extrapolation" class="level2">
-<h2 class="anchored" data-anchor-id="other-curves-extrapolation">Other curves extrapolation</h2>
-<p>Nelson-Siegel is often described as working only for marginal PD with a humped curve. So this post tries the same method on every aging group, from good borrowers in Stage 1 with DPD = 0 to borrowers close to default in Stage 2 at 61-90 DPD.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/aging-groups.png" class="img-fluid figure-img" alt="Four panels of marginal PD for aging groups 0 to 3, where Nelson-Siegel follows the actual values in every group. Aging 0 and 1 are humped, while Aging 2 and 3 fall throughout, and the extrapolated part of Aging 2 rises instead"></p>
-<figcaption>Marginal PD of each aging group</figcaption>
-</figure>
-</div>
-<table class="caption-top table">
-<caption>Fitting and extrapolation results of each aging group</caption>
-<colgroup>
-<col style="width: 8%">
-<col style="width: 8%">
-<col style="width: 9%">
-<col style="width: 12%">
-<col style="width: 19%">
-<col style="width: 19%">
-<col style="width: 22%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Aging</th>
-<th>β0</th>
-<th>τ</th>
-<th>Max error</th>
-<th>Marginal PD Y10</th>
-<th>Marginal PD Y20</th>
-<th>Cumulative PD Y20</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>0</td>
-<td>1.09%</td>
-<td>2.4605</td>
-<td>0.01 pp</td>
-<td>1.75%</td>
-<td>1.46%</td>
-<td>31.39%</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td>0.69%</td>
-<td>0.4353</td>
-<td>0.08 pp</td>
-<td>1.58%</td>
-<td>1.10%</td>
-<td>37.61%</td>
-</tr>
-<tr class="odd">
-<td>2</td>
-<td>3.71%</td>
-<td>2.6545</td>
-<td>0.32 pp</td>
-<td>1.40%</td>
-<td>2.33%</td>
-<td>53.96%</td>
-</tr>
-<tr class="even">
-<td>3</td>
-<td>0.04%</td>
-<td>0.4963</td>
-<td>0.13 pp</td>
-<td>0.92%</td>
-<td>0.43%</td>
-<td>62.76%</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li><strong>Aging 0 and 1:</strong> humped curves, and the extrapolation is reasonable</li>
-<li><strong>Aging 3:</strong> marginal PD falls throughout with no hump, but Nelson-Siegel still fits well, because β1 and β2 adjust so the curve can simply fall, and the extrapolated part keeps falling reasonably</li>
-<li><strong>Aging 2:</strong> it fits the actual data, but the extrapolated part rises from 1.40% in year 10 to 2.33% in year 20, because β0 comes out at 3.71%, above the current level, so the curve climbs back up towards β0</li>
-</ul>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Limitation
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The limitation of Nelson-Siegel is not that the curve must be humped, but that the extrapolated part is set by β0, which is estimated only from the early data. If β0 is not reasonable, the extrapolation will not be reasonable either.</p>
-</div>
-</div>
-</section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Nelson-Siegel fits marginal PD closely for both humped and downward curves. What needs checking is β0 and whether the extrapolated part is still reasonable.</p>
-</div>
-</div>
-<p>The steps can be summed up in 4 steps</p>
-<ol type="1">
-<li>Turn cumulative PD into marginal PD</li>
-<li>Fit Nelson-Siegel with OLS for β at each value of τ, then search for the τ with the lowest SSE, which is more stable than optimising all 4 parameters together</li>
-<li>Extrapolate marginal PD and accumulate it on top of the last year’s cumulative PD</li>
-<li>Check β0 and the shape of the extrapolated part, making sure it falls or stays flat reasonably and does not climb back up</li>
-</ol>
-</section>
-<section id="takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
-<ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/NelsonSiegelCurve.ipynb">GitHub: Nelson-Siegel Curve</a></li>
-</ul>
-
-
-</section>
-
- ]]></description>
-  <category>IFRS 9</category>
-  <category>PD</category>
-  <guid>https://naenumtou.github.io/en/posts/nelson-siegel-lifetime-pd/</guid>
-  <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://naenumtou.github.io/posts/nelson-siegel-lifetime-pd/thumbnail.jpg" medium="image" type="image/jpeg" height="96" width="144"/>
 </item>
 </channel>
 </rss>
