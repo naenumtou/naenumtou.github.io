@@ -1563,8 +1563,8 @@
     };
 
     /* ---- the highlight that slides between rows ---- */
-    const movePill = (jump) => {
-      const scroller = st.box.querySelector(".aa-PanelLayout"), item = st.box.querySelector('.aa-Item[aria-selected="true"] .search-item');
+    const movePill = (jump, row) => {
+      const scroller = st.box.querySelector(".aa-PanelLayout"), item = (row || st.box).querySelector(row ? ".search-item" : '.aa-Item[aria-selected="true"] .search-item');
       let pill = st.pill;
       if (!scroller || !item) { if (pill) pill.style.opacity = "0"; st.pillAt = null; return; }
       if (!pill) { pill = st.pill = document.createElement("div"); pill.className = "sx-pill"; pill.setAttribute("aria-hidden", "true"); }
@@ -1579,7 +1579,9 @@
       pill.style.opacity = "1"; pill.style.width = item.offsetWidth + "px"; pill.style.height = to.height; pill.style.transform = to.transform;
       st.pillAt = { y, h: item.offsetHeight };
       if (!now) pill.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 160, easing: "ease-out", fill: "backwards" });
-      else pill.animate([now, to], { duration: 420, easing: SPRING });
+      else pill.animate([now, to], performance.now() - st.mouse < 250
+        ? { duration: 130, easing: "cubic-bezier(.1, .8, .3, 1)" }                // under the mouse: stays with the pointer, moves off at full speed
+        : { duration: 300, easing: "cubic-bezier(.2, .75, .2, 1)" });             // arrow keys: a visible glide
     };
 
     // Results changed: measured and set up before the browser paints, so nothing jumps first
@@ -1604,7 +1606,7 @@
     const cleanup = () => {                                                       // Quarto puts the same card back on the next search: leave nothing on it
       if (!st) return;
       const s0 = st;
-      s0.watch.disconnect();
+      s0.watch.disconnect(); s0.box.removeEventListener("pointermove", s0.follow);
       still();
       s0.anims.forEach((an) => an.cancel());
       if (s0.pill) s0.pill.remove();
@@ -1619,8 +1621,14 @@
       if (reduce || !box) return;
       const c = rectOf(box);
       if (!c.w) return;
-      st = { overlay, box, home: c, h: c.h, ring: null, ghost: null, move: null, pill: null, pillAt: null, rows: new Map(), running: new WeakMap(), anims: new Set(), closing: false };
+      st = { overlay, box, home: c, h: c.h, ring: null, ghost: null, move: null, pill: null, pillAt: null, mouse: -1e9, rows: new Map(), running: new WeakMap(), anims: new Set(), closing: false };
       st.watch = new MutationObserver(changed);
+      const mine = st;                                                            // the highlight goes straight to the row under the mouse
+      box.addEventListener("pointermove", mine.follow = (e) => {
+        if (st !== mine || e.pointerType !== "mouse" || st.closing) return;
+        const row = e.target.closest(".aa-Item");
+        if (row) { st.mouse = performance.now(); if (st.pill) movePill(false, row); }
+      }, { passive: true });
       st.watch.observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
       const hb = headerButton(), btn = from ? { l: from.left, t: from.top, w: from.width, h: from.height } : hb ? rectOf(hb) : null;
       from = null;
