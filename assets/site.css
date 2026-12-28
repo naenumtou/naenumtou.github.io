@@ -2180,3 +2180,18 @@ body.quarto-dark .aa-DetachedContainer .aa-Form:focus-within { box-shadow: inset
 .btn-press .bp-light i { position: absolute; left: var(--bp-x, 50%); top: var(--bp-y, 50%); width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%; opacity: 0;
   background: radial-gradient(circle, rgba(255, 255, 255, .4), rgba(255, 255, 255, .16) 45%, rgba(255, 255, 255, 0) 70%); }
 .btn-press .bp-ring { position: absolute; inset: -1px; z-index: -2; border-radius: inherit; pointer-events: none; }
+
+/* ---------- Search motion (site.js initSearchMotion) ----------
+   While the card moves, its border and shadow are drawn by .sx-ring along the moving edge; .sx-pill is the sliding highlight */
+.sx-ring { position: fixed; left: 0; top: 0; z-index: 2; box-sizing: border-box; border: 1px solid transparent; pointer-events: none; will-change: transform, width, height; }
+.sx-icon { position: absolute; left: 0; top: 0; }
+.aa-DetachedContainer.sx-moving { border-color: transparent !important; box-shadow: none !important; will-change: clip-path, transform; }
+html.lg-refract .aa-DetachedContainer.sx-moving { -webkit-backdrop-filter: blur(14px) saturate(170%) !important; backdrop-filter: blur(14px) saturate(170%) !important; }
+.sx-has-pill .aa-PanelLayout { position: relative; }
+.sx-has-pill .aa-Source { position: relative; z-index: 1; }
+.sx-pill { position: absolute; left: 0; top: 0; z-index: 0; box-sizing: border-box; border-radius: 19px; pointer-events: none; border: 1px solid var(--edge);
+  background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.55)), color-mix(in srgb, var(--brand) 4%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 8px rgba(30,30,50,.06); }
+body.quarto-dark .sx-pill { background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04)); box-shadow: inset 0 1px 0 rgba(255,255,255,.10); }
+.aa-DetachedContainer.sx-has-pill .aa-Item[aria-selected="true"] .search-item,
+body.quarto-dark .aa-DetachedContainer.sx-has-pill .aa-Item[aria-selected="true"] .search-item { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }

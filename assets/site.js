@@ -1210,6 +1210,7 @@
   // fed to backdrop-filter, which only Chromium browsers (Chrome, Edge, Android) can do; Safari and
   // Firefox keep the plain frosted glass. One map per panel, drawn for its size and corner radius and
   // redrawn when the panel resizes or the theme changes.
+  let redrawGlass = () => {};
   function initRefract() {
     const isChromium = !!(navigator.userAgentData && navigator.userAgentData.brands &&
       navigator.userAgentData.brands.some((b) => /Chromium/.test(b.brand)));
@@ -1265,9 +1266,9 @@
       }
       draw(el);
     };
-    const draw = (el) => {
+    const draw = redrawGlass = (el) => {
       const p = panels.get(el);
-      if (!p || !el.isConnected) return;
+      if (!p || !el.isConnected || el.classList.contains("sx-moving")) return;   // the search card redraws once it is still
       const w = el.offsetWidth, h = el.offsetHeight;
       if (!w || !h) return;
       el.style.removeProperty("backdrop-filter");
@@ -1437,16 +1438,28 @@
   });
 
 
-  // Search expand: the detached search panel grows out of the round search button
-  (function initSearchExpand() {
+  // Search: one piece of glass from the round button to the result card. The card is laid out at its real size and only
+  // uncovered (clip-path), so nothing in it is ever stretched; a thin ring carries the border and the shadow along the moving
+  // edge. The same move opens it, makes it taller or shorter as results change, and folds it back into the button.
+  // Result rows come up one after another, rows that stay glide to their new place, and the highlight slides between rows.
+  (function initSearchMotion() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let from = null;
+    const canLinear = window.CSS && CSS.supports("transition-timing-function", "linear(0, 1)");
+    // critically damped spring: quick start, long soft landing, no bounce
+    const SPRING = canLinear
+      ? "linear(" + Array.from({ length: 41 }, (_, i) => { const x = i / 40 * 8.5; return (i === 40 ? 1 : 1 - (1 + x) * Math.exp(-x)).toFixed(4); }).join(", ") + ")"
+      : "cubic-bezier(.22, .7, .16, 1)";
+    const RADIUS = 32;
+    let from = null, st = null;                                                   // st: everything about the open card
     const grab = (e) => {
       const b = e.target.closest && e.target.closest(".aa-DetachedSearchButton");
       if (b) from = b.getBoundingClientRect();
     };
     document.addEventListener("pointerdown", grab, true);
     document.addEventListener("click", grab, true);
+    const headerButton = () => document.querySelector("#quarto-header .aa-DetachedSearchButton");
+    const rectOf = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; };
+
     // Every open starts with an empty search box (Quarto keeps the last query otherwise)
     const clearQuery = (overlay) => {
       const input = overlay.querySelector(".aa-Input");
@@ -1455,77 +1468,200 @@
         input.dispatchEvent(new Event("input", { bubbles: true }));
       }
     };
-    const run = (overlay) => {
-      dropCloseAnims();
+    const track = (an) => { st.anims.add(an); an.finished.then(() => { if (st && an.effect && an.effect.getTiming().fill === "none") st.anims.delete(an); }, () => {}); return an; };
+
+    /* ---- the glass edge ---- */
+    const still = () => {                                                         // the card is at rest: back to its plain styles
+      const box = st.box;
+      if (st.move) { st.move.forEach((an) => an.cancel()); st.move = null; }
+      if (st.ring) { st.ring.remove(); st.ring = st.ghost = null; }
+      box.classList.remove("sx-moving");
+      ["height", "backdrop-filter"].forEach((k) => box.style.removeProperty(k));
+      redrawGlass(box);
+    };
+    const spot = (q) => `translate(${q[0]}px, ${q[1]}px)`;
+    // a and b: rectangles on screen, with corner radius rad; the card is moved so that its top right corner follows them
+    const morph = (a, b, dur, opts = {}) => {
+      const box = st.box;
+      if (st.ghost) { const g = getComputedStyle(st.ghost.el); st.ghost.at = { transform: g.transform, opacity: g.opacity }; }         // a new target mid-way: carry on from here
+      if (st.move) { st.move.forEach((an) => an.cancel()); st.move = null; }
+      if (!st.ring) {
+        const cs = getComputedStyle(box), ring = document.createElement("div");
+        ring.className = "sx-ring"; ring.setAttribute("aria-hidden", "true");
+        ring.style.borderColor = cs.borderTopColor; ring.style.boxShadow = cs.boxShadow;
+        st.overlay.appendChild(ring); st.ring = ring;
+      }
+      box.classList.add("sx-moving");
+      box.style.setProperty("height", Math.max(a.h, b.h, opts.keep || 0) + "px", "important");
+      const c = st.home, H = box.offsetHeight;
+      const clip = (v) => ({ transform: `translate(${v.l + v.w - c.l - c.w}px, ${v.t - c.t}px)`,
+        clipPath: `inset(0px 0px ${Math.max(0, H - v.h)}px ${Math.max(0, c.w - v.w)}px round ${v.r}px)` });
+      const edge = (v) => ({ transform: `translate(${v.l}px, ${v.t}px)`, width: v.w + "px", height: v.h + "px", borderRadius: v.r + "px" });
+      const time = { duration: dur, easing: opts.easing || SPRING, fill: "both", delay: opts.delay || 0 };
+      st.move = [box.animate([clip(a), clip(b)], time), st.ring.animate([edge(a), edge(b)], time)];
+      if (opts.icon) {                                                            // the magnifier rides along the left end
+        if (st.ghost) st.ghost.el.remove();
+        const g = opts.icon.cloneNode(true), size = opts.icon.getBoundingClientRect();
+        g.removeAttribute("id"); g.setAttribute("class", "sx-icon"); st.ring.appendChild(g);
+        g.style.width = size.width + "px"; g.style.height = size.height + "px"; g.style.color = getComputedStyle(opts.icon).color;
+        const dim = +getComputedStyle(opts.icon).opacity || 1, inField = st.closing;   // strong in the button, softer in the search field
+        st.ghost = { el: g, icon: opts.icon, at: { transform: spot(opts.iconAt[0]), opacity: inField ? dim : 1 }, to: { transform: spot(opts.iconAt[1]), opacity: inField ? 1 : dim } };
+      }
+      if (st.ghost) {
+        const { el, icon, at, to } = st.ghost;
+        st.move.push(el.animate([at, to], time), icon.animate([{ opacity: 0 }, { opacity: 0 }], time));
+      }
+      const own = st.move;
+      own[0].onfinish = () => { if (st && st.move === own) { if (opts.done) opts.done(); else still(); } };
+    };
+    const shown = () => st.ring ? Object.assign(rectOf(st.ring), { r: parseFloat(getComputedStyle(st.ring).borderTopLeftRadius) || RADIUS })
+      : { l: st.home.l, t: st.home.t, w: st.home.w, h: st.h, r: RADIUS };
+    // where the magnifier sits inside the ring (1 px border): in the middle of the button, or in the search field
+    const iconSpots = (icon, btn) => {
+      const i = icon.getBoundingClientRect(), b = st.box.getBoundingClientRect();
+      return [[(btn.w - i.width) / 2 - 1, (btn.h - i.height) / 2 - 1], [i.left - b.left - 1, i.top - b.top - 1]];
+    };
+
+    /* ---- rows ---- */
+    const rowsOf = () => [...st.box.querySelectorAll(".aa-SourceHeader, .aa-Item")];
+    const keyOf = (row, seen) => {
+      const a = row.querySelector("a[href]");
+      let k = a ? a.getAttribute("href").replace(/\?q=[^#]*/, "") : row.classList.contains("aa-SourceHeader") ? "head" : "more";
+      if (k === "more") k = seen.last + "|more"; else if (k !== "head") seen.last = k;
+      return k;
+    };
+    const phone = () => matchMedia("(max-width: 991.98px)").matches;
+    const updateRows = () => {
+      const rows = rowsOf(), seen = { last: "" }, now = new Map(), before = st.rows, view = st.h + 40, wasEmpty = !before.size;
+      const scroller = st.box.querySelector(".aa-PanelLayout");
+      if (!scroller) { st.rows = now; return false; }
+      const top0 = scroller.getBoundingClientRect().top - scroller.scrollTop;
+      rows.forEach((row) => {                                                     // measure first, with running moves taken out
+        const k = keyOf(row, seen), run = st.running.get(row);
+        if (run && run.key !== k) { run.an.cancel(); st.running.delete(row); }
+      });
+      seen.last = "";
+      const m = rows.map((row) => { const k = keyOf(row, seen); let y = 0; for (let e = row; e && e !== scroller; e = e.offsetParent) y += e.offsetTop; return { row, k, y }; });
+      const same = m.length === before.size && m.every((x) => before.get(x.k) === x.y);
+      m.forEach((x) => now.set(x.k, x.y));
+      st.rows = now;
+      if (same) return false;
+      let n = 0;
+      m.forEach(({ row, k, y }) => {
+        if (y - scroller.scrollTop > innerHeight) return;                         // out of sight
+        const old = before.get(k);
+        if (old === undefined || wasEmpty || Math.abs(old - y) > 60) {             // new, or too far away to glide past the others
+          const blur = phone() ? {} : { filter: "blur(5px)" }, clear = phone() ? {} : { filter: "blur(0px)" };
+          const an = track(row.animate([Object.assign({ opacity: 0, transform: "translateY(16px)" }, blur), Object.assign({ opacity: 1, transform: "none" }, clear)],
+            { duration: 520, delay: 40 + Math.min(n++, 9) * 38, easing: SPRING, fill: "backwards" }));
+          st.running.set(row, { an, key: k });
+        } else if (Math.abs(old - y) > 1) {
+          track(row.animate([{ transform: `translateY(${old - y}px)` }, { transform: "none" }], { duration: 480, easing: SPRING, composite: "accumulate" }));
+        }
+      });
+      return true;
+    };
+
+    /* ---- the highlight that slides between rows ---- */
+    const movePill = (jump) => {
+      const scroller = st.box.querySelector(".aa-PanelLayout"), item = st.box.querySelector('.aa-Item[aria-selected="true"] .search-item');
+      let pill = st.pill;
+      if (!scroller || !item) { if (pill) pill.style.opacity = "0"; st.pillAt = null; return; }
+      if (!pill) { pill = st.pill = document.createElement("div"); pill.className = "sx-pill"; pill.setAttribute("aria-hidden", "true"); }
+      if (pill.parentNode !== scroller) { scroller.appendChild(pill); st.box.classList.add("sx-has-pill"); jump = true; }
+      let x = 0, y = 0;
+      for (let e = item; e && e !== scroller; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+      const to = { transform: `translate(${x}px, ${y}px)`, height: item.offsetHeight + "px" };
+      const old = st.pillAt, cs = getComputedStyle(pill);
+      const now = old ? { transform: cs.transform, height: cs.height } : null;
+      if (old && old.y === y && old.h === item.offsetHeight && !jump) return;
+      pill.getAnimations().forEach((an) => an.cancel());
+      pill.style.opacity = "1"; pill.style.width = item.offsetWidth + "px"; pill.style.height = to.height; pill.style.transform = to.transform;
+      st.pillAt = { y, h: item.offsetHeight };
+      if (!now) pill.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 160, easing: "ease-out", fill: "backwards" });
+      else pill.animate([now, to], { duration: 420, easing: SPRING });
+    };
+
+    // Results changed: measured and set up before the browser paints, so nothing jumps first
+    const changed = (muts) => {
+      if (!st || st.closing) return;
+      if (muts.every((m) => m.type === "attributes")) { movePill(false); return; }
+      if (muts.every((m) => m.type !== "attributes" && (m.target === st.pill || [...m.addedNodes, ...m.removedNodes].every((n) => n === st.pill) && m.addedNodes.length + m.removedNodes.length > 0))) return;
+      const box = st.box, a = shown();
+      const held = box.style.getPropertyValue("height");
+      box.style.removeProperty("height");
+      const h = box.offsetHeight;
+      if (held) box.style.setProperty("height", held, "important");
+      const first = st.h;
+      st.h = h;
+      updateRows();
+      movePill(false);
+      if (Math.abs(h - first) < 1) return;
+      const b = { l: st.home.l, t: st.home.t, w: st.home.w, h, r: RADIUS };
+      morph(a, b, st.opening && performance.now() < st.opening ? 620 : 560);
+    };
+
+    const cleanup = () => {                                                       // Quarto puts the same card back on the next search: leave nothing on it
+      if (!st) return;
+      const s0 = st;
+      s0.watch.disconnect();
+      still();
+      s0.anims.forEach((an) => an.cancel());
+      if (s0.pill) s0.pill.remove();
+      s0.box.classList.remove("sx-has-pill");
+      st = null;
+    };
+
+    const open = (overlay) => {
+      cleanup();
       clearQuery(overlay);
-      if (reduce) return;
       const box = overlay.querySelector(".aa-DetachedContainer");
-      if (!box) return;
-      // Quarto reuses the same panel elements on every open: drop anything left from the last close
-      overlay.getAnimations({ subtree: true }).forEach((an) => an.cancel());
-      const btn = from || (document.querySelector("#quarto-header .aa-DetachedSearchButton") || overlay).getBoundingClientRect();
+      if (reduce || !box) return;
+      const c = rectOf(box);
+      if (!c.w) return;
+      st = { overlay, box, home: c, h: c.h, ring: null, ghost: null, move: null, pill: null, pillAt: null, rows: new Map(), running: new WeakMap(), anims: new Set(), closing: false };
+      st.watch = new MutationObserver(changed);
+      st.watch.observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
+      const hb = headerButton(), btn = from ? { l: from.left, t: from.top, w: from.width, h: from.height } : hb ? rectOf(hb) : null;
       from = null;
-      const c = box.getBoundingClientRect();
-      if (!c.width || !btn.width) return;
+      track(overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out", pseudoElement: "::before" }));
+      if (!btn || !btn.w || btn.t + btn.h < 0) {                                  // opened from the keyboard with the header out of sight
+        track(box.animate([{ opacity: 0, transform: "translateY(-14px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: SPRING }));
+        return;
+      }
+      if (hb) st.hide = track(hb.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: "forwards" }));
+      st.opening = performance.now() + 620;
+      const icon = box.querySelector(".aa-SubmitIcon"), spots = icon && iconSpots(icon, btn);
+      morph(Object.assign(btn, { r: btn.h / 2 }), Object.assign({}, c, { r: RADIUS }), 620, icon ? { icon, iconAt: spots } : {});
       const form = box.querySelector(".aa-DetachedFormContainer");
-      const fh = form ? Math.min(c.height, form.getBoundingClientRect().height) : c.height;
-      const tf = (x, y, w, h) => "translate(" + (x - c.left) + "px," + (y - c.top) + "px) scale(" + (w / c.width) + "," + (h / c.height) + ")";
-      const E = "cubic-bezier(.65,0,.25,1)";
-      box.style.transformOrigin = "0 0";
-      box.animate([
-        { transform: tf(btn.left, btn.top, btn.width, btn.height), borderRadius: "999px", offset: 0 },
-        { transform: tf(c.left, c.top, c.width, fh), borderRadius: "22px", offset: 0.55 },
-        { transform: "none", borderRadius: "22px", offset: 1 }
-      ], { duration: 560, easing: E });
-      box.querySelectorAll(":scope > *").forEach((el) => el.animate(
-        [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: 560, easing: "ease-out" }));
-      overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
+      if (form) track(form.animate([{ opacity: 0 }, { opacity: 0, offset: .16 }, { opacity: 1, offset: .6 }, { opacity: 1 }], { duration: 620, easing: "linear" }));
     };
     new MutationObserver((muts) => {
-      for (const m of muts) for (const n of m.addedNodes)
-        if (n.nodeType === 1 && n.classList.contains("aa-DetachedOverlay")) requestAnimationFrame(() => run(n));
+      for (const m of muts) {
+        for (const n of m.removedNodes) if (st && n === st.overlay) cleanup();
+        for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains("aa-DetachedOverlay")) requestAnimationFrame(() => open(n));
+      }
     }).observe(document.body, { childList: true });
 
-    // Closing (Cancel, Esc or a tap outside): run the same path in reverse, faster (0.46s),
-    // then let the search close for real.
-    let closing = false, passThrough = false;
-    // Every closing animation is kept here and cancelled by reference: Quarto detaches the panel when the
-    // search closes and puts the same element back on the next search, so a fade-out left on it (fill:
-    // forwards) would keep the results invisible (the "type it again" bug)
-    let closeAnims = [];
-    const dropCloseAnims = () => { closeAnims.forEach((an) => { try { an.cancel(); } catch (err) { /* gone */ } }); closeAnims = []; };
+    // Closing (Cancel, Esc or a tap outside): the content fades, the glass folds back into the button, then the search closes for real
+    let passThrough = false;
     const collapse = () => {
       const overlay = document.querySelector(".aa-DetachedOverlay");
-      const box = overlay && overlay.querySelector(".aa-DetachedContainer");
       const cancel = overlay && overlay.querySelector(".aa-DetachedCancelButton");
-      if (reduce || !box || !cancel || closing) return false;
-      closing = true;
-      const finish = () => {
-        passThrough = true; cancel.click(); passThrough = false; closing = false;
-        overlay.getAnimations({ subtree: true }).forEach((an) => an.cancel());
-        dropCloseAnims();
-      };
-      const c = box.getBoundingClientRect();
-      const sb = document.querySelector("#quarto-header .aa-DetachedSearchButton");
-      const btn = sb && sb.getBoundingClientRect();
-      const D = 460, E = "cubic-bezier(.65,0,.25,1)";
-      box.querySelectorAll(":scope > *").forEach((el) => closeAnims.push(el.animate(
-        [{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], { duration: D, easing: "ease-in", fill: "forwards" })));
-      closeAnims.push(overlay.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: D, easing: "ease-in", fill: "forwards" }));
-      if (btn && btn.width && btn.bottom > 0 && c.width) {
-        const form = box.querySelector(".aa-DetachedFormContainer");
-        const fh = form ? Math.min(c.height, form.getBoundingClientRect().height) : c.height;
-        const tf = (x, y, w, h) => "translate(" + (x - c.left) + "px," + (y - c.top) + "px) scale(" + (w / c.width) + "," + (h / c.height) + ")";
-        box.style.transformOrigin = "0 0";
-        closeAnims.push(box.animate([
-          { transform: "none", borderRadius: "22px" },
-          { transform: tf(c.left, c.top, c.width, fh), borderRadius: "22px", offset: 0.45 },
-          { transform: tf(btn.left, btn.top, btn.width, btn.height), borderRadius: "999px" }
-        ], { duration: D, easing: E, fill: "forwards" }));
+      if (reduce || !cancel || !st || st.overlay !== overlay) return false;
+      if (st.closing) return true;
+      st.closing = true;
+      const finish = () => { passThrough = true; cancel.click(); passThrough = false; cleanup(); };
+      const { box } = st, hb = headerButton(), btn = hb && rectOf(hb);
+      const D = 480;
+      [...box.children].forEach((el) => track(el.animate([{ opacity: 0 }], { duration: 170, easing: "ease-out", fill: "forwards" })));
+      track(overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 80, easing: "ease-in-out", fill: "both", pseudoElement: "::before" }));
+      if (btn && btn.w && btn.t + btn.h > 0) {
+        const icon = box.querySelector(".aa-SubmitIcon"), spots = icon && iconSpots(icon, btn).reverse();
+        morph(shown(), Object.assign(btn, { r: btn.h / 2 }), D, Object.assign({ delay: 60, keep: box.offsetHeight, done: finish }, icon ? { icon, iconAt: spots } : {}));
       } else {
-        closeAnims.push(box.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.96)" }], { duration: D, easing: E, fill: "forwards" }));
+        track(box.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-14px)" }], { duration: 260, easing: "ease-in", fill: "forwards" })).onfinish = finish;
       }
-      closeAnims[closeAnims.length - 1].onfinish = finish;
       return true;
     };
     const intercept = (e) => { if (!passThrough && collapse()) { e.preventDefault(); e.stopImmediatePropagation(); } };
