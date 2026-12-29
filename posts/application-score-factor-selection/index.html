@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="th" xml:lang="th"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Sasiwut Chaiyadecha">
+<meta name="description" content="Binning, WoE, IV และ Variable clustering">
+
+<title>[End-to-End: Application score] ตอนที่ 2: Factor selection – Credit Risk Diary</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/favicon.png?v=48513bb8" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-2608596a51214d3b8866dabb22c79d87.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=a4358cda">
+<link rel="expect" href="#site-ready" blocking="render">
+<script type="module" blocking="render">/* runs last */</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script>try{var p=JSON.parse(sessionStorage.getItem("crd-place"));if(p&&p.path===location.pathname&&p.y>=40&&Date.now()-p.time<15000){document.documentElement.classList.add("place-wait");setTimeout(function(){document.documentElement.classList.remove("place-wait")},2500)}}catch(e){}</script>
+<script>window.__vt={revealed:false,arrival:false};addEventListener("pagereveal",function(e){__vt.revealed=true;__vt.arrival=!!e.viewTransition;if(__vt.cb)__vt.cb();});</script>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hr-pending");</script>
+<meta name="theme-color" content="#ffffff"><script>(function(){try{var s=localStorage.getItem("quarto-color-scheme");var d=s?s==="alternate":matchMedia("(prefers-color-scheme: dark)").matches;document.querySelector('meta[name="theme-color"]').content=d?"#0c111d":"#ffffff";}catch(e){}})();</script>
+<meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
+<meta name="quarto:status" content="draft">
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
+<link rel="stylesheet" href="../../assets/site.css?v=2cff164f">
+<meta property="og:title" content="[End-to-End: Application score] ตอนที่ 2: Factor selection – Credit Risk Diary">
+<meta property="og:description" content="Binning, WoE, IV และ Variable clustering">
+<meta property="og:image" content="https://naenumtou.github.io/posts/application-score-factor-selection/thumbnail.jpg">
+<meta property="og:site_name" content="Credit Risk Diary">
+<meta property="og:image:height" content="756">
+<meta property="og:image:width" content="1344">
+<!-- seo-meta -->
+<link rel="canonical" href="https://naenumtou.github.io/posts/application-score-factor-selection/">
+<meta property="og:url" content="https://naenumtou.github.io/posts/application-score-factor-selection/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:locale" content="th_TH">
+<meta property="article:published_time" content="2027-01-06T00:00:00+07:00">
+<meta property="article:author" content="Sasiwut Chaiyadecha">
+<meta property="article:tag" content="Credit Risk">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "[End-to-End: Application score] ตอนที่ 2: Factor selection", "mainEntityOfPage": "https://naenumtou.github.io/posts/application-score-factor-selection/", "url": "https://naenumtou.github.io/posts/application-score-factor-selection/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "Binning, WoE, IV และ Variable clustering", "datePublished": "2027-01-06T00:00:00+07:00", "dateModified": "2027-01-06T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/application-score-factor-selection/thumbnail.jpg", "keywords": ["Credit Risk"]}</script>
+</head>
+
+<body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Draft</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo light-content">
+    <img src="../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Credit Risk Diary</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/naenumtou"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/sasiwut-chaiyadecha/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#data-preparation" id="toc-data-preparation" class="nav-link" data-scroll-target="#data-preparation">Data preparation</a></li>
+  <li><a href="#binning-and-woe" id="toc-binning-and-woe" class="nav-link" data-scroll-target="#binning-and-woe">Binning and WoE</a></li>
+  <li><a href="#iv-information-value" id="toc-iv-information-value" class="nav-link" data-scroll-target="#iv-information-value">IV: Information Value</a></li>
+  <li><a href="#variable-clustering" id="toc-variable-clustering" class="nav-link" data-scroll-target="#variable-clustering">Variable clustering</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+  <div class="article-hero">
+    <span class="crumbs"><b>Credit Risk</b><span data-read-time="">Article</span></span>
+    <h1 class="title">[End-to-End: Application score] ตอนที่ 2: Factor selection</h1>
+    <p class="lead">Binning, WoE, IV และ Variable clustering</p>
+    <div class="byline">
+      <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
+      <div>
+        <p class="name">Sasiwut Chaiyadecha</p>
+        <p class="sub">6 Jan 2027</p>
+      </div>
+    </div>
+  </div>
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
+</header>
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>จาก Blog <a href="../application-score-overview/">ตอนที่ 1</a> ได้เล่าเนื้อหา Overview และผลลัพธ์คือ Scorecard ที่มี 10 Factors ตอนนี้จะย้อนกลับไปที่จุดเริ่มต้น แบบเป็นขั้นเป็นตอน ตั้งแต่เริ่มเตรียมข้อมูล จนได้ Factor มาทั้งหมด 109 ตัว แต่การใส่ทั้ง 109 ตัวลงในโมเดลไม่ใช่ทางออกที่ดี หลายตัวแทบไม่บอกอะไรเรื่องความเสี่ยง หลายตัวบอกเรื่องเดียวกันซ้ำ ๆ และทุกตัวที่เพิ่มเข้าไปคือข้อมูลที่ต้องเก็บ ตรวจ และอธิบายไปตลอดอายุของโมเดล การทำ Factor selection จึงต้องตอบ 3 คำถามตามลำดับ</p>
+<ol type="1">
+<li>Factor นี้แยกลูกหนี้ดีและเสียได้ไหม</li>
+<li>Factor นี้บอกเรื่องใหม่ หรือซ้ำกับตัวอื่น</li>
+<li>ถ้าซ้ำกัน จะเก็บตัวไหนไว้</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="application-score-factor-selection-funnel.webp" class="img-fluid figure-img" alt="แผนภาพการคัด Factor 4 ขั้น เริ่มจาก 109 Factors เหลือ 46 หลังคัดด้วย IV อย่างน้อย 0.02 และมีอย่างน้อย 2 Bins จัดได้ 12 Clusters และเลือกได้ 10 Factors"></p>
+<figcaption>From 109 candidates to 10 factors</figcaption>
+</figure>
+</div>
+</section>
+<section id="data-preparation" class="level2">
+<h2 class="anchored" data-anchor-id="data-preparation">Data preparation</h2>
+<p>โมเดลต้องการข้อมูล 1 แถวต่อ 1 ใบสมัคร แต่ผู้สมัคร 1 รายอาจมีสินเชื่อกับสถาบันอื่นได้หลายก้อน หรือเคยยื่นสมัครได้หลายครั้ง ข้อมูล Credit bureau จึงมี 1,716,428 แถว และใบสมัครเดิมมี 1,670,214 แถว ต้องสรุปให้เหลือแถวเดียวก่อน</p>
+<p>งานส่วนนี้มี 3 ขั้นตอน คือทำความสะอาดแต่ละตาราง สรุปให้เหลือแถวเดียว แล้วรวมเข้ากับใบสมัคร</p>
+<section id="clean-each-table" class="level3">
+<h3 class="anchored" data-anchor-id="clean-each-table">1: Clean each table</h3>
+<p>ก่อนสรุปข้อมูล ต้องจัดการค่าที่ผิดปกติก่อน หากไม่ทำความผิดนั้นจะติดไปอยู่ในผลรวมและอาจหาไม่เจออีกเลย</p>
+<table class="caption-top table">
+<caption>ค่าผิดปกติหลักและวิธีจัดการ</caption>
+<colgroup>
+<col style="width: 41%">
+<col style="width: 13%">
+<col style="width: 44%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">สิ่งที่พบ</th>
+<th style="text-align: left;">จำนวนแถว</th>
+<th style="text-align: left;">วิธีจัดการ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>DAYS_EMPLOYED</code> เป็น 365243 วัน</td>
+<td style="text-align: left;">64,648</td>
+<td style="text-align: left;">เก็บไว้เป็นค่าพิเศษ ให้มี Bin ของตัวเอง</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">สินเชื่อ Bureau ที่เปิดในวันที่สมัคร</td>
+<td style="text-align: left;">25</td>
+<td style="text-align: left;">ลบออก</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">หนี้คงเหลือใน Bureau ติดลบ</td>
+<td style="text-align: left;">8,418</td>
+<td style="text-align: left;">เปลี่ยนเป็น 0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ใบสมัครเดิมที่ซ้ำในสัญญาเดียวกัน</td>
+<td style="text-align: left;">8,475</td>
+<td style="text-align: left;">เก็บเฉพาะใบสุดท้าย</td>
+</tr>
+</tbody>
+</table>
+<p>กฎที่สำคัญที่สุดคือใช้เฉพาะข้อมูลที่เกิด<strong>ก่อนวันสมัคร</strong> เพราะตอนใช้งานจริงธนาคารไม่มีทางเห็นข้อมูลหลังจากนั้น ส่วนค่าที่สูงผิดปกติไม่ต้องตัดทิ้ง เพราะ Binning จะรวมเข้าเป็น Bin เดียวกัน แล้วแยกไว้ต่างหาก</p>
+</section>
+<section id="aggregate-to-single-row" class="level3">
+<h3 class="anchored" data-anchor-id="aggregate-to-single-row">2: Aggregate to single row</h3>
+<p>ขั้นตอนนี้จะ Aggregate ข้อมูลที่มีหลายแถวของผู้สมัคร 1 รายให้เหลือแถวเดียว ด้วยการนับ รวม หาค่ามากสุด หรือหาสัดส่วน สมมติผู้สมัครรายหนึ่งมีสินเชื่อใน Bureau 3 ก้อน</p>
+<table class="caption-top table">
+<caption>ก่อนสรุป มี 3 แถว (ตัวอย่างสมมติ)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">เปิดสินเชื่อก่อนวันสมัคร</th>
+<th style="text-align: left;">สถานะ</th>
+<th style="text-align: left;">หนี้คงเหลือ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1,200 วัน</td>
+<td style="text-align: left;">Closed</td>
+<td style="text-align: left;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">400 วัน</td>
+<td style="text-align: left;">Active</td>
+<td style="text-align: left;">80,000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">90 วัน</td>
+<td style="text-align: left;">Active</td>
+<td style="text-align: left;">40,000</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<caption>หลังสรุป เหลือ 1 แถว (ตัวอย่างสมมติ)</caption>
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 23%">
+<col style="width: 22%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><code>BUR_CNT_CREDIT</code></th>
+<th style="text-align: left;"><code>BUR_CNT_ACTIVE</code></th>
+<th style="text-align: left;"><code>BUR_CNT_CREDIT_RECENT</code></th>
+<th style="text-align: left;"><code>BUR_DAYS_LAST_CREDIT</code></th>
+<th style="text-align: left;"><code>BUR_AMT_DEBT_ACTIVE</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">-90</td>
+<td style="text-align: left;">120,000</td>
+</tr>
+</tbody>
+</table>
+<p>รายนี้มีสินเชื่อ 3 ก้อน ยังผ่อนอยู่ 2 ก้อน เปิดใน 365 วันล่าสุด 1 ก้อน ก้อนล่าสุดเปิดเมื่อ 90 วันก่อน และเหลือหนี้รวม 120,000</p>
+<p>ซีรีส์นี้สร้าง Factor แบบนี้จาก Bureau และใบสมัครเดิมรวม 17 ตัว แต่ละตัวตอบคำถามที่คนพิจารณาสินเชื่อส่วนมาก มักมีคำถามอยู่แล้ว</p>
+<table class="caption-top table">
+<caption>ตัวอย่าง Factor ที่สร้างจากข้อมูล Bureau และใบสมัครเดิม</caption>
+<colgroup>
+<col style="width: 32%">
+<col style="width: 27%">
+<col style="width: 39%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Factor</th>
+<th style="text-align: left;">คำถามที่ตอบ</th>
+<th style="text-align: left;">วิธีคำนวณ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>BUR_CNT_ACTIVE</code></td>
+<td style="text-align: left;">มีสินเชื่อที่ยังผ่อนอยู่กี่ก้อน</td>
+<td style="text-align: left;">นับสินเชื่อที่สถานะ Active</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>BUR_CNT_CREDIT_RECENT</code></td>
+<td style="text-align: left;">ช่วงนี้กู้ถี่แค่ไหน</td>
+<td style="text-align: left;">นับสินเชื่อที่เปิดใน 365 วันก่อนสมัคร</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>BUR_CC_UTIL_ACTIVE</code></td>
+<td style="text-align: left;">ใช้วงเงินบัตรไปเท่าไร</td>
+<td style="text-align: left;">หนี้บัตรรวม ÷ วงเงินบัตรรวม</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PREV_REFUSAL_RATE</code></td>
+<td style="text-align: left;">เคยถูกปฏิเสธบ่อยไหม</td>
+<td style="text-align: left;">ใบสมัครที่ถูกปฏิเสธ ÷ ใบสมัครทั้งหมด</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PREV_CREDIT_TO_APP</code></td>
+<td style="text-align: left;">เคยได้วงเงินตามที่ขอไหม</td>
+<td style="text-align: left;">เฉลี่ยของวงเงินที่ได้ ÷ วงเงินที่ขอ</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="join-and-check" class="level3">
+<h3 class="anchored" data-anchor-id="join-and-check">3: Join and check</h3>
+<p>รวมผลสรุปเข้ากับใบสมัครด้วย Left join ใบสมัครจึงอยู่ครบทุกใบ แม้ผู้สมัครไม่มีประวัติเลย กรณีนั้นปล่อยให้เป็น Missing ห้ามเติม 0 เพราะ “ไม่มีประวัติ” กับ “มีประวัติแต่ปิดหนี้หมดแล้ว” เป็นคนละเรื่องกัน</p>
+<details class="code-fold">
+<summary>
+Show code
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>RECENT_DAYS <span class="op">=</span> <span class="dv">365</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per application from the bureau records</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> aggregate_bureau(bureau):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    bureau <span class="op">=</span> bureau[bureau[<span class="st">"DAYS_CREDIT"</span>] <span class="op">&lt;</span> <span class="dv">0</span>] <span class="co"># Only credits opened before the application</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    bureau <span class="op">=</span> bureau.assign(</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        is_active <span class="op">=</span> bureau[<span class="st">"CREDIT_ACTIVE"</span>] <span class="op">==</span> <span class="st">"Active"</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        is_recent <span class="op">=</span> bureau[<span class="st">"DAYS_CREDIT"</span>] <span class="op">&gt;=</span> <span class="op">-</span>RECENT_DAYS</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    factors <span class="op">=</span> bureau.groupby(<span class="st">"SK_ID_CURR"</span>).agg(</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        BUR_CNT_CREDIT <span class="op">=</span> (<span class="st">"DAYS_CREDIT"</span>, <span class="st">"size"</span>),</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        BUR_CNT_ACTIVE <span class="op">=</span> (<span class="st">"is_active"</span>, <span class="st">"sum"</span>),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        BUR_CNT_CREDIT_RECENT <span class="op">=</span> (<span class="st">"is_recent"</span>, <span class="st">"sum"</span>),</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        BUR_DAYS_LAST_CREDIT <span class="op">=</span> (<span class="st">"DAYS_CREDIT"</span>, <span class="st">"max"</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Debt of active credits, 0 when every credit is closed</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    debt <span class="op">=</span> bureau[bureau[<span class="st">"is_active"</span>]].groupby(<span class="st">"SK_ID_CURR"</span>)[<span class="st">"AMT_CREDIT_SUM_DEBT"</span>].<span class="bu">sum</span>(min_count <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    factors[<span class="st">"BUR_AMT_DEBT_ACTIVE"</span>] <span class="op">=</span> debt.reindex(factors.index).mask(factors[<span class="st">"BUR_CNT_ACTIVE"</span>] <span class="op">==</span> <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> factors.reset_index()</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Example: applicant 1 has three credits, applicant 2 has none</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>application <span class="op">=</span> pd.DataFrame({<span class="st">"SK_ID_CURR"</span>: [<span class="dv">1</span>, <span class="dv">2</span>]})</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>bureau <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"SK_ID_CURR"</span>: [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>],</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"DAYS_CREDIT"</span>: [<span class="op">-</span><span class="dv">1200</span>, <span class="op">-</span><span class="dv">400</span>, <span class="op">-</span><span class="dv">90</span>],</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"CREDIT_ACTIVE"</span>: [<span class="st">"Closed"</span>, <span class="st">"Active"</span>, <span class="st">"Active"</span>],</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"AMT_CREDIT_SUM_DEBT"</span>: [<span class="dv">0</span>, <span class="dv">80000</span>, <span class="dv">40000</span>]</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co"># A left join keeps every application</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> application.merge(aggregate_bureau(bureau), on <span class="op">=</span> <span class="st">"SK_ID_CURR"</span>, how <span class="op">=</span> <span class="st">"left"</span>, validate <span class="op">=</span> <span class="st">"one_to_one"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<p>หลังจากรวมข้อมูลแล้วต้องตรวจ 3 เรื่อง</p>
+<ul>
+<li><strong>จำนวนแถวเท่าเดิม:</strong> ยังเป็น 356,255 ใบสมัคร และไม่มี ID ซ้ำ</li>
+<li><strong>ยอดรวมตรงกัน:</strong> ผลรวมของ Factor ที่เป็นการนับเท่ากับจำนวนแถวในตารางต้นทาง</li>
+<li><strong>คำนวณซ้ำด้วยมือ:</strong> เลือก 5 ใบสมัครมาคำนวณจากข้อมูลดิบใหม่ ต้องได้ค่าตรงกันทุก Factor</li>
+</ul>
+<p>จากนั้นตัด Factor เกี่ยวกับอาคาร 28 ตัวที่เป็นข้อมูลเดียวกันในรูปแบบค่าเฉลี่ย ฐานนิยม และมัธยฐาน ให้เหลือแบบเดียว (ใช้ตัวเดียวก็เพียงพอ) จึงได้ 109 Factors</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Train/Test Sample
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ทุกขั้นตอนต่อจากนี้ใช้เฉพาะ Development sample (215,257 ใบสมัคร) เพราะ Binning และ IV คำนวณจาก <code>TARGET</code> ถ้าใช้ข้อมูลทั้งหมดคัด Factor ผลบน Validation จะดูดีเกินจริง</p>
+</div>
+</div>
+</section>
+</section>
+<section id="binning-and-woe" class="level2">
+<h2 class="anchored" data-anchor-id="binning-and-woe">Binning and WoE</h2>
+<p>ขั้นแรกคือแบ่งแต่ละ Factor เป็นช่วง (Bin) วิธีหาจุดแบ่งด้วย OptBinning เล่าไว้แล้วใน <a href="../optimum-binning-coarse-classing/">Optimum binning</a> โมเดลนี้กำหนดเงื่อนไข 4 ข้อ</p>
+<ul>
+<li>ไม่เกิน 6 Bins ต่อ Factor (อาจจะมากกว่าหรือน้อยกว่านี้ได้)</li>
+<li>แต่ละ Bin มีอย่างน้อย 5% ของใบสมัคร</li>
+<li>Factor ที่เป็นตัวเลขต้องมี Default rate ขึ้นหรือลงทางเดียว</li>
+<li>ค่าที่หายไป (Missing) มี Bin ของตัวเอง</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="application-score-factor-selection-binning.webp" class="img-fluid figure-img" alt="กราฟแท่ง 3 ช่องของ Default rate ตาม Bin EXT_SOURCE_2 ลดลงจาก 21.4% เหลือ 3.1% เมื่อคะแนนสูงขึ้น DAYS_EMPLOYED เพิ่มจาก 4.3% เป็น 11.0% เมื่ออายุงานสั้นลง และกลุ่มไม่มีวันเริ่มงานอยู่ที่ 5.4% PREV_REFUSAL_RATE เพิ่มจาก 7.0% เป็น 14.3% เมื่อเคยถูกปฏิเสธบ่อยขึ้น และกลุ่มไม่มีประวัติอยู่ที่ 6.0% เส้นประคือค่าเฉลี่ย 8.07%"></p>
+<figcaption>Default rate by bin</figcaption>
+</figure>
+</div>
+<p>แท่งสีฟ้าคือกลุ่มที่ไม่มีค่า ซึ่งไม่ได้แปลว่าเสี่ยงกว่าเสมอไป</p>
+<ul>
+<li><strong>ไม่มีวันเริ่มงาน (5.4%):</strong> ส่วนใหญ่เป็นผู้รับบำนาญ ข้อมูลเก็บเป็นค่าพิเศษ 365243 วัน ถ้าไม่แยกออกมา โมเดลจะเห็นเป็นคนที่ทำงานมา 1,000 ปี</li>
+<li><strong>ไม่มีประวัติการสมัคร (6.0%):</strong> เป็นคนที่ไม่เคยยื่นสมัครกับสินเชื่อ และมี Default rate ต่ำกว่าทุก Bin ของคนที่เคยยื่น</li>
+</ul>
+<p>ช่องว่างแต่ละแบบยังมีความหมายไม่เหมือนกัน ผู้สมัครที่ไม่มีประวัติใน Bureau มี Default rate 10.3% ซึ่งสูงกว่าค่าเฉลี่ย ตรงข้ามกับคนที่ไม่เคยยื่นสมัครสินเชื่อ ถ้าเติมค่าที่หายไปด้วยค่าเฉลี่ย ข้อมูลเหล่านี้จะหายไปทั้งหมด</p>
+<section id="woe-weight-of-evidence" class="level3">
+<h3 class="anchored" data-anchor-id="woe-weight-of-evidence">WoE: Weight of Evidence</h3>
+<p>หลังแบ่ง Bin แล้ว แต่ละ Bin ยังเป็นแค่ชื่อช่วง เช่น “&lt; 0.15” หรือ “Self-employed” ซึ่งใส่ใน Logistic regression ตรง ๆ ไม่ได้ เพราะโมเดลต้องการตัวเลข การใช้ WoE Transfomation เป็นตัวเลือกที่นิยมมากที่สุดในการทำ Scoring model โดย WoE คือตัวเลขที่แทนแต่ละ Bin โดยบอกว่า Bin นั้นเสี่ยงกว่าหรือน้อยกว่าค่าเฉลี่ยแค่ไหน</p>
+<p>WoE มีวิธีคิดคือเอาลูกหนี้ดีทั้งหมดมาดูว่าตกอยู่ใน Bin นี้กี่เปอร์เซ็นต์ แล้วเทียบกับลูกหนี้เสียทั้งหมดว่าตกอยู่ใน Bin เดียวกันกี่เปอร์เซ็นต์</p>
+<p><span class="math display">\[
+\text{WoE}_i = \ln\left(\frac{\text{Good}_i / \text{Good}}{\text{Bad}_i / \text{Bad}}\right)
+\]</span></p>
+<p>ตัวอย่างเช่น Bin แรกของ <code>EXT_SOURCE_2</code> (ค่าต่ำกว่า 0.1508) ลูกหนี้ดีตกอยู่ที่นี่ 9,749 จาก 197,880 ราย คิดเป็น 4.93% ส่วนลูกหนี้เสียตกอยู่ 2,655 จาก 17,377 ราย คิดเป็น 15.28%</p>
+<p><span class="math display">\[
+\text{WoE} = \ln\left(\frac{4.93\%}{15.28\%}\right) = -1.132
+\]</span></p>
+<p>ลูกหนี้เสียกระจุกอยู่ใน Bin นี้มากกว่าลูกหนี้ดี WoE จึงติดลบ อ่านค่าได้ดังนี้</p>
+<ul>
+<li><strong>WoE เป็นบวก:</strong> เสี่ยงต่ำกว่าค่าเฉลี่ย</li>
+<li><strong>WoE ใกล้ 0:</strong> ไม่ต่างจากค่าเฉลี่ย</li>
+<li><strong>WoE เป็นลบ:</strong> เสี่ยงสูงกว่าค่าเฉลี่ย</li>
+</ul>
+<p>ประโยชน์ของ WoE คือทุก Factor ถูก Transformed เป็น Level เดียวกัน ไม่ว่าเดิมจะเป็นตัวเลข ข้อความ หรือ Missing และมีหน่วยเดียวกับ Log odds ที่ Logistic regression ใช้ จึงนำไปต่อในตอนที่ 3 ได้ทันที</p>
+<table class="caption-top table">
+<caption>WoE และ IV ของ EXT_SOURCE_2</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">EXT_SOURCE_2</th>
+<th style="text-align: left;">ใบสมัคร</th>
+<th style="text-align: left;">Default rate</th>
+<th style="text-align: left;">WoE</th>
+<th style="text-align: left;">IV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">&lt; 0.1508</td>
+<td style="text-align: left;">12,404</td>
+<td style="text-align: left;">21.40%</td>
+<td style="text-align: left;">-1.132</td>
+<td style="text-align: left;">0.117</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.1508 – 0.3375</td>
+<td style="text-align: left;">30,091</td>
+<td style="text-align: left;">12.72%</td>
+<td style="text-align: left;">-0.507</td>
+<td style="text-align: left;">0.044</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0.3375 – 0.4883</td>
+<td style="text-align: left;">35,506</td>
+<td style="text-align: left;">9.49%</td>
+<td style="text-align: left;">-0.178</td>
+<td style="text-align: left;">0.006</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.4883 – 0.6161</td>
+<td style="text-align: left;">55,113</td>
+<td style="text-align: left;">7.13%</td>
+<td style="text-align: left;">0.134</td>
+<td style="text-align: left;">0.004</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0.6161 – 0.7048</td>
+<td style="text-align: left;">51,659</td>
+<td style="text-align: left;">5.08%</td>
+<td style="text-align: left;">0.496</td>
+<td style="text-align: left;">0.048</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">≥ 0.7048</td>
+<td style="text-align: left;">30,020</td>
+<td style="text-align: left;">3.09%</td>
+<td style="text-align: left;">1.012</td>
+<td style="text-align: left;">0.095</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Missing</td>
+<td style="text-align: left;">464</td>
+<td style="text-align: left;">8.41%</td>
+<td style="text-align: left;">0.000</td>
+<td style="text-align: left;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>รวม</strong></td>
+<td style="text-align: left;"><strong>215,257</strong></td>
+<td style="text-align: left;"><strong>8.07%</strong></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><strong>0.314</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Missing
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>กลุ่ม Missing มีแค่ 0.22% ของใบสมัคร น้อยเกินกว่าจะเชื่อ Default rate ได้ จึงกำหนด WoE เป็น 0 คือถือว่าเสี่ยงเท่าค่าเฉลี่ย</p>
+</div>
+</div>
+</section>
+<section id="bin-review" class="level3">
+<h3 class="anchored" data-anchor-id="bin-review">Bin review</h3>
+<p>ผลจากอัลกอริทึมยังต้องการ Human review อีกรอบ โดยรอบนี้แก้ 6 Factors โดยรวมกลุ่มที่เล็กมากเข้ากับกลุ่มที่ใกล้เคียง และรวม Bin ที่ WoE แทบไม่ต่างกัน เช่น <code>BUR_AMT_DEBT_ACTIVE</code> ลดจาก 6 เหลือ 3 Bins โดย IV ลดจาก 0.0485 เหลือ 0.0481 เท่านั้น Bin ที่หายไป 3 Bins จึงแทบไม่ได้บอกอะไรเพิ่ม ขั้นตอนนี้มีชื่อเรียกอย่างเป็นทางการว่า <strong>Coarse classing</strong></p>
+</section>
+</section>
+<section id="iv-information-value" class="level2">
+<h2 class="anchored" data-anchor-id="iv-information-value">IV: Information Value</h2>
+<p>WoE บอกความเสี่ยงทีละ Bin แต่การคัด Factor ต้องการคะแนนเดียวต่อ Factor เพื่อเทียบกัน สามารถทำได้ผ่านค่า IV คือคะแนนนั้น บอกว่า Factor หนึ่งแยกลูกหนี้ดีออกจากลูกหนี้เสียได้แค่ไหน ถ้าลูกหนี้ดีและเสียกระจายตาม Bin เหมือนกันทุกประการ Factor นั้นไม่ช่วยอะไรเลย IV จะเท่ากับ 0 ยิ่งสองกลุ่มกระจายต่างกัน IV ยิ่งสูง</p>
+<p><span class="math display">\[
+\text{IV} = \sum_i \left(\frac{\text{Good}_i}{\text{Good}} - \frac{\text{Bad}_i}{\text{Bad}}\right) \times \text{WoE}_i
+\]</span></p>
+<p>แต่ละ Bin มี IV ของตัวเอง แล้วบวกกันเป็น IV ของ Factor เช่น Bin แรกของ <code>EXT_SOURCE_2</code> ได้ (4.93% − 15.28%) × (−1.132) = 0.117 และรวมทุก Bin ได้ 0.314</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>IV ไม่ติดลบ จึงบอกได้แค่ว่าแยกได้แรงแค่ไหน ไม่ได้บอกว่าความเสี่ยงขึ้นหรือลง ทิศทางต้องดูจาก WoE</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># WoE and IV of one factor from the number of applications and bads per bin</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_woe_iv(bins):</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    goods <span class="op">=</span> (bins[<span class="st">"count"</span>] <span class="op">-</span> bins[<span class="st">"bads"</span>]) <span class="op">/</span> (bins[<span class="st">"count"</span>] <span class="op">-</span> bins[<span class="st">"bads"</span>]).<span class="bu">sum</span>()</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    bads <span class="op">=</span> bins[<span class="st">"bads"</span>] <span class="op">/</span> bins[<span class="st">"bads"</span>].<span class="bu">sum</span>()</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    woe <span class="op">=</span> np.log(goods <span class="op">/</span> bads)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> woe, ((goods <span class="op">-</span> bads) <span class="op">*</span> woe).<span class="bu">sum</span>()</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>binning <span class="op">=</span> pd.read_csv(DATA_URL <span class="op">+</span> <span class="st">"binning_tables.csv"</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>woe, iv <span class="op">=</span> get_woe_iv(binning[binning[<span class="st">"factor"</span>] <span class="op">==</span> <span class="st">"EXT_SOURCE_2"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="iv-threshold" class="level3">
+<h3 class="anchored" data-anchor-id="iv-threshold">IV Threshold</h3>
+<table class="caption-top table">
+<caption>จำนวน Factor ตามระดับ IV</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">IV</th>
+<th style="text-align: left;">ความหมาย</th>
+<th style="text-align: left;">จำนวน Factor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">&lt; 0.02</td>
+<td style="text-align: left;">Not useful</td>
+<td style="text-align: left;">62</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.02 – 0.1</td>
+<td style="text-align: left;">Weak</td>
+<td style="text-align: left;">43</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0.1 – 0.3</td>
+<td style="text-align: left;">Medium</td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.3 – 0.5</td>
+<td style="text-align: left;">Strong</td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">&gt; 0.5</td>
+<td style="text-align: left;">Suspicious</td>
+<td style="text-align: left;">0</td>
+</tr>
+</tbody>
+</table>
+<p>มากกว่าครึ่งของ 109 ตัวแทบไม่บอกอะไร ส่วนกลุ่ม Suspicious มีไว้เตือนว่า Factor อาจรู้คำตอบล่วงหน้า (Leakage) ซึ่งไม่พบในข้อมูลชุดนี้</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="application-score-factor-selection-iv.webp" class="img-fluid figure-img" alt="กราฟแท่งแนวนอนของ 20 Factors ที่ IV สูงสุด EXT_SOURCE_3 0.329 และ EXT_SOURCE_2 0.314 อยู่ในกลุ่ม Strong EXT_SOURCE_1 0.150 และ DAYS_EMPLOYED 0.115 อยู่ในกลุ่ม Medium ที่เหลืออยู่ในกลุ่ม Weak ตั้งแต่ 0.092 ลงไปถึง 0.048"></p>
+<figcaption>Top 20 factors by IV</figcaption>
+</figure>
+</div>
+<p>คะแนนจากภายนอก 2 ตัวนำห่างจากตัวอื่นมาก และหลังจากอันดับ 4 IV ค่อย ๆ ลดลงโดยไม่มีจุดแบ่งที่ชัด</p>
+<table class="caption-top table">
+<caption>จำนวน Factor ที่ผ่านแต่ละเกณฑ์</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">เกณฑ์ IV</th>
+<th style="text-align: left;">จำนวน Factor ที่ผ่าน</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>0.02</strong></td>
+<td style="text-align: left;"><strong>47</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.03</td>
+<td style="text-align: left;">33</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0.04</td>
+<td style="text-align: left;">22</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.05</td>
+<td style="text-align: left;">17</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0.10</td>
+<td style="text-align: left;">4</td>
+</tr>
+</tbody>
+</table>
+<p>โมเดลนี้ใช้ 0.02 เพราะขั้นต่อไปยังตัดตัวที่ซ้ำกันออกอีก ถ้าตั้งเกณฑ์สูงตั้งแต่ตรงนี้ จะเสี่ยงทิ้ง Factor ที่ IV ไม่สูงแต่บอกเรื่องที่ตัวอื่นไม่ได้บอก</p>
+<p>จาก 47 ตัวที่ผ่าน ตัด <code>EMERGENCYSTATE_MODE</code> ออกอีก 1 ตัว เพราะมี Bin ปกติแค่ Bin เดียว IV ทั้งหมดมาจากการแยกคนที่มีข้อมูลกับไม่มีข้อมูล จนถึงขั้นตอนนี้เหลือ <strong>46 Factors</strong></p>
+</section>
+</section>
+<section id="variable-clustering" class="level2">
+<h2 class="anchored" data-anchor-id="variable-clustering">Variable clustering</h2>
+<p>IV ดูทีละ Factor จึงมองไม่เห็นความซ้ำ เช่น <code>REGION_RATING_CLIENT</code> กับ <code>REGION_RATING_CLIENT_W_CITY</code> มี IV ใกล้กัน (0.048 และ 0.052) เพราะเป็นการจัดอันดับพื้นที่เดียวกัน ถ้าใส่ทั้งคู่ โมเดลจะแบ่งน้ำหนักให้ 2 ตัวนี้แบบไม่แน่นอน และเครื่องหมายของ Coefficient อาจกลับด้าน</p>
+<p>Variable clustering จัด Factor ที่เคลื่อนไหวไปด้วยกันไว้กลุ่มเดียวกัน โดยเริ่มจากกลุ่มใหญ่กลุ่มเดียว แล้วแบ่งไปเรื่อย ๆ จน Eigenvalue ตัวที่สองของทุกกลุ่มไม่เกิน 1 คือแต่ละกลุ่มเหลือเรื่องหลักแค่เรื่องเดียว ในที่นี้ใช้ค่า WoE ของแต่ละ Factor กับ Python library <a href="https://pypi.org/project/varclushi-opt/">VarClusHi-opt</a> ในการทำ Cluster analysis</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> varclushi_opt <span class="im">import</span> VarClusHi_Opt</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># dev_woe: one WoE column per factor, development sample only</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>clustering <span class="op">=</span> VarClusHi_Opt(dev_woe[factors], maxeigval2 <span class="op">=</span> <span class="fl">1.0</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>clustering.varclus()</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>clustering.rsquare</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="application-score-factor-selection-clusters.webp" class="img-fluid figure-img" alt="กราฟจุดของ IV แยกตาม 12 Clusters จุดสีม่วงคือ Factor ที่เลือก 10 ตัว ได้แก่ EXT_SOURCE_3 EXT_SOURCE_2 DAYS_LAST_PHONE_CHANGE DAYS_EMPLOYED ORGANIZATION_TYPE PREV_REFUSAL_RATE AMT_GOODS_PRICE PREV_CREDIT_TO_APP REG_CITY_NOT_WORK_CITY และ FLAG_DOCUMENT_3 วงกลมโปร่งคือ Factor ที่ Missing เกิน 30% กลุ่ม Building และ Card use and overdue ไม่มี Factor ที่เลือก"></p>
+<figcaption>IV of the 46 factors in 12 clusters</figcaption>
+</figure>
+</div>
+<p>46 Factors จัดได้ 12 กลุ่ม กลุ่มที่ชัดที่สุดคือ Building ซึ่งมี 11 Factors เกี่ยวกับที่อยู่อาศัย และเรื่องหลักเรื่องเดียวอธิบายความแปรปรวนได้ 82% ของทั้งกลุ่ม</p>
+<section id="selecting-from-cluster" class="level3">
+<h3 class="anchored" data-anchor-id="selecting-from-cluster">Selecting from cluster</h3>
+<p>กฎการเลือกมี 2 ข้อ คือเลือกตัวที่ IV สูงสุดของแต่ละกลุ่ม และตัวนั้นต้องมี Missing ไม่เกิน 30%</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>MAX_MISSING <span class="op">=</span> <span class="dv">30</span> <span class="co"># Percent of the development sample</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Highest IV of each cluster among factors with few missing values</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>clusters <span class="op">=</span> pd.read_csv(DATA_URL <span class="op">+</span> <span class="st">"cluster_table.csv"</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>eligible <span class="op">=</span> clusters[clusters[<span class="st">"missing_%"</span>] <span class="op">&lt;=</span> MAX_MISSING]</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>selected <span class="op">=</span> eligible.loc[eligible.groupby(<span class="st">"cluster"</span>)[<span class="st">"iv"</span>].idxmax()].sort_values(<span class="st">"iv"</span>, ascending <span class="op">=</span> <span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>10 Factors ที่ผ่านการคัดเลือก</caption>
+<colgroup>
+<col style="width: 29%">
+<col style="width: 35%">
+<col style="width: 7%">
+<col style="width: 10%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Factor</th>
+<th style="text-align: left;">กลุ่ม</th>
+<th style="text-align: left;">IV</th>
+<th style="text-align: left;">Missing</th>
+<th style="text-align: left;">R² กับกลุ่มตัวเอง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>EXT_SOURCE_3</code></td>
+<td style="text-align: left;">Bureau credit</td>
+<td style="text-align: left;">0.329</td>
+<td style="text-align: left;">19.83%</td>
+<td style="text-align: left;">0.35</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>EXT_SOURCE_2</code></td>
+<td style="text-align: left;">Region</td>
+<td style="text-align: left;">0.314</td>
+<td style="text-align: left;">0.22%</td>
+<td style="text-align: left;">0.22</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>DAYS_EMPLOYED</code></td>
+<td style="text-align: left;">Age and tenure</td>
+<td style="text-align: left;">0.115</td>
+<td style="text-align: left;">0.00%</td>
+<td style="text-align: left;">0.56</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PREV_REFUSAL_RATE</code></td>
+<td style="text-align: left;">Past refusals</td>
+<td style="text-align: left;">0.071</td>
+<td style="text-align: left;">5.32%</td>
+<td style="text-align: left;">0.82</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ORGANIZATION_TYPE</code></td>
+<td style="text-align: left;">Occupation</td>
+<td style="text-align: left;">0.057</td>
+<td style="text-align: left;">0.00%</td>
+<td style="text-align: left;">0.77</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>AMT_GOODS_PRICE</code></td>
+<td style="text-align: left;">Loan size</td>
+<td style="text-align: left;">0.054</td>
+<td style="text-align: left;">0.09%</td>
+<td style="text-align: left;">0.96</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PREV_CREDIT_TO_APP</code></td>
+<td style="text-align: left;">Past credit and education</td>
+<td style="text-align: left;">0.054</td>
+<td style="text-align: left;">6.00%</td>
+<td style="text-align: left;">0.55</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>DAYS_LAST_PHONE_CHANGE</code></td>
+<td style="text-align: left;">Phone, gender, EXT_SOURCE_1</td>
+<td style="text-align: left;">0.046</td>
+<td style="text-align: left;">0.00%</td>
+<td style="text-align: left;">0.17</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>REG_CITY_NOT_WORK_CITY</code></td>
+<td style="text-align: left;">Work and home city</td>
+<td style="text-align: left;">0.033</td>
+<td style="text-align: left;">0.00%</td>
+<td style="text-align: left;">0.72</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>FLAG_DOCUMENT_3</code></td>
+<td style="text-align: left;">Document and car</td>
+<td style="text-align: left;">0.029</td>
+<td style="text-align: left;">0.00%</td>
+<td style="text-align: left;">0.53</td>
+</tr>
+</tbody>
+</table>
+<p>ความซ้ำที่เหลืออยู่ต่ำ Correlation ที่สูงที่สุดระหว่าง 10 ตัวนี้คือ 0.50 ระหว่าง <code>DAYS_EMPLOYED</code> กับ <code>ORGANIZATION_TYPE</code> ส่วนคู่อื่นไม่เกิน 0.24</p>
+</section>
+<section id="missing-1" class="level3">
+<h3 class="anchored" data-anchor-id="missing-1">30% missing</h3>
+<p>กฎข้อนี้ตัด Factor ที่ IV สูงเป็นอันดับ 3 ออก คือ <code>EXT_SOURCE_1</code> (0.150) เหตุผลไม่ใช่แค่ข้อมูลหายเยอะ แต่สัดส่วนที่หายไม่คงที่ด้วย ใน Development หายไป 56.4% แต่ใน OOT หายไป 42.1% ถ้าใช้ Factor นี้ คะแนนของประชากรจะเปลี่ยนเพราะวิธีเก็บข้อมูลเปลี่ยน ไม่ใช่เพราะความเสี่ยงเปลี่ยน</p>
+<p>อีก 2 กลุ่มไม่มีตัวแทนเลย คือ Building และ Card use and overdue เพราะทุก Factor ในกลุ่มมี Missing เกิน 40% จาก 12 กลุ่มจึงเหลือ 10 Factors</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>What the rule leaves behind
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>กฎหนึ่งตัวต่อหนึ่งกลุ่มอธิบายง่ายและทำซ้ำได้ แต่มี 2 เรื่องที่เป็น Trade-off</p>
+<ul>
+<li><strong>บางกลุ่มเกาะกันหลวม:</strong> <code>EXT_SOURCE_2</code> มี R² กับกลุ่ม Region แค่ 0.22 และ <code>DAYS_LAST_PHONE_CHANGE</code> มีแค่ 0.17 แปลว่าตัวที่เลือกแทบไม่ได้เป็นตัวแทนของเพื่อนในกลุ่ม เมื่อเลือก <code>EXT_SOURCE_2</code> ข้อมูลเรื่องพื้นที่ก็หายไปจากโมเดลด้วย</li>
+<li><strong>ตัวที่แพ้อาจดีกว่าตัวที่ชนะในกลุ่มอื่น:</strong> <code>BUR_CNT_CREDIT_RECENT</code> (0.091) แพ้ <code>EXT_SOURCE_3</code> ในกลุ่มเดียวกัน ขณะที่ <code>FLAG_DOCUMENT_3</code> (0.029) ได้เข้าโมเดลเพราะอยู่ในกลุ่มที่คู่แข่งอ่อน</li>
+</ul>
+<p>ทั้งหมดนี้ไม่ได้เป็นเรื่องที่ผิด แต่เป็นเรื่องต้องตัดสินใจอยู่ตลอดในการทำ Scoring model</p>
+</div>
+</div>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>ตัวเลข 10 ดูเหมือนคำตอบที่ข้อมูลบอก แต่จริง ๆ มาจากการตัดสินใจถึง 3 ครั้ง คือ IV ที่ 0.02, Eigenvalue ที่ 1 และ Missing ที่ 30% ขยับตัวเลขตัวเดียว รายชื่อ Factor จะเปลี่ยน สิ่งที่ควรเก็บไว้คู่กับโมเดลจึงไม่ใช่แค่รายชื่อตัวที่ได้เข้า แต่รวมถึงรายชื่อตัวที่ไม่ผ่านพร้อมเหตุผล วันที่โมเดลเริ่มแม่นน้อยลง รายชื่อนี้คือที่แรกที่ควรกลับไปดู</p>
+<p>ตอนที่ 3 จะนำ 10 Factors นี้เข้า Logistic regression เป็นการสร้่างโมเดล แล้วจะนำผลลัพธ์ที่มาแปลง Coefficient เป็นคะแนน</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/traditional_a_score_model/blob/main/notebooks/01_data_preparation.ipynb">GitHub: 01 Data preparation</a></li>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/traditional_a_score_model/blob/main/notebooks/02_features_selection.ipynb">GitHub: 02 Features selection</a></li>
+<li>End-to-End Project <a href="https://github.com/naenumtou/traditional_a_score_model">GitHub: Application score model</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/naenumtou\.github\.io");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Credit Risk Diary · by Sasiwut Chaiyadecha</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/naenumtou">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/sasiwut-chaiyadecha/">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script src="../../assets/site.js?v=d320c899"></script>
+<span id="site-ready" hidden=""></span>
+<script data-goatcounter="https://naenumtou.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>
+<template id="author-card">
+  <div class="author-card">
+    <img loading="lazy" decoding="async" class="avatar avatar-photo" src="/assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
+    <div>
+      <h4>Sasiwut Chaiyadecha</h4>
+      <p>Quantitative credit risk modeller in Thailand — IFRS 9 / TFRS 9 / Scoring model development and independent validation.</p>
+    </div>
+  </div>
+</template>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
