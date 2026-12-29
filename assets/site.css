@@ -1920,7 +1920,7 @@ html.hr-pending .hero.hr-ready .eyebrow { opacity: 1; }
 @media (max-width: 991.98px) {
   .post-card.pr:not(.pr-in) .pr-img, .post-card.pr:not(.pr-in) .pr-txt { opacity: 0; }
   .post-card.pr.pr-in .pr-img { animation: pr-img .9s cubic-bezier(.2,.8,.2,1) var(--bf-delay, 0ms) both; }
-  .post-card.pr.pr-in .pr-txt { animation: pr-txt .8s cubic-bezier(.2,.8,.2,1) calc(var(--bf-delay, 0ms) + 450ms + var(--pr-i, 0) * 110ms) both; }
+  .post-card.pr.pr-in .pr-txt { animation: pr-txt .8s cubic-bezier(.2,.8,.2,1) calc(var(--bf-delay, 0ms) + var(--pr-d, 450ms)) both; }
 }
 @keyframes pr-img { from { opacity: 0; transform: translateY(36px) scale(.97); clip-path: inset(18% 0 0 0 round 16px); }
   60% { opacity: 1; } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 16px); } }

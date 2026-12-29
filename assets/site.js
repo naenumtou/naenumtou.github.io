@@ -139,7 +139,8 @@
     const cover = card.querySelector(".cover");
     if (cover) cover.classList.add("pr-img");
     const body = card.querySelector(".post-body");
-    if (body) [...body.children].forEach((c, k) => { c.classList.add("pr-txt"); c.style.setProperty("--pr-i", k); });
+    const start = [450, 510, 600, 720];                                            // ms after the picture: date, title, summary, tags
+    if (body) [...body.children].forEach((c, k) => { c.classList.add("pr-txt"); c.style.setProperty("--pr-d", `${start[Math.min(k, 3)]}ms`); });
   }
 
   /* Post grids: tag filter tabs, plus "Load more" paging where the listing
