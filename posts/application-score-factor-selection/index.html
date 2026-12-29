@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="th" xml:lang="th"><head>
+<meta name="robots" content="noindex">
 
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.11.10">
@@ -124,7 +125,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hr-pending");</script>
 <meta name="theme-color" content="#ffffff"><script>(function(){try{var s=localStorage.getItem("quarto-color-scheme");var d=s?s==="alternate":matchMedia("(prefers-color-scheme: dark)").matches;document.querySelector('meta[name="theme-color"]').content=d?"#0c111d":"#ffffff";}catch(e){}})();</script>
 <meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
-<meta name="quarto:status" content="draft">
 
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
 
@@ -166,6 +166,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/application-score-factor-selection/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/application-score-factor-selection/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/application-score-factor-selection/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/application-score-factor-selection/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/application-score-factor-selection/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -359,7 +362,7 @@ window.Quarto = {
   </script>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Draft</div>
+  <header id="quarto-header" class="headroom fixed-top">
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
@@ -437,7 +440,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>Credit Risk</b><span data-read-time="">Article</span></span>
+    <span class="crumbs"><b>Credit Risk</b><span data-read-time data-fixed="1">14 min read</span></span>
     <h1 class="title">[End-to-End: Application score] ตอนที่ 2: Factor selection</h1>
     <p class="lead">Binning, WoE, IV และ Variable clustering</p>
     <div class="byline">
@@ -473,7 +476,7 @@ window.Quarto = {
 <p>งานส่วนนี้มี 3 ขั้นตอน คือทำความสะอาดแต่ละตาราง สรุปให้เหลือแถวเดียว แล้วรวมเข้ากับใบสมัคร</p>
 <section id="clean-each-table" class="level3">
 <h3 class="anchored" data-anchor-id="clean-each-table">1: Clean each table</h3>
-<p>ก่อนสรุปข้อมูล ต้องจัดการค่าที่ผิดปกติก่อน หากไม่ทำความผิดนั้นจะติดไปอยู่ในผลรวมและอาจหาไม่เจออีกเลย</p>
+<p>ก่อนสรุปข้อมูล ต้องจัดการค่าที่ผิดปกติก่อน หากไม่ทำ ความผิดพลาดนั้นจะติดไปอยู่ในผลรวมและอาจหาไม่เจออีกเลย</p>
 <table class="caption-top table">
 <caption>ค่าผิดปกติหลักและวิธีจัดการ</caption>
 <colgroup>
@@ -511,7 +514,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>กฎที่สำคัญที่สุดคือใช้เฉพาะข้อมูลที่เกิด<strong>ก่อนวันสมัคร</strong> เพราะตอนใช้งานจริงธนาคารไม่มีทางเห็นข้อมูลหลังจากนั้น ส่วนค่าที่สูงผิดปกติไม่ต้องตัดทิ้ง เพราะ Binning จะรวมเข้าเป็น Bin เดียวกัน แล้วแยกไว้ต่างหาก</p>
+<p>กฎที่สำคัญที่สุดคือใช้เฉพาะข้อมูลที่เกิด<strong>ก่อนวันสมัคร</strong> เพราะตอนใช้งานจริงธนาคารไม่มีทางเห็นข้อมูลหลังจากนั้น ส่วนค่าที่สูงผิดปกติไม่ต้องตัดทิ้ง เพราะ Binning จะรวมค่าเหล่านั้นไว้ใน Bin ริมสุดกับค่าอื่น จึงไม่ดึงผลของโมเดล</p>
 </section>
 <section id="aggregate-to-single-row" class="level3">
 <h3 class="anchored" data-anchor-id="aggregate-to-single-row">2: Aggregate to single row</h3>
@@ -671,7 +674,7 @@ Show code
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Train/Test Sample
+<span class="screen-reader-only">Important</span>Development sample only
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -698,12 +701,12 @@ Show code
 <p>แท่งสีฟ้าคือกลุ่มที่ไม่มีค่า ซึ่งไม่ได้แปลว่าเสี่ยงกว่าเสมอไป</p>
 <ul>
 <li><strong>ไม่มีวันเริ่มงาน (5.4%):</strong> ส่วนใหญ่เป็นผู้รับบำนาญ ข้อมูลเก็บเป็นค่าพิเศษ 365243 วัน ถ้าไม่แยกออกมา โมเดลจะเห็นเป็นคนที่ทำงานมา 1,000 ปี</li>
-<li><strong>ไม่มีประวัติการสมัคร (6.0%):</strong> เป็นคนที่ไม่เคยยื่นสมัครกับสินเชื่อ และมี Default rate ต่ำกว่าทุก Bin ของคนที่เคยยื่น</li>
+<li><strong>ไม่มีประวัติการสมัคร (6.0%):</strong> เป็นคนที่ไม่เคยยื่นสมัครสินเชื่อกับ Home Credit และมี Default rate ต่ำกว่าทุก Bin ของคนที่เคยยื่น</li>
 </ul>
-<p>ช่องว่างแต่ละแบบยังมีความหมายไม่เหมือนกัน ผู้สมัครที่ไม่มีประวัติใน Bureau มี Default rate 10.3% ซึ่งสูงกว่าค่าเฉลี่ย ตรงข้ามกับคนที่ไม่เคยยื่นสมัครสินเชื่อ ถ้าเติมค่าที่หายไปด้วยค่าเฉลี่ย ข้อมูลเหล่านี้จะหายไปทั้งหมด</p>
+<p>ช่องว่างแต่ละแบบยังมีความหมายไม่เหมือนกัน ผู้สมัครที่ไม่มีประวัติใน Bureau มี Default rate 10.3% ซึ่งสูงกว่าค่าเฉลี่ย ตรงข้ามกับคนที่ไม่เคยยื่นสมัครสินเชื่อกับ Home Credit ถ้าเติมค่าที่หายไปด้วยค่าเฉลี่ย ข้อมูลเหล่านี้จะหายไปทั้งหมด</p>
 <section id="woe-weight-of-evidence" class="level3">
 <h3 class="anchored" data-anchor-id="woe-weight-of-evidence">WoE: Weight of Evidence</h3>
-<p>หลังแบ่ง Bin แล้ว แต่ละ Bin ยังเป็นแค่ชื่อช่วง เช่น “&lt; 0.15” หรือ “Self-employed” ซึ่งใส่ใน Logistic regression ตรง ๆ ไม่ได้ เพราะโมเดลต้องการตัวเลข การใช้ WoE Transfomation เป็นตัวเลือกที่นิยมมากที่สุดในการทำ Scoring model โดย WoE คือตัวเลขที่แทนแต่ละ Bin โดยบอกว่า Bin นั้นเสี่ยงกว่าหรือน้อยกว่าค่าเฉลี่ยแค่ไหน</p>
+<p>หลังแบ่ง Bin แล้ว แต่ละ Bin ยังเป็นแค่ชื่อช่วง เช่น “&lt; 0.15” หรือ “Self-employed” ซึ่งใส่ใน Logistic regression ตรง ๆ ไม่ได้ เพราะโมเดลต้องการตัวเลข การใช้ WoE transformation เป็นตัวเลือกที่นิยมมากที่สุดในการทำ Scoring model โดย WoE คือตัวเลขที่แทนแต่ละ Bin โดยบอกว่า Bin นั้นเสี่ยงกว่าหรือน้อยกว่าค่าเฉลี่ยแค่ไหน</p>
 <p>WoE มีวิธีคิดคือเอาลูกหนี้ดีทั้งหมดมาดูว่าตกอยู่ใน Bin นี้กี่เปอร์เซ็นต์ แล้วเทียบกับลูกหนี้เสียทั้งหมดว่าตกอยู่ใน Bin เดียวกันกี่เปอร์เซ็นต์</p>
 <p><span class="math display">\[
 \text{WoE}_i = \ln\left(\frac{\text{Good}_i / \text{Good}}{\text{Bad}_i / \text{Bad}}\right)
@@ -718,7 +721,7 @@ Show code
 <li><strong>WoE ใกล้ 0:</strong> ไม่ต่างจากค่าเฉลี่ย</li>
 <li><strong>WoE เป็นลบ:</strong> เสี่ยงสูงกว่าค่าเฉลี่ย</li>
 </ul>
-<p>ประโยชน์ของ WoE คือทุก Factor ถูก Transformed เป็น Level เดียวกัน ไม่ว่าเดิมจะเป็นตัวเลข ข้อความ หรือ Missing และมีหน่วยเดียวกับ Log odds ที่ Logistic regression ใช้ จึงนำไปต่อในตอนที่ 3 ได้ทันที</p>
+<p>ประโยชน์ของ WoE คือทุก Factor ถูกแปลงให้อยู่ใน Scale เดียวกัน ไม่ว่าเดิมจะเป็นตัวเลข ข้อความ หรือ Missing และมีหน่วยเดียวกับ Log odds ที่ Logistic regression ใช้ จึงนำไปต่อในตอนที่ 3 ได้ทันที</p>
 <table class="caption-top table">
 <caption>WoE และ IV ของ EXT_SOURCE_2</caption>
 <thead>
@@ -810,7 +813,7 @@ Show code
 </section>
 <section id="iv-information-value" class="level2">
 <h2 class="anchored" data-anchor-id="iv-information-value">IV: Information Value</h2>
-<p>WoE บอกความเสี่ยงทีละ Bin แต่การคัด Factor ต้องการคะแนนเดียวต่อ Factor เพื่อเทียบกัน สามารถทำได้ผ่านค่า IV คือคะแนนนั้น บอกว่า Factor หนึ่งแยกลูกหนี้ดีออกจากลูกหนี้เสียได้แค่ไหน ถ้าลูกหนี้ดีและเสียกระจายตาม Bin เหมือนกันทุกประการ Factor นั้นไม่ช่วยอะไรเลย IV จะเท่ากับ 0 ยิ่งสองกลุ่มกระจายต่างกัน IV ยิ่งสูง</p>
+<p>WoE บอกความเสี่ยงทีละ Bin แต่การคัด Factor ต้องการคะแนนเดียวต่อ Factor เพื่อเทียบกัน ซึ่งก็คือค่า IV ที่บอกว่า Factor หนึ่งแยกลูกหนี้ดีออกจากลูกหนี้เสียได้แค่ไหน ถ้าลูกหนี้ดีและเสียกระจายตาม Bin เหมือนกันทุกประการ Factor นั้นไม่ช่วยอะไรเลย IV จะเท่ากับ 0 ยิ่งสองกลุ่มกระจายต่างกัน IV ยิ่งสูง</p>
 <p><span class="math display">\[
 \text{IV} = \sum_i \left(\frac{\text{Good}_i}{\text{Good}} - \frac{\text{Bad}_i}{\text{Bad}}\right) \times \text{WoE}_i
 \]</span></p>
@@ -836,10 +839,11 @@ Show code
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    goods <span class="op">=</span> (bins[<span class="st">"count"</span>] <span class="op">-</span> bins[<span class="st">"bads"</span>]) <span class="op">/</span> (bins[<span class="st">"count"</span>] <span class="op">-</span> bins[<span class="st">"bads"</span>]).<span class="bu">sum</span>()</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    bads <span class="op">=</span> bins[<span class="st">"bads"</span>] <span class="op">/</span> bins[<span class="st">"bads"</span>].<span class="bu">sum</span>()</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    woe <span class="op">=</span> np.log(goods <span class="op">/</span> bads)</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> woe, ((goods <span class="op">-</span> bads) <span class="op">*</span> woe).<span class="bu">sum</span>()</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>binning <span class="op">=</span> pd.read_csv(DATA_URL <span class="op">+</span> <span class="st">"binning_tables.csv"</span>)</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>woe, iv <span class="op">=</span> get_woe_iv(binning[binning[<span class="st">"factor"</span>] <span class="op">==</span> <span class="st">"EXT_SOURCE_2"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># The model then sets WoE to 0 for a missing bin below 1% of the sample</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> woe, ((goods <span class="op">-</span> bads) <span class="op">*</span> woe).<span class="bu">sum</span>()</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>binning <span class="op">=</span> pd.read_csv(DATA_URL <span class="op">+</span> <span class="st">"binning_tables.csv"</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>woe, iv <span class="op">=</span> get_woe_iv(binning[binning[<span class="st">"factor"</span>] <span class="op">==</span> <span class="st">"EXT_SOURCE_2"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="iv-threshold" class="level3">
 <h3 class="anchored" data-anchor-id="iv-threshold">IV Threshold</h3>
 <table class="caption-top table">
@@ -1043,7 +1047,7 @@ Show code
 </section>
 <section id="missing-1" class="level3">
 <h3 class="anchored" data-anchor-id="missing-1">30% missing</h3>
-<p>กฎข้อนี้ตัด Factor ที่ IV สูงเป็นอันดับ 3 ออก คือ <code>EXT_SOURCE_1</code> (0.150) เหตุผลไม่ใช่แค่ข้อมูลหายเยอะ แต่สัดส่วนที่หายไม่คงที่ด้วย ใน Development หายไป 56.4% แต่ใน OOT หายไป 42.1% ถ้าใช้ Factor นี้ คะแนนของประชากรจะเปลี่ยนเพราะวิธีเก็บข้อมูลเปลี่ยน ไม่ใช่เพราะความเสี่ยงเปลี่ยน</p>
+<p>กฎข้อนี้ตัด Factor ที่ IV สูงเป็นอันดับ 3 ออก คือ <code>EXT_SOURCE_1</code> (0.150) เหตุผลไม่ใช่แค่ข้อมูลหายเยอะ แต่สัดส่วนที่หายไม่คงที่ด้วย ใน Development หายไป 56.4% แต่ใน OOT หายไป 42.1% ถ้าใช้ Factor นี้ คะแนนของประชากรจะเปลี่ยนเพราะสัดส่วนข้อมูลที่หายเปลี่ยน ไม่ใช่เพราะความเสี่ยงเปลี่ยน</p>
 <p>อีก 2 กลุ่มไม่มีตัวแทนเลย คือ Building และ Card use and overdue เพราะทุก Factor ในกลุ่มมี Missing เกิน 40% จาก 12 กลุ่มจึงเหลือ 10 Factors</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -1067,8 +1071,8 @@ Show code
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>ตัวเลข 10 ดูเหมือนคำตอบที่ข้อมูลบอก แต่จริง ๆ มาจากการตัดสินใจถึง 3 ครั้ง คือ IV ที่ 0.02, Eigenvalue ที่ 1 และ Missing ที่ 30% ขยับตัวเลขตัวเดียว รายชื่อ Factor จะเปลี่ยน สิ่งที่ควรเก็บไว้คู่กับโมเดลจึงไม่ใช่แค่รายชื่อตัวที่ได้เข้า แต่รวมถึงรายชื่อตัวที่ไม่ผ่านพร้อมเหตุผล วันที่โมเดลเริ่มแม่นน้อยลง รายชื่อนี้คือที่แรกที่ควรกลับไปดู</p>
-<p>ตอนที่ 3 จะนำ 10 Factors นี้เข้า Logistic regression เป็นการสร้่างโมเดล แล้วจะนำผลลัพธ์ที่มาแปลง Coefficient เป็นคะแนน</p>
+<p>ตัวเลข 10 ดูเหมือนคำตอบที่ข้อมูลบอก แต่จริง ๆ มาจากการตัดสินใจถึง 3 ครั้ง คือ IV ที่ 0.02, Eigenvalue ที่ 1 และ Missing ที่ 30% ขยับตัวเลขตัวเดียว รายชื่อ Factor อาจเปลี่ยน สิ่งที่ควรเก็บไว้คู่กับโมเดลจึงไม่ใช่แค่รายชื่อตัวที่ได้เข้า แต่รวมถึงรายชื่อตัวที่ไม่ผ่านพร้อมเหตุผล วันที่โมเดลเริ่มแม่นน้อยลง รายชื่อนี้คือที่แรกที่ควรกลับไปดู</p>
+<p>ตอนที่ 3 จะนำ 10 Factors นี้เข้า Logistic regression เพื่อสร้างโมเดล แล้วแปลง Coefficient เป็นคะแนน</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
