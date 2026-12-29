@@ -2,6 +2,7 @@
   {
     "listing": "/en/index.html",
     "items": [
+      "/en/posts/time-series-kmeans-dtw/index.html",
       "/en/posts/kmeans-number-of-clusters/index.html",
       "/en/posts/loan-amortization-schedule/index.html",
       "/en/posts/missing-values-mice/index.html",
@@ -36,6 +37,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/time-series-kmeans-dtw/index.html",
       "/posts/kmeans-number-of-clusters/index.html",
       "/posts/loan-amortization-schedule/index.html",
       "/posts/missing-values-mice/index.html",
@@ -70,6 +72,7 @@
   {
     "listing": "/en/blog.html",
     "items": [
+      "/en/posts/time-series-kmeans-dtw/index.html",
       "/en/posts/kmeans-number-of-clusters/index.html",
       "/en/posts/loan-amortization-schedule/index.html",
       "/en/posts/missing-values-mice/index.html",
@@ -104,6 +107,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/time-series-kmeans-dtw/index.html",
       "/posts/kmeans-number-of-clusters/index.html",
       "/posts/loan-amortization-schedule/index.html",
       "/posts/missing-values-mice/index.html",

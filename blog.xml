@@ -10,7 +10,423 @@
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Mon, 28 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Tue, 29 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>จัดกลุ่ม Time series ด้วย Dynamic Time Warping และ K-Means</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/time-series-kmeans-dtw/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Clustering ใช้จัดข้อมูลที่มีลักษณะคล้ายกันให้อยู่กลุ่มเดียวกัน ใน Blog ตอน<a href="../kmeans-number-of-clusters/">หาจำนวน Clusters ที่เหมาะสมสำหรับ K-Means</a> ตัวแปรที่ใช้เป็น Macroeconomic variables ที่มีจำนวนมากและหลายตัวเคลื่อนไหวคล้ายกัน การจัดกลุ่มก่อนช่วยให้เลือกตัวแปรได้ง่ายขึ้น</p>
+<p>ตัวแปรเหล่านี้เป็น Time series ซึ่งต่างจากข้อมูลทั่วไปตรงที่มีลำดับเวลา ตัวแปร 2 ตัวอาจมีรูปทรงเหมือนกันแต่ขยับช้าเร็วไม่เท่ากัน Blog <a href="../kmeans-number-of-clusters/">ตอนก่อนหน้านี้</a>แสดงให้เห็นถึงวิธีการหาจำนวน Cluster แต่พอข้อมูลเป็น Time series มีเรื่องที่ต้องคิดมากกว่านั้น Blog ตอนนี้จึงใช้ Dynamic Time Warping (DTW) วัดความต่างแทน Euclidean distance แล้วนำไปใช้กับ K-Means</p>
+</section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>ข้อมูลเป็น MEV: Macroeconomic variables เป็น Time series ที่ผ่านการ Transformation มาแล้ว สุ่มข้อมูลมา 30 ตัว รายเดือน ทั้งหมด 59 เดือน แน่นอนว่า MEV แต่ละตัวมีหน่วยไม่เหมือนกัน บางตัวเป็นดัชนี บางตัวเป็นร้อยละ บางตัวเป็นจำนวนเงิน จึงต้อง Standardize ก่อน เพื่อให้อยู่ในหน่วยเดียวกันโดยรูปทรงยังเหมือนเดิม</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> pandas <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> pd</span>
+<span id="cb1-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.preprocessing <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> StandardScaler</span>
+<span id="cb1-3"></span>
+<span id="cb1-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Load the selected variables and standardize over time</span></span>
+<span id="cb1-5">df <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.read_csv(DATA_URL, index_col <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Date"</span>)[VARIABLES]</span>
+<span id="cb1-6">standardized <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(</span>
+<span id="cb1-7">    StandardScaler().fit_transform(df),</span>
+<span id="cb1-8">    index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df.index,</span>
+<span id="cb1-9">    columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> df.columns</span>
+<span id="cb1-10">)</span>
+<span id="cb1-11">X <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> standardized.T.to_numpy() <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># One row per variable</span></span></code></pre></div></div>
+</section>
+<section id="dtw-dynamic-time-warping" class="level2">
+<h2 class="anchored" data-anchor-id="dtw-dynamic-time-warping">DTW: Dynamic Time Warping</h2>
+<p>การบอกว่าข้อมูล 2 ชุดคล้ายกันหรือไม่ ดูได้จากระยะห่าง Euclidean distance ที่คุ้นเคยกันจะจับคู่แบบ One-to-one คือเดือนที่ 1 เทียบกับเดือนที่ 1 เดือนที่ 2 เทียบกับเดือนที่ 2 ไปเรื่อย ๆ ถ้าเส้นหนึ่งขยับช้ากว่าอีกเส้น จุดสูงสุดของเส้นแรก จะไปเทียบกับช่วงขาลงของเส้นที่สอง ระยะห่างจึงมากทั้งที่รูปทรงเหมือนกัน</p>
+<p>DTW ยอมให้จับคู่ได้ทั้ง One-to-one, One-to-many และ Many-to-one เพื่อให้รูปทรงของทั้งสองเส้นตรงกันมากที่สุด</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/time-series-kmeans-dtw/time-series-kmeans-dtw-matching.png" class="img-fluid figure-img" alt="กราฟ 2 ช่องของ FDI_lg10 สีม่วงและ FDI_lg6 สีฟ้า ช่องซ้ายจับคู่เดือนเดียวกันด้วยเส้นตั้งตรง ได้ Euclidean distance 4.10 ช่องขวา DTW จับคู่ด้วยเส้นเฉียง จุดสูงสุดและต่ำสุดของทั้งสองเส้นถูกจับคู่กัน ได้ DTW distance 1.56"></p>
+<figcaption>Matched points of one-to-one matching and DTW</figcaption>
+</figure>
+</div>
+<p>FDI_lg6 กับ FDI_lg10 คือตัวแปรเดียวกันที่ Lag ห่างกัน 4 เดือน เส้นจับคู่ของ DTW จึงเฉียงไปทางเดียวกัน</p>
+<table class="caption-top table">
+<caption>ระยะห่างของตัวแปรที่มาจากตัวเดียวกัน</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">คู่ตัวแปร</th>
+<th style="text-align: left;">Euclidean</th>
+<th style="text-align: left;">DTW</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">FDI_lg6 กับ FDI_lg10</td>
+<td style="text-align: left;">4.10</td>
+<td style="text-align: left;">1.56</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">API_M6_lg5 กับ API_M12_lg7</td>
+<td style="text-align: left;">3.79</td>
+<td style="text-align: left;">1.12</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PII_M3_lg3 กับ PII_M6_lg7</td>
+<td style="text-align: left;">13.02</td>
+<td style="text-align: left;">4.49</td>
+</tr>
+</tbody>
+</table>
+<p>DTW หาชุดการจับคู่ <img src="https://latex.codecogs.com/png.latex?%5Cpi"> ที่ทำให้ผลรวมของระยะห่างยกกำลังสองน้อยที่สุด</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BDTW%7D(x,%20y)%20=%20%5Cmin_%7B%5Cpi%7D%20%5Csqrt%7B%5Csum_%7B(i,%20j)%20%5Cin%20%5Cpi%7D%20(x_i%20-%20y_j)%5E2%7D%0A"></p>
+<p>วิธีคำนวณคือเติมตารางต้นทุนสะสมทีละช่อง แต่ละช่องเท่ากับระยะห่างยกกำลังสองของคู่นั้น บวกกับค่าที่น้อยที่สุดของ 3 ช่องก่อนหน้า คือช่องบน ช่องซ้าย และช่องทแยง</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AD(i,%20j)%20=%20(x_i%20-%20y_j)%5E2%20+%20%5Cmin%5C%7BD(i-1,%20j),%5C;%20D(i,%20j-1),%5C;%20D(i-1,%20j-1)%5C%7D%0A"></p>
+<p>ลองกับตัวอย่างเล็ก ๆ <img src="https://latex.codecogs.com/png.latex?x%20=%20(1,%202,%204,%202,%201)"> และ <img src="https://latex.codecogs.com/png.latex?y%20=%20(1,%201,%202,%204,%202)"> ซึ่งมียอดเหมือนกันแต่ <img src="https://latex.codecogs.com/png.latex?y"> ช้ากว่า 1 จังหวะ</p>
+<table class="caption-top table">
+<caption>ตารางต้นทุนสะสม ตัวหนาคือ Warping path</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">y₁ = 1</th>
+<th style="text-align: left;">y₂ = 1</th>
+<th style="text-align: left;">y₃ = 2</th>
+<th style="text-align: left;">y₄ = 4</th>
+<th style="text-align: left;">y₅ = 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">x₁ = 1</td>
+<td style="text-align: left;"><strong>0</strong></td>
+<td style="text-align: left;"><strong>0</strong></td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">x₂ = 2</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"><strong>0</strong></td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">x₃ = 4</td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><strong>0</strong></td>
+<td style="text-align: left;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">x₄ = 2</td>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><strong>0</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">x₅ = 1</td>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">13</td>
+<td style="text-align: left;"><strong>1</strong></td>
+</tr>
+</tbody>
+</table>
+<p>ช่องสุดท้ายเท่ากับ 1 ดังนั้น DTW distance คือ <img src="https://latex.codecogs.com/png.latex?%5Csqrt%7B1%7D%20=%201"> ส่วน Euclidean distance ของคู่เดียวกันคือ 3.16 เส้นทางที่ให้ผลรวมน้อยที่สุดเรียกว่า <strong>Warping path</strong></p>
+<p>ใน Python ใช้ <code>dtw_path()</code> จาก <code>tslearn</code> ซึ่งคืนทั้ง Path และ DTW distance</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> tslearn.metrics <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> dtw_path</span>
+<span id="cb2-2"></span>
+<span id="cb2-3"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Warping path and DTW distance of two variables</span></span>
+<span id="cb2-4">path, distance <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> dtw_path(standardized[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"API_M6_lg5"</span>], standardized[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"PCI_M3_lg2"</span>])</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/time-series-kmeans-dtw/time-series-kmeans-dtw-path.png" class="img-fluid figure-img" alt="Heatmap ระยะห่างของทุกคู่เดือน 2 ช่อง สีเข้มคือค่าใกล้กัน สีอ่อนคือค่าห่างกัน ช่องซ้ายเทียบ PCI_M3_lg2 กับตัวเอง เส้นประสีขาวเป็นเส้นทแยงมุมตรง DTW เท่ากับ 0 ช่องขวาเทียบ PCI_M3_lg2 กับ API_M6_lg5 เส้นประมีช่วงแนวตั้งและแนวนอนหลายช่วง DTW เท่ากับ 13.14"></p>
+<figcaption>Warping path</figcaption>
+</figure>
+</div>
+<p>เส้นประสีขาวคือ Warping path ส่วนสีของแต่ละช่องคือระยะห่างระหว่างค่าของทั้งสองตัวแปรในคู่เดือนนั้น สีเข้มแปลว่าค่าใกล้กัน สีอ่อนแปลว่าค่าห่างกัน</p>
+<ul>
+<li><strong>ช่องซ้าย:</strong> เทียบตัวแปรกับตัวเอง Path เป็นเส้นทแยงมุมพอดี คือจับคู่แบบ One-to-one ทั้งหมด และ DTW เท่ากับ 0</li>
+<li><strong>ช่องขวา:</strong> เทียบตัวแปรคนละตัว Path มีช่วงแนวตั้งและแนวนอน ซึ่งคือ One-to-many และ Many-to-one ได้ DTW 13.14</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>DTW and Lag
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ถ้าไม่จำกัดอะไรเลย DTW จับคู่เดือนที่อยู่ห่างกันมากได้ ในข้อมูลชุดนี้บางคู่ตัวแปรถูกจับคู่ห่างกันถึง 44 จาก 59 เดือน ตัวแปรในกลุ่มเดียวกันก็ยังห่างกันได้ถึง 29 เดือน จึงอาจนำหรือตามกันอยู่ และยังต้องเลือก Lag ของแต่ละตัวแยกต่างหาก ถ้าต้องการจำกัดระยะ ใช้ Sakoe-Chiba band ได้ผ่าน <code>global_constraint = "sakoe_chiba"</code></p>
+</div>
+</div>
+</section>
+<section id="number-of-clusters" class="level2">
+<h2 class="anchored" data-anchor-id="number-of-clusters">Number of clusters</h2>
+<p>K-Means ต้องกำหนดจำนวน Cluster ก่อน ตอนนี้ใช้ <a href="../kmeans-number-of-clusters/">Elbow method</a> ซึ่งเคยอธิบายไว้ใน Blog ตอน<a href="../kmeans-number-of-clusters/">หาจำนวน Clusters ที่เหมาะสมสำหรับ K-Means</a> โดยดูค่า Inertia คือค่าเฉลี่ยของ DTW distance ยกกำลังสองจากแต่ละตัวแปรถึง Centroid ที่ใกล้ที่สุด แล้วให้ <code>kneed</code> หาจุดที่กราฟหักมากที่สุด</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> kneed <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> KneeLocator</span>
+<span id="cb3-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> tslearn.clustering <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> TimeSeriesKMeans</span>
+<span id="cb3-3"></span>
+<span id="cb3-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Fit time series K-Means for each k</span></span>
+<span id="cb3-5">models <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {</span>
+<span id="cb3-6">    k: TimeSeriesKMeans(n_clusters <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> k, metric <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"dtw"</span>, n_init <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>, random_state <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span>).fit(X)</span>
+<span id="cb3-7">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> k <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">30</span>)</span>
+<span id="cb3-8">}</span>
+<span id="cb3-9">inertia <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [model.inertia_ <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> model <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> models.values()]</span>
+<span id="cb3-10"></span>
+<span id="cb3-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Find the elbow</span></span>
+<span id="cb3-12">locator <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> KneeLocator(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">list</span>(models), inertia, S <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.0</span>, curve <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"convex"</span>, direction <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"decreasing"</span>)</span>
+<span id="cb3-13">k_elbow <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>(locator.elbow)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/time-series-kmeans-dtw/time-series-kmeans-dtw-elbow.png" class="img-fluid figure-img" alt="กราฟเส้น Inertia ตามจำนวน Cluster ตั้งแต่ 1 ถึง 29 ลดเร็วจาก 18.58 ที่ k = 1 เหลือ 4.91 ที่ k = 6 ซึ่งเป็นจุดสีฟ้าที่ kneed เลือก แล้วค่อย ๆ ลดจนเกือบเป็น 0"></p>
+<figcaption>Elbow method with DTW</figcaption>
+</figure>
+</div>
+<p><code>kneed</code> เลือก 6 Clusters</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ช่วงของ k มีผลต่อคำตอบ ถ้าจำกัด k ไม่เกิน 15 จะได้ 3 Clusters แต่ตัวแปรขาขึ้นกับตัวแปรที่แกว่งเป็นรอบจะถูกรวมไว้ด้วยกัน ตอนนี้จึงลอง k ถึง 29 และใช้ 6 Clusters เพื่อให้เห็นรูปทรงที่ต่างกันชัดเจน ส่วน <code>n_init</code> ควรมากกว่า 1 เพราะ K-Means เริ่มจากการสุ่ม ลอง 8 Seed โดยสุ่มครั้งเดียว ได้คำตอบตั้งแต่ 4 ถึง 8</p>
+</div>
+</div>
+</section>
+<section id="time-series-k-means" class="level2">
+<h2 class="anchored" data-anchor-id="time-series-k-means">Time series K-Means</h2>
+<p>ใช้ Model ที่ 6 Clusters แล้วดึงผลของแต่ละตัวแปรออกมา</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Assign variables to clusters</span></span>
+<span id="cb4-2">cluster <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.Series(models[k_elbow].labels_ <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> VARIABLES, name <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"cluster"</span>)</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>ตัวแปรในแต่ละ Cluster</caption>
+<colgroup>
+<col style="width: 8%">
+<col style="width: 6%">
+<col style="width: 84%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Cluster</th>
+<th style="text-align: left;">จำนวน</th>
+<th style="text-align: left;">ตัวแปร</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">API_lg8, PIR_M6_lg4, HD_C_lg7, PIR_M3_lg7, API_M12_lg7, API_M6_lg5, CPI_C_lg11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">CCI_M12_lg5, PCI_C_lg3, MPI_C, PII_M6_lg7, Ex_M3_lg7, GDP_M3_lg1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">MPI_C_lg11, MPI_M9_lg1, Im_M3_lg10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">RSI_LN_lg5, PII_M3_lg3, RSI_lg7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">UR_LN_lg2, UR_lg5, PII_C_lg11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">HD_M9_lg8, FDI_M9_lg4, PCI_M3_lg2, HD_LN_lg3, PIR_C_lg8, FDI_lg10, Ex_M12_lg8, FDI_lg6</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/time-series-kmeans-dtw/time-series-kmeans-dtw-clusters.png" class="img-fluid figure-img" alt="กราฟเส้น 6 ช่องของตัวแปรหลัง Standardize ตั้งแต่ปี 2014 ถึง 2018 เส้นสีเทาคือตัวแปร เส้นสีม่วงคือ Centroid Cluster 1 เป็นขาลง Cluster 2 ค่อย ๆ ขึ้นและแกว่งเป็นรอบ Cluster 3 ลงแล้วกลับขึ้น Cluster 4 และ 5 แกว่งถี่ Cluster 6 เป็นขาขึ้นต่อเนื่อง"></p>
+<figcaption>Variables in each cluster</figcaption>
+</figure>
+</div>
+<p>เส้นสีเทาคือตัวแปรหลัง Standardize เส้นสีม่วงคือ Centroid ของ Cluster ซึ่งเป็น DTW barycenter คือเส้นเฉลี่ยที่หาโดยจับคู่แบบ DTW ไม่ใช่ค่าเฉลี่ยของแต่ละเดือน แต่ละกลุ่มมีรูปทรงต่างกันชัดเจน เช่น Cluster 1 เป็นขาลง Cluster 6 เป็นขาขึ้น ส่วน Cluster 4 แกว่งถี่</p>
+<p>ลองดู Warping path ของ 2 ตัวแปรจาก Cluster 6</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/time-series-kmeans-dtw/time-series-kmeans-dtw-same-cluster.png" class="img-fluid figure-img" alt="Heatmap ระยะห่างของ HD_M9_lg8 กับ FDI_lg6 พื้นที่ส่วนใหญ่เป็นสีเข้ม เส้นประ Warping path ผ่านบริเวณสีเข้มตลอด มีช่วงแนวตั้งยาวตรงกลาง DTW เท่ากับ 3.41"></p>
+<figcaption>Warping path within a cluster</figcaption>
+</figure>
+</div>
+<p>Path ผ่านบริเวณสีเข้มเกือบตลอด และ DTW อยู่ที่ 3.41 น้อยกว่าคู่ที่อยู่คนละ Cluster ข้างบนที่ได้ 13.14 มาก ช่วงแนวตั้งตรงกลางคือช่วงที่ FDI ขึ้นลงหลายเดือนขณะที่ HD ขึ้นต่อเนื่อง DTW จึงจับหลายเดือนของ FDI เข้ากับเดือนเดียวของ HD</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>DTW ทำให้ K-Means จัดกลุ่ม Macroeconomic variables ตามรูปทรงได้ แม้จังหวะของแต่ละตัวไม่ตรงกัน</p>
+</div>
+</div>
+<p>Time series ที่รูปทรงเหมือนกันอาจดูต่างกันมากเมื่อวัดด้วย Euclidean distance เพราะเทียบกันเดือนต่อเดือน DTW แก้ด้วยการยอมให้หนึ่งจุดจับคู่กับหลายจุด เมื่อนำ DTW ไปใช้ใน K-Means และเลือกจำนวน Cluster ด้วย Elbow method จะได้ Cluster ที่แยกตัวแปรขาขึ้น ขาลง และตัวที่แกว่งถี่ออกจากกัน ซึ่งสามารถนำไปประยุกต์ใช้กับ Time series งานอื่น ๆ ได้เช่นกัน</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/timeSeriesKMeans.ipynb">GitHub: Time series K-Means</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Machine Learning</category>
+  <guid>https://naenumtou.github.io/posts/time-series-kmeans-dtw/</guid>
+  <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/time-series-kmeans-dtw/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>หาจำนวน Clusters ที่เหมาะสมสำหรับ K-Means</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
@@ -14713,767 +15129,6 @@ font-style: inherit;">=</span> extrapolated.columns</span>
   <guid>https://naenumtou.github.io/posts/reference-lifetime-curve/</guid>
   <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/reference-lifetime-curve/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
-</item>
-<item>
-  <title>Credit Cycle Index (CCI) simplified version</title>
-  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
-  <link>https://naenumtou.github.io/posts/simplified-cci/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<section id="introduction" class="level2">
-<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Credit Cycle Index (CCI) เป็นโมเดลที่หาค่าตัวแทนของสภาพเศรษฐกิจที่ซ่อนอยู่ใน Migration matrix แต่ละช่วงเวลา แนวคิดมาจาก One-factor model ที่ Belkin, Suchower และ Forest (1998) นำมาใช้อธิบาย Migration matrix โดยมีค่าที่สนใจ 2 ค่า</p>
-<ul>
-<li><strong>Z (CCI):</strong> สภาพเศรษฐกิจในแต่ละช่วงเวลา ค่าบวกคือเศรษฐกิจดี ค่าลบคือเศรษฐกิจแย่ ความสัมพันธ์นี้ตรงข้ามกับ PD</li>
-<li><strong>ρ (Rho):</strong> ความไวของ Portfolio ต่อสภาพเศรษฐกิจ มองเป็น Correlation 1 ค่า</li>
-</ul>
-<p>Full version ใช้ Optimisation หาทั้ง Z ทุกเดือนและ ρ พร้อมกัน แต่ Blog ตอนนี้ขอเขียนแบบ Simplified ที่ Z คำนวณได้จากสูตรโดยตรง Parameter ที่ต้อง Optimise จึงเหลือเพียง ρ ตัวเดียว</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>เนื้อหาสำหรับ Full version จะเป็นตอนแยกแบบ End-to-End project ใน Blog นี้เช่นกัน</p>
-</div>
-</div>
-<table class="caption-top table">
-<caption>Credit Cycle Index Full version เทียบกับ Simplified version</caption>
-<thead>
-<tr class="header">
-<th>Parameter</th>
-<th>Full version</th>
-<th>Simplified version</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Z</td>
-<td>Optimise ทีละเดือน</td>
-<td>คำนวณจาก DDP</td>
-</tr>
-<tr class="even">
-<td>ρ</td>
-<td>Optimise</td>
-<td>Optimise</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="dataset" class="level2">
-<h2 class="anchored" data-anchor-id="dataset">Dataset</h2>
-<p>ข้อมูลเป็น Long format table ที่นับจำนวนลูกหนี้ (N) ในแต่ละเดือน (Month) ตาม Aging ณ เดือนที่สังเกต (Aging) และ Aging เมื่อผ่านไป 12 เดือน (Aging12) มีทั้งหมด 40 เดือน ลูกหนี้ 15,327 ถึง 40,614 รายต่อเดือน Aging 4 คือ Default</p>
-<table class="caption-top table">
-<caption>ตัวอย่างข้อมูล Input</caption>
-<thead>
-<tr class="header">
-<th>Month</th>
-<th>N</th>
-<th>Aging</th>
-<th>Aging12</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1</td>
-<td>13,109</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td>322</td>
-<td>0</td>
-<td>1</td>
-</tr>
-<tr class="odd">
-<td>1</td>
-<td>71</td>
-<td>0</td>
-<td>2</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td>23</td>
-<td>0</td>
-<td>3</td>
-</tr>
-<tr class="odd">
-<td>1</td>
-<td>230</td>
-<td>0</td>
-<td>4</td>
-</tr>
-</tbody>
-</table>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ข้อมูลนี้เป็น Input สำหรับใช้นับ Migration matrix ซึ่งใน Blog ตอนนี้อาจยังไม่ได้ครอบคลุมเนื้อหาสำหรับ Migration matrix แต่จะอธิบายอย่างละเอียดใน End-to-End project</p>
-</div>
-</div>
-</section>
-<section id="ddp-downgrade-or-default-probability" class="level2">
-<h2 class="anchored" data-anchor-id="ddp-downgrade-or-default-probability">DDP: Downgrade or Default Probability</h2>
-<p>Migration matrix เป็นข้อมูลหลายมิติ หมายถึงว่ามีทั้งการ Upgrade ไปอยู่ในชั้น Risk grade ที่ดีกว่า หรือ Downgrade ไปอยู่ใน Risk grade ที่แย่กว่า จึงต้องมีตัวแปรมิติเดียวที่สะท้อนความเสี่ยงของทั้ง Portfolio ในแต่ละเดือน ตัวแปรนี้คือ DDP ซึ่งแบ่งลูกหนี้ออกเป็น 2 กลุ่ม</p>
-<ul>
-<li><strong>Downgrade or default:</strong> Aging ณ เดือนที่ 12 แย่กว่า Aging ณ เดือนที่สังเกต</li>
-<li><strong>คงที่หรือดีขึ้น:</strong> Aging ณ เดือนที่ 12 เท่าเดิมหรือดีกว่าเดิม</li>
-</ul>
-<p><img src="https://latex.codecogs.com/png.latex?%0ADDP_t%20=%20%5Cfrac%7B%5Ctext%7BNumber%20of%20downgrade%20or%20default%20borrowers%7D_t%7D%7B%5Ctext%7BTotal%20number%20of%20borrowers%7D_t%7D%0A"></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Downgrade or default flag</span></span>
-<span id="cb1-2">df[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"downgrade"</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (df[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Aging12"</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;</span> df[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Aging"</span>]).astype(<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">int</span>)</span>
-<span id="cb1-3"></span>
-<span id="cb1-4"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># DDP by month</span></span>
-<span id="cb1-5">ddp <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (</span>
-<span id="cb1-6">    df.loc[df[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"downgrade"</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>].groupby(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Month"</span>)[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"N"</span>].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span></span>
-<span id="cb1-7">    df.groupby(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Month"</span>)[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"N"</span>].<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>()</span>
-<span id="cb1-8">).rename(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ddp"</span>)</span></code></pre></div></div>
-</section>
-<section id="cci-credit-cycle-index" class="level2">
-<h2 class="anchored" data-anchor-id="cci-credit-cycle-index">CCI: Credit Cycle Index</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>CCI แบบ Simplified คำนวณ Z จาก DDP โดยตรง จึงเหลือ Parameter ที่ต้อง Optimise แค่ ρ ตัวเดียว โดยใช้ SSE ที่ถ่วงน้ำหนักด้วยจำนวนลูกหนี้เป็น Cost function</p>
-</div>
-</div>
-<p>ใน Simplified version CCI ไม่ได้มาจาก Optimisation แต่คำนวณจาก Z-Score ของ Inverse normal ของ DDP แล้วกลับเครื่องหมาย เพื่อให้ CCI ที่เป็นบวกหมายถึงเศรษฐกิจดี (DDP ต่ำ)</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0ACCI_t%20=%20-%5Cfrac%7B%5CPhi%5E%7B-1%7D(DDP_t)%20-%20%5Cmu%7D%7B%5Csigma%7D%0A"></p>
-<p>โดย <img src="https://latex.codecogs.com/png.latex?%5Cmu"> และ <img src="https://latex.codecogs.com/png.latex?%5Csigma"> คือค่าเฉลี่ยและส่วนเบี่ยงเบนมาตรฐานของ <img src="https://latex.codecogs.com/png.latex?%5CPhi%5E%7B-1%7D(DDP_t)"> ทุกเดือน</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># CCI</span></span>
-<span id="cb2-2">ddp_inverse <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> norm.ppf(ddp)</span>
-<span id="cb2-3">cci <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> pd.Series(</span>
-<span id="cb2-4">    <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span>(ddp_inverse <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> ddp_inverse.mean()) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> ddp_inverse.std(),</span>
-<span id="cb2-5">    index <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> ddp.index,</span>
-<span id="cb2-6">    name <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"cci"</span></span>
-<span id="cb2-7">)</span></code></pre></div></div>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/simplified-cci/ddp-cci.png" class="img-fluid figure-img" alt="กราฟ 2 ช่องเรียงบนล่าง ช่องบนเป็น DDP รายเดือนที่ต่ำสุดราว 4.7% ในเดือนที่ 7 แล้วค่อย ๆ เพิ่มขึ้นถึงราว 7.7% ในเดือนที่ 33 ช่องล่างเป็น CCI ที่เคลื่อนกลับทิศกับ DDP โดยสูงสุด 2.28 ในเดือนที่ 7 และต่ำสุด −1.60 ในเดือนที่ 33"></p>
-<figcaption>DDP และ CCI รายเดือน</figcaption>
-</figure>
-</div>
-</section>
-<section id="migration-matrix" class="level2">
-<h2 class="anchored" data-anchor-id="migration-matrix">Migration matrix</h2>
-<p>สิ่งที่ต้องใช้จาก Migration matrix มี 2 อย่าง</p>
-<ul>
-<li><strong>Average migration matrix:</strong> ใช้สร้าง Threshold ของแต่ละ Aging</li>
-<li><strong>Monthly migration matrix:</strong> ใช้เทียบกับ Fitted matrix ใน Cost function</li>
-</ul>
-<p>ทั้งสองแบบไม่รวมลูกหนี้ที่ Default แล้ว ณ เดือนที่สังเกต (Aging 4) เพราะลูกหนี้กลุ่มนี้ย้ายต่อไม่ได้ (Ever-default) Matrix จึงมี 4 แถว (Aging 0 ถึง 3) และ 5 คอลัมน์ (Aging12 0 ถึง 4)</p>
-<table class="caption-top table">
-<caption>Average migration matrix</caption>
-<thead>
-<tr class="header">
-<th>Aging</th>
-<th>0</th>
-<th>1</th>
-<th>2</th>
-<th>3</th>
-<th>4</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>0</td>
-<td>94.72%</td>
-<td>2.30%</td>
-<td>0.63%</td>
-<td>0.30%</td>
-<td>2.05%</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td>43.20%</td>
-<td>23.60%</td>
-<td>5.11%</td>
-<td>2.62%</td>
-<td>25.47%</td>
-</tr>
-<tr class="odd">
-<td>2</td>
-<td>20.95%</td>
-<td>9.19%</td>
-<td>5.87%</td>
-<td>3.33%</td>
-<td>60.67%</td>
-</tr>
-<tr class="even">
-<td>3</td>
-<td>7.05%</td>
-<td>3.22%</td>
-<td>2.45%</td>
-<td>2.35%</td>
-<td>84.93%</td>
-</tr>
-</tbody>
-</table>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Ever-default เป็นหลักการที่ว่าเมื่อลูกหนี้เกิด Default ขึ้นในระหว่าง Observing period ในที่นี้คือ 12 เดือน จะถือว่าลูกหนี้จะมีสถานะ Default ไปจนจบ Observing period ส่วนเรื่องของเหตุผล จะเขียนใน Blog ตอนอื่นที่มีรายละเอียดมากกว่านี้</p>
-</div>
-</div>
-<section id="thresholds" class="level3">
-<h3 class="anchored" data-anchor-id="thresholds">Thresholds</h3>
-<p>สมมติให้ลูกหนี้แต่ละรายมีคุณภาพเครดิตแฝง (Latent credit quality) ที่มีการกระจายแบบ Standard normal ค่ายิ่งต่ำยิ่งแย่ Threshold แบ่งแกน x ออกเป็นช่วงของแต่ละ Aging โดยพื้นที่ใต้กราฟของแต่ละช่วงเท่ากับ Migration rate ใน Average migration matrix</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0Ax_%7Bij%7D%20=%20%5CPhi%5E%7B-1%7D%5Cleft(1%20-%20%5Csum_%7Bk%20%3C%20j%7D%20p_%7Bik%7D%5Cright),%20%5Cquad%20j%20=%201,%20%5Cdots,%204%0A"></p>
-<ul>
-<li><strong><img src="https://latex.codecogs.com/png.latex?p_%7Bik%7D">:</strong> Average migration rate จาก Aging <img src="https://latex.codecogs.com/png.latex?i"> ไป Aging <img src="https://latex.codecogs.com/png.latex?k"></li>
-<li><strong><img src="https://latex.codecogs.com/png.latex?%5CPhi(x_%7Bij%7D)">:</strong> โอกาสที่ลูกหนี้ใน Aging <img src="https://latex.codecogs.com/png.latex?i"> ย้ายไป Aging <img src="https://latex.codecogs.com/png.latex?j"> หรือแย่กว่า</li>
-</ul>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/simplified-cci/thresholds.png" class="img-fluid figure-img" alt="กราฟ Standard normal ที่แบ่งด้วยเส้นประ 4 เส้นตาม Threshold ของ Aging 1 พื้นที่ซ้ายสุดคือ Default 25.47% ถัดมาเป็น Aging 3 และ 2 รวม 7.73% Aging 1 23.60% และพื้นที่ขวาสุดคือ Aging 0 43.20%"></p>
-<figcaption>Threshold ของ Aging 1</figcaption>
-</figure>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Thresholds of aging 1 to 4</span></span>
-<span id="cb3-2">probability_worse <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> average_matrix.cumsum(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>).shift(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>).iloc[:, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>:]</span>
-<span id="cb3-3">thresholds <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> norm.ppf(probability_worse.clip(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>))</span></code></pre></div></div>
-<table class="caption-top table">
-<caption>Thresholds จาก Average migration matrix</caption>
-<thead>
-<tr class="header">
-<th>Aging</th>
-<th><img src="https://latex.codecogs.com/png.latex?x_1"></th>
-<th><img src="https://latex.codecogs.com/png.latex?x_2"></th>
-<th><img src="https://latex.codecogs.com/png.latex?x_3"></th>
-<th><img src="https://latex.codecogs.com/png.latex?x_4"></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>0</td>
-<td>−1.6186</td>
-<td>−1.8836</td>
-<td>−1.9858</td>
-<td>−2.0430</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td>0.1713</td>
-<td>−0.4343</td>
-<td>−0.5801</td>
-<td>−0.6597</td>
-</tr>
-<tr class="odd">
-<td>2</td>
-<td>0.8083</td>
-<td>0.5206</td>
-<td>0.3583</td>
-<td>0.2706</td>
-</tr>
-<tr class="even">
-<td>3</td>
-<td>1.4720</td>
-<td>1.2661</td>
-<td>1.1397</td>
-<td>1.0334</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="conditional-migration-matrix" class="level3">
-<h3 class="anchored" data-anchor-id="conditional-migration-matrix">Conditional migration matrix</h3>
-<p>คุณภาพเครดิตแฝงของลูกหนี้ประกอบด้วย 2 ส่วนคือสภาพเศรษฐกิจ <img src="https://latex.codecogs.com/png.latex?Z_t"> ที่ทุกคนได้รับร่วมกัน และส่วนเฉพาะตัวของลูกหนี้แต่ละราย เมื่อรู้ <img src="https://latex.codecogs.com/png.latex?Z_t"> Threshold จะถูกเลื่อนไป <img src="https://latex.codecogs.com/png.latex?%5Crho%20Z_t"> แล้วหารด้วย <img src="https://latex.codecogs.com/png.latex?%5Csqrt%7B1%20-%20%5Crho%5E2%7D"> ได้โอกาสย้ายจาก Aging <img src="https://latex.codecogs.com/png.latex?i"> ไป Aging <img src="https://latex.codecogs.com/png.latex?j"> ตามสมการ</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0AP(i,%20j%20%5Cmid%20Z_t)%20=%20%5CPhi%5Cleft(%5Cfrac%7Bx_%7Bij%7D%20-%20%5Crho%20Z_t%7D%7B%5Csqrt%7B1%20-%20%5Crho%5E2%7D%7D%5Cright)%20-%20%5CPhi%5Cleft(%5Cfrac%7Bx_%7Bi,j+1%7D%20-%20%5Crho%20Z_t%7D%7B%5Csqrt%7B1%20-%20%5Crho%5E2%7D%7D%5Cright)%0A"></p>
-<ul>
-<li><strong><img src="https://latex.codecogs.com/png.latex?P(i,%20j%20%5Cmid%20Z_t)">:</strong> โอกาสที่ลูกหนี้ใน Aging <img src="https://latex.codecogs.com/png.latex?i"> ย้ายไป Aging <img src="https://latex.codecogs.com/png.latex?j"> เมื่อรู้สภาพเศรษฐกิจ <img src="https://latex.codecogs.com/png.latex?Z_t"></li>
-<li><strong><img src="https://latex.codecogs.com/png.latex?x_%7Bij%7D">:</strong> Threshold ของ Aging <img src="https://latex.codecogs.com/png.latex?i"> จาก Average migration matrix โดย <img src="https://latex.codecogs.com/png.latex?%5CPhi(x_%7Bi0%7D)%20=%201"> และ <img src="https://latex.codecogs.com/png.latex?%5CPhi(x_%7Bi5%7D)%20=%200"></li>
-<li><strong><img src="https://latex.codecogs.com/png.latex?Z_t">:</strong> CCI ของเดือน <img src="https://latex.codecogs.com/png.latex?t"></li>
-<li><strong><img src="https://latex.codecogs.com/png.latex?%5Crho">:</strong> ความไวต่อสภาพเศรษฐกิจ มีค่าระหว่าง 0 ถึง 1</li>
-</ul>
-<p>เมื่อ <img src="https://latex.codecogs.com/png.latex?Z_t"> เป็นบวก Threshold เลื่อนลง โอกาส Downgrade และ Default จึงลดลง เมื่อ <img src="https://latex.codecogs.com/png.latex?Z_t"> เป็นลบเกิดในทางกลับกัน ส่วน <img src="https://latex.codecogs.com/png.latex?%5Crho"> กำหนดว่าเลื่อนมากแค่ไหน</p>
-</section>
-</section>
-<section id="sign-convention" class="level2">
-<h2 class="anchored" data-anchor-id="sign-convention">Sign convention</h2>
-<p>DDP มีทิศทางเดียวกับ PD คือเศรษฐกิจแย่ DDP สูงขึ้น ส่วน CCI กลับเครื่องหมายจาก DDP แล้วหนึ่งครั้ง จึงมีทิศตรงข้ามกับ PD เครื่องหมายลบในสมการ Conditional migration matrix กลับทิศอีกครั้ง ผลสุดท้ายจึงไปทางเดียวกับ PD</p>
-<p>ตัวอย่างเศรษฐกิจแย่ <img src="https://latex.codecogs.com/png.latex?Z_t%20=%20-2"> ได้ <img src="https://latex.codecogs.com/png.latex?x_%7Bij%7D%20-%20%5Crho(-2)%20=%20x_%7Bij%7D%20+%202%5Crho"> Threshold สูงขึ้น <img src="https://latex.codecogs.com/png.latex?%5CPhi"> ที่ได้จึงสูงขึ้น โอกาส Downgrade เพิ่มขึ้น</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0AZ'_t%20=%20%5Cfrac%7B%5CPhi%5E%7B-1%7D(DDP_t)%20-%20%5Cmu%7D%7B%5Csigma%7D%20=%20-CCI_t%0A"></p>
-<p>แล้วเปลี่ยนเครื่องหมายในสมการเป็นบวก</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0AP(i,%20j%20%5Cmid%20Z'_t)%20=%20%5CPhi%5Cleft(%5Cfrac%7Bx_%7Bij%7D%20+%20%5Crho%20Z'_t%7D%7B%5Csqrt%7B1%20-%20%5Crho%5E2%7D%7D%5Cright)%20-%20%5CPhi%5Cleft(%5Cfrac%7Bx_%7Bi,j+1%7D%20+%20%5Crho%20Z'_t%7D%7B%5Csqrt%7B1%20-%20%5Crho%5E2%7D%7D%5Cright)%0A"></p>
-<p>ทั้งสองแบบได้ <img src="https://latex.codecogs.com/png.latex?%5Crho"> ตัวเดียวกันและได้ Matrix เหมือนกันทุกช่อง ต่างกันแค่ Sign ของ MEV เช่น GDP growth ที่เป็นบวกกับ CCI จะเป็นลบกับ DDP และตัวแปร Unemployment rate จะส่งผลในทางกลับกัน</p>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Sign with MEV
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>กลับเครื่องหมายแค่ที่เดียว ถ้าใช้ <img src="https://latex.codecogs.com/png.latex?Z'"> แต่ยังคงเครื่องหมายลบในสมการ หรือใช้ CCI แล้วเปลี่ยนเป็นบวก ทิศทางจะผิด เศรษฐกิจแย่แต่ PD กลับลดลง และ <img src="https://latex.codecogs.com/png.latex?%5Cmu">, <img src="https://latex.codecogs.com/png.latex?%5Csigma">, <img src="https://latex.codecogs.com/png.latex?%5Crho"> และ Threshold ต้องเป็นชุดเดียวกันตั้งแต่ตอน Calibrate จนถึงตอนพยากรณ์</p>
-</div>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> conditional_matrix(</span>
-<span id="cb4-2">    thresholds: np.ndarray,</span>
-<span id="cb4-3">    rho: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>,</span>
-<span id="cb4-4">    z: np.ndarray</span>
-<span id="cb4-5">) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-&gt;</span> np.ndarray:</span>
-<span id="cb4-6"></span>
-<span id="cb4-7">    z <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.atleast_1d(z)[:, <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span>, <span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span>]</span>
-<span id="cb4-8">    probability_worse <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> norm.cdf((thresholds[<span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">None</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> rho <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> z) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> np.sqrt(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> rho <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>))</span>
-<span id="cb4-9">    ones <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.ones(probability_worse.shape[:<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> (<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>,))</span>
-<span id="cb4-10">    zeros <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.zeros(probability_worse.shape[:<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> (<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>,))</span>
-<span id="cb4-11">    probability_worse <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.concatenate([ones, probability_worse, zeros], axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>)</span>
-<span id="cb4-12"></span>
-<span id="cb4-13">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> probability_worse[..., :<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> probability_worse[..., <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>:]</span></code></pre></div></div>
-</section>
-<section id="rho-optimisation" class="level2">
-<h2 class="anchored" data-anchor-id="rho-optimisation">Rho optimisation</h2>
-<p><img src="https://latex.codecogs.com/png.latex?%5Crho"> หาได้จากการทำให้ Conditional migration matrix ใกล้กับ Monthly migration matrix มากที่สุด Cost function คือผลรวมของ Squared error (SSE) ทุกช่อง ทุก Aging และทุกเดือน โดยถ่วงน้ำหนักด้วยจำนวนลูกหนี้</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BCost%7D(%5Crho)%20=%20%5Csum_%7Bt%7D%20%5Csum_%7Bi%7D%20N_%7Bt,i%7D%20%5Csum_%7Bj%7D%20%5Cleft(p_%7Bt,ij%7D%20-%20%5Chat%7Bp%7D_%7Bt,ij%7D(%5Crho)%5Cright)%5E2%0A"></p>
-<ul>
-<li><strong><img src="https://latex.codecogs.com/png.latex?p_%7Bt,ij%7D">:</strong> Migration rate จริงจาก Aging <img src="https://latex.codecogs.com/png.latex?i"> ไป Aging <img src="https://latex.codecogs.com/png.latex?j"> ในเดือน <img src="https://latex.codecogs.com/png.latex?t"></li>
-<li><strong><img src="https://latex.codecogs.com/png.latex?%5Chat%7Bp%7D_%7Bt,ij%7D(%5Crho)">:</strong> Migration rate จาก Conditional migration matrix</li>
-<li><strong><img src="https://latex.codecogs.com/png.latex?N_%7Bt,i%7D">:</strong> จำนวนลูกหนี้ใน Aging <img src="https://latex.codecogs.com/png.latex?i"> เดือน <img src="https://latex.codecogs.com/png.latex?t"></li>
-</ul>
-<p>เหตุผลที่ต้องถ่วงน้ำหนัก</p>
-<ul>
-<li><strong>อัตราจากกลุ่มเล็กแกว่งมาก:</strong> ความแปรปรวนของ Migration rate ที่วัดได้ประมาณ <img src="https://latex.codecogs.com/png.latex?p(1%20-%20p)%20/%20N"> Aging 3 มีลูกหนี้เพียง 46 ถึง 193 รายต่อเดือน ลูกหนี้ย้ายต่างไปเพียง 1 ราย อัตราเปลี่ยนได้ถึงราว 2 Percentage points ความแกว่งส่วนใหญ่จึงเป็น Noise ไม่ใช่ผลของเศรษฐกิจ</li>
-<li><strong>ให้ลูกหนี้ทุกรายมีน้ำหนักเท่ากัน:</strong> ถ้าไม่ถ่วงน้ำหนัก Aging 1 ถึง 3 ที่รวมกันไม่ถึง 4% ของ Portfolio จะมีน้ำหนักเท่ากับ Aging 0 Optimiser จะเพิ่ม ρ เพื่อไล่ตาม Noise ของกลุ่มเล็ก ทำให้ ρ สูงเกินจริง</li>
-<li><strong>ใช้ Error ครบทุกช่อง:</strong> ทุก Aging12 ในแถวถูกนับ ไม่ทิ้ง Error ของช่องใดไป</li>
-</ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">def</span> weighted_sse(</span>
-<span id="cb5-2">    rho: <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>,</span>
-<span id="cb5-3">    thresholds: np.ndarray,</span>
-<span id="cb5-4">    z: np.ndarray,</span>
-<span id="cb5-5">    rates: np.ndarray,</span>
-<span id="cb5-6">    borrowers: np.ndarray</span>
-<span id="cb5-7">) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-&gt;</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>:</span>
-<span id="cb5-8"></span>
-<span id="cb5-9">    fitted <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> conditional_matrix(thresholds, rho, z)</span>
-<span id="cb5-10">    squared_error <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> ((rates <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> fitted) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>)</span>
-<span id="cb5-11"></span>
-<span id="cb5-12">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>((borrowers <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> squared_error).<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">sum</span>())</span></code></pre></div></div>
-<p>เมื่อ Z ถูกกำหนดไว้แล้ว Cost function จึงเป็นฟังก์ชันของ ρ ตัวเดียว ใช้ <code>minimize_scalar</code> แบบ Bounded ได้โดยไม่ต้องสุ่มจุดเริ่มต้น ผลจึงเหมือนเดิมทุกครั้งที่รัน</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Find rho</span></span>
-<span id="cb6-2">result <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> minimize_scalar(</span>
-<span id="cb6-3">    weighted_sse,</span>
-<span id="cb6-4">    bounds <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.99</span>),</span>
-<span id="cb6-5">    method <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bounded"</span>,</span>
-<span id="cb6-6">    args <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (thresholds, cci.to_numpy(), monthly_rates, borrowers),</span>
-<span id="cb6-7">    options <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> {<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"xatol"</span>: <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1e-8</span>}</span>
-<span id="cb6-8">)</span>
-<span id="cb6-9">rho <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">float</span>(result.x)</span></code></pre></div></div>
-<div id="tbl-rho" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rho-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1: ผลการหา ρ
-</figcaption>
-<div aria-describedby="tbl-rho-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>ผลลัพธ์</th>
-<th>ค่า</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>ρ</td>
-<td>0.0897</td>
-</tr>
-<tr class="even">
-<td>Weighted SSE ที่ ρ ที่ได้</td>
-<td>394.17</td>
-</tr>
-<tr class="odd">
-<td>Weighted SSE ที่ ρ = 0</td>
-<td>579.91</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-</section>
-<section id="fitted-matrix" class="level2">
-<h2 class="anchored" data-anchor-id="fitted-matrix">Fitted matrix</h2>
-<p>แทน ρ ที่ได้และ CCI ของเดือนที่ต้องการลงในสมการ Conditional migration matrix จะได้ Fitted matrix ของเดือนนั้น ตัวอย่างเดือนแรก (CCI = 0.4161)</p>
-<table class="caption-top table">
-<caption>Migration matrix จริงของเดือนแรก</caption>
-<thead>
-<tr class="header">
-<th>Aging</th>
-<th>0</th>
-<th>1</th>
-<th>2</th>
-<th>3</th>
-<th>4</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>0</td>
-<td>95.30%</td>
-<td>2.34%</td>
-<td>0.52%</td>
-<td>0.17%</td>
-<td>1.67%</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td>62.74%</td>
-<td>21.61%</td>
-<td>2.91%</td>
-<td>1.39%</td>
-<td>11.36%</td>
-</tr>
-<tr class="odd">
-<td>2</td>
-<td>39.22%</td>
-<td>13.79%</td>
-<td>5.60%</td>
-<td>5.60%</td>
-<td>35.78%</td>
-</tr>
-<tr class="even">
-<td>3</td>
-<td>15.48%</td>
-<td>7.14%</td>
-<td>0.00%</td>
-<td>2.38%</td>
-<td>75.00%</td>
-</tr>
-</tbody>
-</table>
-<table class="caption-top table">
-<caption>Fitted migration matrix ของเดือนแรก</caption>
-<thead>
-<tr class="header">
-<th>Aging</th>
-<th>0</th>
-<th>1</th>
-<th>2</th>
-<th>3</th>
-<th>4</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>0</td>
-<td>95.18%</td>
-<td>2.13%</td>
-<td>0.58%</td>
-<td>0.27%</td>
-<td>1.84%</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td>44.65%</td>
-<td>23.56%</td>
-<td>5.03%</td>
-<td>2.57%</td>
-<td>24.20%</td>
-</tr>
-<tr class="odd">
-<td>2</td>
-<td>21.94%</td>
-<td>9.43%</td>
-<td>5.99%</td>
-<td>3.38%</td>
-<td>59.26%</td>
-</tr>
-<tr class="even">
-<td>3</td>
-<td>7.49%</td>
-<td>3.38%</td>
-<td>2.55%</td>
-<td>2.44%</td>
-<td>84.14%</td>
-</tr>
-</tbody>
-</table>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Fitted matrix
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Aging 0 ใกล้ค่าจริงมาก แต่ Aging 1 ถึง 3 ของเดือนแรกต่างจากค่าจริงพอสมควร เพราะ Fitted matrix ทุกเดือนสร้างจาก Threshold ของ Average migration matrix และเลื่อนทุกแถวด้วย ρ ตัวเดียวกัน เดือนที่บาง Aging ต่างจากค่าเฉลี่ยมาก ρ ตัวเดียวจึงตามได้ไม่หมด ซึ่งเป็นข้อจำกัดของโมเดล</p>
-</div>
-</div>
-<p>Fitted DDP ไม่ได้ Fit อะไรเพิ่ม ใช้ ρ ที่หาได้และ CCI ของแต่ละเดือน สร้าง Fitted matrix แล้วรวมโอกาส Downgrade หรือ Default ของแต่ละ Aging ถ่วงด้วยจำนวนลูกหนี้จริง โดยใช้ตัวหารเดียวกับ DDP</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7BDDP%7D_t%20=%20%5Cfrac%7B%5Csum_i%20N_%7Bt,i%7D%20%5Csum_%7Bj%20%3E%20i%7D%20%5Chat%7Bp%7D_%7Bt,ij%7D%7D%7B%5Ctext%7BTotal%20number%20of%20borrowers%7D_t%7D%0A"></p>
-<p>เพราะ Z คำนวณจาก DDP โดยตรง ทิศทางของ Fitted DDP จึงตาม DDP จริงอยู่แล้วไม่ว่า ρ จะเท่าไร สิ่งที่ต้องดูคือขนาดของการแกว่ง ซึ่งขึ้นกับ ρ</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://naenumtou.github.io/posts/simplified-cci/fitted-ddp.png" class="img-fluid figure-img" alt="กราฟเส้น DDP จริงและ Fitted DDP 40 เดือน RMSE 0.36 percentage points Fitted DDP สูงกว่าค่าจริงในเดือนแรกและช่วงที่ DDP สูง เช่นเดือนที่ 33 ได้ 8.38% เทียบกับ 7.66%"></p>
-<figcaption>DDP จริงเทียบกับ Fitted DDP</figcaption>
-</figure>
-</div>
-<p>Fitted DDP แกว่งแรงกว่าค่าจริงในช่วงที่ DDP สูง และเดือนแรกสูงกว่าค่าจริงด้วยเหตุผลเดียวกับ Fitted matrix ข้างต้น</p>
-</section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<ul>
-<li><strong>ข้อดี:</strong> อธิบายง่าย Z มาจากสูตร Optimisation มีตัวแปรเดียว ผลคงที่ทุกครั้งที่รัน</li>
-<li><strong>ข้อจำกัด:</strong> DDP นับเฉพาะการ Downgrade และ Default ไม่ได้นับการ Upgrade ข้อมูลส่วนที่ลูกหนี้กลับมาดีขึ้นจึงไม่ถูกใช้ในการคำนวณ Z และ ρ ตัวเดียวเลื่อนทุก Aging ไปพร้อมกัน</li>
-<li><strong>การใช้งานต่อ:</strong> นำ CCI ไปสร้าง Forward-looking model กับตัวแปรเศรษฐกิจ พยากรณ์ CCI ในอนาคต แล้วแทนกลับในสมการ Conditional transition matrix เพื่อสร้าง Predicted transition matrix และคำนวณ Lifetime PD ต่อไป</li>
-</ul>
-</section>
-<section id="takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
-<ul>
-<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/simplifiedCCI.ipynb">GitHub: Simplified CCI</a></li>
-</ul>
-
-
-</section>
-
- ]]></description>
-  <category>IFRS 9</category>
-  <category>PD</category>
-  <guid>https://naenumtou.github.io/posts/simplified-cci/</guid>
-  <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://naenumtou.github.io/posts/simplified-cci/thumbnail.png" medium="image" type="image/png" height="81" width="144"/>
 </item>
 </channel>
 </rss>
