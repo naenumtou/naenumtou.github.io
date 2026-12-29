@@ -350,14 +350,24 @@
       };
       place(true);
       tabs.classList.add("has-knob");
-      window.addEventListener("resize", () => place(true));
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => place(true));
+      // Computers: the knob follows the mouse along the row, then returns to the chosen tag
+      const btns = [...tabs.querySelectorAll(".tab")];
+      const chosen = () => btns.findIndex((b) => b.getAttribute("aria-selected") === "true");
+      const roam = mousePill(tabs, btns, chosen, (at) => {
+        if (!at) return;
+        if (tabs._raf) { cancelAnimationFrame(tabs._raf); tabs._raf = 0; }
+        knob._at = { x: at.c - at.w / 2, y: at.y, w: at.w, h: at.h };
+        setKnob(knob._at.x, at.y, at.w, at.h, 1);
+      });
+      window.addEventListener("resize", () => { if (!roam.busy()) { roam.stop(); place(true); } });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!roam.busy()) place(true); });
 
       tabs.addEventListener("click", (e) => {
         const btn = e.target.closest(".tab");
         if (!btn) return;
         tabs.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
-        place(false);
+        if (roam.busy() && e.detail) roam.press(btns.indexOf(btn), e);
+        else { roam.stop(); place(false); }
         key = btn.dataset.tag;
         limit = size;
         const show = () => { ordered = order(); return apply(true); };
@@ -1507,69 +1517,91 @@
     place();
   }
 
-  // Header menu on computers: the pill keeps its centre under the mouse, changing width on the way from one
-  // label to the next, and glides back to the current page (or fades, where no label is current) on leaving.
-  function initNavPill() {
-    const list = document.querySelector("#quarto-header .navbar-nav.me-auto");
-    const links = list ? [...list.querySelectorAll(".nav-link")] : [];
-    if (links.length < 2) return;
+  // A pill that keeps its centre under the mouse, changing width on the way from one label to the next, and
+  // glides back to the current label (or fades, where none is current) on leaving. Computers only.
+  // home(): index of the current label, or -1; draw(at): put the pill at { c: centre, w, y, h }, or hide it (null)
+  function mousePill(list, items, home, draw) {
     const wide = matchMedia("(min-width: 992px)"), still = matchMedia("(prefers-reduced-motion: reduce)");
-    const pill = document.createElement("li");
-    pill.className = "nav-pill"; pill.setAttribute("aria-hidden", "true"); pill.setAttribute("role", "presentation");
-    list.prepend(pill); list.classList.add("has-pill");
-    const home = links.findIndex((a) => a.classList.contains("active"));
-    let spots = [], goal = null, at = null, from = null, t0 = 0, dur = 0, raf = 0, mouse = false;
-    const measure = () => {
-      const l = list.getBoundingClientRect().left;
-      spots = links.map((a) => { const r = a.getBoundingClientRect(); return { c: r.left - l + r.width / 2, w: r.width }; });
+    let spots = [], row = [], goal = null, at = null, from = null, t0 = 0, dur = 0, raf = 0, mouse = false, held = null;
+    const measure = () => { spots = items.map((a) => {
+      const l = list.getBoundingClientRect(), r = a.getBoundingClientRect();
+      return { c: r.left - l.left - list.clientLeft + list.scrollLeft + r.width / 2, w: r.width, y: r.top - l.top - list.clientTop, h: r.height };
+    }); };
+    const mix = (a, b, k) => ({ c: a.c + (b.c - a.c) * k, w: a.w + (b.w - a.w) * k, y: a.y + (b.y - a.y) * k, h: a.h + (b.h - a.h) * k });
+    // Where the pill belongs for a mouse position; the labels may stand in more than one row
+    const under = (e) => {
+      const hit = items.indexOf(e.target.closest("a, button"));
+      if (still.matches) return hit >= 0 ? spots[hit] : goal || spots[0];
+      const l = list.getBoundingClientRect(), x = e.clientX - l.left - list.clientLeft + list.scrollLeft, y = e.clientY - l.top - list.clientTop;
+      const near = spots.reduce((m, s) => (Math.abs(s.y + s.h / 2 - y) < Math.abs(m.y + m.h / 2 - y) ? s : m));
+      row = spots.filter((s) => Math.abs(s.y - near.y) < 4);
+      const n = row.length - 1;
+      if (x <= row[0].c) return row[0];
+      if (x >= row[n].c) return row[n];
+      const i = row.findIndex((s, k) => x < row[k + 1].c), a = row[i], b = row[i + 1];
+      return Object.assign(mix(a, b, (x - a.c) / (b.c - a.c)), { c: x });
     };
-    const under = (x) => {
-      const n = spots.length - 1;
-      if (x <= spots[0].c) return spots[0];
-      if (x >= spots[n].c) return spots[n];
-      const i = spots.findIndex((s, k) => x < spots[k + 1].c), a = spots[i], b = spots[i + 1], k = (x - a.c) / (b.c - a.c);
-      return { c: x, w: a.w + (b.w - a.w) * k };
-    };
-    const light = (on) => links.forEach((a, i) => a.classList.toggle("on", i === on));
-    const draw = () => {
-      pill.style.width = `${at.w}px`; pill.style.transform = `translateX(${at.c - at.w / 2}px)`;
-      if (goal) light(spots.reduce((m, s, i) => (Math.abs(s.c - at.c) < Math.abs(spots[m].c - at.c) ? i : m), 0));
-    };
+    const light = (on) => items.forEach((a, i) => a.classList.toggle("on", i === on));
     // The distance to the goal melts away over dur; after that the pill sits exactly on it
     const step = () => {
       raf = 0;
       if (!goal) return;
-      const p = dur ? Math.min(1, (performance.now() - t0) / dur) : 1, k = Math.pow(1 - p, 3);
-      at = from && k ? { c: goal.c + (from.c - goal.c) * k, w: goal.w + (from.w - goal.w) * k } : { c: goal.c, w: goal.w };
-      draw();
+      const p = dur ? Math.min(1, (performance.now() - t0) / dur) : 1;
+      at = from ? mix(goal, from, Math.pow(1 - p, 3)) : Object.assign({}, goal);
+      draw(at);
+      const far = (s) => Math.abs(s.c - at.c) + 4 * Math.abs(s.y - at.y);
+      light(spots.reduce((m, s, i) => (far(s) < far(spots[m]) ? i : m), 0));
       if (p < 1) raf = requestAnimationFrame(step);
     };
     const glide = (to, ms) => {
-      if (!at || pill.style.opacity !== "1") { at = null; ms = 0; }           // it was hidden: appear in place
-      goal = to; from = at; t0 = performance.now(); dur = still.matches ? 0 : ms; pill.style.opacity = "1";
+      goal = to; from = at; t0 = performance.now(); dur = still.matches || !at ? 0 : ms;
       if (raf) cancelAnimationFrame(raf);
       step();
     };
-    const rest = (ms) => {
-      if (home >= 0) glide(spots[home], ms);
-      else { goal = null; pill.style.opacity = "0"; light(-1); }
-    };
+    const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; goal = at = null; light(-1); };
+    const rest = (ms) => { const i = home(); if (i >= 0) glide(spots[i], ms); else { stop(); draw(null); } };
     list.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse" || !wide.matches) return;
-      const x = e.clientX - list.getBoundingClientRect().left;
-      if (!mouse) { mouse = true; measure(); glide(still.matches ? spots[links.indexOf(e.target.closest(".nav-link"))] || under(x) : under(x), 260); return; }
-      goal = still.matches ? spots[links.indexOf(e.target.closest(".nav-link"))] || goal : under(x);
+      if (held) {                                                               // just clicked: stay on the label until the mouse really moves
+        if (Math.hypot(e.clientX - held.x, e.clientY - held.y) < 6) return;
+        held = null; glide(under(e), 260); return;
+      }
+      if (!mouse) { mouse = true; measure(); if (!at && home() >= 0) at = spots[home()]; glide(under(e), 260); return; }
+      const to = under(e);
+      if (goal && Math.abs(to.y - goal.y) > 4) { glide(to, 260); return; }       // over to another row
+      goal = to;
       if (!raf) step();
     }, { passive: true });
-    list.addEventListener("pointerleave", () => { if (mouse) { mouse = false; rest(380); } });
-    links.forEach((a, i) => {
-      a.addEventListener("focus", () => { if (wide.matches && a.matches(":focus-visible")) { measure(); glide(spots[i], 260); } });
-      a.addEventListener("blur", () => { if (wide.matches && !mouse) rest(380); });
+    list.addEventListener("pointerleave", () => { if (mouse) { mouse = false; held = null; rest(380); } });
+    items.forEach((a, i) => {
+      a.addEventListener("focus", () => { if (wide.matches && !mouse && a.matches(":focus-visible")) { measure(); glide(spots[i], 260); } });
+      a.addEventListener("blur", () => { if (wide.matches && !mouse && goal) rest(380); });
     });
-    const place = () => { if (wide.matches && !mouse) { measure(); rest(0); } };
-    new ResizeObserver(place).observe(list);
-    window.addEventListener("pageshow", (e) => { if (e.persisted) { mouse = false; place(); } });
-    place();
+    const place = () => { if (wide.matches && !mouse) { measure(); at = null; rest(0); } };
+    return {
+      place,
+      busy: () => mouse,
+      press: (i, e) => { held = { x: e.clientX, y: e.clientY }; glide(spots[i], 240); },
+      stop,
+      reset: () => { mouse = false; held = null; place(); }
+    };
+  }
+
+  // Header menu on computers
+  function initNavPill() {
+    const list = document.querySelector("#quarto-header .navbar-nav.me-auto");
+    const links = list ? [...list.querySelectorAll(".nav-link")] : [];
+    if (links.length < 2) return;
+    const pill = document.createElement("li");
+    pill.className = "nav-pill"; pill.setAttribute("aria-hidden", "true"); pill.setAttribute("role", "presentation");
+    list.prepend(pill); list.classList.add("has-pill");
+    const m = mousePill(list, links, () => links.findIndex((a) => a.classList.contains("active")), (at) => {
+      pill.style.opacity = at ? "1" : "0";
+      if (at) { pill.style.width = `${at.w}px`; pill.style.transform = `translateX(${at.c - at.w / 2}px)`; }
+    });
+    new ResizeObserver(m.place).observe(list);
+    window.addEventListener("pageshow", (e) => { if (e.persisted) m.reset(); });
+    m.place();
   }
 
   // Code blocks: a language label beside the (glass) copy button

@@ -2225,3 +2225,11 @@ body.quarto-dark .aa-DetachedContainer.sx-has-pill .aa-Item[aria-selected="true"
   body.quarto-dark #quarto-header .navbar-nav.me-auto:not(.has-pill) .nav-link:is(.active, :hover) { color: #fff !important; }
 }
 @media (max-width: 991.98px) { .nav-pill { display: none; } }
+
+/* Tag row on computers (site.js mousePill): the knob follows the mouse, so no grey pill under the tag */
+@media (min-width: 992px) {
+  .tabs.has-knob .tab:not([aria-selected="true"]):is(:hover, :active),
+  body.quarto-dark .tabs.has-knob .tab:not([aria-selected="true"]):is(:hover, :active) { background-color: transparent; color: var(--ink-secondary); }
+  .tabs.has-knob .tab.on, .tabs.has-knob .tab.on:not([aria-selected="true"]):is(:hover, :active) { color: var(--brand-strong); }
+  body.quarto-dark .tabs.has-knob .tab.on, body.quarto-dark .tabs.has-knob .tab.on:not([aria-selected="true"]):is(:hover, :active) { color: color-mix(in srgb, var(--brand) 40%, #fff); }
+}
