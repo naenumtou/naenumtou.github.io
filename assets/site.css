@@ -2203,3 +2203,6 @@ body.quarto-dark .aa-DetachedContainer.sx-has-pill .aa-Item[aria-selected="true"
 
 /* Tag change on computers (site.js rearrange): copies of the leaving cards are placed over the grid */
 .tag-grid { position: relative; align-content: start; }
+
+/* Scheduled posts wait in the page until their moment (site.js showScheduled) */
+.post-card[data-at], .recent[data-at] { display: none !important; }

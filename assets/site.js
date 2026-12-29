@@ -6,6 +6,23 @@
 (function () {
   "use strict";
 
+  // Scheduled posts are already in the page, hidden, with the moment they go live in data-at (scripts/scheduled.py).
+  // Runs first, before anything else reads the cards: a post whose moment has passed becomes an ordinary card, the rest go.
+  const isOut = (at) => !at || Date.parse(at) <= Date.now();
+  (function showScheduled() {
+    document.querySelectorAll(".post-card[data-at]").forEach((c) => { if (isOut(c.dataset.at)) c.removeAttribute("data-at"); else c.remove(); });
+    // "Recent blog posts" comes in one version per moment, newest first: keep the first that is out
+    let kept = false;
+    document.querySelectorAll(".recent").forEach((b) => { if (!kept && isOut(b.dataset.at)) { kept = true; b.removeAttribute("data-at"); } else b.remove(); });
+    document.querySelectorAll("[data-filter-tabs]").forEach((tabs) => {
+      const cards = [...document.querySelectorAll("#" + tabs.dataset.filterTabs + " .post-card")], pins = {};
+      cards.forEach((c) => {                                                      // at most 3 pins per tag, newest first
+        c.dataset.pinned = (c.dataset.pinned || "").split("|").filter((t) => t && (pins[t] = (pins[t] || 0) + 1) <= 3).join("|");
+      });
+      tabs.querySelectorAll(".tab").forEach((t) => { if (t.dataset.tag !== "all" && !cards.some((c) => c.dataset.tags.split("|").includes(t.dataset.tag))) t.remove(); });
+    });
+  })();
+
   const TONE = { brand: "", blue: "b", pink: "p", green: "g", orange: "o" };
 
   function grid() {
@@ -549,7 +566,7 @@
     return answer.then(async (res) => {
       if (!res.ok) return res;
       try {
-        const docs = (await res.clone().json()).filter((d) => /^\/?en\//.test(d.href) === IS_EN);
+        const docs = (await res.clone().json()).filter((d) => /^\/?en\//.test(d.href) === IS_EN && isOut(d.at));
         return new Response(JSON.stringify(docs), { status: 200, headers: { "Content-Type": "application/json" } });
       } catch (e) { return res; }
     });
@@ -824,7 +841,7 @@
     fetch(IS_EN ? "/en/related.json" : "/related.json", { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : []))
       .then((posts) => {
-        const pool = posts.filter((p) => p.path !== here && p.tags.some((t) => tags.includes(t)));
+        const pool = posts.filter((p) => p.path !== here && isOut(p.at) && p.tags.some((t) => tags.includes(t)));
         for (let i = pool.length - 1; i > 0; i--) {
           const k = Math.floor(Math.random() * (i + 1));
           [pool[i], pool[k]] = [pool[k], pool[i]];

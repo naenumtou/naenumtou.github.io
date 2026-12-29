@@ -2,6 +2,9 @@
   {
     "listing": "/en/index.html",
     "items": [
+      "/en/posts/application-score-overview/index.html",
+      "/en/posts/pd-specialised-lending/index.html",
+      "/en/posts/outlier-influence-test/index.html",
       "/en/posts/time-series-kmeans-dtw/index.html",
       "/en/posts/kmeans-number-of-clusters/index.html",
       "/en/posts/loan-amortization-schedule/index.html",
@@ -37,6 +40,9 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/application-score-overview/index.html",
+      "/posts/pd-specialised-lending/index.html",
+      "/posts/outlier-influence-test/index.html",
       "/posts/time-series-kmeans-dtw/index.html",
       "/posts/kmeans-number-of-clusters/index.html",
       "/posts/loan-amortization-schedule/index.html",
@@ -72,6 +78,9 @@
   {
     "listing": "/en/blog.html",
     "items": [
+      "/en/posts/application-score-overview/index.html",
+      "/en/posts/pd-specialised-lending/index.html",
+      "/en/posts/outlier-influence-test/index.html",
       "/en/posts/time-series-kmeans-dtw/index.html",
       "/en/posts/kmeans-number-of-clusters/index.html",
       "/en/posts/loan-amortization-schedule/index.html",
@@ -107,6 +116,9 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/application-score-overview/index.html",
+      "/posts/pd-specialised-lending/index.html",
+      "/posts/outlier-influence-test/index.html",
       "/posts/time-series-kmeans-dtw/index.html",
       "/posts/kmeans-number-of-clusters/index.html",
       "/posts/loan-amortization-schedule/index.html",
