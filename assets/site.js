@@ -579,6 +579,10 @@
         const u = new URL(a.getAttribute("href"), location.href);
         if (u.origin === location.origin && top.test(u.pathname)) a.href = "/en" + (u.pathname === "/" ? "/" : u.pathname) + u.hash;
       });
+      // Quarto marks the current page only for the Thai addresses
+      document.querySelectorAll("#navbarCollapse .navbar-nav.me-auto .nav-link").forEach((a) => {
+        if (a.pathname === location.pathname) { a.classList.add("active"); a.setAttribute("aria-current", "page"); }
+      });
     }
     const alt = (lang) => document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
     const path = (link) => new URL(link.href).pathname;
@@ -1503,6 +1507,71 @@
     place();
   }
 
+  // Header menu on computers: the pill keeps its centre under the mouse, changing width on the way from one
+  // label to the next, and glides back to the current page (or fades, where no label is current) on leaving.
+  function initNavPill() {
+    const list = document.querySelector("#quarto-header .navbar-nav.me-auto");
+    const links = list ? [...list.querySelectorAll(".nav-link")] : [];
+    if (links.length < 2) return;
+    const wide = matchMedia("(min-width: 992px)"), still = matchMedia("(prefers-reduced-motion: reduce)");
+    const pill = document.createElement("li");
+    pill.className = "nav-pill"; pill.setAttribute("aria-hidden", "true"); pill.setAttribute("role", "presentation");
+    list.prepend(pill); list.classList.add("has-pill");
+    const home = links.findIndex((a) => a.classList.contains("active"));
+    let spots = [], goal = null, at = null, from = null, t0 = 0, dur = 0, raf = 0, mouse = false;
+    const measure = () => {
+      const l = list.getBoundingClientRect().left;
+      spots = links.map((a) => { const r = a.getBoundingClientRect(); return { c: r.left - l + r.width / 2, w: r.width }; });
+    };
+    const under = (x) => {
+      const n = spots.length - 1;
+      if (x <= spots[0].c) return spots[0];
+      if (x >= spots[n].c) return spots[n];
+      const i = spots.findIndex((s, k) => x < spots[k + 1].c), a = spots[i], b = spots[i + 1], k = (x - a.c) / (b.c - a.c);
+      return { c: x, w: a.w + (b.w - a.w) * k };
+    };
+    const light = (on) => links.forEach((a, i) => a.classList.toggle("on", i === on));
+    const draw = () => {
+      pill.style.width = `${at.w}px`; pill.style.transform = `translateX(${at.c - at.w / 2}px)`;
+      if (goal) light(spots.reduce((m, s, i) => (Math.abs(s.c - at.c) < Math.abs(spots[m].c - at.c) ? i : m), 0));
+    };
+    // The distance to the goal melts away over dur; after that the pill sits exactly on it
+    const step = () => {
+      raf = 0;
+      if (!goal) return;
+      const p = dur ? Math.min(1, (performance.now() - t0) / dur) : 1, k = Math.pow(1 - p, 3);
+      at = from && k ? { c: goal.c + (from.c - goal.c) * k, w: goal.w + (from.w - goal.w) * k } : { c: goal.c, w: goal.w };
+      draw();
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    const glide = (to, ms) => {
+      if (!at || pill.style.opacity !== "1") { at = null; ms = 0; }           // it was hidden: appear in place
+      goal = to; from = at; t0 = performance.now(); dur = still.matches ? 0 : ms; pill.style.opacity = "1";
+      if (raf) cancelAnimationFrame(raf);
+      step();
+    };
+    const rest = (ms) => {
+      if (home >= 0) glide(spots[home], ms);
+      else { goal = null; pill.style.opacity = "0"; light(-1); }
+    };
+    list.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || !wide.matches) return;
+      const x = e.clientX - list.getBoundingClientRect().left;
+      if (!mouse) { mouse = true; measure(); glide(still.matches ? spots[links.indexOf(e.target.closest(".nav-link"))] || under(x) : under(x), 260); return; }
+      goal = still.matches ? spots[links.indexOf(e.target.closest(".nav-link"))] || goal : under(x);
+      if (!raf) step();
+    }, { passive: true });
+    list.addEventListener("pointerleave", () => { if (mouse) { mouse = false; rest(380); } });
+    links.forEach((a, i) => {
+      a.addEventListener("focus", () => { if (wide.matches && a.matches(":focus-visible")) { measure(); glide(spots[i], 260); } });
+      a.addEventListener("blur", () => { if (wide.matches && !mouse) rest(380); });
+    });
+    const place = () => { if (wide.matches && !mouse) { measure(); rest(0); } };
+    new ResizeObserver(place).observe(list);
+    window.addEventListener("pageshow", (e) => { if (e.persisted) { mouse = false; place(); } });
+    place();
+  }
+
   // Code blocks: a language label beside the (glass) copy button
   function initCodeLabels() {
     const names = { python: "Python", r: "R", sql: "SQL", bash: "Bash", sh: "Shell", yaml: "YAML", json: "JSON", javascript: "JavaScript", js: "JavaScript", html: "HTML", css: "CSS", markdown: "Markdown", julia: "Julia" };
@@ -1535,6 +1604,7 @@
     initBackToTop();
     initLightbox();
     initTocGlass();
+    initNavPill();
     initCodeLabels();
     initThemeToggle();
     initLogo();
