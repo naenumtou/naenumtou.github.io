@@ -950,6 +950,9 @@
     const ZOOM = 819 / 580, FX = 0, FY = 40 / 819;                  // the square around the face, within the picture
     const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
     const sheet = document.head.appendChild(document.createElement("style"));
+    [["tl", ".ap-top"], ["tr", ".ap-top"], ["bl", ".ap-cut"], ["br", ".ap-cut"]].forEach(([c, box]) => {
+      stage.querySelector(box).appendChild(document.createElement("span")).className = `ap-c ${c}`;
+    });
     let T = 1, moving = [];
     const build = () => {
       moving = []; sheet.textContent = "";
@@ -974,19 +977,20 @@
       }
       anim(".ap-fold", "ap-fold", fold);
       anim(".ap-neck", "ap-neck", neck);
-      anim(".ap-open", "ap-open", [[0, op(1)], [R * .14, op(1)], [R * .32, op(0)], [T, op(0)]]);
-      // square to circle without repainting: the picture is cut by its own rounded square and by a ring that starts around the corners and
-      // closes in; the picture inside is scaled the other way, so it stays put
-      const ring = [[0, `${op(0)};transform:scale(1.084)`], [R * .02, `${op(0)};transform:scale(1.084)`]], hold = [[0, "transform:scale(.9225)"]];
-      for (let k = 0; k <= 24; k++) {
-        const x = k / 24, g = lerp(1.084, 1, ease(clamp((x - .1) / .9, 0, 1)));
-        ring.push([R * lerp(.22, .85, x), `${op(1)};transform:scale(${f(g)})`]); hold.push([R * lerp(.22, .85, x), `transform:scale(${f(1 / g)})`]);
-      }
-      ring.push([T, `${op(1)};transform:scale(1)`]); hold.push([T, "transform:scale(1)"]);
-      anim(".ap-ring", "ap-ring", ring);
-      anim(".ap-win", "ap-win", hold);
-      const z0 = "transform:translate3d(0,0,0) scale(1)", z1 = `transform:translate3d(${f(-FX * ZOOM * W)}px,${f(-FY * ZOOM * W)}px,0) scale(${f(ZOOM)})`;
-      anim(".ap-face", "ap-face", [[0, z0], [R * .42, z0], [R, z1], [T, z1]]);
+      // One picture all the way. Its frame starts as the full screen: the lower edge rises (5:4 to square) and its soft fade shortens to
+      // a crisp edge, while the four corners grow until they meet in a circle. From there on the ring, which so far lay clear of the
+      // picture, does the cutting, and the corner pieces go.
+      const run = (n, to, css) => Array.from({ length: n + 1 }, (_, k) => [R * to * k / n, css(ease(k / n))]);
+      anim(".ap-cut", "ap-cut", [...run(12, .5, (e) => `${op(1)};transform:translate3d(0,${f(-W * .25 * e)}px,0)`), [R, `${op(1)};transform:translate3d(0,${f(-W * .25)}px,0)`],
+        [R + 2, `${op(0)};transform:translate3d(0,${f(-W * .25)}px,0)`], [T, `${op(0)};transform:translate3d(0,${f(-W * .25)}px,0)`]]);
+      anim(".ap-cut > i", "ap-fade", [...run(12, .55, (e) => `transform:scaleY(${f(1 - e)})`), [T, "transform:scaleY(0)"]]);
+      anim(".ap-top", "ap-top", [[0, op(1)], [R, op(1)], [R + 2, op(0)], [T, op(0)]]);
+      anim(".ap-c", "ap-c", [...run(20, .94, (e) => `transform:scale(${f(e)})`), [T, "transform:scale(1)"]]);
+      const G = 1.9, ring = (g) => `transform:scale(${f(g)})`;
+      anim(".ap-ring", "ap-ring", [[0, ring(G)], [R * .95, ring(G)], [R, ring(1)], [T, ring(1)]]);
+      anim(".ap-win", "ap-win", [[0, ring(1 / G)], ...Array.from({ length: 13 }, (_, k) => [R * (.95 + .05 * k / 12), `transform:scale(${1 / lerp(G, 1, k / 12)})`]), [T, ring(1)]]);
+      const z = (e) => `transform:translate3d(${f(-FX * ZOOM * W * e)}px,${f(-FY * ZOOM * W * e)}px,0) scale(${f(lerp(1, ZOOM, e))})`;
+      anim(".ap-face", "ap-face", [...run(20, 1, z), [T, z(1)]]);
       anim(".ap-soft", "ap-soft", [[0, op(0)], [R, op(0)], [m(.3), op(1)], [T, op(1)]]);
       anim(".ap-ink", "ap-ink", [[0, "transform:translate3d(0,-86%,0)"], [R, "transform:translate3d(0,-86%,0)"], [m(.32), "transform:translate3d(0,0,0)"], [T, "transform:translate3d(0,0,0)"]]);
       anim(".ap-shade", "ap-shade", [[0, op(1)], [R * .3, op(0)], [T, op(0)]]);

@@ -12,6 +12,457 @@
 <generator>quarto-1.11.10</generator>
 <lastBuildDate>Wed, 06 Jan 2027 00:00:00 GMT</lastBuildDate>
 <item>
+  <title>ตรวจสอบ Outlier ใน Linear regression model ว่าเดือนเดียวเปลี่ยนโมเดลได้แค่ไหน</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/outlier-influence-test/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Blog ตอนนี้เขียนเรื่อง Linear regression model ต่อจากหลาย ๆ ตอนที่มีการทดสอบ Model assumption เช่น <a href="../normality-test/">Normality test</a>, <a href="../heteroscedasticity-test/">Homoscedasticity</a>, <a href="../autocorrelation-test/">Autocorrelation test</a> และ <a href="../time-series-stationary/">Stationary test</a> รวมไปถึงการทดสอบ <a href="../multicollinearity-test/">Multicollinearity</a></p>
+<p>โดยครั้งนี้เป็นการทดสอบ Outlier ซึ่งโมเดลที่มีข้อมูลน้อยเจอเรื่องนี้ได้เสมอ คำถามจึงไม่ใช่แค่ว่าโมเดลผ่าน Assumption หรือไม่ แต่คือผลลัพธ์มาจากข้อมูลทั้งชุด หรือมาจากไม่กี่เดือน Blog ตอนนี้ใช้เครื่องมือ 2 ตัวที่ตอบคนละคำถาม</p>
+<ul>
+<li><strong>Studentised residual:</strong> เดือนนี้โมเดลทายพลาดผิดปกติหรือไม่</li>
+<li><strong>Cook’s distance:</strong> ถ้าไม่มีเดือนนี้ โมเดลจะเปลี่ยนไปแค่ไหน</li>
+</ul>
+</section>
+<section id="model" class="level2">
+<h2 class="anchored" data-anchor-id="model">Model</h2>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Forward-looking model
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>โมเดลที่ใช้ยังเป็น Forward-looking model ของ IFRS 9 เดิม สามารถใช้ Model จาก Blog เรื่อง <a href="../normality-test/">Normality</a>, <a href="../heteroscedasticity-test/">Homoscedasticity</a> และ <a href="../autocorrelation-test/">Autocorrelation</a> ได้ (Macroeconomic variables 2 ตัว คือ <code>GDP_C_lg12</code> และ <code>MPI_C_lg12</code>)</p>
+</div>
+</div>
+<p>Forward-looking model นี้ใช้ข้อมูล 59 เดือน ลองตัดออกแค่เดือนเดียวคือมกราคม 2014 แล้ว Fit ใหม่ Coefficient ของ GDP เปลี่ยนจาก -1.93 เป็น -2.52 หรือ 31% ทั้งที่อีก 58 เดือนเหมือนเดิมทุกอย่าง</p>
+</section>
+<section id="outlier-and-influential-point" class="level2">
+<h2 class="anchored" data-anchor-id="outlier-and-influential-point">Outlier and influential point</h2>
+<p>จุดที่ดูแปลกไม่ได้มีผลต่อโมเดลเสมอไป รูปนี้ใช้ข้อมูลจำลอง โดยเพิ่มจุดสีม่วงเข้าไปทีละจุดแล้วดูว่าเส้น Regression ขยับแค่ไหน</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/outlier-influence-test/outlier-influence-test-concept.png" class="img-fluid figure-img" alt="กราฟ 3 ช่องจากข้อมูลจำลอง ช่องแรกจุดสีม่วงอยู่สูงกว่าเส้นมากแต่ x อยู่กลางข้อมูล เส้น Regression แทบไม่ขยับ ช่องกลางจุดอยู่ไกลจากข้อมูลแต่อยู่บนแนวเส้นเดิม เส้นไม่ขยับ ช่องขวาจุดอยู่ไกลและหลุดจากแนวเส้น ทำให้ความชันลดลงมาก"></p>
+<figcaption>Outlier, high leverage and influential point</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>ช่องซ้าย (Outlier):</strong> จุดอยู่ห่างจากเส้นมาก แต่ <img src="https://latex.codecogs.com/png.latex?x"> อยู่กลางข้อมูล ความชันแทบไม่เปลี่ยน</li>
+<li><strong>ช่องกลาง (High leverage):</strong> <img src="https://latex.codecogs.com/png.latex?x"> อยู่ไกลจากข้อมูลอื่น แต่จุดอยู่บนแนวเส้นเดิม เส้นจึงไม่ขยับ</li>
+<li><strong>ช่องขวา (Influential):</strong> <img src="https://latex.codecogs.com/png.latex?x"> อยู่ไกล และจุดหลุดจากแนวเส้น จุดเดียวดึงเส้นทั้งเส้นลงมา</li>
+</ul>
+<p>จุดที่มีผลต่อโมเดลจึงต้องมี 2 อย่างพร้อมกัน คืออยู่ไกลและหลุดจากแนว</p>
+<p>ทดลองแบบเดียวกันกับโมเดลจริง โดยเพิ่ม Error ขนาดเท่ากัน (0.5 บน Logit scale) ให้กับ 2 เดือน แล้ว Fit โมเดลใหม่</p>
+<table class="caption-top table">
+<caption>ผลของ Error ขนาดเท่ากันใน 2 เดือน</caption>
+<colgroup>
+<col style="width: 48%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">ข้อมูล</th>
+<th style="text-align: left;">Coefficient ของ GDP</th>
+<th style="text-align: left;">Coefficient ของ MPI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ข้อมูลเดิม</td>
+<td style="text-align: left;">-1.93</td>
+<td style="text-align: left;">-0.52</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">เพิ่ม Error ในเมษายน 2016 (ใกล้ค่าเฉลี่ยที่สุด)</td>
+<td style="text-align: left;">-1.94</td>
+<td style="text-align: left;">-0.51</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">เพิ่ม Error ในมกราคม 2014 (ไกลค่าเฉลี่ยที่สุด)</td>
+<td style="text-align: left;">0.35</td>
+<td style="text-align: left;">-0.58</td>
+</tr>
+</tbody>
+</table>
+<p>Error เท่ากัน แต่เมษายน 2016 แทบไม่มีผล ส่วนมกราคม 2014 ทำให้ GDP กลับเครื่องหมาย กลายเป็นว่าเศรษฐกิจโตแล้ว Default เพิ่ม สิ่งที่ต่างกันคือตำแหน่งของเดือนนั้น ซึ่งวัดได้ด้วย Leverage</p>
+</section>
+<section id="leverage" class="level2">
+<h2 class="anchored" data-anchor-id="leverage">Leverage</h2>
+<p>Leverage วัดว่าตัวแปรอิสระของเดือนนั้นอยู่ไกลจากค่าเฉลี่ยแค่ไหน คำนวณจาก <img src="https://latex.codecogs.com/png.latex?X"> อย่างเดียว ไม่เกี่ยวกับ ODR</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ah_i%20=%20x_i%5E%5Ctop%20(X%5E%5Ctop%20X)%5E%7B-1%7D%20x_i%0A"></p>
+<p>โดยที่ <img src="https://latex.codecogs.com/png.latex?x_i"> คือค่าของตัวแปรอิสระในเดือนที่ <img src="https://latex.codecogs.com/png.latex?i"> รวม Intercept</p>
+<p>ผลรวมของ Leverage ทุกเดือนเท่ากับจำนวน Coefficient <img src="https://latex.codecogs.com/png.latex?p"> เสมอ ค่าเฉลี่ยจึงเป็น <img src="https://latex.codecogs.com/png.latex?p/n%20=%203/59%20=%200.05"> เกณฑ์ที่ใช้กันทั่วไปคือ 2 เท่าของค่าเฉลี่ย หรือ 0.10</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/outlier-influence-test/outlier-influence-test-leverage.png" class="img-fluid figure-img" alt="กราฟจุดของ GDP และ MPI ขนาดจุดคือ Leverage เดือนส่วนใหญ่เกาะกลุ่มใกล้ค่าเฉลี่ย มกราคม 2014 อยู่มุมขวาบนไกลที่สุด Leverage 0.42 มีนาคม 0.19 กุมภาพันธ์ 0.17 และเมษายน 0.16"></p>
+<figcaption>Leverage of each month</figcaption>
+</figure>
+</div>
+<p>มี 4 เดือนที่เกินเกณฑ์ คือ 4 เดือนแรกของข้อมูล มกราคม 2014 สูงที่สุดที่ 0.42 หรือประมาณ 8 เท่าของค่าเฉลี่ย เพราะ GDP อยู่ที่ 12.5% ขณะที่เดือนส่วนใหญ่ไม่เกิน 5%</p>
+</section>
+<section id="studentised-residual" class="level2">
+<h2 class="anchored" data-anchor-id="studentised-residual">Studentised residual</h2>
+<p>Residual ปกติเทียบกันระหว่างเดือนตรง ๆ ไม่ได้ เพราะเดือนที่ Leverage สูงจะดึงเส้นเข้าหาตัวเอง Residual จึงดูเล็กกว่าที่ควร และ Outlier ยังทำให้ค่าความคลาดเคลื่อนรวมสูงขึ้นจนบังตัวเอง Studentised residual แก้ทั้ง 2 เรื่อง</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0At_i%20=%20%5Cfrac%7Be_i%7D%7Bs_%7B(i)%7D%20%5Csqrt%7B1%20-%20h_i%7D%7D%0A"></p>
+<p>โดยที่ <img src="https://latex.codecogs.com/png.latex?e_i"> คือ Residual ของเดือนที่ <img src="https://latex.codecogs.com/png.latex?i"> และ <img src="https://latex.codecogs.com/png.latex?s_%7B(i)%7D"> คือค่าความคลาดเคลื่อนมาตรฐานของโมเดลที่ไม่ใช้เดือนนั้น</p>
+<p>เกณฑ์ที่ใช้กันคือค่าสัมบูรณ์เกิน 2 โมเดลนี้มี 4 เดือน</p>
+<table class="caption-top table">
+<caption>เดือนที่ Studentised residual เกินเกณฑ์</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">เดือน</th>
+<th style="text-align: left;">Studentised residual</th>
+<th style="text-align: left;">Bonferroni p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">มกราคม 2014</td>
+<td style="text-align: left;">2.28</td>
+<td style="text-align: left;">1.0000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ตุลาคม 2017</td>
+<td style="text-align: left;">-2.68</td>
+<td style="text-align: left;">0.5732</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">พฤศจิกายน 2017</td>
+<td style="text-align: left;">-2.52</td>
+<td style="text-align: left;">0.8633</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">พฤศจิกายน 2018</td>
+<td style="text-align: left;">3.58</td>
+<td style="text-align: left;">0.0436</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>More than 2?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ถ้าโมเดลถูกต้อง ค่านี้มี t-distribution และเกิน 2 ได้โดยบังเอิญประมาณ 5% ข้อมูล 59 เดือนจึงคาดว่าจะเจอประมาณ 3 เดือนอยู่แล้ว เมื่อปรับด้วย Bonferroni ซึ่งคิดว่าเราตรวจทีเดียว 59 เดือน จะเหลือแค่พฤศจิกายน 2018 ที่ p-value ต่ำกว่า 0.05</p>
+</div>
+</div>
+<p>ถ้าหยุดตรงนี้ มกราคม 2014 จะดูธรรมดาที่สุดใน 4 เดือน</p>
+</section>
+<section id="cooks-distance" class="level2">
+<h2 class="anchored" data-anchor-id="cooks-distance">Cook’s distance</h2>
+<p>Cook’s distance วัดว่าค่าที่โมเดลทายทั้งชุดเปลี่ยนไปแค่ไหนเมื่อตัดเดือนที่ <img src="https://latex.codecogs.com/png.latex?i"> ออก ไม่ต้อง Fit ใหม่ทุกเดือน เพราะคำนวณจาก Residual และ Leverage ได้เลย</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AD_i%20=%20%5Cfrac%7B%5Csum_%7Bj=1%7D%5E%7Bn%7D%20(%5Chat%7By%7D_j%20-%20%5Chat%7By%7D_%7Bj(i)%7D)%5E2%7D%7Bp%5C,%20s%5E2%7D%20=%20%5Cfrac%7Br_i%5E2%7D%7Bp%7D%20%5Ctimes%20%5Cfrac%7Bh_i%7D%7B1%20-%20h_i%7D%0A"></p>
+<p>โดยที่ <img src="https://latex.codecogs.com/png.latex?%5Chat%7By%7D_%7Bj(i)%7D"> คือค่าที่ทายเดือน <img src="https://latex.codecogs.com/png.latex?j"> จากโมเดลที่ไม่ใช้เดือน <img src="https://latex.codecogs.com/png.latex?i">, <img src="https://latex.codecogs.com/png.latex?s%5E2"> คือความแปรปรวนของ Residual และ <img src="https://latex.codecogs.com/png.latex?r_i%20=%20e_i%20/%20(s%5Csqrt%7B1%20-%20h_i%7D)"></p>
+<p>สูตรด้านขวาตรงกับที่เห็นในรูปแรก <img src="https://latex.codecogs.com/png.latex?r_i%5E2"> บอกว่าหลุดจากแนวแค่ไหน และ <img src="https://latex.codecogs.com/png.latex?h_i/(1%20-%20h_i)"> บอกว่าอยู่ไกลแค่ไหน ถ้าตัวใดตัวหนึ่งใกล้ 0 ผลคูณก็ใกล้ 0 เกณฑ์ที่ใช้กันทั่วไปคือ <img src="https://latex.codecogs.com/png.latex?4/n%20=%200.068"></p>
+<table class="caption-top table">
+<caption>Cook’s distance แยกเป็น 2 ส่วน</caption>
+<colgroup>
+<col style="width: 17%">
+<col style="width: 25%">
+<col style="width: 36%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">เดือน</th>
+<th style="text-align: left;">ส่วนของ Residual (r²)</th>
+<th style="text-align: left;">ส่วนของ Leverage (h / (1 − h))</th>
+<th style="text-align: left;">Cook’s distance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">มกราคม 2014</td>
+<td style="text-align: left;">4.84</td>
+<td style="text-align: left;">0.732</td>
+<td style="text-align: left;"><strong>1.182</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ตุลาคม 2017</td>
+<td style="text-align: left;">6.46</td>
+<td style="text-align: left;">0.018</td>
+<td style="text-align: left;">0.038</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">พฤศจิกายน 2017</td>
+<td style="text-align: left;">5.80</td>
+<td style="text-align: left;">0.019</td>
+<td style="text-align: left;">0.037</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">พฤศจิกายน 2018</td>
+<td style="text-align: left;">10.56</td>
+<td style="text-align: left;">0.049</td>
+<td style="text-align: left;"><strong>0.171</strong></td>
+</tr>
+</tbody>
+</table>
+<p>มกราคม 2014 มีส่วนของ Residual น้อยที่สุดใน 4 เดือน แต่ Cook’s distance สูงที่สุด และเกินเกณฑ์ประมาณ 17 เท่า ส่วนตุลาคมและพฤศจิกายน 2017 ทายพลาดมากกว่า แต่แทบไม่มีผลต่อโมเดล</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> numpy <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> np</span>
+<span id="cb1-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> pandas <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> pd</span>
+<span id="cb1-3"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> statsmodels.api <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> sm</span>
+<span id="cb1-4"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> scipy.special <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> logit</span>
+<span id="cb1-5"></span>
+<span id="cb1-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Fit the model</span></span>
+<span id="cb1-7">X <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.add_constant(mev[[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"GDP_C_lg12"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"MPI_C_lg12"</span>]])</span>
+<span id="cb1-8">y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.Series(logit((odr[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Bad"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> odr[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"N"</span>]).to_numpy()), index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X.index)</span>
+<span id="cb1-9">result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sm.OLS(y, X).fit()</span>
+<span id="cb1-10"></span>
+<span id="cb1-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Influence measures of every month</span></span>
+<span id="cb1-12">influence <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> result.get_influence()</span>
+<span id="cb1-13">measures <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(</span>
+<span id="cb1-14">    {</span>
+<span id="cb1-15">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"leverage"</span>: influence.hat_matrix_diag,</span>
+<span id="cb1-16">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"studentised_residual"</span>: influence.resid_studentized_external,</span>
+<span id="cb1-17">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"cooks_distance"</span>: influence.cooks_distance[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb1-18">    },</span>
+<span id="cb1-19">    index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X.index</span>
+<span id="cb1-20">)</span>
+<span id="cb1-21"></span>
+<span id="cb1-22"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Flag the months above the limits</span></span>
+<span id="cb1-23">n, p <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> X.shape</span>
+<span id="cb1-24">measures[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"high_leverage"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> measures[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"leverage"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> p <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> n</span>
+<span id="cb1-25">measures[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"outlier"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> measures[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"studentised_residual"</span>].<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span></span>
+<span id="cb1-26">measures[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"influential"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> measures[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"cooks_distance"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> n</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/outlier-influence-test/outlier-influence-test-over-time.png" class="img-fluid figure-img" alt="กราฟแท่งเส้น 2 ช่องตามเดือนตั้งแต่ปี 2014 ถึง 2018 ช่องบน Studentised residual เกินเกณฑ์ 4 เดือนคือ มกราคม 2014 ตุลาคม 2017 พฤศจิกายน 2017 และพฤศจิกายน 2018 ช่องล่าง Cook's distance เกินเกณฑ์ 2 เดือนคือ มกราคม 2014 ที่ 1.18 และพฤศจิกายน 2018 ที่ 0.17"></p>
+<figcaption>Outliers and influential months</figcaption>
+</figure>
+</div>
+</section>
+<section id="one-chart-for-all-three-measures" class="level2">
+<h2 class="anchored" data-anchor-id="one-chart-for-all-three-measures">One chart for all three measures</h2>
+<p>รวมทั้ง 3 ค่าไว้ในรูปเดียว แกน X คือ Leverage แกน Y คือ Studentised residual และขนาดจุดคือ Cook’s distance</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/outlier-influence-test/outlier-influence-test-bubble.png" class="img-fluid figure-img" alt="กราฟฟองของ 59 เดือน แกน X คือ Leverage แกน Y คือ Studentised residual มกราคม 2014 เป็นจุดใหญ่ที่สุดอยู่มุมขวาบน พฤศจิกายน 2018 อยู่ซ้ายบน ตุลาคมและพฤศจิกายน 2017 อยู่ซ้ายล่างเป็นจุดเล็ก อีก 3 เดือนมี Leverage สูงแต่ Residual ใกล้ศูนย์"></p>
+<figcaption>Residual, leverage and Cook’s distance</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>ขวาบน:</strong> มกราคม 2014 อยู่ไกลและหลุดจากแนว จึงมีผลมากที่สุด</li>
+<li><strong>ซ้ายบน:</strong> พฤศจิกายน 2018 อยู่ไม่ไกล แต่ทายพลาดมากที่สุดจนมีผลต่อโมเดล</li>
+<li><strong>ซ้ายล่าง:</strong> ตุลาคมและพฤศจิกายน 2017 เป็น Outlier ที่แทบไม่มีผล</li>
+<li><strong>ขวากลาง:</strong> กุมภาพันธ์ถึงเมษายน 2014 อยู่ไกล แต่โมเดลทายได้ดี จึงไม่มีปัญหา</li>
+</ul>
+</section>
+<section id="refitting" class="level2">
+<h2 class="anchored" data-anchor-id="refitting">Refitting</h2>
+<p>ต่อมาคือจะทำอย่างไรเมื่อเกิด Outlier วิธีตรวจที่ตรงที่สุดคือตัดออกทีละเดือน Fit ใหม่ แล้วดูว่า Coefficient เปลี่ยนแค่ไหน</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/outlier-influence-test/outlier-influence-test-leave-one-out.png" class="img-fluid figure-img" alt="กราฟ Coefficient ของ GDP เมื่อตัดออกทีละเดือน เส้นประคือ -1.93 จากข้อมูลทั้ง 59 เดือน ตัดมกราคม 2014 ได้ -2.52 ตัดพฤศจิกายน 2018 ได้ -1.71 เดือนอื่นอยู่ระหว่าง -2.13 ถึง -1.75"></p>
+<figcaption>GDP coefficient without each month</figcaption>
+</figure>
+</div>
+<p>ไม่ว่าจะตัดเดือนไหน GDP ยังเป็นลบ ทิศทางของโมเดลจึงไม่ได้มาจากเดือนใดเดือนเดียว แต่ขนาดของ Coefficient ขึ้นกับมกราคม 2014 มาก</p>
+<table class="caption-top table">
+<caption>เทียบโมเดล ODR ที่พยากรณ์ใช้ GDP และ MPI ต่ำสุดที่เคยเกิดในข้อมูล</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">ข้อมูลที่ใช้</th>
+<th style="text-align: left;">GDP</th>
+<th style="text-align: left;">MPI</th>
+<th style="text-align: left;">Adj. R²</th>
+<th style="text-align: left;">ODR ที่พยากรณ์</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ทั้ง 59 เดือน</td>
+<td style="text-align: left;">-1.93</td>
+<td style="text-align: left;">-0.52</td>
+<td style="text-align: left;">67.66%</td>
+<td style="text-align: left;">5.32%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ไม่มีมกราคม 2014</td>
+<td style="text-align: left;">-2.52</td>
+<td style="text-align: left;">-0.50</td>
+<td style="text-align: left;">65.20%</td>
+<td style="text-align: left;">5.40%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ไม่มี 4 เดือนที่เป็น Outlier</td>
+<td style="text-align: left;">-2.32</td>
+<td style="text-align: left;">-0.60</td>
+<td style="text-align: left;">77.84%</td>
+<td style="text-align: left;">5.44%</td>
+</tr>
+</tbody>
+</table>
+<p>Coefficient ของ GDP เปลี่ยน 31% แต่ ODR ที่พยากรณ์เปลี่ยนจาก 5.32% เป็น 5.40% เท่านั้น เพราะ GDP ต่ำสุดในข้อมูลคือ -0.5% ซึ่งใกล้ 0 ผลจะมากขึ้นเมื่อ Scenario ใช้ GDP ที่ไกลจาก 0 จึงต้องดูที่ค่าพยากรณ์ของ Scenario จริงด้วย ไม่ใช่ดูแค่ Coefficient</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>No cutting for improvement
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ตัด 4 เดือนที่ Studentised residual เกินเกณฑ์ออก Adj. R² เพิ่มจาก 67.66% เป็น 77.84% ทันที แต่โมเดลไม่ได้เก่งขึ้น แค่ไม่ถูกวัดกับเดือนที่ทายยาก และเดือนที่ผิดปกติอาจเป็นช่วงวิกฤตที่ Forward-looking model ต้องอธิบายให้ได้</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Residual series
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Residual ของโมเดลนี้มี <a href="../autocorrelation-test/">Autocorrelation</a> (Durbin-Watson = 0.32) เดือนที่ทายพลาดจึงมักมาติดกัน เช่น ตุลาคมและพฤศจิกายน 2017 เกณฑ์ในตอนนี้จึงใช้เพื่อคัดเดือนที่ควรไปดู ไม่ใช่ Hypothesis test ที่แม่นยำ</p>
+</div>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Studentised residual บอกว่าเดือนไหนโมเดลทายพลาด ส่วน Cook’s distance บอกว่าเดือนไหนเปลี่ยนโมเดล</p>
+</div>
+</div>
+<p>Outlier กับ Influential point เป็นคนละเรื่อง เดือนที่ทายพลาดมากอาจไม่มีผลต่อโมเดลเลยถ้าตัวแปรอยู่ใกล้ค่าเฉลี่ย ส่วนเดือนที่ Residual ไม่ได้ใหญ่ที่สุดอาจดึงโมเดลทั้งตัวถ้าตัวแปรอยู่ไกล การคิด Leverage เป็นการวัดระยะ ส่วน Studentised residual เป็นการวัดความพลาด และ Cook’s distance รวมทั้ง 2 อย่างเข้าด้วยกัน การดู Residual อย่างเดียวจึงไม่พอ โดยเฉพาะโมเดลที่มีข้อมูลน้อย เมื่อเจอเดือนที่เกินเกณฑ์ให้กลับไปตรวจข้อมูล และเทียบผลที่มีกับไม่มีเดือนนั้น แล้วค่อยตัดสินใจ ไม่ใช่ตัดทิ้งทันที</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/CooksDStudent.ipynb">GitHub: Cook’s distance and Studentised residual</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Statistic</category>
+  <guid>https://naenumtou.github.io/posts/outlier-influence-test/</guid>
+  <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/outlier-influence-test/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
+<item>
   <title>จัดกลุ่ม Time series ด้วย Dynamic Time Warping และ K-Means</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
   <link>https://naenumtou.github.io/posts/time-series-kmeans-dtw/</link>
