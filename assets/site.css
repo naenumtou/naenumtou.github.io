@@ -2320,11 +2320,15 @@ body.quarto-dark .tabs .tab[aria-selected="true"] { color: var(--brand-strong); 
 .pf-back, .pf-sheets, .pf-glass, .pf-rim, .pf-mini, .pf-fan, .pf-bar, .pf-slot { display: none; }
 @media (min-width: 992px) {
   .project-grid.pf-deck { display: block; position: relative; height: 672px; margin: 56px 0 24px; }
+  #quarto-content:has(.pf-still) { overflow-x: clip; }         /* a page of folders waiting on the right must not widen the site */
   .pf-deck ~ .load-more-row { display: none; }
   .project-card.pf { display: flex !important; flex-direction: column; gap: 12px; position: absolute; left: 0; top: 0; width: var(--w); height: 600px; min-height: 0; padding: calc(var(--w) * .335 + 88px) 30px 28px; border: 0; border-radius: 26px; box-shadow: none !important; background: none; isolation: isolate; opacity: 1 !important; cursor: pointer;
     transform-origin: 0 0; transform: translate(var(--tx), var(--ty)) scale(var(--m)) !important; transition: transform .62s cubic-bezier(.3, .85, .25, 1), opacity .3s !important; }
+  .project-grid.pf-deck.pf-still :is(.project-card.pf, .project-card.pf *, .pf-slot) { transition: none !important; }
+  .project-card.pf.bf { filter: none; }
   .project-card.pf.is-front { transform: none !important; transition: transform .72s cubic-bezier(.25, 1.16, .4, 1), opacity .3s !important; }
   .project-card.pf.is-away { opacity: 0 !important; visibility: hidden; pointer-events: none; transition: transform .45s cubic-bezier(.3, .85, .25, 1), opacity .22s, visibility 0s .3s !important; }
+  .project-card.pf.is-away.is-leaving { opacity: 1 !important; visibility: visible; }
   .project-card.pf:not(.is-front):hover { transform: translate(var(--tx), calc(var(--ty) - 5px)) scale(var(--m)) !important; transition: transform .35s cubic-bezier(.2,.8,.2,1) !important; }
   .project-card.pf:not(.is-front) > *:not(.pf-fan) { pointer-events: none; }
   .project-card.pf::before, .project-card.pf::after { display: none; }
@@ -2374,6 +2378,7 @@ body.quarto-dark .tabs .tab[aria-selected="true"] { color: var(--brand-strong); 
   .pf-slot .project-tags { display: flex; } .pf-slot .project-meta { margin-top: auto; font-size: min(27px, calc(var(--w) * .054)); line-height: 36px; white-space: nowrap; }
   .pf-pane { position: absolute; inset: 0; background: linear-gradient(150deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 38%, rgba(255,255,255,0) 62%, rgba(255,255,255,.3)); }
   .pf-slot .pf-rim path { stroke: color-mix(in srgb, var(--brand) 30%, rgba(255,255,255,.6)); }
+  .pf-slot.is-leaving { opacity: 1; visibility: visible; }
   .pf-slot.on { opacity: 1; visibility: visible; transition: opacity .4s .1s; }
   .pf-bar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; position: absolute; left: var(--x); right: 0; bottom: 0; z-index: 25; }
   .pf-bar[hidden] { display: none; }

@@ -402,6 +402,8 @@
     };
     const svg = (cls) => { const el = document.createElementNS(NS, "svg"); el.setAttribute("class", cls); el.setAttribute("aria-hidden", "true"); el.innerHTML = "<path/>"; return el; };
     let front = 0, last = -1, page = 0, fan = false;
+    const sizes = [];
+    let geo = null, stop = () => {};
 
     const spread = (on) => {
       const c = deck[front], b = c.querySelector(".pf-fan");
@@ -430,7 +432,7 @@
         a.className = "pf-sheet"; a.href = repo; a.target = "_blank"; a.rel = "noopener"; a.tabIndex = -1; a.draggable = false;
         // --j: depth in the pile (at most 3 show); --u: place in the fan, -1 to 1
         a.style.setProperty("--i", k); a.style.setProperty("--j", Math.min(k, 3)); a.style.setProperty("--u", n > 1 ? (2 * k) / (n - 1) - 1 : 0); a.style.zIndex = n - k;
-        a.innerHTML = `<img ${k ? "data-src" : "src"}="/assets/projects/${card.dataset.repo}/${file}-s.webp" loading="lazy" draggable="false"><span></span>`;
+        a.innerHTML = `<img ${k || i >= PER ? "data-src" : "src"}="/assets/projects/${card.dataset.repo}/${file}-s.webp" loading="lazy" draggable="false"><span></span>`;
         a.firstChild.alt = `${title}: ${label}, on GitHub`; a.lastChild.textContent = label;
         sheets.appendChild(a);
       });
@@ -453,7 +455,7 @@
         back.firstChild.setAttribute("d", outline(w, h, 44, 32, .52, false));
         requestAnimationFrame(() => ghost());
       };
-      new ResizeObserver(size).observe(card); size();
+      new ResizeObserver(size).observe(card); sizes.push(size);
       card.addEventListener("click", (e) => {
         if (!wide.matches) return;
         if (i !== front) { e.preventDefault(); open(i); return; }
@@ -476,7 +478,7 @@
     const ghost = () => {
       const c = deck[front], key = `${front} ${c.querySelector(".pf-rim path").getAttribute("d")}`;
       if (key === shown || !wide.matches) return;
-      const moved = shown.split(" ")[0] !== String(front), copy = document.createElement("div"), pane = c.querySelector(".pf-glass").cloneNode();
+      const moved = shown && shown.split(" ")[0] !== String(front), copy = document.createElement("div"), pane = c.querySelector(".pf-glass").cloneNode();
       shown = key; copy.className = "pf-ghost"; pane.className = "pf-pane";
       copy.append(...[".pf-back", ".pf-sheets", ".pf-glass", ".pf-mini"].map((s) => c.querySelector(s).cloneNode(true)));
       copy.querySelectorAll(".pf-sheet").forEach((a, k) => { if (k > 2) a.remove(); else a.removeAttribute("href"); });
@@ -489,10 +491,11 @@
       // two small rows and one gap are exactly as tall as the open folder; the widths follow from that
       const w = grid.clientWidth, gap = 32, s = (H - gap) / 2 / H, big = (w - 2 * gap) / (1 + 2 * s), x0 = big + gap, rowY = H - H * s;
       grid.style.setProperty("--w", `${big}px`); grid.style.setProperty("--x", `${x0}px`); grid.style.setProperty("--m", s);
+      geo = { w, big, s, x0, gap };
       const at = (i) => [x0 + (i % 2) * (big * s + gap), ((i % PER) > 1 ? rowY : 0)];
       deck.forEach((c, i) => {
         const on = i === front, away = Math.floor(i / PER) - page, [x, y] = at(i % PER);
-        c.style.setProperty("--tx", `${on ? 0 : x + Math.sign(away) * 56}px`); c.style.setProperty("--ty", `${on ? 0 : y}px`);
+        c.style.setProperty("--tx", `${on ? 0 : x}px`); c.style.setProperty("--ty", `${on ? 0 : y}px`);
         c.style.zIndex = on ? 20 : i === last ? 10 : 1;
         c.classList.toggle("is-front", on); c.classList.toggle("is-away", !on && away !== 0);
         c.querySelectorAll("a:not(.pf-sheet)").forEach((a) => { a.tabIndex = on ? 0 : -1; });
@@ -504,8 +507,36 @@
       load(deck[front]);
       requestAnimationFrame(ghost);
     };
-    function open(i) { if (fan) spread(false); last = front; front = i; lay(); }
-    const turn = (d) => { if (PAGES < 2) return; if (fan) spread(false); page = (page + d + PAGES) % PAGES; last = -1; lay(); };
+    function open(i) { stop(); if (fan) spread(false); last = front; front = i; lay(); }
+    // Turning a page: the folders on show slide away as one sheet and the next page follows right behind, sharp all the way.
+    // They pass under the open folder on the left and come in at the right edge of the grid; the clip moves in step with the slide.
+    const turn = (d) => {
+      if (PAGES < 2) return;
+      stop();
+      if (fan) spread(false);
+      const from = page, on = (i, pg) => Math.floor(i / PER) === pg;
+      page = (page + d + PAGES) % PAGES; last = -1;
+      deck.forEach((c, i) => { const im = on(i, page) && c.querySelector("img[data-src]"); if (im && !c.querySelector("img[src]")) { im.src = im.dataset.src; im.removeAttribute("data-src"); } });
+      grid.classList.add("pf-still"); lay();
+      const { w, big, s, x0, gap } = geo, go = w - x0 + gap, L = big * .94, R = w + 22, moves = [];
+      const clip = (x) => `inset(-90px ${(x + big * s - R) / s}px -90px ${(L - x) / s}px)`;
+      const move = (el, i, a, b) => {
+        const x = x0 + (i % 2) * (big * s + gap);                 // even slots stand in the left column
+        moves.push([el, el.animate([{ translate: `${a}px 0`, clipPath: clip(x + a) }, { translate: `${b}px 0`, clipPath: clip(x + b) }], { duration: 640, easing: "cubic-bezier(.32,.72,0,1)", fill: "both" })]);
+      };
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) deck.forEach((c, i) => {
+        const el = i === front ? slot : c;
+        if (on(i, from)) { el.classList.add("is-leaving"); move(el, i % PER, 0, -d * go); }
+        else if (on(i, page)) move(el, i % PER, d * go, 0);
+      });
+      stop = () => {
+        stop = () => {};
+        moves.forEach(([el, a]) => { el.classList.remove("is-leaving"); a.cancel(); });
+        void grid.offsetWidth; grid.classList.remove("pf-still");
+      };
+      const mine = stop;
+      Promise.all(moves.map(([, a]) => a.finished)).then(() => { if (stop === mine) stop(); }).catch(() => {});
+    };
     prev.addEventListener("click", () => turn(-1)); next.addEventListener("click", () => turn(1));
     document.addEventListener("click", (e) => { if (fan && !deck[front].contains(e.target)) spread(false); });
     document.addEventListener("keydown", (e) => {
@@ -514,7 +545,20 @@
       else if (e.key === "ArrowRight") turn(1); else if (e.key === "ArrowLeft") turn(-1);
     });
     window.addEventListener("pageshow", (e) => { if (e.persisted && fan) spread(false); });
-    new ResizeObserver(lay).observe(grid); lay();
+    // The first layout, and any change of width, puts the folders straight in place: only a click makes them travel. Otherwise
+    // they would all start on top of the open one and fly out while the page is still fading in.
+    let seen = 0;
+    const settle = () => {
+      if (!wide.matches || grid.clientWidth === seen) return;
+      seen = grid.clientWidth;
+      grid.classList.add("pf-still");
+      lay(); sizes.forEach((f) => f()); ghost();
+      void grid.offsetWidth;                                    // the places count as the starting point before motion is back on
+      requestAnimationFrame(() => requestAnimationFrame(() => grid.classList.remove("pf-still")));
+    };
+    new ResizeObserver(settle).observe(grid); wide.addEventListener("change", settle); settle();
+    // pictures of the later pages come once this one is up
+    setTimeout(() => deck.slice(PER).forEach((c) => { const im = c.querySelector("img[data-src]"); if (im && wide.matches) { im.src = im.dataset.src; im.removeAttribute("data-src"); } }), 1200);
   }
 
   /* Projects page: show the first cards, then "Load more" adds the next batch
