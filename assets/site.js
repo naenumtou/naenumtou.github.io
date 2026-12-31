@@ -1572,18 +1572,27 @@
     if (!list) return;
     const links = [...list.querySelectorAll(".nav-link")];
     const reset = () => { list.classList.remove("is-leaving"); links.forEach((l) => l.classList.remove("is-to")); };
+    // One motion from touch to page: the line sinks, and the tap turns that same movement round into a single soft bounce.
+    // Lifting the finger alone changes nothing yet: the click follows a few frames later, and must find the line as it was.
+    const spring = (a) => {
+      const s = parseFloat(getComputedStyle(a).scale) || 1, low = Math.min(s, .955);
+      a.animate([{ scale: s, easing: "ease-out" }, { scale: low, offset: s - low > .004 ? .2 : .01, easing: "cubic-bezier(.3,2.1,.5,1)" }, { scale: 1 }], { duration: 330 });
+    };
     panel.querySelectorAll(".navbar-nav .nav-link").forEach((a) => {
-      const up = () => a.classList.remove("is-down");
-      a.addEventListener("pointerdown", (e) => { if (e.button === 0 && !list.classList.contains("is-leaving")) a.classList.add("is-down"); });
-      ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => a.addEventListener(ev, up));   // a scroll or a swipe cancels
+      let t = 0;
+      const drop = () => { clearTimeout(t); a.classList.remove("is-down"); };
+      a.addEventListener("pointerdown", (e) => { if (e.button === 0 && !list.classList.contains("is-leaving")) { clearTimeout(t); a.classList.add("is-down"); } });
+      a.addEventListener("pointercancel", drop);                                  // a scroll or a swipe
+      a.addEventListener("pointerup", () => { t = setTimeout(drop, 160); });        // no click came
+      a.addEventListener("click", (e) => {
+        if (panel.parentElement !== document.body || !plainClick(e)) { drop(); return; }
+        if (list.classList.contains("is-leaving")) { e.preventDefault(); return; }  // already on the way
+        spring(a);
+        if (!links.includes(a) || a.classList.contains("active")) { drop(); return; }
+        list.classList.add("is-leaving"); a.classList.add("is-to"); drop();
+        leaveAfter(e, a, 230);
+      });
     });
-    links.forEach((a) => a.addEventListener("click", (e) => {
-      if (panel.parentElement !== document.body || !plainClick(e) || a.classList.contains("active")) return;
-      if (list.classList.contains("is-leaving")) { e.preventDefault(); return; }   // already on the way
-      list.classList.add("is-leaving"); a.classList.add("is-to");
-      a.animate([{ scale: ".94 .88", easing: "cubic-bezier(.3,0,.3,1)" }, { scale: "1.02 1.05", offset: .45, easing: "ease-in-out" }, { scale: "1" }], { duration: 360 });
-      leaveAfter(e, a, 220);
-    }));
     window.addEventListener("pageshow", (e) => { if (e.persisted) reset(); });
   }
 
