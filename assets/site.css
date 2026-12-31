@@ -2319,7 +2319,6 @@ body.quarto-dark .tabs .tab[aria-selected="true"] { color: var(--brand-strong); 
 /* ---------- Projects: one open glass folder and small ones (site.js initFolders). First what a folder looks like, then where
    the folders stand: computers, then phones and tablets ---------- */
 .pf-back, .pf-sheets, .pf-glass, .pf-rim, .pf-mini, .pf-fan, .pf-bar, .pf-slot { display: none; }
-.project-card.pf.bf { filter: none; }
 .project-card.pf:not(.is-front) > *:not(.pf-fan) { pointer-events: none; }
 .project-card.pf::before, .project-card.pf::after { display: none; }
 .pf-back, .pf-rim { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -2353,24 +2352,36 @@ body.quarto-dark .tabs .tab[aria-selected="true"] { color: var(--brand-strong); 
 .pf-fan { display: block; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--w) * .335); z-index: 4; padding: 0; border: 0; border-radius: 26px; background: none; cursor: pointer; }
 .project-card.pf:not(.is-front) .pf-fan { height: 100%; }
 .pf-open .pf-fan { z-index: 0; }
-.project-card.pf.pf-open { z-index: 30 !important; }
 .pf-open .pf-sheets { z-index: 5; }
 body.quarto-dark .pf-back path { fill: #262a3d; }
 body.quarto-dark .pf-back { filter: drop-shadow(0 14px 28px rgba(0,0,0,.45)); }
 body.quarto-dark .pf-glass { background: linear-gradient(180deg, rgba(28,32,50,.42) var(--t), rgba(24,28,44,.68) calc(var(--t) + 55px), rgba(20,24,38,.95) calc(var(--t) + 112px), rgba(18,22,35,.98)); }
 body.quarto-dark .pf-rim path { stroke: rgba(255,255,255,.18); }
+/* small folders: frost, painted once, where the open one has live glass */
+.pf-frost { display: block; position: absolute; inset: 0; z-index: 2; background: #efedf7; pointer-events: none; }
+.pf-frost img { position: absolute; left: 0; top: 0; width: 100% !important; height: auto !important; max-width: none; margin: 0; border-radius: 0; }
+.is-front .pf-frost { visibility: hidden; }
+:is(.pf-slot, .project-card.pf:not(.is-front)) .pf-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.quarto-dark .pf-frost { background: #262a3d; }
+.project-card.pf.bf { filter: none; }
+.pf-mini .project-meta i { font-style: normal; }
 /* computers: the open one on the left, the small ones four to a page */
 @media (min-width: 992px) {
+  .pf-stage { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); z-index: 20; }
+  .pf-win { position: absolute; left: var(--l); right: -22px; top: -90px; height: calc(var(--h) + 150px); z-index: 1; overflow: clip; }
+  .pf-strip { position: absolute; left: calc(var(--x) - var(--l)); right: 22px; top: 90px; height: var(--h); will-change: transform; transition: transform .64s cubic-bezier(.32, .72, 0, 1); }
+  .pf-page { position: absolute; inset: 0; will-change: transform; }
+  .pf-still .pf-strip { transition: none; }
+  /* while a folder travels between the stage and its cell the window is open, and only the page on show stands behind it */
+  .pf-fly .pf-win { overflow: visible; } .pf-fly .pf-page:not(.on), .pf-deck:not(.pf-warm) .pf-page:not(.on) { visibility: hidden; }
+  .pf-cell { position: absolute; width: calc(var(--w) * var(--m)); height: calc(var(--h) * var(--m)); left: calc(var(--c) * (var(--w) * var(--m) + var(--gap))); top: calc(var(--r) * (var(--h) * var(--m) + var(--gap))); transition: translate .35s cubic-bezier(.2,.8,.2,1); }
+  .pf-cell:hover { translate: 0 -5px; } .pf-cell:has(> .pf-slot), .pf-fly .pf-cell { translate: none; }
+  .project-card.pf { display: flex !important; flex-direction: column; gap: 12px; position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); min-height: 0; padding: calc(var(--w) * .335 + 88px) 30px 28px; border: 0; border-radius: 26px; box-shadow: none !important; background: none; isolation: isolate; opacity: 1; cursor: pointer; transform-origin: 0 0; transform: scale(var(--m)); transition: none; }
+  .project-card.pf.is-front, .project-card.pf.is-front:hover { transform: none; }
+  .project-card.pf:not(.is-front):hover { transform: scale(var(--m)); }
+  .pf-slot { display: block; position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform-origin: 0 0; transform: scale(var(--m)); pointer-events: none; }
   .project-grid.pf-deck { display: block; position: relative; height: 672px; margin: 56px 0 24px; }
-  #quarto-content:has(.pf-still) { overflow-x: clip; }         /* a page of folders waiting on the right must not widen the site */
   .pf-deck ~ .load-more-row { display: none; }
-  .project-card.pf { display: flex !important; flex-direction: column; gap: 12px; position: absolute; left: 0; top: 0; width: var(--w); height: 600px; min-height: 0; padding: calc(var(--w) * .335 + 88px) 30px 28px; border: 0; border-radius: 26px; box-shadow: none !important; background: none; isolation: isolate; opacity: 1 !important; cursor: pointer;
-    transform-origin: 0 0; transform: translate(var(--tx), var(--ty)) scale(var(--m)) !important; transition: transform .62s cubic-bezier(.3, .85, .25, 1), opacity .3s !important; }
-  .project-grid.pf-deck.pf-still :is(.project-card.pf, .project-card.pf *, .pf-slot) { transition: none !important; }
-  .project-card.pf.is-front { transform: none !important; transition: transform .72s cubic-bezier(.25, 1.16, .4, 1), opacity .3s !important; }
-  .project-card.pf.is-away { opacity: 0 !important; visibility: hidden; pointer-events: none; transition: transform .45s cubic-bezier(.3, .85, .25, 1), opacity .22s, visibility 0s .3s !important; }
-  .project-card.pf.is-away.is-leaving { opacity: 1 !important; visibility: visible; }
-  .project-card.pf:not(.is-front):hover { transform: translate(var(--tx), calc(var(--ty) - 5px)) scale(var(--m)) !important; transition: transform .35s cubic-bezier(.2,.8,.2,1) !important; }
   .pf-open .pf-sheet:is(:hover, :focus-visible) span { opacity: 1; }
   /* under the mouse: the pictures rise and lean, one behind the other */
   .project-card.pf:not(.pf-open):hover .pf-sheet { transform: translate(calc(var(--j) * -9px), calc(-34px + var(--j) * 8px)) rotate(calc(2.6deg - var(--j) * 2.2deg)); }
@@ -2378,14 +2389,11 @@ body.quarto-dark .pf-rim path { stroke: rgba(255,255,255,.18); }
   .project-card.pf.pf-open .pf-sheet { pointer-events: auto; transform: translate(calc(var(--u) * var(--s) * var(--w) + var(--dx, 0px)), calc(-74px + var(--u) * var(--u) * 20px)) rotate(calc(var(--u) * 9deg)) scale(.64); transition-delay: calc(var(--i) * 22ms); box-shadow: 0 0 0 1px rgba(20,15,45,.07), 0 18px 38px -10px rgba(20,15,45,.4); }
   .project-card.pf.pf-open .pf-sheet:is(:hover, :focus-visible) { z-index: 9 !important; transition-delay: 0s; transform: translate(calc(var(--u) * var(--s) * var(--w) + var(--dx, 0px)), -84px) rotate(0deg) scale(.76); }
   /* where the open folder came from: a blurred copy of it behind clear glass */
-  .pf-slot { display: block; position: absolute; left: 0; top: 0; width: var(--w); height: 600px; transform-origin: 0 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
   .pf-ghost { position: absolute; inset: 0; opacity: .66; filter: blur(7px) saturate(1.25); }
   .pf-slot .pf-sheet { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; background: #fff; transform: translateY(calc(var(--j) * -6px)) scale(calc(1 - var(--j) * .025)); }
   .pf-slot .project-tags { display: flex; } .pf-slot .project-meta { margin-top: auto; font-size: min(27px, calc(var(--w) * .054)); line-height: 36px; white-space: nowrap; }
   .pf-pane { position: absolute; inset: 0; background: linear-gradient(150deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 38%, rgba(255,255,255,0) 62%, rgba(255,255,255,.3)); }
   .pf-slot .pf-rim path { stroke: color-mix(in srgb, var(--brand) 30%, rgba(255,255,255,.6)); }
-  .pf-slot.is-leaving { opacity: 1; visibility: visible; }
-  .pf-slot.on { opacity: 1; visibility: visible; transition: opacity .4s .1s; }
   .pf-bar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; position: absolute; left: var(--x); right: 0; bottom: 0; z-index: 25; }
   .pf-bar[hidden] { display: none; }
   .pf-count { margin-right: 8px; font-size: 15px; line-height: 22px; font-variant-numeric: tabular-nums; color: var(--ink-tertiary); }

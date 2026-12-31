@@ -402,14 +402,14 @@
       return `M0 ${a + r}Q0 ${a} ${r} ${a}H${x - s}C${x - s * .35} ${a} ${x + s * .35} ${b} ${x + s} ${b}H${w - r}Q${w} ${b} ${w} ${b + r}V${h - r}Q${w} ${h} ${w - r} ${h}H${r}Q0 ${h} 0 ${h - r}Z`;
     };
     const svg = (cls) => { const el = document.createElementNS(NS, "svg"); el.setAttribute("class", cls); el.setAttribute("aria-hidden", "true"); el.innerHTML = "<path/>"; return el; };
-    let front = 0, last = -1, page = 0, fan = false;
+    let front = 0, page = 0, fan = false;
     const sizes = [];
     let geo = null, stop = () => {};
 
     const spread = (on, still) => {
       const c = deck[front], b = c.querySelector(".pf-fan");
       fan = on;
-      const land = !wide.matches && !still ? strip(c) : null;
+      const land = !wide.matches && !still ? flow(c) : null;
       if (on) {   // keep the whole fan on the screen
         const r = c.getBoundingClientRect(), mid = r.left + r.width / 2, n = c.querySelectorAll(".pf-sheet").length;
         const half = r.width * (Math.min((n - 1) / 2 * .235, .3525) + .35), edge = document.documentElement.clientWidth - 20;
@@ -427,7 +427,10 @@
       const title = card.querySelector("h3").textContent.trim(), link = card.querySelector('a[href*="github.com"]'), repo = link.href;
       link.target = "_blank"; link.rel = "noopener";       // GitHub opens beside the site
       card.classList.add("pf");
-      const back = svg("pf-back"), rim = svg("pf-rim"), glass = document.createElement("div"), sheets = document.createElement("div");
+      const back = svg("pf-back"), rim = svg("pf-rim"), glass = document.createElement("div"), frost = document.createElement("div"), sheets = document.createElement("div");
+      // Small folders wear frost, a tiny blurred copy of the front picture (scripts/folder_frost.py), in place of live glass: cheap to
+      // paint, so a page of them slides freely
+      frost.className = "pf-frost"; frost.setAttribute("aria-hidden", "true");
       glass.className = "pf-glass"; glass.setAttribute("aria-hidden", "true"); sheets.className = "pf-sheets";
       sheets.style.setProperty("--s", Math.min((n - 1) / 2 * .235, .3525));       // half the width of the fan, in folder widths
       pics.forEach(([file, label], k) => {
@@ -452,13 +455,14 @@
       // for the keyboard: opens a small folder, fans the open one
       const b = document.createElement("button");
       b.type = "button"; b.className = "pf-fan"; b.setAttribute("aria-expanded", "false");
-      card.prepend(back, sheets, glass, rim); card.append(mini, b);
+      frost.innerHTML = `<img src="/assets/projects/${card.dataset.repo}/frost.webp" alt="" draggable="false">`;
+      card.prepend(back, sheets, frost, glass, rim); card.append(mini, b);
       const size = () => {
         const w = card.clientWidth, h = card.clientHeight;
         if (!w || !h) return;
         const step = wide.matches ? 32 : 22;
         const f = outline(w, h, w * .335, step, .42, true);
-        glass.style.clipPath = `path("${f}")`; rim.firstChild.setAttribute("d", f);
+        glass.style.clipPath = frost.style.clipPath = `path("${f}")`; rim.firstChild.setAttribute("d", f);
         back.firstChild.setAttribute("d", outline(w, h, wide.matches ? 44 : 30, step, .52, false));
         requestAnimationFrame(() => ghost());
       };
@@ -475,7 +479,7 @@
     const bar = document.createElement("div"), slot = document.createElement("div");
     bar.className = "pf-bar"; slot.className = "pf-slot"; slot.setAttribute("aria-hidden", "true"); slot.inert = true;
     bar.innerHTML = `<div class="pf-count" role="status"></div><button type="button" aria-label="Previous page">${arrow("M15 5l-7 7 7 7")}</button><button type="button" aria-label="Next page">${arrow("M9 5l7 7-7 7")}</button>`;
-    grid.classList.add("pf-deck"); grid.prepend(slot); grid.append(bar);
+    grid.classList.add("pf-deck"); grid.append(bar);
     const [prev, next] = bar.querySelectorAll("button"), count = bar.querySelector(".pf-count");
     if (PAGES < 2) bar.hidden = true;
 
@@ -486,62 +490,87 @@
       if (key === shown || !wide.matches) return;
       const moved = shown && shown.split(" ")[0] !== String(front), copy = document.createElement("div"), pane = c.querySelector(".pf-glass").cloneNode();
       shown = key; copy.className = "pf-ghost"; pane.className = "pf-pane";
-      copy.append(...[".pf-back", ".pf-sheets", ".pf-glass", ".pf-mini"].map((s) => c.querySelector(s).cloneNode(true)));
+      copy.append(...[".pf-back", ".pf-sheets", ".pf-frost", ".pf-glass", ".pf-mini"].map((s) => c.querySelector(s).cloneNode(true)));
       copy.querySelectorAll(".pf-sheet").forEach((a, k) => { if (k > 2) a.remove(); else a.removeAttribute("href"); });
       copy.querySelectorAll("img").forEach((im) => { im.loading = "eager"; im.alt = ""; });
       slot.replaceChildren(copy, pane, c.querySelector(".pf-rim").cloneNode(true));
       if (moved) slot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
     };
-    const lay = () => {
-      if (!wide.matches) return;
-      // two small rows and one gap are exactly as tall as the open folder; the widths follow from that
-      const w = grid.clientWidth, gap = 32, s = (H - gap) / 2 / H, big = (w - 2 * gap) / (1 + 2 * s), x0 = big + gap, rowY = H - H * s;
-      grid.style.setProperty("--w", `${big}px`); grid.style.setProperty("--x", `${x0}px`); grid.style.setProperty("--m", s);
-      geo = { w, big, s, x0, gap };
-      const at = (i) => [x0 + (i % 2) * (big * s + gap), ((i % PER) > 1 ? rowY : 0)];
-      deck.forEach((c, i) => {
-        const on = i === front, away = Math.floor(i / PER) - page, [x, y] = at(i % PER);
-        c.style.setProperty("--tx", `${on ? 0 : x}px`); c.style.setProperty("--ty", `${on ? 0 : y}px`);
-        c.style.zIndex = on ? 20 : i === last ? 10 : 1;
-        c.classList.toggle("is-front", on); c.classList.toggle("is-away", !on && away !== 0);
-        c.querySelectorAll("a:not(.pf-sheet)").forEach((a) => { a.tabIndex = on ? 0 : -1; });
-        c.querySelector(".pf-fan").setAttribute("aria-label", `${on ? "Show the pictures of" : "Open"} ${c.querySelector("h3").textContent.trim()}`);
-      });
-      const [sx, sy] = at(front % PER);
-      slot.style.transform = `translate(${sx}px, ${sy}px) scale(${s})`; slot.classList.toggle("on", Math.floor(front / PER) === page);
-      count.textContent = `${page + 1} / ${PAGES}`;
-      load(deck[front]);
-      requestAnimationFrame(ghost);
+    // Computers. The open folder stands on the stage. The small ones stand in cells, four cells to a page, and the pages lie on a strip
+    // behind a window. Turning a page moves the strip and nothing else, and it simply stays where it stops, so nothing blinks at the end.
+    let stage = null, row = null, win = null, strip = null, pages = [], cells = [], pos = 0;
+    const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const div = (cls, parent) => { const d = document.createElement("div"); d.className = cls; if (parent) parent.appendChild(d); return d; };
+    const warm = (cs) => cs.forEach((c) => c.querySelectorAll(".pf-sheet:first-child img").forEach((im) => { if (im.dataset.src) { im.src = im.dataset.src; im.removeAttribute("data-src"); } }));
+    const mark = (c, on) => {
+      c.classList.toggle("is-front", on);
+      c.querySelectorAll("a:not(.pf-sheet)").forEach((a) => { a.tabIndex = on ? 0 : -1; });
+      c.querySelector(".pf-fan").setAttribute("aria-label", `${on ? "Show the pictures of" : "Open"} ${c.querySelector("h3").textContent.trim()}`);
     };
-    function open(i) { stop(); if (fan) spread(false); last = front; front = i; lay(); }
-    // Turning a page: the folders on show slide away as one sheet and the next page follows right behind, sharp all the way.
-    // They pass under the open folder on the left and come in at the right edge of the grid; the clip moves in step with the slide.
+    const place = (pg, k) => { pg.style.transform = `translate3d(${k * geo.go}px, 0, 0)`; };
+    const showPage = () => {
+      pages.forEach((pg, k) => { pg.classList.toggle("on", k === page); pg.inert = k !== page; });
+      count.textContent = `${page + 1} / ${PAGES}`;
+    };
+    const settleStrip = () => { grid.classList.add("pf-warm"); strip.style.transition = "none"; void strip.offsetWidth; };   // a slide still under way jumps to its end
+    const toDesk = () => {
+      stage = div("pf-stage", grid); win = div("pf-win", grid); strip = div("pf-strip", win);
+      pages = []; cells = [];
+      for (let k = 0; k < PAGES; k++) pages.push(div("pf-page", strip));
+      deck.forEach((c, i) => {
+        const cell = div("pf-cell", pages[Math.floor(i / PER)]);
+        cell.style.setProperty("--c", i % 2); cell.style.setProperty("--r", (i % PER) > 1 ? 1 : 0);
+        cells.push(cell); (i === front ? stage : cell).appendChild(c); mark(c, i === front);
+      });
+      cells[front].appendChild(slot); grid.append(bar);
+      load(deck[front]);
+    };
+    const lay = () => {
+      // two small rows and one gap are exactly as tall as the open folder; the widths follow from that
+      const w = grid.clientWidth, gap = 32, s = (H - gap) / 2 / H, big = (w - 2 * gap) / (1 + 2 * s), x0 = big + gap, set = (k, v) => grid.style.setProperty(k, v);
+      set("--w", `${big}px`); set("--h", `${H}px`); set("--x", `${x0}px`); set("--m", s); set("--gap", `${gap}px`); set("--l", `${big * .94}px`);
+      geo = { s, go: w - x0 + gap + big * .06 + 8 };            // far enough apart for a page that left to be out of the window
+      pages.forEach((pg, k) => place(pg, k === page ? pos : pos - 1)); strip.style.transform = `translate3d(${-pos * geo.go}px, 0, 0)`;
+      showPage();
+    };
+    // A small folder grows over to the stage; the open one goes back to its cell. Both change place first and then travel from where
+    // they were, so at the end of the way they already stand right.
+    function open(i) {
+      stop();
+      if (fan) spread(false);
+      settleStrip(); pages.forEach((pg, k) => { if (k !== page) place(pg, pos - 1); });
+      const up = deck[i], down = deck[front], home = cells[front], m = geo.s, here = Math.floor(front / PER) === page;
+      const o = stage.getBoundingClientRect(), a = cells[i].getBoundingClientRect(), b = home.getBoundingClientRect(), v = (x, y, z) => `translate(${x}px, ${y}px) scale(${z})`;
+      const still = calm();
+      front = i; load(up);
+      if (!still) grid.classList.add("pf-fly");
+      stage.append(up); (here || still ? home : stage).append(down);
+      cells[i].append(slot);
+      if (here) home.style.zIndex = 2;
+      up.style.zIndex = 2; void grid.offsetWidth;               // the text fades from the state it had
+      mark(up, true); mark(down, false); ghost();
+      const moves = still ? [] : [
+        up.animate([{ transform: v(a.left - o.left, a.top - o.top, m) }, { transform: v(0, 0, 1) }], { duration: 720, easing: "cubic-bezier(.25,1.16,.4,1)" }),
+        here ? down.animate([{ transform: v(o.left - b.left, o.top - b.top, 1) }, { transform: v(0, 0, m) }], { duration: 620, easing: "cubic-bezier(.3,.85,.25,1)" })
+          : down.animate([{ transform: v(0, 0, 1), opacity: 1 }, { transform: v(14, 24, .92), opacity: 0 }], { duration: 260, easing: "ease-out", fill: "forwards" })];
+      stop = () => {
+        stop = () => {};
+        if (down.parentNode !== home) home.append(down);
+        moves.forEach((x) => x.cancel()); up.style.zIndex = home.style.zIndex = ""; grid.classList.remove("pf-fly");
+      };
+      const mine = stop;
+      Promise.all(moves.map((x) => x.finished)).then(() => { if (stop === mine) stop(); }).catch(() => {});
+    }
     const turn = (d) => {
       if (PAGES < 2) return;
       stop();
       if (fan) spread(false);
-      const from = page, on = (i, pg) => Math.floor(i / PER) === pg;
-      page = (page + d + PAGES) % PAGES; last = -1;
-      deck.forEach((c, i) => { const im = on(i, page) && c.querySelector("img[data-src]"); if (im && !c.querySelector("img[src]")) { im.src = im.dataset.src; im.removeAttribute("data-src"); } });
-      grid.classList.add("pf-still"); lay();
-      const { w, big, s, x0, gap } = geo, go = w - x0 + gap, L = big * .94, R = w + 22, moves = [];
-      const clip = (x) => `inset(-90px ${(x + big * s - R) / s}px -90px ${(L - x) / s}px)`;
-      const move = (el, i, a, b) => {
-        const x = x0 + (i % 2) * (big * s + gap);                 // even slots stand in the left column
-        moves.push([el, el.animate([{ translate: `${a}px 0`, clipPath: clip(x + a) }, { translate: `${b}px 0`, clipPath: clip(x + b) }], { duration: 640, easing: "cubic-bezier(.32,.72,0,1)", fill: "both" })]);
-      };
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) deck.forEach((c, i) => {
-        const el = i === front ? slot : c;
-        if (on(i, from)) { el.classList.add("is-leaving"); move(el, i % PER, 0, -d * go); }
-        else if (on(i, page)) move(el, i % PER, d * go, 0);
-      });
-      stop = () => {
-        stop = () => {};
-        moves.forEach(([el, a]) => { el.classList.remove("is-leaving"); a.cancel(); });
-        void grid.offsetWidth; grid.classList.remove("pf-still");
-      };
-      const mine = stop;
-      Promise.all(moves.map(([, a]) => a.finished)).then(() => { if (stop === mine) stop(); }).catch(() => {});
+      page = (page + d + PAGES) % PAGES;
+      settleStrip();
+      place(pages[page], pos + d); warm(deck.slice(page * PER, (page + 1) * PER));
+      void strip.offsetWidth; strip.style.transition = "";
+      pos += d; strip.style.transform = `translate3d(${-pos * geo.go}px, 0, 0)`;
+      showPage();
     };
     prev.addEventListener("click", () => turn(-1)); next.addEventListener("click", () => turn(1));
     document.addEventListener("click", (e) => { if (fan && !deck[front].contains(e.target)) spread(false); });
@@ -552,13 +581,6 @@
     });
     window.addEventListener("pageshow", (e) => { if (e.persisted && fan) spread(false); });
     // Phones and tablets
-    let stage = null, row = null;
-    const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const mark = (c, on) => {
-      c.classList.toggle("is-front", on);
-      c.querySelectorAll("a:not(.pf-sheet)").forEach((a) => { a.tabIndex = on ? 0 : -1; });
-      c.querySelector(".pf-fan").setAttribute("aria-label", `${on ? "Show the pictures of" : "Open"} ${c.querySelector("h3").textContent.trim()}`);
-    };
     const measure = () => {
       const gw = grid.clientWidth, vw = document.documentElement.clientWidth, w = Math.min(gw, 520), gut = grid.getBoundingClientRect().left;
       const small = Math.min((vw - gut - 28) / 2.25, 190), set = (k, v) => grid.style.setProperty(k, v);
@@ -574,14 +596,14 @@
       stage = document.createElement("div"); row = document.createElement("div");
       stage.className = "pf-stage"; row.className = "pf-row";
       deck.forEach((c, i) => {
-        c.classList.remove("is-away"); c.style.zIndex = ""; mark(c, i === front);
+        mark(c, i === front);
         if (i === front) { stage.appendChild(c); return; }
         const cell = document.createElement("div"); cell.className = "pf-cell"; cell.appendChild(c); row.appendChild(cell);
       });
       grid.append(stage, row); load(deck[front]);
-      deck.forEach((c) => { const im = c.querySelector("img[data-src]"); if (im && !c.querySelector("img[src]")) { im.src = im.dataset.src; im.removeAttribute("data-src"); } });
+      warm(deck);
     };
-    const toWide = () => { deck.forEach((c) => grid.insertBefore(c, bar)); stage.remove(); row.remove(); stage = row = null; };
+    const clear = () => { deck.forEach((c) => grid.appendChild(c)); [stage, row, win].forEach((x) => x && x.remove()); stage = row = win = null; };
     // A small folder grows up into the open place while the open one shrinks into the gap it left
     function trade(i) {
       stop();
@@ -606,7 +628,7 @@
       if (top < 0) scrollBy({ top, behavior: calm() ? "auto" : "smooth" });
     }
     // The pictures go from the pile to the strip (or back): note where each one is, change the layout, let it travel from there
-    function strip(c) {
+    function flow(c) {
       const sheets = [...c.querySelectorAll(".pf-sheet")], old = sheets.map((s) => s.getBoundingClientRect());
       sheets.forEach((s) => s.getAnimations().forEach((x) => x.cancel()));
       return () => {
@@ -628,11 +650,11 @@
     // they would all start on top of the open one and fly out while the page is still fading in.
     let seen = 0;
     const settle = () => {
-      if (grid.clientWidth === seen && !!row === !wide.matches) return;
+      if (grid.clientWidth === seen && (wide.matches ? win : row)) return;
       seen = grid.clientWidth; stop();
       if (fan) spread(false, true);
-      if (!wide.matches) { if (!row) toPhone(); measure(); return; }
-      if (row) { page = Math.floor(front / PER); toWide(); }
+      if (!wide.matches) { if (!row) { if (win) clear(); toPhone(); } measure(); return; }
+      if (!win) { if (row) { clear(); page = Math.floor(front / PER); } toDesk(); }
       grid.classList.add("pf-still");
       lay(); sizes.forEach((f) => f()); ghost();
       void grid.offsetWidth;                                    // the places count as the starting point before motion is back on
@@ -641,7 +663,7 @@
     new ResizeObserver(settle).observe(grid); wide.addEventListener("change", settle); settle();
     if (document.fonts) document.fonts.ready.then(() => { if (row) measure(); });
     // pictures of the later pages come once this one is up
-    setTimeout(() => deck.slice(PER).forEach((c) => { const im = c.querySelector("img[data-src]"); if (im && wide.matches) { im.src = im.dataset.src; im.removeAttribute("data-src"); } }), 1200);
+    setTimeout(() => { warm(deck); grid.classList.add("pf-warm"); }, 1200);
   }
 
   /* Projects page: show the first cards, then "Load more" adds the next batch
