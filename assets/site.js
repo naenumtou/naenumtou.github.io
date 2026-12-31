@@ -613,8 +613,15 @@
       front = i; load(up);
       stage.append(up);
       up.style.zIndex = 2; down.style.zIndex = 1;
+      const lie = (c) => [...c.querySelectorAll(".pf-sheet")].map((s) => getComputedStyle(s).transform), low = lie(up), high = lie(down);
       up.style.transform = at; void up.offsetWidth; up.style.transform = "";      // text fades from the state it had in the row
       mark(up, true); mark(down, false);
+      // the pictures of the folder that comes up rise and lean as it arrives, those of the other one settle back
+      const lean = (c, was, opt) => c.querySelectorAll(".pf-sheet").forEach((s, k) => s.animate([{ transform: was[k] }, { transform: getComputedStyle(s).transform }], { fill: "backwards", ...opt, delay: (opt.delay || 0) + Math.min(k, 3) * 24 }));
+      if (!calm()) {
+        lean(up, low, { duration: 560, delay: 300, easing: "cubic-bezier(.3,1.5,.45,1)" });
+        lean(down, high, { duration: 260, easing: "ease-out" });
+      }
       const moves = calm() ? [] : [
         up.animate([{ transform: at }, { transform: "none" }], { duration: 620, easing: "cubic-bezier(.25,1.12,.4,1)" }),
         down.animate([{ transform: "none" }, { transform: at }], { duration: 520, easing: "cubic-bezier(.3,.85,.25,1)", fill: "both" })];
@@ -627,19 +634,23 @@
       const top = o.top - (document.querySelector("#quarto-header")?.offsetHeight || 0) - 28;
       if (top < 0) scrollBy({ top, behavior: calm() ? "auto" : "smooth" });
     }
-    // The pictures go from the pile to the strip (or back): note where each one is, change the layout, let it travel from there
+    // The pictures go from the folder to the strip (or back): note where each one is, change the layout, let it travel from there.
+    // In the folder they lean, so that end is written as the folder's own transform, turned about the middle of the picture.
     function flow(c) {
-      const sheets = [...c.querySelectorAll(".pf-sheet")], old = sheets.map((s) => s.getBoundingClientRect());
+      const box = c.querySelector(".pf-sheets"), sheets = [...box.children], opening = fan;
+      const where = () => sheets.map((s) => ({ r: s.getBoundingClientRect(), m: getComputedStyle(s).transform }));
+      const old = where(), from = box.getBoundingClientRect();
       sheets.forEach((s) => s.getAnimations().forEach((x) => x.cancel()));
       return () => {
         if (calm()) return;
-        const box = c.querySelector(".pf-sheets"), on = fan;
         box.scrollLeft = 0;
-        const now = sheets.map((s) => s.getBoundingClientRect()), pile = box.getBoundingClientRect();
+        const now = where(), P = opening ? from : box.getBoundingClientRect(), x = P.width / 2, y = P.height / 2;
+        const leaning = (m, L) => `translate(${P.left - L.left}px, ${P.top - L.top}px) translate(${x}px, ${y}px) ${m === "none" ? "" : m} translate(${-x}px, ${-y}px) scale(${P.width / L.width})`;
         sheets.forEach((s, k) => {
-          const L = on ? now[k] : pile, to = (r) => `translate(${r.left - L.left}px, ${r.top - L.top}px) scale(${r.width / L.width})`;
-          s.animate([{ transformOrigin: "0 0", transform: to(old[k]) }, { transformOrigin: "0 0", transform: to(now[k]) }],
-            { duration: on ? 520 : 380, delay: on ? Math.min(k, 3) * 28 : 0, easing: on ? "cubic-bezier(.25,1.2,.4,1)" : "cubic-bezier(.3,.85,.25,1)", fill: "backwards" });
+          const L = opening ? now[k].r : P, r = old[k].r;
+          s.animate(opening ? [{ transformOrigin: "0 0", transform: leaning(old[k].m, L) }, { transformOrigin: "0 0", transform: "translate(0px, 0px)" }]
+            : [{ transformOrigin: "0 0", transform: `translate(${r.left - L.left}px, ${r.top - L.top}px) scale(${r.width / L.width})` }, { transformOrigin: "0 0", transform: leaning(now[k].m, L) }],
+          { duration: opening ? 520 : 400, delay: opening ? Math.min(k, 3) * 28 : 0, easing: opening ? "cubic-bezier(.25,1.2,.4,1)" : "cubic-bezier(.3,.85,.25,1)", fill: "backwards" });
         });
       };
     }

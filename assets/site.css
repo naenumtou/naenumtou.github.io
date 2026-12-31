@@ -2405,7 +2405,7 @@ body.quarto-dark .pf-frost { background: #262a3d; }
 }
 /* phones and tablets: the open one on top, the small ones in a row to swipe under it. A small one trades places with it. */
 @media (max-width: 991.98px) {
-  .project-grid.pf-deck { display: block; margin: 20px 0 16px; }
+  .project-grid.pf-deck { display: block; margin: 34px 0 16px; }
   .pf-stage { position: relative; z-index: 2; width: var(--w); height: var(--h); margin: 0 auto; }
   .pf-row { display: flex; gap: 14px; position: relative; z-index: 1; margin: 0 calc(var(--gut) * -1); padding: 20px var(--gut) 34px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 var(--gut); scrollbar-width: none; }
   .pf-row::-webkit-scrollbar, .pf-open .pf-sheets::-webkit-scrollbar { display: none; }
@@ -2429,6 +2429,8 @@ body.quarto-dark .pf-frost { background: #262a3d; }
   .pf-mini strong { font-size: calc(14px / var(--m)); line-height: calc(18px / var(--m)); }
   .project-card.pf .pf-mini .project-meta { font-size: calc(12px / var(--m)); line-height: calc(16px / var(--m)); }
   .pf-mini .project-meta i { display: none; }                   /* the row has room for the number of notebooks only */
+  /* the pictures of the open folder stand a little out of it and lean, one behind the other */
+  .project-card.pf.is-front:not(.pf-open) .pf-sheet { transform: translate(calc(var(--j) * -6px + 3px), calc(var(--j) * 5px - 20px)) rotate(calc(2.6deg - var(--j) * 2.4deg)); }
   /* a tap on the open folder: its pictures come out into a strip to swipe, each one a link to the repo */
   .pf-open .pf-sheets { display: flex; gap: 12px; left: calc(var(--gut) * -1); right: auto; width: var(--vw); top: -46px; aspect-ratio: auto; padding: 26px var(--gut) 44px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gut); scrollbar-width: none; }
   .project-card.pf-open a.pf-sheet { position: relative; inset: auto; flex: none; width: calc(var(--w) * .8); aspect-ratio: 3 / 2; scroll-snap-align: start; pointer-events: auto; transform: none; box-shadow: 0 0 0 1px rgba(20,15,45,.07), 0 12px 24px -8px rgba(20,15,45,.36); }
