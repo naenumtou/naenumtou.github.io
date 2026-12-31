@@ -419,14 +419,15 @@
 
     deck.forEach((card, i) => {
       const pics = card.dataset.pictures.split(";").map((s) => s.split("=").map((v) => v.trim())).filter((v) => v[0]), n = pics.length;
-      const title = card.querySelector("h3").textContent.trim(), repo = card.querySelector('a[href*="github.com"]').href;
+      const title = card.querySelector("h3").textContent.trim(), link = card.querySelector('a[href*="github.com"]'), repo = link.href;
+      link.target = "_blank"; link.rel = "noopener";       // GitHub opens beside the site
       card.classList.add("pf");
       const back = svg("pf-back"), rim = svg("pf-rim"), glass = document.createElement("div"), sheets = document.createElement("div");
       glass.className = "pf-glass"; glass.setAttribute("aria-hidden", "true"); sheets.className = "pf-sheets";
       sheets.style.setProperty("--s", Math.min((n - 1) / 2 * .235, .3525));       // half the width of the fan, in folder widths
       pics.forEach(([file, label], k) => {
         const a = document.createElement("a");
-        a.className = "pf-sheet"; a.href = repo; a.tabIndex = -1; a.draggable = false;
+        a.className = "pf-sheet"; a.href = repo; a.target = "_blank"; a.rel = "noopener"; a.tabIndex = -1; a.draggable = false;
         // --j: depth in the pile (at most 3 show); --u: place in the fan, -1 to 1
         a.style.setProperty("--i", k); a.style.setProperty("--j", Math.min(k, 3)); a.style.setProperty("--u", n > 1 ? (2 * k) / (n - 1) - 1 : 0); a.style.zIndex = n - k;
         a.innerHTML = `<img ${k ? "data-src" : "src"}="/assets/projects/${card.dataset.repo}/${file}-s.webp" loading="lazy" draggable="false"><span></span>`;
@@ -450,6 +451,7 @@
         const f = outline(w, h, w * .335, 32, .42, true);
         glass.style.clipPath = `path("${f}")`; rim.firstChild.setAttribute("d", f);
         back.firstChild.setAttribute("d", outline(w, h, 44, 32, .52, false));
+        requestAnimationFrame(() => ghost());
       };
       new ResizeObserver(size).observe(card); size();
       card.addEventListener("click", (e) => {
@@ -460,15 +462,28 @@
       card.addEventListener("pointerenter", () => { if (wide.matches) load(card); });
     });
 
-    // page number, arrows, and the empty place of the open folder
+    // page number, arrows, and the place the open folder came from
     const arrow = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     const bar = document.createElement("div"), slot = document.createElement("div");
-    bar.className = "pf-bar"; slot.className = "pf-slot"; slot.setAttribute("aria-hidden", "true");
+    bar.className = "pf-bar"; slot.className = "pf-slot"; slot.setAttribute("aria-hidden", "true"); slot.inert = true;
     bar.innerHTML = `<div class="pf-count" role="status"></div><button type="button" aria-label="Previous page">${arrow("M15 5l-7 7 7 7")}</button><button type="button" aria-label="Next page">${arrow("M9 5l7 7-7 7")}</button>`;
     grid.classList.add("pf-deck"); grid.prepend(slot); grid.append(bar);
     const [prev, next] = bar.querySelectorAll("button"), count = bar.querySelector(".pf-count");
     if (PAGES < 2) bar.hidden = true;
 
+    // that place keeps a blurred copy of the folder behind clear glass
+    let shown = "";
+    const ghost = () => {
+      const c = deck[front], key = `${front} ${c.querySelector(".pf-rim path").getAttribute("d")}`;
+      if (key === shown || !wide.matches) return;
+      const moved = shown.split(" ")[0] !== String(front), copy = document.createElement("div"), pane = c.querySelector(".pf-glass").cloneNode();
+      shown = key; copy.className = "pf-ghost"; pane.className = "pf-pane";
+      copy.append(...[".pf-back", ".pf-sheets", ".pf-glass", ".pf-mini"].map((s) => c.querySelector(s).cloneNode(true)));
+      copy.querySelectorAll(".pf-sheet").forEach((a, k) => { if (k > 2) a.remove(); else a.removeAttribute("href"); });
+      copy.querySelectorAll("img").forEach((im) => { im.loading = "eager"; im.alt = ""; });
+      slot.replaceChildren(copy, pane, c.querySelector(".pf-rim").cloneNode(true));
+      if (moved) slot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
+    };
     const lay = () => {
       if (!wide.matches) return;
       // two small rows and one gap are exactly as tall as the open folder; the widths follow from that
@@ -487,6 +502,7 @@
       slot.style.transform = `translate(${sx}px, ${sy}px) scale(${s})`; slot.classList.toggle("on", Math.floor(front / PER) === page);
       count.textContent = `${page + 1} / ${PAGES}`;
       load(deck[front]);
+      requestAnimationFrame(ghost);
     };
     function open(i) { if (fan) spread(false); last = front; front = i; lay(); }
     const turn = (d) => { if (PAGES < 2) return; if (fan) spread(false); page = (page + d + PAGES) % PAGES; last = -1; lay(); };
