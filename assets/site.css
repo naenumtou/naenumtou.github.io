@@ -2253,29 +2253,33 @@ body.quarto-dark .aa-DetachedContainer.sx-has-pill .aa-Item[aria-selected="true"
 }
 body.quarto-dark .pl-btn .pl-copied { color: #101828; }
 
-/* One glass for everything that follows the mouse: header menu and tags take the share drop's material (.pl-lens) */
-@media (min-width: 992px) and (hover: hover) and (pointer: fine) {
-  .nav-pill, .tab-knob {
-    --bz-stops:
-      rgba(120,112,150,.20) 0deg, rgba(120,112,150,.42) 60deg, rgba(120,112,150,.20) 120deg,
-      rgba(120,112,150,.16) 200deg, rgba(120,112,150,.40) 250deg, rgba(120,112,150,.20) 360deg;
-    border: 0;
-    background: linear-gradient(160deg, rgba(255,255,255,.5), rgba(255,255,255,.08) 45%, color-mix(in srgb, var(--brand) 7%, transparent));
-    box-shadow: inset 0 1px 1px rgba(255,255,255,.9), 0 3px 10px -2px rgba(45,30,90,.13);
-  }
-  .nav-pill::after, .tab-knob::after {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid transparent;
-    background: conic-gradient(from 200deg, var(--bz-stops)) border-box;
-    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box; -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box;
-  }
-  body.quarto-dark .nav-pill, body.quarto-dark .tab-knob {
-    --bz-stops:
-      rgba(255,255,255,.42) 0deg, rgba(255,255,255,.12) 60deg, rgba(255,255,255,.34) 150deg,
-      rgba(255,255,255,.14) 240deg, rgba(255,255,255,.42) 360deg;
-    background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.03) 45%, color-mix(in srgb, var(--brand) 13%, transparent));
-    box-shadow: inset 0 1px 1px rgba(255,255,255,.08), 0 3px 12px -2px rgba(0,0,0,.4);
-  }
-  /* same purple as the lit share icon */
+/* One glass for the current / pointed-at label everywhere (the share drop's material, .pl-lens): header menu, tags, and the phone drawer's current line */
+.nav-pill, .tab-knob, body > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current]) {
+  --bz-stops:
+    rgba(120,112,150,.20) 0deg, rgba(120,112,150,.42) 60deg, rgba(120,112,150,.20) 120deg,
+    rgba(120,112,150,.16) 200deg, rgba(120,112,150,.40) 250deg, rgba(120,112,150,.20) 360deg;
+  border-color: transparent !important;
+  background: linear-gradient(160deg, rgba(255,255,255,.5), rgba(255,255,255,.08) 45%, color-mix(in srgb, var(--brand) 7%, transparent)) border-box !important;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.9), 0 3px 10px -2px rgba(45,30,90,.13) !important;
+}
+body > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current]) { position: relative; color: var(--brand-strong) !important; }
+.nav-pill, .tab-knob { border: 0; }
+.nav-pill::after, .tab-knob::after, body > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current])::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid transparent; pointer-events: none;
+  background: conic-gradient(from 200deg, var(--bz-stops)) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box; -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box;
+}
+body > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current])::after { inset: -1px; }
+body.quarto-dark .nav-pill, body.quarto-dark .tab-knob, body.quarto-dark > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current]) {
+  --bz-stops:
+    rgba(255,255,255,.42) 0deg, rgba(255,255,255,.12) 60deg, rgba(255,255,255,.34) 150deg,
+    rgba(255,255,255,.14) 240deg, rgba(255,255,255,.42) 360deg;
+  background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.03) 45%, color-mix(in srgb, var(--brand) 13%, transparent)) border-box !important;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.08), 0 3px 12px -2px rgba(0,0,0,.4) !important;
+}
+/* same purple as the lit share icon */
+body.quarto-dark .tabs .tab[aria-selected="true"] { color: var(--brand-strong); }
+@media (min-width: 992px) {
   body.quarto-dark #quarto-header .navbar-nav.me-auto .nav-link.on, body.quarto-dark .tabs.has-knob .tab.on, body.quarto-dark .tabs.has-knob .tab.on:not([aria-selected="true"]):is(:hover, :active) { color: var(--brand-strong) !important; }
 }
