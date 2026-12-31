@@ -385,6 +385,106 @@
     });
   }
 
+  /* Projects on computers: every card is a glass folder. The pictures of its GitHub repo (repo and pictures="file=caption; ..." in
+     projects.qmd, front one first; files in assets/projects/<repo>/) stand inside; they rise under the mouse, and a click fans them
+     out, each one opening in the picture viewer. Phones keep the plain card. */
+  function initFolders() {
+    const cards = [...document.querySelectorAll(".project-grid .project-card")];
+    if (!cards.length) return;
+    let open = null;
+    const shut = () => { if (!open) return; open.classList.remove("pf-open"); open.querySelectorAll(".pf-sheet img").forEach((a) => { a.tabIndex = -1; }); const b = open.querySelector(".pf-more"); b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "Show the pictures"); open = null; };
+    const NS = "http://www.w3.org/2000/svg";
+    // Outline of a folder part: a tab on one side, joined to the lower edge by a soft S curve
+    const outline = (w, h, top, step, split, left) => {
+      const r = 22, s = 34, hi = top, lo = top + step, a = left ? hi : lo, b = left ? lo : hi, x = w * split;
+      return `M0 ${a + r}Q0 ${a} ${r} ${a}H${x - s}C${x - s * .35} ${a} ${x + s * .35} ${b} ${x + s} ${b}H${w - r}Q${w} ${b} ${w} ${b + r}V${h - r}Q${w} ${h} ${w - r} ${h}H${r}Q0 ${h} 0 ${h - r}Z`;
+    };
+    cards.forEach((card) => {
+      const pics = (card.dataset.pictures || "").split(";").map((s) => s.split("=").map((v) => v.trim())).filter((v) => v[0]), n = pics.length, many = n > 1;
+      if (!n) return;
+      const name = card.querySelector("h3").textContent.trim();
+      card.classList.add("pf");
+      const back = document.createElementNS(NS, "svg"); back.setAttribute("class", "pf-back"); back.setAttribute("aria-hidden", "true"); back.innerHTML = "<path/>";
+      const sheets = document.createElement("div"); sheets.className = "pf-sheets";
+      pics.forEach(([file, label], i) => {
+        const el = document.createElement("figure"), src = `/assets/projects/${card.dataset.repo}/${file}`;
+        el.className = "pf-sheet";
+        el.style.setProperty("--i", i); el.style.setProperty("--k", i - (n - 1) / 2); el.style.zIndex = n - i;
+        el.innerHTML = `<img src="${src}-s.webp" data-full="${src}.webp" loading="lazy" draggable="false"><figcaption></figcaption>`;
+        el.firstChild.alt = `${name}: ${label}`; el.lastChild.textContent = label;
+        sheets.appendChild(el);
+      });
+      const glass = document.createElement("div"); glass.className = "pf-glass"; glass.setAttribute("aria-hidden", "true");
+      const rim = document.createElementNS(NS, "svg"); rim.setAttribute("class", "pf-rim"); rim.setAttribute("aria-hidden", "true"); rim.innerHTML = "<path/>";
+      card.prepend(back, sheets, glass, rim);
+      if (many) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "pf-more"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "Show the pictures");
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+        card.appendChild(b); card.classList.add("pf-many");
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("a, .pf-open .pf-sheet") || !card.classList.contains("is-front") || !matchMedia("(min-width: 992px)").matches) return;
+          const was = open === card; shut();
+          if (was) return;
+          open = card;
+          // keep the whole fan on the screen for folders at either end of the row
+          const c = card.getBoundingClientRect(), mid = c.left + c.width / 2, half = (n - 1) / 2 * c.width * .235 + c.width * .3, edge = document.documentElement.clientWidth - 20;
+          card.style.setProperty("--dx", `${Math.max(20 + half - mid, 0) + Math.min(edge - half - mid, 0)}px`);
+          card.classList.add("pf-open"); card.querySelectorAll(".pf-sheet img").forEach((a) => { a.tabIndex = 0; });
+          b.setAttribute("aria-expanded", "true"); b.setAttribute("aria-label", "Hide the pictures");
+        });
+      }
+      const size = () => {
+        const w = card.clientWidth, h = card.clientHeight;
+        if (!w || !h) return;
+        const f = outline(w, h, w * .335, 32, .42, true);
+        glass.style.clipPath = `path("${f}")`; rim.firstChild.setAttribute("d", f);
+        back.firstChild.setAttribute("d", outline(w, h, 44, 32, .52, false));
+      };
+      new ResizeObserver(size).observe(card); size();
+    });
+    // The deck: the chosen folder lies open to the left with its details, the others stand in a receding row to the right.
+    // A click on one of them, the arrows or the arrow keys bring a folder forward; the one it replaces goes to the back of the row.
+    const grid = cards[0].parentElement, deck = [...grid.querySelectorAll(".project-card.pf")], N = deck.length;
+    grid.classList.add("pf-deck");
+    const bar = document.createElement("div");
+    const arrow = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    bar.className = "pf-bar";
+    bar.innerHTML = `<div class="pf-next" aria-hidden="true"><span></span><strong></strong></div><div class="pf-count" role="status"></div><button type="button" aria-label="Previous project">${arrow("M15 5l-7 7 7 7")}</button><button type="button" aria-label="Next project">${arrow("M9 5l7 7-7 7")}</button>`;
+    grid.appendChild(bar);
+    const [prev, next] = bar.querySelectorAll("button"), label = bar.querySelector("strong"), hint = bar.querySelector(".pf-next span"), count = bar.querySelector(".pf-count");
+    let front = 0;
+    const titleOf = (c) => c.querySelector("h3").textContent.trim();
+    const say = (c, word) => { hint.textContent = word; label.textContent = titleOf(c); };
+    const deal = () => {
+      deck.forEach((c, i) => {
+        const d = (i - front + N) % N, on = d === 0;
+        c.style.setProperty("--d", d); c.style.zIndex = N - d;
+        c.classList.toggle("is-front", on);
+        c.querySelectorAll("a, button").forEach((el) => { el.tabIndex = on ? 0 : -1; });
+      });
+      count.textContent = `${front + 1} / ${N}`; say(deck[(front + 1) % N], "Next");
+    };
+    const go = (i) => { shut(); front = (i + N) % N; deal(); };
+    prev.addEventListener("click", () => go(front - 1)); next.addEventListener("click", () => go(front + 1));
+    deck.forEach((c, i) => {
+      c.addEventListener("click", (e) => { if (i !== front && matchMedia("(min-width: 992px)").matches) { e.preventDefault(); e.stopPropagation(); go(i); } }, true);
+      c.addEventListener("pointerenter", () => { if (i !== front) say(c, "Open"); });
+      c.addEventListener("pointerleave", () => say(deck[(front + 1) % N], "Next"));
+    });
+    document.addEventListener("keydown", (e) => {
+      if (document.documentElement.classList.contains("lightbox-lock") || e.target.closest("input, textarea") || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.key === "ArrowRight") go(front + 1); else if (e.key === "ArrowLeft") go(front - 1);
+    });
+    const room = () => {
+      const w = grid.clientWidth, card = Math.min(580, w * .53);
+      grid.style.setProperty("--w", `${card}px`); grid.style.setProperty("--x", `${card + 44}px`); grid.style.setProperty("--step", `${(w - card - 44 - card * .43) / Math.max(1, N - 2) * 1.5}px`);
+    };
+    new ResizeObserver(room).observe(grid); room(); deal();
+    document.addEventListener("click", (e) => { if (open && !open.contains(e.target) && !e.target.closest(".lightbox")) shut(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.documentElement.classList.contains("lightbox-lock")) shut(); });
+  }
+
   /* Projects page: show the first cards, then "Load more" adds the next batch
      (page size from data-page-size on the grid, 6 on the Projects page). */
   function initProjectPaging() {
@@ -1454,7 +1554,7 @@
     let last = null;
     const close = () => { box.classList.remove("is-open"); setTimeout(() => { box.hidden = true; }, 220); document.documentElement.classList.remove("lightbox-lock"); last && last.focus({ preventScroll: true }); };
     const open = (img) => {
-      last = img; big.src = img.currentSrc || img.src; big.alt = img.alt || "";
+      last = img; big.src = img.dataset.full || img.currentSrc || img.src; big.alt = img.alt || "";
       const fc = img.closest("figure")?.querySelector("figcaption");
       cap.textContent = fc ? fc.textContent.trim() : ""; cap.hidden = !cap.textContent;
       box.hidden = false; document.documentElement.classList.add("lightbox-lock");
@@ -1462,7 +1562,7 @@
       box.querySelector(".lightbox-close").focus({ preventScroll: true });
     };
     imgs.forEach((img) => {
-      img.classList.add("zoomable"); img.tabIndex = 0; img.setAttribute("role", "button");
+      img.classList.add("zoomable"); img.tabIndex = img.closest(".pf-sheet") ? -1 : 0; img.setAttribute("role", "button");
       img.setAttribute("aria-label", "View larger" + (img.alt ? ": " + img.alt : ""));
       img.addEventListener("click", () => open(img));
       img.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(img); } });
@@ -1641,6 +1741,7 @@
     initPlainCopy();
     initRelated();
     initTabs();
+    initFolders();
     initProjectPaging();
     initPressButton();
     initArticle();
