@@ -514,52 +514,21 @@
     return box;
   }
 
-  /* Mouse only: one drop of glass that rises under the pointer and flows from icon to icon.
-     It rides a spring, stretches with its own speed, and sits over the icons so its rim bends them
-     (initRefract, Chromium); elsewhere it is the same drop without the bend. */
+  /* Mouse only: one drop of glass that rises under the pointer and then stays with it along the row, like the
+     header menu and the tags (mousePill); a click settles it on the icon. It sits over the icons so its rim
+     bends them (initRefract, Chromium); elsewhere it is the same drop without the bend. */
   function shareLens(box) {
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const btns = [...box.querySelectorAll(".pl-btn")];
     const lens = document.createElement("span");
     lens.className = "pl-lens";
     lens.setAttribute("aria-hidden", "true");
     box.appendChild(lens);
-    let x = 0, y = 0, vx = 0, vy = 0, tx = 0, ty = 0, raf = 0, last = 0, lit = null;
-    const place = () => {
-      const k = Math.min(Math.abs(vx) / 1500, 0.32); // faster = longer and thinner
-      lens.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(1 + k).toFixed(3)}, ${(1 - k * 0.55).toFixed(3)})`;
-    };
-    const tick = (now) => {
-      const dt = Math.min((now - last) / 1000, 0.032); last = now;
-      for (let i = 0; i < 2; i++) { // two half steps keep the spring stable on slow frames
-        vx += ((tx - x) * 380 - vx * 25) * dt / 2; x += vx * dt / 2;
-        vy += ((ty - y) * 380 - vy * 25) * dt / 2; y += vy * dt / 2;
-      }
-      if (Math.abs(tx - x) + Math.abs(ty - y) < 0.05 && Math.abs(vx) + Math.abs(vy) < 2) { x = tx; y = ty; vx = vy = 0; raf = 0; place(); return; }
-      place();
-      raf = requestAnimationFrame(tick);
-    };
-    const go = (jump) => {
-      if (jump || still) { x = tx; y = ty; vx = vy = 0; place(); return; }
-      if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
-    };
-    box.addEventListener("pointermove", (e) => {
-      const btn = e.target.closest(".pl-btn");
-      if (!btn) return; // between two icons the drop stays where it is
-      const r = btn.getBoundingClientRect();
-      const cx = btn.offsetLeft + r.width / 2, cy = btn.offsetTop + r.height / 2;
-      tx = cx + (still ? 0 : (e.clientX - r.left - r.width / 2) * 0.2); // leans a little towards the pointer
-      ty = cy + (still ? 0 : (e.clientY - r.top - r.height / 2) * 0.2);
-      if (btn !== lit) { if (lit) lit.classList.remove("is-lit"); btn.classList.add("is-lit"); lit = btn; }
-      const first = !box.classList.contains("has-lens");
-      box.classList.add("has-lens");
-      go(first);
+    const m = mousePill(box, btns, () => -1, (at) => {
+      box.classList.toggle("has-lens", !!at);
+      if (at) lens.style.transform = `translate(${at.c.toFixed(2)}px, ${(at.y + at.h / 2).toFixed(2)}px)`;
     });
-    box.addEventListener("pointerleave", () => {
-      box.classList.remove("has-lens");
-      if (lit) lit.classList.remove("is-lit");
-      lit = null;
-    });
+    btns.forEach((b, i) => b.addEventListener("click", (e) => { if (m.busy() && e.detail) m.press(i, e); }));
   }
 
   /* Two languages: the Thai site at the root, the English site under /en/ (same file names).
