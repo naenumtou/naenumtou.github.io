@@ -385,11 +385,12 @@
     });
   }
 
-  /* Projects on computers: every card is a glass folder. The pictures of its GitHub repo (repo and pictures="file=caption; ..." in
-     projects.qmd, front one first; files in assets/projects/<repo>/) stand inside. One folder lies open on the left with its details;
+  /* Projects: every card is a glass folder. The pictures of its GitHub repo (repo and pictures="file=caption; ..." in
+     projects.qmd, front one first; files in assets/projects/<repo>/) stand inside. On computers one folder lies open on the left with its details;
      the others wait on the right, four to a page. A click on a small one makes it grow over to the left and the open one go back to
      its place. A click on the open folder fans its pictures out, each one a link to the repo; a click anywhere else folds them up
-     again. Phones keep the plain card. */
+     again. Phones and tablets have less room: the open folder is on top, the small ones stand in a row to swipe under it, a tap
+     makes a small one trade places with the open one, and the pictures come out into a strip to swipe. */
   function initFolders() {
     const grid = document.querySelector(".project-grid");
     const deck = grid ? [...grid.querySelectorAll(".project-card")].filter((c) => c.dataset.pictures) : [], N = deck.length;
@@ -405,9 +406,10 @@
     const sizes = [];
     let geo = null, stop = () => {};
 
-    const spread = (on) => {
+    const spread = (on, still) => {
       const c = deck[front], b = c.querySelector(".pf-fan");
       fan = on;
+      const land = !wide.matches && !still ? strip(c) : null;
       if (on) {   // keep the whole fan on the screen
         const r = c.getBoundingClientRect(), mid = r.left + r.width / 2, n = c.querySelectorAll(".pf-sheet").length;
         const half = r.width * (Math.min((n - 1) / 2 * .235, .3525) + .35), edge = document.documentElement.clientWidth - 20;
@@ -416,6 +418,7 @@
       c.classList.toggle("pf-open", on);
       c.querySelectorAll(".pf-sheet").forEach((a) => { a.tabIndex = on ? 0 : -1; });
       b.setAttribute("aria-expanded", String(on));
+      if (land) land();
     };
     const load = (c) => c.querySelectorAll("img[data-src]").forEach((im) => { im.src = im.dataset.src; im.removeAttribute("data-src"); });
 
@@ -442,23 +445,26 @@
       const tags = card.querySelector(".project-tags"); if (tags) mini.appendChild(tags.cloneNode(true));
       const name = mini.appendChild(document.createElement("strong"));
       name.innerHTML = card.querySelector("h3").innerHTML; name.querySelectorAll("a").forEach((x) => x.remove());
-      const meta = card.querySelector(".project-meta"); if (meta) mini.appendChild(meta.cloneNode(true));
+      const meta = card.querySelector(".project-meta"); if (meta) {
+        const m = mini.appendChild(meta.cloneNode(true));       // <i>: what the small folders of a phone leave out
+        m.innerHTML = m.innerHTML.replace(/^(.*?· )(.*?)( ·.*)$/, "<i>$1</i>$2<i>$3</i>");
+      }
       // for the keyboard: opens a small folder, fans the open one
       const b = document.createElement("button");
       b.type = "button"; b.className = "pf-fan"; b.setAttribute("aria-expanded", "false");
       card.prepend(back, sheets, glass, rim); card.append(mini, b);
       const size = () => {
         const w = card.clientWidth, h = card.clientHeight;
-        if (!w || !h || !wide.matches) return;
-        const f = outline(w, h, w * .335, 32, .42, true);
+        if (!w || !h) return;
+        const step = wide.matches ? 32 : 22;
+        const f = outline(w, h, w * .335, step, .42, true);
         glass.style.clipPath = `path("${f}")`; rim.firstChild.setAttribute("d", f);
-        back.firstChild.setAttribute("d", outline(w, h, 44, 32, .52, false));
+        back.firstChild.setAttribute("d", outline(w, h, wide.matches ? 44 : 30, step, .52, false));
         requestAnimationFrame(() => ghost());
       };
       new ResizeObserver(size).observe(card); sizes.push(size);
       card.addEventListener("click", (e) => {
-        if (!wide.matches) return;
-        if (i !== front) { e.preventDefault(); open(i); return; }
+        if (i !== front) { e.preventDefault(); if (wide.matches) open(i); else trade(i); return; }
         if (!e.target.closest("a")) spread(!fan);
       });
       card.addEventListener("pointerenter", () => { if (wide.matches) load(card); });
@@ -545,18 +551,95 @@
       else if (e.key === "ArrowRight") turn(1); else if (e.key === "ArrowLeft") turn(-1);
     });
     window.addEventListener("pageshow", (e) => { if (e.persisted && fan) spread(false); });
+    // Phones and tablets
+    let stage = null, row = null;
+    const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mark = (c, on) => {
+      c.classList.toggle("is-front", on);
+      c.querySelectorAll("a:not(.pf-sheet)").forEach((a) => { a.tabIndex = on ? 0 : -1; });
+      c.querySelector(".pf-fan").setAttribute("aria-label", `${on ? "Show the pictures of" : "Open"} ${c.querySelector("h3").textContent.trim()}`);
+    };
+    const measure = () => {
+      const gw = grid.clientWidth, vw = document.documentElement.clientWidth, w = Math.min(gw, 520), gut = grid.getBoundingClientRect().left;
+      const small = Math.min((vw - gut - 28) / 2.25, 190), set = (k, v) => grid.style.setProperty(k, v);
+      set("--w", `${w}px`); set("--gut", `${gut + (gw - w) / 2}px`); set("--vw", `${vw}px`);
+      row.style.setProperty("--gut", `${gut}px`);
+      grid.classList.add("pf-measure");                         // as tall as the longest text needs
+      const h = Math.max(...deck.map((c) => c.offsetHeight));
+      set("--h", `${h}px`); set("--m", Math.max(small / w, 232 / h));   // a small one is never too short for its title
+      grid.classList.remove("pf-measure");
+      sizes.forEach((f) => f());
+    };
+    const toPhone = () => {
+      stage = document.createElement("div"); row = document.createElement("div");
+      stage.className = "pf-stage"; row.className = "pf-row";
+      deck.forEach((c, i) => {
+        c.classList.remove("is-away"); c.style.zIndex = ""; mark(c, i === front);
+        if (i === front) { stage.appendChild(c); return; }
+        const cell = document.createElement("div"); cell.className = "pf-cell"; cell.appendChild(c); row.appendChild(cell);
+      });
+      grid.append(stage, row); load(deck[front]);
+      deck.forEach((c) => { const im = c.querySelector("img[data-src]"); if (im && !c.querySelector("img[src]")) { im.src = im.dataset.src; im.removeAttribute("data-src"); } });
+    };
+    const toWide = () => { deck.forEach((c) => grid.insertBefore(c, bar)); stage.remove(); row.remove(); stage = row = null; };
+    // A small folder grows up into the open place while the open one shrinks into the gap it left
+    function trade(i) {
+      stop();
+      if (fan) spread(false, true);
+      const up = deck[i], down = deck[front], cell = up.parentNode, m = +grid.style.getPropertyValue("--m");
+      const o = stage.getBoundingClientRect(), a = cell.getBoundingClientRect(), at = `translate(${a.left - o.left}px, ${a.top - o.top}px) scale(${m})`;
+      front = i; load(up);
+      stage.append(up);
+      up.style.zIndex = 2; down.style.zIndex = 1;
+      up.style.transform = at; void up.offsetWidth; up.style.transform = "";      // text fades from the state it had in the row
+      mark(up, true); mark(down, false);
+      const moves = calm() ? [] : [
+        up.animate([{ transform: at }, { transform: "none" }], { duration: 620, easing: "cubic-bezier(.25,1.12,.4,1)" }),
+        down.animate([{ transform: "none" }, { transform: at }], { duration: 520, easing: "cubic-bezier(.3,.85,.25,1)", fill: "both" })];
+      stop = () => {
+        stop = () => {};
+        cell.appendChild(down); moves.forEach((x) => x.cancel()); up.style.zIndex = down.style.zIndex = "";
+      };
+      const mine = stop;
+      Promise.all(moves.map((x) => x.finished)).then(() => { if (stop === mine) stop(); }).catch(() => {});
+      const top = o.top - (document.querySelector("#quarto-header")?.offsetHeight || 0) - 28;
+      if (top < 0) scrollBy({ top, behavior: calm() ? "auto" : "smooth" });
+    }
+    // The pictures go from the pile to the strip (or back): note where each one is, change the layout, let it travel from there
+    function strip(c) {
+      const sheets = [...c.querySelectorAll(".pf-sheet")], old = sheets.map((s) => s.getBoundingClientRect());
+      sheets.forEach((s) => s.getAnimations().forEach((x) => x.cancel()));
+      return () => {
+        if (calm()) return;
+        const box = c.querySelector(".pf-sheets"), on = fan;
+        box.scrollLeft = 0;
+        const now = sheets.map((s) => s.getBoundingClientRect()), pile = box.getBoundingClientRect();
+        sheets.forEach((s, k) => {
+          const L = on ? now[k] : pile, to = (r) => `translate(${r.left - L.left}px, ${r.top - L.top}px) scale(${r.width / L.width})`;
+          s.animate([{ transformOrigin: "0 0", transform: to(old[k]) }, { transformOrigin: "0 0", transform: to(now[k]) }],
+            { duration: on ? 520 : 380, delay: on ? Math.min(k, 3) * 28 : 0, easing: on ? "cubic-bezier(.25,1.2,.4,1)" : "cubic-bezier(.3,.85,.25,1)", fill: "backwards" });
+        });
+      };
+    }
+    // iPhones send a tap on plain page to the document only if something under it listens
+    (document.querySelector("#quarto-content") || document.body).addEventListener("click", () => {});
+
     // The first layout, and any change of width, puts the folders straight in place: only a click makes them travel. Otherwise
     // they would all start on top of the open one and fly out while the page is still fading in.
     let seen = 0;
     const settle = () => {
-      if (!wide.matches || grid.clientWidth === seen) return;
-      seen = grid.clientWidth;
+      if (grid.clientWidth === seen && !!row === !wide.matches) return;
+      seen = grid.clientWidth; stop();
+      if (fan) spread(false, true);
+      if (!wide.matches) { if (!row) toPhone(); measure(); return; }
+      if (row) { page = Math.floor(front / PER); toWide(); }
       grid.classList.add("pf-still");
       lay(); sizes.forEach((f) => f()); ghost();
       void grid.offsetWidth;                                    // the places count as the starting point before motion is back on
       requestAnimationFrame(() => requestAnimationFrame(() => grid.classList.remove("pf-still")));
     };
     new ResizeObserver(settle).observe(grid); wide.addEventListener("change", settle); settle();
+    if (document.fonts) document.fonts.ready.then(() => { if (row) measure(); });
     // pictures of the later pages come once this one is up
     setTimeout(() => deck.slice(PER).forEach((c) => { const im = c.querySelector("img[data-src]"); if (im && wide.matches) { im.src = im.dataset.src; im.removeAttribute("data-src"); } }), 1200);
   }
