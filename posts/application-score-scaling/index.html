@@ -86,9 +86,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-5c6f9a6f70b75255b98018b6103af89a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-aabb6027ef3ab8020d50a5e49a080af4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-5c6f9a6f70b75255b98018b6103af89a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-2608596a51214d3b8866dabb22c79d87.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -166,6 +166,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/application-score-scaling/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/application-score-scaling/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/application-score-scaling/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/application-score-scaling/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/application-score-scaling/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -470,13 +473,13 @@ window.Quarto = {
 <p><span class="math display">\[
 \ln\left(\frac{\text{PD}}{1 - \text{PD}}\right) = \beta_0 + \beta_1 \text{WoE}_1 + \dots + \beta_{10} \text{WoE}_{10}
 \]</span></p>
-<p>โดยที่ <span class="math inline">\(\beta_0\)</span> คือ Intercept และ <span class="math inline">\(\beta_1\)</span> ถึง <span class="math inline">\(\beta_{10}\)</span> คือ Coefficient ของแต่ละ Factor WoE ที่สูงแปลว่าเสี่ยงต่ำ แต่สมการนี้พยากรณ์การ Default Coefficient ทุกตัวจึงต้องติดลบ</p>
+<p>โดยที่ <span class="math inline">\(\beta_0\)</span> คือ Intercept และ <span class="math inline">\(\beta_1\)</span> ถึง <span class="math inline">\(\beta_{10}\)</span> คือ Coefficient ของแต่ละ Factor WoE ที่สูงแปลว่าเสี่ยงต่ำ แต่สมการนี้พยากรณ์โอกาส Default ดังนั้น Coefficient ทุกตัวจึงต้องติดลบ</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.api <span class="im">as</span> sm</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># dev_woe: WoE of the 10 selected factors and TARGET, development sample only</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>design <span class="op">=</span> sm.add_constant(dev_woe[factors])</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> sm.Logit(dev_woe[<span class="st">"TARGET"</span>], design).fit()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>แน่นอนว่าอาจไม่ทุก Factor (10 Factors) ที่สามารถใช้งานได้ในโมเดลเดียวกัน โดยการพัฒนาโมเดลจะเริ่มจาก Factor ทั้ง 10 แล้วตัดออกทีละตัวจนกว่าทุกตัวจะผ่านครบ 3 ข้อ (Backward elimination)</p>
+<p>ทั้ง 10 Factors อาจใช้ร่วมกันในโมเดลเดียวไม่ได้ทุกตัว การพัฒนาโมเดลจึงเริ่มจากทั้ง 10 ตัว แล้วตัดออกทีละตัวจนกว่าทุกตัวที่เหลือจะผ่านครบ 3 ข้อ (Backward elimination)</p>
 <table class="caption-top table">
 <caption>กฎของ Backward elimination</caption>
 <colgroup>
@@ -527,7 +530,7 @@ window.Quarto = {
 <p>ทั้ง 10 Factors ผ่านตั้งแต่รอบแรก ไม่ต้องตัดตัวไหนออก VIF ที่ต่ำแบบนี้เป็นผลจาก Variable clustering ใน<a href="../application-score-factor-selection/">ตอนที่ 2</a> ซึ่งจัดการความซ้ำไปก่อนแล้ว</p>
 </div>
 </div>
-<p>การอ่านค่า Coefficients ทำได้จาก WoE ซึ่งทำให้ค่า Coefficient มีจุดอ้างอิงที่อ่านง่ายมาก ถ้าสร้างโมเดลที่มี Factor เดียว Coefficient จะเท่ากับ <strong>-1</strong> เพราะ WoE คือ Log odds ของ Factor นั้นอยู่แล้ว เมื่อใส่หลาย Factors พร้อมกัน ค่าจะขยับเข้าหา 0 ตามส่วนที่ซ้ำกับตัวอื่น</p>
+<p>Coefficient อ่านง่าย เพราะ WoE ทำให้มีจุดอ้างอิงชัดเจน ถ้าสร้างโมเดลที่มี Factor เดียว Coefficient จะเท่ากับ <strong>-1</strong> เพราะ WoE คือ Log odds ของ Factor นั้นอยู่แล้ว เมื่อใส่หลาย Factors พร้อมกัน ค่าจะขยับเข้าหา 0 ตามส่วนที่ซ้ำกับตัวอื่น</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img loading="lazy" decoding="async" src="application-score-scaling-coefficients.webp" class="img-fluid figure-img" alt="กราฟแท่งแนวนอนของ Coefficient 10 Factors เทียบกับเส้นประที่ -1 EXT_SOURCE_2 -0.83 EXT_SOURCE_3 -0.80 FLAG_DOCUMENT_3 -0.71 PREV_CREDIT_TO_APP -0.64 PREV_REFUSAL_RATE -0.54 AMT_GOODS_PRICE -0.44 DAYS_EMPLOYED -0.44 ORGANIZATION_TYPE -0.43 DAYS_LAST_PHONE_CHANGE -0.30 และ REG_CITY_NOT_WORK_CITY -0.23"></p>
@@ -873,9 +876,9 @@ window.Quarto = {
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>600 คะแนนของธนาคารหนึ่งอาจเสี่ยงกว่า 500 คะแนนของอีกธนาคาร เพราะคะแนนเป็นแค่หน่วยวัดที่แต่ละที่ตั้งขึ้นเอง ครั้งต่อไปที่เห็นคะแนนเครดิต คำถามแรกควรเป็น “Odds เท่าไร และกี่คะแนนถึงจะเป็น 2 เท่า” ถ้าตอบได้ แม้คะแนนจากคนละโมเดลก็เทียบกันได้</p>
-<p>เรื่องที่น่าคิดคือ <code>REG_CITY_NOT_WORK_CITY</code> ผ่านทุกกฎทางสถิติ แต่เปลี่ยนคะแนนได้แค่ 2 คะแนน เมื่อมีข้อมูลกว่าสองแสนแถว เรื่องเล็กน้อย ก็มีนัยสำคัญได้เกือบทั้งหมด p-value จึงตอบแค่ว่า “มีผลจริงไหม” ไม่ได้ตอบว่า “คุ้มที่จะเก็บ Factor นี้ไหม”</p>
-<p>อีกสิ่งที่ควรติดตามหลังนำโมเดลไปใช้คือ Intercept เพราะมันผูกกับ Default rate 8.07% ของช่วงที่สร้างโมเดล ถ้าเศรษฐกิจเปลี่ยน คะแนนอาจยังเรียงลำดับคนได้ถูก แต่ 600 คะแนนอาจไม่ใช่ 50:1 อีกต่อไป ต้องแยกให้ออกว่าโมเดลเรียงผิด หรือแค่ระดับเลื่อน ช่วยให้รู้ว่าต้องสร้างใหม่ทั้งหมดหรือปรับแค่ค่าของโมเดล</p>
+<p>600 คะแนนของธนาคารหนึ่งอาจเสี่ยงกว่า 500 คะแนนของอีกธนาคาร เพราะคะแนนเป็นแค่หน่วยวัดที่แต่ละที่ตั้งขึ้นเอง ครั้งต่อไปที่เห็นคะแนนเครดิต คำถามแรกควรเป็น “Odds เท่าไร และกี่คะแนนถึงจะเป็น 2 เท่า” ถ้าตอบได้ และนิยาม Default เหมือนกัน แม้คะแนนจากคนละโมเดลก็เทียบกันได้</p>
+<p>เรื่องที่น่าคิดคือ <code>REG_CITY_NOT_WORK_CITY</code> ผ่านทุกกฎทางสถิติ แต่เปลี่ยนคะแนนได้แค่ 2 คะแนน เมื่อมีข้อมูลกว่าสองแสนแถว เรื่องเล็กน้อยก็มีนัยสำคัญได้เกือบทั้งหมด p-value จึงตอบแค่ว่า “มีผลจริงไหม” ไม่ได้ตอบว่า “คุ้มที่จะเก็บ Factor นี้ไหม”</p>
+<p>อีกสิ่งที่ควรติดตามหลังนำโมเดลไปใช้คือ Intercept เพราะมันผูกกับ Default rate 8.07% ของช่วงที่สร้างโมเดล ถ้าเศรษฐกิจเปลี่ยน คะแนนอาจยังเรียงลำดับคนได้ถูก แต่ 600 คะแนนอาจไม่ใช่ 50:1 อีกต่อไป การแยกให้ออกว่าโมเดลเรียงผิดหรือแค่ระดับเลื่อน ช่วยให้รู้ว่าต้องสร้างใหม่ทั้งหมด หรือปรับแค่ Intercept</p>
 <p>ต่อไปตอนที่ 4 จะเป็นการวัดว่าโมเดลนี้แยกลูกหนี้ดีและเสียได้ดีแค่ไหน และควรตั้ง Cut-off ที่กี่คะแนน</p>
 </section>
 <section id="takeaways" class="level2">

@@ -1,7 +1,8 @@
 [
   {
-    "listing": "/en/blog.html",
+    "listing": "/en/index.html",
     "items": [
+      "/en/posts/application-score-scaling/index.html",
       "/en/posts/application-score-factor-selection/index.html",
       "/en/posts/application-score-overview/index.html",
       "/en/posts/pd-specialised-lending/index.html",
@@ -79,8 +80,9 @@
     ]
   },
   {
-    "listing": "/en/index.html",
+    "listing": "/en/blog.html",
     "items": [
+      "/en/posts/application-score-scaling/index.html",
       "/en/posts/application-score-factor-selection/index.html",
       "/en/posts/application-score-overview/index.html",
       "/en/posts/pd-specialised-lending/index.html",
