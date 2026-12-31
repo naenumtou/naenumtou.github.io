@@ -49,9 +49,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-2608596a51214d3b8866dabb22c79d87.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-d696301966d2f3be6899be162aa0e20f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-5c6f9a6f70b75255b98018b6103af89a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-aabb6027ef3ab8020d50a5e49a080af4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-5c6f9a6f70b75255b98018b6103af89a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -91,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="assets/tokens.css?v=f17b4091">
-<link rel="stylesheet" href="assets/site.css?v=3f7652b9">
+<link rel="stylesheet" href="assets/site.css?v=c83c4d06">
 <meta property="og:title" content="Projects – Credit Risk Diary">
 <meta property="og:description" content="Selected open-source credit and market risk model implementations.">
 <meta property="og:site_name" content="Credit Risk Diary">
@@ -374,78 +374,77 @@ ul.task-list li input[type="checkbox"] {
 
 <div class="page-head">
 <p><span class="page-title">Projects</span></p>
-<p><span class="page-lead">A curated collection of open-source risk models, from methodology to code, bridging quantitative theory and implementation.</span></p>
+<p><span class="page-lead">A curated collection of open-source risk models, from methodology to code, bridging quantitative theory and implementation. Every project is a complete, end-to-end implementation, with code, documentation and notebooks openly available on GitHub.</span></p>
 </div>
-<p>Every project is a complete, end-to-end implementation, with code, documentation and notebooks openly available on GitHub.</p>
 <div class="project-grid" data-page-size="6">
 <div class="project-card" data-repo="pd_cohort_model" data-pictures="overview=Overview; unbias_overview=Unbiased PD; fwl_overview=Forward-looking PD; lifetime_overview=Lifetime PD">
 <p><span class="project-tags"><span class="badge badge-tag-orange">IFRS 9</span> <span class="badge badge-tag-sky">PD</span></span></p>
-<section id="ifrs-9-pd-models-framework-via-cohort-approach" class="level3">
-<h3 class="anchored" data-anchor-id="ifrs-9-pd-models-framework-via-cohort-approach">IFRS 9 PD Models Framework via Cohort Approach</h3>
-<p>A cohort-based IFRS 9 PD model that estimates lifetime marginal PD(s) from default behaviour across origination cohorts.</p>
+<section id="ifrs-9-cohort-pd-model" class="level3">
+<h3 class="anchored" data-anchor-id="ifrs-9-cohort-pd-model">IFRS 9 Cohort PD Model</h3>
+<p>Tracks defaults by origination cohort, completes the curves with chain-ladder and gamma fitting, and derives forward-looking lifetime PDs.</p>
 <p><span class="project-meta">Python · 5 notebooks · MIT licence</span></p>
 <p><a href="https://github.com/naenumtou/pd_cohort_model">View on GitHub →</a></p>
 </section>
 </div>
 <div class="project-card" data-repo="pd_emm_cci_model" data-pictures="overview=Overview; ttc_overview=Empirical migration matrix; cci_overview=Credit cycle index; lifetime_overview=Lifetime term structure">
 <p><span class="project-tags"><span class="badge badge-tag-orange">IFRS 9</span> <span class="badge badge-tag-sky">PD</span></span></p>
-<section id="ifrs-9-pd-models-framework-via-empirical-migration-matrix-and-credit-cycle-index-approach" class="level3">
-<h3 class="anchored" data-anchor-id="ifrs-9-pd-models-framework-via-empirical-migration-matrix-and-credit-cycle-index-approach">IFRS 9 PD Models Framework via Empirical Migration Matrix and Credit Cycle Index Approach</h3>
-<p>An IFRS 9 PD model that conditions an empirical TTC migration matrix into forward-looking PiT matrices using a Credit Cycle Index.</p>
+<section id="ifrs-9-empirical-migration-matrix-pd-with-credit-cycle-index" class="level3">
+<h3 class="anchored" data-anchor-id="ifrs-9-empirical-migration-matrix-pd-with-credit-cycle-index">IFRS 9 Empirical Migration Matrix PD with Credit Cycle Index</h3>
+<p>Builds a TTC matrix from observed grade transitions and shifts it to PiT with a macro-driven Credit Cycle Index.</p>
 <p><span class="project-meta">Python · 4 notebooks · MIT licence</span></p>
 <p><a href="https://github.com/naenumtou/pd_emm_cci_model">View on GitHub →</a></p>
 </section>
 </div>
 <div class="project-card" data-repo="pd_tmm_vasicek_model" data-pictures="overview=Overview; ttc_overview=Theoretical migration matrix; fwl_overview=Forward-looking model; lifetime_overview=Lifetime PD">
 <p><span class="project-tags"><span class="badge badge-tag-orange">IFRS 9</span> <span class="badge badge-tag-sky">PD</span></span></p>
-<section id="ifrs-9-pd-models-framework-via-theoretical-migration-matrix-and-vasicek-single-factor-approach" class="level3">
-<h3 class="anchored" data-anchor-id="ifrs-9-pd-models-framework-via-theoretical-migration-matrix-and-vasicek-single-factor-approach">IFRS 9 PD Models Framework via Theoretical Migration Matrix and Vasicek Single Factor Approach</h3>
-<p>An IFRS 9 PD model that smooths score-band migrations into a TTC matrix and converts it to PiT lifetime PD(s) via Vasicek.</p>
+<section id="ifrs-9-theoretical-migration-matrix-pd-with-vasicek" class="level3">
+<h3 class="anchored" data-anchor-id="ifrs-9-theoretical-migration-matrix-pd-with-vasicek">IFRS 9 Theoretical Migration Matrix PD with Vasicek</h3>
+<p>Smooths score-band migrations into a theoretical migration matrix, then converts it to PiT lifetime PDs with the Vasicek model.</p>
 <p><span class="project-meta">Python · 3 notebooks · MIT licence</span></p>
 <p><a href="https://github.com/naenumtou/pd_tmm_vasicek_model">View on GitHub →</a></p>
 </section>
 </div>
-<div class="project-card" data-repo="lgd_ml_workout_model" data-pictures="overview=Overview; unbias_overview=Unbiased LGD; fwl_overview=Macro variable selection; lifetime_overview=Residual LGD">
+<div class="project-card" data-repo="lgd_ml_workout_model" data-pictures="overview=Overview; data_overview=Data pipeline; unbias_overview=Unbiased LGD; fwl_overview=Macro variable selection; lifetime_overview=Residual LGD">
 <p><span class="project-tags"><span class="badge badge-tag-orange">IFRS 9</span> <span class="badge badge-tag-sky">LGD</span></span></p>
-<section id="ifrs-9-lgd-models-framework-via-ml-based-approach" class="level3">
-<h3 class="anchored" data-anchor-id="ifrs-9-lgd-models-framework-via-ml-based-approach">IFRS 9 LGD Models Framework via ML Based Approach</h3>
-<p>A workout-based IFRS 9 LGD model that estimates unbiased, forward-looking and residual LGD from post-default recovery cash flows and resolution pathways.</p>
+<section id="ifrs-9-workout-lgd-with-machine-learning" class="level3">
+<h3 class="anchored" data-anchor-id="ifrs-9-workout-lgd-with-machine-learning">IFRS 9 Workout LGD with Machine Learning</h3>
+<p>Models time to resolution, resolution type and recovery cash flows to estimate unbiased, forward-looking and residual LGD.</p>
 <p><span class="project-meta">Python · 4 notebooks · MIT licence</span></p>
 <p><a href="https://github.com/naenumtou/lgd_ml_workout_model">View on GitHub →</a></p>
 </section>
 </div>
 <div class="project-card" data-repo="nmd_model" data-pictures="overview=Overview; 02_survival_decay=Survival decay; 08_structural_hedge=Structural hedge; 10_irrbb_integration=IRRBB report">
 <p><span class="project-tags"><span class="badge badge-tag-red">ALM</span></span></p>
-<section id="non-maturity-deposit-nmd-models" class="level3">
-<h3 class="anchored" data-anchor-id="non-maturity-deposit-nmd-models">Non-Maturity Deposit (NMD) Models</h3>
-<p>An end-to-end Non-Maturity Deposit (NMD) model suite for IRRBB measurement and ALM, built in Python across 10 sequential notebooks.</p>
+<section id="non-maturity-deposit-nmd-model-suite" class="level3">
+<h3 class="anchored" data-anchor-id="non-maturity-deposit-nmd-model-suite">Non-Maturity Deposit (NMD) Model Suite</h3>
+<p>Covers deposit decay, core balances, deposit rates and structural hedging, through to IRRBB reporting guided by BCBS 368.</p>
 <p><span class="project-meta">Python · 10 notebooks · MIT licence</span></p>
 <p><a href="https://github.com/naenumtou/nmd_model">View on GitHub →</a></p>
 </section>
 </div>
-<div class="project-card" data-repo="traditional_a_score_model" data-pictures="overview=Overview; score_distribution=Score distribution; band_default_rate=Default rate by score band; roc_ks=ROC and KS">
+<div class="project-card" data-repo="traditional_a_score_model" data-pictures="overview=Overview; data_overview=Data preparation; feature_selection_overview=Factor selection; model_overview=Logistic regression; score_overview=Score development; evaluation_overview=Score evaluation">
 <p><span class="project-tags"><span class="badge badge-tag-green">Credit Risk</span></span></p>
-<section id="traditional-a-score-model" class="level3">
-<h3 class="anchored" data-anchor-id="traditional-a-score-model">Traditional A-Score Model</h3>
-<p>An application scorecard built the traditional way, with optimal binning, WoE, variable clustering, logistic regression and integer points.</p>
+<section id="application-scorecard-a-score" class="level3">
+<h3 class="anchored" data-anchor-id="application-scorecard-a-score">Application Scorecard <span class="nowrap">(A-Score)</span></h3>
+<p>Ranks loan applicants with a 10-factor scorecard built from WoE binning, variable clustering and logistic regression.</p>
 <p><span class="project-meta">Python · 5 notebooks · MIT licence</span></p>
 <p><a href="https://github.com/naenumtou/traditional_a_score_model">View on GitHub →</a></p>
 </section>
 </div>
-<div class="project-card" data-repo="ml_b_score_model" data-pictures="score_dist_all=Score distribution; ks=KS curve; roc=ROC curve">
+<div class="project-card" data-repo="ml_b_score_model" data-pictures="overview=Overview; sample_overview=Train/test split; factor_overview=Feature generation; transform_overview=Encoding and imputation; feature_selection_overview=Feature selection; cluster_overview=Feature picker; model_overview=Hyperparameter tuning; score_overview=Score development">
 <p><span class="project-tags"><span class="badge badge-tag-green">Credit Risk</span> <span class="badge badge-tag-brown">Machine Learning</span></span></p>
-<section id="ml-b-score-model" class="level3">
-<h3 class="anchored" data-anchor-id="ml-b-score-model">ML B-Score Model</h3>
-<p>A machine learning behavioral score model for credit risk and propensity, built for real-world use with explainability and stability in mind.</p>
+<section id="behavioural-scorecard-b-score-with-machine-learning" class="level3">
+<h3 class="anchored" data-anchor-id="behavioural-scorecard-b-score-with-machine-learning">Behavioural Scorecard <span class="nowrap">(B-Score)</span> with Machine Learning</h3>
+<p>Scores existing customers from their transaction behaviour with CatBoost, Optuna tuning and SHAP-based factor selection.</p>
 <p><span class="project-meta">Python · 4 notebooks · MIT licence</span></p>
 <p><a href="https://github.com/naenumtou/ml_b_score_model">View on GitHub →</a></p>
 </section>
 </div>
-<div class="project-card" data-repo="pd_lgd_low_default" data-pictures="lgd_function_bbb=LGD function; tpm_final_weighted=Final transition matrix; cf_backtest=Backtest">
+<div class="project-card" data-repo="pd_lgd_low_default" data-pictures="overview=Overview; pd_overview=PD model; lgd_overview=LGD model">
 <p><span class="project-tags"><span class="badge badge-tag-orange">IFRS 9</span> <span class="badge badge-tag-sky">PD</span> <span class="badge badge-tag-sky">LGD</span></span></p>
-<section id="ifrs-9-pd-and-lgd-models-framework-for-low-default-portfolios" class="level3">
-<h3 class="anchored" data-anchor-id="ifrs-9-pd-and-lgd-models-framework-for-low-default-portfolios">IFRS 9 PD and LGD Models Framework for Low-Default Portfolios</h3>
-<p>Solving low-default portfolio problems with a Bayesian migration matrix for PD and the Frye-Jacobs estimator for LGD.</p>
+<section id="ifrs-9-low-default-portfolio-pd-and-lgd" class="level3">
+<h3 class="anchored" data-anchor-id="ifrs-9-low-default-portfolio-pd-and-lgd">IFRS 9 Low-Default Portfolio PD and LGD</h3>
+<p>Combines sparse local ratings with global data in a Bayesian migration matrix for PD, and applies Frye-Jacobs for LGD.</p>
 <p><span class="project-meta">Python · 4 notebooks · MIT licence</span></p>
 <p><a href="https://github.com/naenumtou/pd_lgd_low_default">View on GitHub →</a></p>
 </section>
@@ -1030,7 +1029,7 @@ ul.task-list li input[type="checkbox"] {
     </div>
   </div>
 </footer>
-<script src="./assets/site.js?v=05c1b5d6"></script>
+<script src="./assets/site.js?v=8d33c60b"></script>
 <span id="site-ready" hidden=""></span>
 <script data-goatcounter="https://naenumtou.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>
 
