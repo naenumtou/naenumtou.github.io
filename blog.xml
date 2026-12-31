@@ -12,6 +12,661 @@
 <generator>quarto-1.11.10</generator>
 <lastBuildDate>Wed, 06 Jan 2027 00:00:00 GMT</lastBuildDate>
 <item>
+  <title>ถอด PD ของ Specialised lending จาก Risk weight ของ Basel</title>
+  <dc:creator>Sasiwut Chaiyadecha</dc:creator>
+  <link>https://naenumtou.github.io/posts/pd-specialised-lending/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>โมเดล PD ส่วนใหญ่เริ่มจากการนับพฤติกรรม Default แต่บาง Portfolio แทบไม่มีให้นับ ตัวอย่างในที่นี้คือ Specialised lending เช่น สินเชื่อโครงการโรงไฟฟ้าหรืออาคารสำนักงานให้เช่า ธนาคารหนึ่งอาจมีลูกหนี้กลุ่มนี้ไม่กี่สิบราย และ Default ไม่กี่ราย Default rate ที่คำนวณได้จึงแกว่งมากจนใช้ไม่ได้ หรือในทางกลับกันอาจจะไม่มีลูกหนี้ที่ Default เลย จนหาค่า PD สำหรับตั้งสำรองไม่ได้</p>
+<p>เพื่อแก้ปัญหานี้ จำเป็นต้องใช้วิธีการประมาณค่า PD ด้วยข้อมูลอื่นที่ไม่ได้มาจากพฤติกรรม Default โดย Basel กำหนด Risk weight ของสินเชื่อกลุ่มนี้ไว้แล้ว และตัวเลขเหล่านี้สามารถถอดค่า PD ออกมาได้ Blog ตอนนี้นำเสนอวิธีดังกล่าวโดยใช้ LGD ค่าเดียว จากนั้นยืมความเคลื่อนไหวของ Corporate portfolio ที่มีข้อมูลมากพอ มาทำให้ PD เปลี่ยนตามเศรษฐกิจ (PiT: Point-in-Time)</p>
+</section>
+<section id="supervisory-slotting" class="level2">
+<h2 class="anchored" data-anchor-id="supervisory-slotting">Supervisory slotting</h2>
+<p>ธนาคารที่ใช้วิธี IRB แต่ประมาณ PD ของ Specialised lending เองไม่ได้ ใช้ Supervisory slotting แทน คือจัดลูกหนี้ลง 5 Categories ตามเกณฑ์เชิงคุณภาพ แล้วใช้ Risk weight ที่กำหนดไว้ของแต่ละ Category</p>
+<p>แต่ละ Category มี Risk weight 2 ตัว</p>
+<ul>
+<li><strong>EL risk weight:</strong> สำหรับ Expected loss คือความสูญเสียเฉลี่ยที่คาดไว้</li>
+<li><strong>UL risk weight:</strong> สำหรับ Unexpected loss คือความสูญเสียส่วนที่เกินค่าเฉลี่ยเมื่อเศรษฐกิจแย่มาก ซึ่งต้องมีเงินกองทุนรองรับ</li>
+</ul>
+<table class="caption-top table">
+<caption>Risk weight ของ Specialised lending จาก <a href="https://www.bis.org/committees/bcbs/basel-framework/81371/chapter.pdf">Basel Framework CRE33</a></caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">EL risk weight</th>
+<th style="text-align: left;">UL risk weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Strong</td>
+<td style="text-align: left;">5%</td>
+<td style="text-align: left;">70%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Good</td>
+<td style="text-align: left;">10%</td>
+<td style="text-align: left;">90%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Satisfactory</td>
+<td style="text-align: left;">35%</td>
+<td style="text-align: left;">115%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Weak</td>
+<td style="text-align: left;">100%</td>
+<td style="text-align: left;">250%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Default</td>
+<td style="text-align: left;">625%</td>
+<td style="text-align: left;">0%</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Basel Framework CRE33.8:</strong> …multiplying 8% by the risk-weighted assets produced from the appropriate risk weights…</p>
+</div>
+</div>
+<p>จำนวน EL คือ 8% × EL risk weight × Exposure at default (EAD) ดังนั้น EL ต่อหนี้ 1 บาทคือ EL risk weight × 8% ส่วน UL ใช้หลักเดียวกัน เพราะ 8% คืออัตราเงินกองทุนขั้นต่ำต่อ Risk-weighted assets</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>HVCRE: High-volatility commercial real estate
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>HVCRE คือสินเชื่ออสังหาริมทรัพย์เชิงพาณิชย์ที่ความสูญเสียผันผวนสูงกว่า Specialised lending กลุ่มอื่น เช่น เงินกู้ซื้อที่ดินและก่อสร้างอาคารที่ยังไม่มีผู้เช่า และต้องรอขายหรือหาผู้เช่าให้ได้ก่อนจึงมีเงินมาชำระหนี้ Basel แยก Risk weight ของกลุ่มนี้ไว้ต่างหาก Blog ตอนนี้ใช้เฉพาะตารางของกลุ่มที่<strong>ไม่ใช่</strong> HVCRE</p>
+</div>
+</div>
+</section>
+<section id="the-50-lgd" class="level2">
+<h2 class="anchored" data-anchor-id="the-50-lgd">The 50% LGD</h2>
+<p>EL ต่อหนี้ 1 บาทเท่ากับ PD คูณ LGD</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BEL%7D%20=%20%5Ctext%7BPD%7D%20%5Ctimes%20%5Ctext%7BLGD%7D%0A"></p>
+<p>ใน Category Strong ถึง Weak รู้แค่ EL สมการเดียวแต่มี 2 ตัวที่ไม่รู้ จึงแยก PD กับ LGD ออกจากกันไม่ได้ แต่ Category Default ต่างออกไป เพราะลูกหนี้ Default ไปแล้ว PD จึงเป็น 100% แน่นอน เหลือ LGD ตัวเดียวที่ไม่รู้</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BLGD%7D%20=%20%5Cfrac%7B%5Ctext%7BEL%7D_%7B%5Ctext%7BDefault%7D%7D%7D%7B%5Ctext%7BPD%7D_%7B%5Ctext%7BDefault%7D%7D%7D%20=%20%5Cfrac%7B625%5C%25%20%5Ctimes%208%5C%25%7D%7B100%5C%25%7D%20=%2050%5C%25%0A"></p>
+<p>UL risk weight ของ Category Default ก็สอดคล้องกัน ค่าเป็น 0% เพราะ PD อยู่ที่ 100% แล้ว เศรษฐกิจแย่ลงแค่ไหน PD ก็เพิ่มไม่ได้อีก จึงไม่เหลือความสูญเสียส่วนที่ไม่คาดคิดจาก PD</p>
+<p>ลองเปลี่ยน LGD เป็นค่าอื่นแล้วคำนวณ PD กลับ จะเห็นว่าทำไมต้องเป็น 50%</p>
+<table class="caption-top table">
+<caption>PD ที่ถอดได้เมื่อใช้ LGD ต่างกัน</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">LGD</th>
+<th style="text-align: left;">PD ของ Default</th>
+<th style="text-align: left;">PD ของ Strong</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">40%</td>
+<td style="text-align: left;">125.00%</td>
+<td style="text-align: left;">1.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>50%</strong></td>
+<td style="text-align: left;"><strong>100.00%</strong></td>
+<td style="text-align: left;"><strong>0.80%</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">60%</td>
+<td style="text-align: left;">83.33%</td>
+<td style="text-align: left;">0.67%</td>
+</tr>
+</tbody>
+</table>
+<p>LGD 40% ทำให้ PD เกิน 100% ซึ่งเป็นไปไม่ได้ ส่วน LGD 60% ทำให้ลูกหนี้ที่ Default แล้วมี PD แค่ 83.33% มีแค่ 50% ที่ให้ PD ของ Default เท่ากับ 100% พอดี</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Assumptions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>50% ถอดได้จาก Category Default เท่านั้น การใช้ค่านี้กับ Strong ถึง Weak คือสมมติว่า LGD เท่ากันทุก Category ถ้าจริง ๆ แล้ว Category ที่ดีมี LGD ต่ำกว่า PD ที่ถอดได้ของ Category นั้นจะต่ำเกินไป</p>
+</div>
+</div>
+</section>
+<section id="from-risk-weight-to-pd" class="level2">
+<h2 class="anchored" data-anchor-id="from-risk-weight-to-pd">From risk weight to PD</h2>
+<p>เมื่อรู้ LGD แล้ว หารกลับได้ PD 2 ตัว</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BPD%7D_%7B%5Ctext%7BTTC%7D%7D%20=%20%5Cfrac%7B%5Ctext%7BEL%7D%7D%7B%5Ctext%7BLGD%7D%7D,%20%5Cquad%20%5Ctext%7BPD%7D_%7B%5Ctext%7BDownturn%7D%7D%20=%20%5Cfrac%7B%5Ctext%7BEL%7D%20+%20%5Ctext%7BUL%7D%7D%7B%5Ctext%7BLGD%7D%7D%0A"></p>
+<ul>
+<li><strong>PD (TTC):</strong> ค่าเฉลี่ยตลอดวัฏจักรเศรษฐกิจ (Through-the-cycle) มาจาก EL</li>
+<li><strong>PD (Downturn):</strong> ค่าในปีที่เศรษฐกิจแย่มาก มาจาก EL รวมกับ UL ซึ่ง IRB กำหนดไว้ที่ระดับความเชื่อมั่น 99.9%</li>
+</ul>
+<p>ตัวอย่างของ Strong คือ EL = 5% × 8% = 0.4% และ UL = 70% × 8% = 5.6% ดังนั้น PD (TTC) = 0.4% ÷ 50% = 0.8% และ PD (Downturn) = (0.4% + 5.6%) ÷ 50% = 6.0% ÷ 50% = 12%</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> pandas <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> pd</span>
+<span id="cb1-2"></span>
+<span id="cb1-3"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Supervisory slotting risk weights</span></span>
+<span id="cb1-4">slotting <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(</span>
+<span id="cb1-5">    {</span>
+<span id="cb1-6">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"el_rw"</span>: [<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.05</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.10</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.35</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.00</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6.25</span>],</span>
+<span id="cb1-7">        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ul_rw"</span>: [<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.70</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.90</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.15</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.50</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.00</span>]</span>
+<span id="cb1-8">    },</span>
+<span id="cb1-9">    index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Strong"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Good"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Satisfactory"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Weak"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Default"</span>]</span>
+<span id="cb1-10">)</span>
+<span id="cb1-11">loss <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> slotting <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.08</span></span>
+<span id="cb1-12"></span>
+<span id="cb1-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># LGD from the Default category, then the PD of every category</span></span>
+<span id="cb1-14">lgd <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> loss.loc[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Default"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"el_rw"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.0</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># PD of Default is 100%</span></span>
+<span id="cb1-15">slotting[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"pd_ttc"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> loss[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"el_rw"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> lgd</span>
+<span id="cb1-16">slotting[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"pd_downturn"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> loss.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">sum</span>(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> lgd</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-specialised-lending/pd-specialised-lending-risk-weight.png" class="img-fluid figure-img" alt="กราฟแท่งแนวนอนของ PD แต่ละ Category ส่วนสีม่วงคือ PD แบบ TTC ส่วนสีฟ้าคือส่วนที่เพิ่มในช่วงเศรษฐกิจแย่ Strong 0.8% ถึง 12% Good 1.6% ถึง 16% Satisfactory 5.6% ถึง 24% Weak 16% ถึง 56% และ Default 100%"></p>
+<figcaption>TTC and downturn PD of each category</figcaption>
+</figure>
+</div>
+<p>PD (TTC) ของ Strong ต่ำมาก แต่ PD (Downturn) สูงกว่าถึง 15 เท่า ส่วน Weak สูงกว่า 3.5 เท่า PD 2 ตัวนี้ใช้หาได้ว่าแต่ละ Category ไวต่อเศรษฐกิจแค่ไหน แต่ดูจากจำนวนเท่าอย่างเดียวไม่ได้ เพราะขึ้นกับระดับของ PD ด้วย จึงต้องถอดเป็น Asset correlation ในหัวข้อถัดไป</p>
+</section>
+<section id="implied-asset-correlation" class="level2">
+<h2 class="anchored" data-anchor-id="implied-asset-correlation">Implied asset correlation</h2>
+<p>Vasicek model เชื่อม PD (TTC) กับ PD ในแต่ละสภาพเศรษฐกิจด้วยตัวแปรเดียวคือ <img src="https://latex.codecogs.com/png.latex?Z"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BPD%7D(Z)%20=%20%5CPhi%5Cleft(%5Cfrac%7B%5CPhi%5E%7B-1%7D(%5Ctext%7BPD%7D_%7B%5Ctext%7BTTC%7D%7D)%20+%20%5Csqrt%7B%5Crho%7D%5C,%20Z%7D%7B%5Csqrt%7B1%20-%20%5Crho%7D%7D%5Cright)%0A"></p>
+<p>โดยที่ <img src="https://latex.codecogs.com/png.latex?Z"> คือสภาพเศรษฐกิจ ในตอนนี้ค่ายิ่งสูงแปลว่าเศรษฐกิจยิ่งแย่ และ <img src="https://latex.codecogs.com/png.latex?%5Crho"> คือ Asset correlation บอกว่า PD ไวต่อเศรษฐกิจแค่ไหน</p>
+<p>ที่ระดับ 99.9% ค่า <img src="https://latex.codecogs.com/png.latex?Z"> เท่ากับ <img src="https://latex.codecogs.com/png.latex?%5CPhi%5E%7B-1%7D(0.999)%20=%203.09"> และ PD ต้องเท่ากับ PD (Downturn) จึงเหลือ <img src="https://latex.codecogs.com/png.latex?%5Crho"> ตัวเดียวที่ไม่รู้ เมื่อยกกำลังสองทั้งสองข้างจะได้สมการกำลังสองของ <img src="https://latex.codecogs.com/png.latex?%5Csqrt%7B%5Crho%7D"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A(d%5E2%20+%20z%5E2)%5C,%5Crho%20+%202tz%5C,%5Csqrt%7B%5Crho%7D%20+%20(t%5E2%20-%20d%5E2)%20=%200%0A"></p>
+<p>โดยที่ <img src="https://latex.codecogs.com/png.latex?t%20=%20%5CPhi%5E%7B-1%7D(%5Ctext%7BPD%7D_%7B%5Ctext%7BTTC%7D%7D)">, <img src="https://latex.codecogs.com/png.latex?d%20=%20%5CPhi%5E%7B-1%7D(%5Ctext%7BPD%7D_%7B%5Ctext%7BDownturn%7D%7D)"> และ <img src="https://latex.codecogs.com/png.latex?z%20=%20%5CPhi%5E%7B-1%7D(0.999)"></p>
+<p>สมการนี้มี 2 คำตอบ เพราะการยกกำลังสองทำให้เครื่องหมายหายไป จึงต้องแทนกลับแล้วเก็บคำตอบที่ให้ PD (Downturn) ตรงกับของเดิม</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> numpy <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> np</span>
+<span id="cb2-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> scipy.stats <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> norm</span>
+<span id="cb2-3"></span>
+<span id="cb2-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Conditional PD of the Vasicek model, a higher z is a worse economy</span></span>
+<span id="cb2-5"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> get_conditional_pd(pd_ttc, rho, z):</span>
+<span id="cb2-6">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> norm.cdf((norm.ppf(pd_ttc) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> np.sqrt(rho) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> z) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> np.sqrt(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> rho))</span>
+<span id="cb2-7"></span>
+<span id="cb2-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Asset correlation that links the TTC PD and the downturn PD</span></span>
+<span id="cb2-9"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> solve_asset_correlation(pd_ttc, pd_downturn, confidence <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.999</span>):</span>
+<span id="cb2-10">    x_ttc, x_downturn, z <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> norm.ppf(pd_ttc), norm.ppf(pd_downturn), norm.ppf(confidence)</span>
+<span id="cb2-11"></span>
+<span id="cb2-12">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Quadratic coefficients in sqrt(rho)</span></span>
+<span id="cb2-13">    a <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> x_downturn <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> z <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span></span>
+<span id="cb2-14">    b <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> x_ttc <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> z</span>
+<span id="cb2-15">    c <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> x_ttc <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> x_downturn <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span></span>
+<span id="cb2-16">    root <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.sqrt(b <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> a <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> c)</span>
+<span id="cb2-17">    rho <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (np.array([<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>b <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> root, <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>b <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> root]) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> a)) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span></span>
+<span id="cb2-18"></span>
+<span id="cb2-19">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Keep the root that reproduces the downturn PD</span></span>
+<span id="cb2-20">    error <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(get_conditional_pd(pd_ttc, rho, z) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> pd_downturn)</span>
+<span id="cb2-21">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> np.take_along_axis(rho, error.argmin(axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)[<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>], axis <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb2-22"></span>
+<span id="cb2-23">segments <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> slotting.drop(index <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Default"</span>)</span>
+<span id="cb2-24">rho <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> solve_asset_correlation(segments[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"pd_ttc"</span>].to_numpy(), segments[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"pd_downturn"</span>].to_numpy())</span></code></pre></div></div>
+<table class="caption-top table">
+<caption>Asset correlation ที่ถอดได้จาก Risk weight</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">PD (TTC)</th>
+<th style="text-align: left;">PD (Downturn)</th>
+<th style="text-align: left;">Asset correlation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Strong</td>
+<td style="text-align: left;">0.80%</td>
+<td style="text-align: left;">12.00%</td>
+<td style="text-align: left;">0.1915</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Good</td>
+<td style="text-align: left;">1.60%</td>
+<td style="text-align: left;">16.00%</td>
+<td style="text-align: left;">0.1591</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Satisfactory</td>
+<td style="text-align: left;">5.60%</td>
+<td style="text-align: left;">24.00%</td>
+<td style="text-align: left;">0.0876</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Weak</td>
+<td style="text-align: left;">16.00%</td>
+<td style="text-align: left;">56.00%</td>
+<td style="text-align: left;">0.1349</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-specialised-lending/pd-specialised-lending-conditional.png" class="img-fluid figure-img" alt="กราฟเส้น PD ตาม Z ของ 4 Categories ทุกเส้นเพิ่มขึ้นเมื่อ Z สูงขึ้น ที่ระดับ 99.9% ได้ 12% 16% 24% และ 56% แถบสีเทาคือช่วง Z ที่พบใน Corporate portfolio ตั้งแต่ -1.86 ถึง 1.50"></p>
+<figcaption>Conditional PD of each category</figcaption>
+</figure>
+</div>
+<p>ทุกเส้นไปถึง PD (Downturn) ที่ระดับ 99.9% พอดี ส่วนแถบสีเทาคือช่วงของ <img src="https://latex.codecogs.com/png.latex?Z"> ที่พบจริงใน Corporate portfolio ซึ่งจะหาในหัวข้อถัดไป</p>
+</section>
+<section id="borrow-the-credit-cycle" class="level2">
+<h2 class="anchored" data-anchor-id="borrow-the-credit-cycle">Borrow the credit cycle</h2>
+<p>ตอนนี้มี PD และ Asset correlation แล้ว แต่ยังขาด <img src="https://latex.codecogs.com/png.latex?Z"> ของแต่ละเดือน ซึ่งใน Specialised lending ไม่มีข้อมูลพอจะหาเอง จึงยืมจาก Portfolio อื่นที่น่าจะเคลื่อนไหวตามเศรษฐกิจแบบเดียวกัน และมีข้อมูลมากพอจะสร้างเป็น Series ได้ ส่วนมากใช้ Corporate portfolio เพราะเป็นสินเชื่อธุรกิจเหมือนกัน ในตัวอย่างนี้ใช้ ODR 12 เดือนของ Corporate เฉลี่ย 3.03% ต่ำสุด 1.43% และสูงสุด 4.79%</p>
+<p>ขั้นแรกหา Asset correlation ของ Corporate portfolio เอง ใน Vasicek model ความแปรปรวนของ <img src="https://latex.codecogs.com/png.latex?%5CPhi%5E%7B-1%7D(%5Ctext%7BODR%7D)"> เท่ากับ <img src="https://latex.codecogs.com/png.latex?%5Crho%20/%20(1%20-%20%5Crho)"> จึงคำนวณกลับได้โดยตรง</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Crho_%7B%5Ctext%7Bcorp%7D%7D%20=%20%5Cfrac%7B%5Csigma%5E2%7D%7B1%20+%20%5Csigma%5E2%7D,%20%5Cquad%20Z_t%20=%20%5Cfrac%7B%5Csqrt%7B1%20-%20%5Crho_%7B%5Ctext%7Bcorp%7D%7D%7D%5C;%5CPhi%5E%7B-1%7D(%5Ctext%7BODR%7D_t)%20-%20%5CPhi%5E%7B-1%7D(%5Coverline%7B%5Ctext%7BODR%7D%7D)%7D%7B%5Csqrt%7B%5Crho_%7B%5Ctext%7Bcorp%7D%7D%7D%7D%0A"></p>
+<p>โดยที่ <img src="https://latex.codecogs.com/png.latex?%5Csigma%5E2"> คือความแปรปรวนของ <img src="https://latex.codecogs.com/png.latex?%5CPhi%5E%7B-1%7D(%5Ctext%7BODR%7D_t)"> ได้ <img src="https://latex.codecogs.com/png.latex?%5Crho_%7B%5Ctext%7Bcorp%7D%7D%20=%200.0237"> และ <img src="https://latex.codecogs.com/png.latex?Z"> ที่มีค่าเฉลี่ยใกล้ 0 และส่วนเบี่ยงเบนมาตรฐานเท่ากับ 1</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-specialised-lending/pd-specialised-lending-cycle.png" class="img-fluid figure-img" alt="กราฟเส้น 2 ช่องตามเดือนที่ 1 ถึง 100 ช่องบน ODR อยู่แถว 4% ในช่วง 50 เดือนแรก แล้วลดลงต่ำสุด 1.43% ช่องล่าง Z เคลื่อนไหวตาม ODR สูงสุด 1.50 และต่ำสุด -1.86"></p>
+<figcaption>Corporate ODR and the credit cycle</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Single factor Z
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><img src="https://latex.codecogs.com/png.latex?Z"> คือสภาพเศรษฐกิจ เดือนเดียวกันจึงต้องใช้ค่าเดียวกันทุก Category ถ้าคำนวณ <img src="https://latex.codecogs.com/png.latex?Z"> จาก Asset correlation ของแต่ละ Category แยกกัน Asset correlation จะหักล้างกันเกือบหมด และ PD จะเป็นแค่ ODR ที่เลื่อนขึ้นลงด้วยค่าคงที่บน Probit scale</p>
+</div>
+</div>
+<p>จากนั้นแทน <img src="https://latex.codecogs.com/png.latex?Z"> ชุดนี้ลงใน Vasicek model โดยใช้ PD (TTC) และ Asset correlation ของแต่ละ Category</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Asset correlation and systematic factor of the corporate portfolio</span></span>
+<span id="cb3-2">odr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.read_csv(DATA_URL)[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ODR"</span>]</span>
+<span id="cb3-3">probit <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> norm.ppf(odr)</span>
+<span id="cb3-4">variance <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> probit.var(ddof <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb3-5">rho_corporate <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> variance <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> variance)</span>
+<span id="cb3-6">z <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (np.sqrt(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> rho_corporate) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> probit <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> norm.ppf(odr.mean())) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> np.sqrt(rho_corporate)</span>
+<span id="cb3-7"></span>
+<span id="cb3-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># PD of each category, one row per month</span></span>
+<span id="cb3-9">simulated <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(</span>
+<span id="cb3-10">    get_conditional_pd(segments[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"pd_ttc"</span>].to_numpy(), rho, z[:, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>]),</span>
+<span id="cb3-11">    columns <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> segments.index</span>
+<span id="cb3-12">)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://naenumtou.github.io/posts/pd-specialised-lending/pd-specialised-lending-over-time.png" class="img-fluid figure-img" alt="กราฟเส้น 4 ช่องของ PD ตามเดือน แต่ละช่องคือ 1 Category เส้นประคือ PD แบบ TTC ทุก Category สูงกว่าเส้นประเกือบตลอดประมาณ 45 ถึง 48 เดือนแรก แล้วต่ำกว่าเส้นประหลังจากนั้น PD สูงสุดของ Strong 2.56% Good 4.59% Satisfactory 11.52% และ Weak 31.66%"></p>
+<figcaption>PD of each category over time</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>PD ที่ได้ใน 100 เดือน</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">PD (TTC)</th>
+<th style="text-align: left;">เฉลี่ย</th>
+<th style="text-align: left;">ต่ำสุด</th>
+<th style="text-align: left;">สูงสุด</th>
+<th style="text-align: left;">PD (Downturn)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Strong</td>
+<td style="text-align: left;">0.80%</td>
+<td style="text-align: left;">0.75%</td>
+<td style="text-align: left;">0.02%</td>
+<td style="text-align: left;">2.56%</td>
+<td style="text-align: left;">12.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Good</td>
+<td style="text-align: left;">1.60%</td>
+<td style="text-align: left;">1.56%</td>
+<td style="text-align: left;">0.08%</td>
+<td style="text-align: left;">4.59%</td>
+<td style="text-align: left;">16.00%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Satisfactory</td>
+<td style="text-align: left;">5.60%</td>
+<td style="text-align: left;">5.60%</td>
+<td style="text-align: left;">1.25%</td>
+<td style="text-align: left;">11.52%</td>
+<td style="text-align: left;">24.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Weak</td>
+<td style="text-align: left;">16.00%</td>
+<td style="text-align: left;">16.06%</td>
+<td style="text-align: left;">3.57%</td>
+<td style="text-align: left;">31.66%</td>
+<td style="text-align: left;">56.00%</td>
+</tr>
+</tbody>
+</table>
+<p>ค่าเฉลี่ยใกล้ PD (TTC) ทุก Category และค่าสูงสุดยังห่างจาก PD (Downturn) เพราะเดือนที่แย่ที่สุดในข้อมูลมี <img src="https://latex.codecogs.com/png.latex?Z"> แค่ 1.50 ขณะที่ระดับ 99.9% อยู่ที่ 3.09</p>
+<p>สังเกตว่า PD แกว่งแรงกว่า ODR ที่ยืมมา ODR สูงสุดเป็น 1.6 เท่าของค่าเฉลี่ย แต่ PD ของ Strong สูงสุดเป็น 3.2 เท่าของ PD (TTC) เพราะ Asset correlation จาก Risk weight (0.09 ถึง 0.19) สูงกว่าที่เห็นใน Corporate portfolio (0.02) มาก</p>
+</section>
+<section id="before-ifrs-9" class="level2">
+<h2 class="anchored" data-anchor-id="before-ifrs-9">Before IFRS 9</h2>
+<p>PD ที่ได้เป็นจุดเริ่มต้นเมื่อไม่มีข้อมูลของตัวเอง ก่อนนำไปใช้ควรพิจารณา 4 เรื่อง</p>
+<ul>
+<li><strong>ไม่ใช่ค่าประมาณจากข้อมูลจริง:</strong> PD และ Asset correlation มาจากตัวเลขที่ใช้กำหนดเงินกองทุน ควรเทียบกับ Default ที่เกิดขึ้นจริงเท่าที่มี</li>
+<li><strong>วัฏจักรที่ยืมมา:</strong> สมมติว่า Specialised lending เคลื่อนไหวตามเศรษฐกิจชุดเดียวกับ Corporate ถ้า Portfolio กระจุกอยู่ในอุตสาหกรรมเดียว สมมติฐานนี้อาจไม่จริง</li>
+<li><strong>Maturity:</strong> UL risk weight อาจรวมผลของอายุสัญญาไว้ด้วย วิธีนี้ไม่ได้แยกออก Asset correlation ที่ถอดได้จึงเป็นค่าโดยนัย</li>
+<li><strong>LGD ที่ใช้กับ ECL:</strong> 50% ใช้เพื่อถอด PD เท่านั้น ส่วน ECL ควรใช้ LGD ของ Portfolio เอง</li>
+</ul>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>TL;DR
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Category Default บอก LGD 50% ซึ่งใช้ถอด PD (TTC) ตั้งแต่ 0.80% ถึง 16% และ Asset correlation จาก Risk weight ของ Basel ได้ เมื่อรวมกับ Z จาก Corporate ODR ก็ได้ PD ตามเวลา</p>
+</div>
+</div>
+<p>เรื่องที่น่าคิดต่อที่สุดคือช่องว่างระหว่าง Asset correlation จาก Risk weight (0.09 ถึง 0.19) กับที่เห็นใน Corporate portfolio (0.02) อาจเป็นเพราะ Basel เผื่อความปลอดภัยไว้มาก หรืออาจเป็นเพราะข้อมูล 100 เดือนยังไม่เคยเจอวิกฤตจริง ๆ สองคำตอบนี้พาไปคนละทาง ถ้าเชื่ออย่างแรก PD สำหรับ IFRS 9 ควรแกว่งน้อยกว่านี้ แต่ถ้าเชื่ออย่างหลัง ข้อมูลอาจดูสงบเกินจริง</p>
+<p>อีกเรื่องที่ต่อได้ทันทีคือ <img src="https://latex.codecogs.com/png.latex?Z"> ในตอนนี้มองย้อนหลังเท่านั้น ถ้าเชื่อม <img src="https://latex.codecogs.com/png.latex?Z"> กับตัวแปรเศรษฐกิจได้ (Forward-looking model) ค่าพยากรณ์เศรษฐกิจก็จะกลายเป็น PD ในอนาคตของ Portfolio ที่ไม่เคยมี Default ให้นับได้</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/ifrs9/blob/main/PD/PDAssumedLGD.ipynb">GitHub: PD Assumed LGD</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>IFRS 9</category>
+  <category>PD</category>
+  <guid>https://naenumtou.github.io/posts/pd-specialised-lending/</guid>
+  <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://naenumtou.github.io/posts/pd-specialised-lending/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
+<item>
   <title>ตรวจสอบ Outlier ใน Linear regression model ว่าเดือนเดียวเปลี่ยนโมเดลได้แค่ไหน</title>
   <dc:creator>Sasiwut Chaiyadecha</dc:creator>
   <link>https://naenumtou.github.io/posts/outlier-influence-test/</link>

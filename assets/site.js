@@ -755,8 +755,9 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     panel.addEventListener("show.bs.collapse", () => { backdrop.classList.add("show"); document.body.classList.add("drawer-open"); });
     panel.addEventListener("hide.bs.collapse", () => { panel.classList.add("drawer-closing"); backdrop.classList.remove("show"); document.body.classList.remove("drawer-open"); });
-    panel.addEventListener("hidden.bs.collapse", () => panel.classList.remove("drawer-closing"));
-    panel.addEventListener("show.bs.collapse", () => panel.classList.remove("drawer-closing"));
+    panel.addEventListener("hidden.bs.collapse", () => panel.classList.remove("drawer-closing", "drawer-in"));
+    panel.addEventListener("show.bs.collapse", () => { panel.classList.remove("drawer-closing"); panel.classList.add("drawer-in"); });
+    panel.querySelectorAll(".navbar-nav .nav-item").forEach((li, i) => li.style.setProperty("--n", i));
 
     // Swipe left on the drawer or its backdrop to close it; the sheet follows the finger.
     let sx = 0, sy = 0, dx = 0, t0 = 0, mode = null, vx = 0, lx = 0, lt = 0;
