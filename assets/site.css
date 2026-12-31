@@ -2254,7 +2254,7 @@ body.quarto-dark .aa-DetachedContainer.sx-has-pill .aa-Item[aria-selected="true"
 body.quarto-dark .pl-btn .pl-copied { color: #101828; }
 
 /* One glass for the current / pointed-at label everywhere (the share drop's material, .pl-lens): header menu, tags, and the phone drawer's current line */
-.nav-pill, .tab-knob, body > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current]) {
+.nav-pill, .tab-knob, body > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current], .is-to, .is-down) {
   --bz-stops:
     rgba(120,112,150,.20) 0deg, rgba(120,112,150,.42) 60deg, rgba(120,112,150,.20) 120deg,
     rgba(120,112,150,.16) 200deg, rgba(120,112,150,.40) 250deg, rgba(120,112,150,.20) 360deg;
@@ -2262,16 +2262,16 @@ body.quarto-dark .pl-btn .pl-copied { color: #101828; }
   background: linear-gradient(160deg, rgba(255,255,255,.5), rgba(255,255,255,.08) 45%, color-mix(in srgb, var(--brand) 7%, transparent)) border-box !important;
   box-shadow: inset 0 1px 1px rgba(255,255,255,.9), 0 3px 10px -2px rgba(45,30,90,.13) !important;
 }
-body > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current]) { position: relative; color: var(--brand-strong) !important; }
+body > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current], .is-to, .is-down) { position: relative; color: var(--brand-strong) !important; }
 .nav-pill, .tab-knob { border: 0; }
-.nav-pill::after, .tab-knob::after, body > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current])::after {
+.nav-pill::after, .tab-knob::after, body > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current], .is-to, .is-down)::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid transparent; pointer-events: none;
   background: conic-gradient(from 200deg, var(--bz-stops)) border-box;
   -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box; -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box;
 }
-body > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current])::after { inset: -1px; }
-body.quarto-dark .nav-pill, body.quarto-dark .tab-knob, body.quarto-dark > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current]) {
+body > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current], .is-to, .is-down)::after { inset: -1px; }
+body.quarto-dark .nav-pill, body.quarto-dark .tab-knob, body.quarto-dark > #navbarCollapse .navbar-nav .nav-link:is(.active, [aria-current], .is-to, .is-down) {
   --bz-stops:
     rgba(255,255,255,.42) 0deg, rgba(255,255,255,.12) 60deg, rgba(255,255,255,.34) 150deg,
     rgba(255,255,255,.14) 240deg, rgba(255,255,255,.42) 360deg;
@@ -2282,4 +2282,23 @@ body.quarto-dark .nav-pill, body.quarto-dark .tab-knob, body.quarto-dark > #navb
 body.quarto-dark .tabs .tab[aria-selected="true"] { color: var(--brand-strong); }
 @media (min-width: 992px) {
   body.quarto-dark #quarto-header .navbar-nav.me-auto .nav-link.on, body.quarto-dark .tabs.has-knob .tab.on, body.quarto-dark .tabs.has-knob .tab.on:not([aria-selected="true"]):is(:hover, :active) { color: var(--brand-strong) !important; }
+}
+
+/* Press and tap feedback in the menus (site.js initNavPill, initDrawerTap) */
+@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+  .nav-pill { transition: opacity .2s, scale .42s cubic-bezier(.2, 1.9, .4, 1); }
+  #quarto-header .navbar-nav.me-auto .nav-link { transition: color .18s, scale .42s cubic-bezier(.2, 1.9, .4, 1); }
+  #quarto-header .navbar-nav.me-auto:active .nav-pill { scale: .9 .82; transition: opacity .2s, scale .11s ease-out; }
+  #quarto-header .navbar-nav.me-auto .nav-link:active { scale: .95; transition: color .18s, scale .11s ease-out; }
+}
+@media (max-width: 991.98px) {
+  body > #navbarCollapse .navbar-nav { overflow: visible; }   /* the spring goes a hair past the line's own size */
+  /* one glass at a time: while another line is pressed, or on the way to its page, the current line gives it up */
+  body > #navbarCollapse .navbar-nav.me-auto:is(.is-leaving, :has(.nav-link.is-down)) .nav-link.active:not(.is-to, .is-down),
+  body.quarto-dark > #navbarCollapse .navbar-nav.me-auto:is(.is-leaving, :has(.nav-link.is-down)) .nav-link.active:not(.is-to, .is-down) { background: none !important; box-shadow: none !important; color: var(--ink) !important; }
+  body > #navbarCollapse .navbar-nav.me-auto:is(.is-leaving, :has(.nav-link.is-down)) .nav-link.active:not(.is-to, .is-down)::after { display: none; }
+}
+@media (max-width: 991.98px) and (prefers-reduced-motion: no-preference) {
+  body > #navbarCollapse .navbar-nav .nav-link { -webkit-tap-highlight-color: transparent; transition: color .2s, scale .42s cubic-bezier(.2, 1.9, .4, 1); }
+  body > #navbarCollapse .navbar-nav .nav-link.is-down { scale: .94 .88; transition: color .1s, scale .11s ease-out; }
 }

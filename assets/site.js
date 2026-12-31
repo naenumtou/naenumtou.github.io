@@ -526,7 +526,7 @@
     box.appendChild(lens);
     const m = mousePill(box, btns, () => -1, (at) => {
       box.classList.toggle("has-lens", !!at);
-      if (at) lens.style.transform = `translate(${at.c.toFixed(2)}px, ${(at.y + at.h / 2).toFixed(2)}px)`;
+      if (at) lens.style.translate = `${at.c.toFixed(2)}px ${(at.y + at.h / 2).toFixed(2)}px`;   // not transform: the scale of a press must not move it
     });
     btns.forEach((b, i) => b.addEventListener("click", (e) => { if (m.busy() && e.detail) m.press(i, e); }));
   }
@@ -1561,6 +1561,32 @@
     };
   }
 
+  // A plain click or tap on a link in the menu (not the keyboard, a new tab or a script), with motion welcome
+  const plainClick = (e) => e.isTrusted && e.detail > 0 && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+    && !e.defaultPrevented && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const leaveAfter = (e, a, ms) => { e.preventDefault(); setTimeout(() => { location.href = a.href; }, ms); };
+
+  // Phone menu: the line under the finger takes the glass and sinks (is-down); a tap springs it back, then the page changes
+  function initDrawerTap() {
+    const panel = document.getElementById("navbarCollapse"), list = panel && panel.querySelector(".navbar-nav.me-auto");
+    if (!list) return;
+    const links = [...list.querySelectorAll(".nav-link")];
+    const reset = () => { list.classList.remove("is-leaving"); links.forEach((l) => l.classList.remove("is-to")); };
+    panel.querySelectorAll(".navbar-nav .nav-link").forEach((a) => {
+      const up = () => a.classList.remove("is-down");
+      a.addEventListener("pointerdown", (e) => { if (e.button === 0 && !list.classList.contains("is-leaving")) a.classList.add("is-down"); });
+      ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => a.addEventListener(ev, up));   // a scroll or a swipe cancels
+    });
+    links.forEach((a) => a.addEventListener("click", (e) => {
+      if (panel.parentElement !== document.body || !plainClick(e) || a.classList.contains("active")) return;
+      if (list.classList.contains("is-leaving")) { e.preventDefault(); return; }   // already on the way
+      list.classList.add("is-leaving"); a.classList.add("is-to");
+      a.animate([{ scale: ".94 .88", easing: "cubic-bezier(.3,0,.3,1)" }, { scale: "1.02 1.05", offset: .45, easing: "ease-in-out" }, { scale: "1" }], { duration: 360 });
+      leaveAfter(e, a, 220);
+    }));
+    window.addEventListener("pageshow", (e) => { if (e.persisted) reset(); });
+  }
+
   // Header menu on computers
   function initNavPill() {
     const list = document.querySelector("#quarto-header .navbar-nav.me-auto");
@@ -1571,8 +1597,10 @@
     list.prepend(pill); list.classList.add("has-pill");
     const m = mousePill(list, links, () => links.findIndex((a) => a.classList.contains("active")), (at) => {
       pill.style.opacity = at ? "1" : "0";
-      if (at) { pill.style.width = `${at.w}px`; pill.style.transform = `translateX(${at.c - at.w / 2}px)`; }
+      if (at) { pill.style.width = `${at.w}px`; pill.style.translate = `${at.c - at.w / 2}px`; }
     });
+    // A click: the pill, squeezed while the button is down, springs back around the label before the page changes
+    links.forEach((a, i) => a.addEventListener("click", (e) => { if (m.busy() && plainClick(e)) { m.press(i, e); leaveAfter(e, a, 170); } }));
     new ResizeObserver(m.place).observe(list);
     window.addEventListener("pageshow", (e) => { if (e.persisted) m.reset(); });
     m.place();
@@ -1611,6 +1639,7 @@
     initLightbox();
     initTocGlass();
     initNavPill();
+    initDrawerTap();
     initCodeLabels();
     initThemeToggle();
     initLogo();
