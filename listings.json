@@ -42,8 +42,9 @@
     ]
   },
   {
-    "listing": "/en/index.html",
+    "listing": "/en/blog.html",
     "items": [
+      "/en/posts/market-basket-analysis/index.html",
       "/en/posts/application-score-evaluation/index.html",
       "/en/posts/application-score-scaling/index.html",
       "/en/posts/application-score-factor-selection/index.html",
@@ -125,8 +126,9 @@
     ]
   },
   {
-    "listing": "/en/blog.html",
+    "listing": "/en/index.html",
     "items": [
+      "/en/posts/market-basket-analysis/index.html",
       "/en/posts/application-score-evaluation/index.html",
       "/en/posts/application-score-scaling/index.html",
       "/en/posts/application-score-factor-selection/index.html",

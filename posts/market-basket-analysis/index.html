@@ -167,6 +167,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/market-basket-analysis/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/market-basket-analysis/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/market-basket-analysis/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/market-basket-analysis/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/market-basket-analysis/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -456,12 +459,12 @@ window.Quarto = {
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>ร้านค้ามีข้อมูลการซื้อของทุกบิลอยู่แล้ว แต่ถ้าจะเอาข้อมูลเหล่านี้มาใช้ตัดสินใจเรื่อง Promotion หรือการจัดวางสินค้าอย่างไร เช่น ถ้ารู้ว่าคนที่ซื้อน้ำอัดลมมักซื้อน้ำแข็งด้วย อาจจัด Promotion ซื้อคู่กัน หรืออาจวางสินค้าสองอย่างนี้ไว้ใกล้กันได้</p>
+<p>ร้านค้ามีข้อมูลการซื้อของทุกบิลอยู่แล้ว แต่จะเอาข้อมูลเหล่านี้มาใช้ตัดสินใจเรื่อง Promotion หรือการจัดวางสินค้าได้อย่างไร เช่น ถ้ารู้ว่าคนที่ซื้อน้ำอัดลมมักซื้อน้ำแข็งด้วย อาจจัด Promotion ซื้อคู่กัน หรืออาจวางสินค้าสองอย่างนี้ไว้ใกล้กันได้</p>
 <p>Market Basket Analysis คือเครื่องมือทางสถิติที่ตอบคำถามและอธิบายเรื่องนี้ โดยดูว่าสินค้าไหนอยู่ในบิลเดียวกันบ่อยกว่าที่ควรจะเป็น Blog ตอนนี้จะคำนวณทีละขั้นจากข้อมูลจริง แล้วดูว่าคู่ที่ได้เชื่อถือได้แค่ไหน</p>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>ข้อมูลที่ใช้คือ Purchase transactions ของ <a href="https://www.kaggle.com/datasets/heeraldedhia/groceries-dataset">Groceries dataset</a> มี 3 Columns คือรหัสลูกค้า วันที่ซื้อ และสินค้าที่ซื้อ แต่ละแถวคือสินค้า 1 ชนิด ลูกค้า 1 คน ทำให้ในวันเดียวกันจึงมีได้หลายแถว</p>
+<p>ข้อมูลที่ใช้คือ Purchase transactions ของ <a href="https://www.kaggle.com/datasets/heeraldedhia/groceries-dataset">Groceries dataset</a> มี 3 Columns คือรหัสลูกค้า วันที่ซื้อ และสินค้าที่ซื้อ แต่ละแถวคือสินค้า 1 ชนิดที่ลูกค้า 1 คนซื้อ ในวันเดียวกันจึงมีได้หลายแถว</p>
 <table class="caption-top table">
 <caption>ตัวอย่างข้อมูล</caption>
 <thead>
@@ -612,10 +615,10 @@ window.Quarto = {
 <li><strong>other vegetables:</strong> 1,827 ÷ 14,963 = 12.21%</li>
 <li><strong>ทั้งสองอย่าง:</strong> 222 ÷ 14,963 = 1.48%</li>
 </ul>
-<p>1.48% อาจดูมีเล็กที่น้อย แต่เป็นคู่ที่ถูกซื้อด้วยกันบ่อยที่สุดในข้อมูลชุดนี้</p>
+<p>1.48% อาจดูเล็กน้อย แต่เป็นคู่ที่ถูกซื้อด้วยกันบ่อยที่สุดในข้อมูลชุดนี้</p>
 </section>
-<section id="confidence-how-often-given-the-others" class="level3">
-<h3 class="anchored" data-anchor-id="confidence-how-often-given-the-others">Confidence: how often, given the others</h3>
+<section id="confidence-how-often-given-the-other" class="level3">
+<h3 class="anchored" data-anchor-id="confidence-how-often-given-the-other">Confidence: how often, given the other</h3>
 <p>Confidence คือโอกาสที่บิลจะมี B เมื่อรู้ว่ามี A อยู่แล้ว จึงดูเฉพาะบิลที่มี A</p>
 <p><span class="math display">\[
 \text{Confidence}(A \rightarrow B) = \frac{\text{Support}(A, B)}{\text{Support}(A)}
@@ -628,7 +631,7 @@ window.Quarto = {
 </section>
 <section id="lift-more-than-chance" class="level3">
 <h3 class="anchored" data-anchor-id="lift-more-than-chance">Lift: more than chance</h3>
-<p>การที่บอกว่า Confidence 9.39% ของ whole milk → other vegetables สูงหรือต่ำ จะตอบคำถามนี้ไม่ได้ถ้าไม่มีตัวเทียบ ตัวเทียบคือโอกาสที่บิลทั่วไปจะมี other vegetables ซึ่งเท่ากับ 12.21% คนที่ซื้อนมจึงซื้อผัก<strong>น้อยกว่า</strong>ลูกค้าทั่วไป Lift คืออัตราส่วนของสองค่านี้</p>
+<p>Confidence 9.39% ของ whole milk → other vegetables สูงหรือต่ำ ตอบไม่ได้ถ้าไม่มีตัวเทียบ ตัวเทียบคือโอกาสที่บิลทั่วไปจะมี other vegetables ซึ่งเท่ากับ 12.21% คนที่ซื้อนมจึงซื้อผัก<strong>น้อยกว่า</strong>ลูกค้าทั่วไป Lift คืออัตราส่วนของสองค่านี้</p>
 <p><span class="math display">\[
 \text{Lift}(A, B) = \frac{\text{Confidence}(A \rightarrow B)}{\text{Support}(B)} = \frac{\text{Support}(A, B)}{\text{Support}(A) \times \text{Support}(B)}
 \]</span></p>
@@ -649,7 +652,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>นมกับผักเป็นคู่ที่มี Support สูงที่สุด แต่ Lift ต่ำกว่า 1 หมายความว่า ที่ทั้ง 2 ตัวนี้อยู่ด้วยกันบ่อย เพราะทั้งสองอย่างขายดีอยู่ก่อนแล้ว ถ้าดูแค่ Support หรือ Confidence จะเข้าใจผิดว่าเป็นคู่กัน</p>
+<p>นมกับผักเป็นคู่ที่มี Support สูงที่สุด แต่ Lift ต่ำกว่า 1 หมายความว่าทั้ง 2 ตัวนี้อยู่ด้วยกันบ่อย เพราะทั้งสองอย่างขายดีอยู่ก่อนแล้ว ถ้าดูแค่ Support หรือ Confidence จะเข้าใจผิดว่าเป็นคู่กัน</p>
 </div>
 </div>
 </section>
@@ -836,33 +839,73 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Lift 1.45 ดูเหมือนสูง แต่ลองดูเป็นจำนวนบิล ถ้า curd กับ sausage ไม่เกี่ยวกันเลย ควรเจอด้วยกันประมาณ 30.4 บิล เจอจริง 44 บิล ต่างกันแค่ 14 บิลใน 2 ปี ส่วนต่างขนาดนี้เกิดจากความบังเอิญได้ไหม</p>
+<p>Lift 1.45 ดูเหมือนสูง แต่ลองดูเป็นจำนวนบิล คู่นี้เจอด้วยกันแค่ 44 บิลใน 2 ปี จำนวนเท่านี้เกิดจากความบังเอิญได้ไหม</p>
 </div>
 </div>
 <p>ขอเริ่มจากการโยนเหรียญก่อน ถ้าให้คน 1 คนโยนเหรียญ 7 ครั้ง โอกาสออกหัวทั้ง 7 ครั้งมีแค่ 1 ใน 128 หรือ 0.8% ดังนั้นถ้าทำได้ คงเกิดคำถามว่าเหรียญน่าจะผิดปกติ</p>
-<p>แต่ถ้าให้คน 204 คนโยนเหรียญคนละ 7 ครั้ง การมีสัก 1 หรือ 2 คนที่ออกหัวทั้งหมดอาจดูเป็นเรื่องปกติ เพราะถ้าเลือกคนนั้นมาแล้วบอกว่าใช้เหรียญพิเศษ ก็ถือว่าสรุปผิด เพราะเหรียญธรรมดาเหมือนกันทุกเหรียญ แค่มีคนโยนมีมากพอ</p>
-<p>การหาคู่สินค้าก็เหมือนกัน</p>
-<ul>
-<li><strong>คนโยนเหรียญ 1 คน:</strong> คือคู่สินค้า 1 คู่</li>
-<li><strong>ออกหัวทั้ง 7 ครั้ง:</strong> คือเจอด้วยกันมากถึง 44 บิลทั้งที่ไม่เกี่ยวกัน โอกาสเกิดประมาณ 0.9%</li>
-<li><strong>คน 204 คน:</strong> คือคู่สินค้า 204 คู่ที่เราดูทั้งหมด แล้วเลือกคู่ที่ Lift สูงที่สุดออกมา</li>
-</ul>
-<p>ถ้าดู curd กับ sausage แค่คู่เดียวตั้งแต่แรก 0.9% ถือว่าน่าสนใจ แต่เราดูมา 204 คู่ ต่อให้ไม่มีสินค้าคู่ไหนเกี่ยวกันเลย ก็คาดว่าจะมีคู่ที่เด่นขนาดนี้โผล่มาประมาณ 204 × 0.9% = 1.8 คู่ การเจอคู่แบบนี้ 1 คู่จึงยังไม่ใช่หลักฐานว่าลูกค้าตั้งใจซื้อด้วยกัน</p>
-<p>Code ด้านล่างคำนวณ 0.9% ของ curd กับ sausage</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> hypergeom</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Chance of at least this many shared baskets when two items are unrelated</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_chance(item_a, item_b):</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    a, b <span class="op">=</span> basket_matrix[item_a], basket_matrix[item_b]</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> hypergeom.sf((a <span class="op">&amp;</span> b).<span class="bu">sum</span>() <span class="op">-</span> <span class="dv">1</span>, <span class="bu">len</span>(a), a.<span class="bu">sum</span>(), b.<span class="bu">sum</span>())</span>
+<p>แต่ถ้าให้คน 204 คนโยนเหรียญคนละ 7 ครั้ง การมีสัก 1 หรือ 2 คนที่ออกหัวทั้งหมดอาจดูเป็นเรื่องปกติ เพราะถ้าเลือกคนนั้นมาแล้วบอกว่าใช้เหรียญพิเศษ ก็ถือว่าสรุปผิด เพราะเหรียญธรรมดาเหมือนกันทุกเหรียญ แค่มีคนโยนมากพอ</p>
+<p>การหาคู่สินค้าก็เหมือนกัน เราดูมา 204 คู่ จึงต้องรู้ก่อนว่าถ้าสินค้าไม่เกี่ยวกันเลย จะเจอคู่ที่ Lift เกิน 1 กี่คู่</p>
+<p>วิธีหาคำตอบคือการสับไพ่ มี 3 ขั้นตอน</p>
+<ol type="1">
+<li><strong>เขียนการ์ด:</strong> สินค้าทุกแถวในข้อมูลคือการ์ด 1 ใบ รวม 38,765 ใบ</li>
+<li><strong>สับแล้วแจกใหม่:</strong> แจกกลับเข้าบิลเดิมแบบสุ่ม แต่ละบิลได้จำนวนการ์ดเท่าเดิม สินค้าที่มาอยู่ด้วยกันจึงเป็นเรื่องบังเอิญทั้งหมด</li>
+<li><strong>นับแล้วทำซ้ำ:</strong> นับคู่ที่ Lift เกิน 1 และนับบิลที่มีทั้ง curd กับ sausage ทำแบบนี้ 1,000 รอบ</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>basket_id <span class="op">=</span> purchases.groupby([<span class="st">"Member_number"</span>, <span class="st">"Date"</span>]).ngroup().to_numpy()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>item_id, items <span class="op">=</span> pd.factorize(purchases[<span class="st">"itemDescription"</span>], sort <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>curd, sausage <span class="op">=</span> items.get_loc(<span class="st">"curd"</span>), items.get_loc(<span class="st">"sausage"</span>)</span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>chance <span class="op">=</span> get_chance(<span class="st">"curd"</span>, <span class="st">"sausage"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>ทั้ง 18 คู่จึงเป็นแค่รายชื่อที่น่าสนใจสำหรับศึกษาต่อ อาจยังไม่ใช่ข้อสรุปว่าลูกค้าซื้อคู่กัน</p>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Deal all items out again at random: every basket keeps its number of rows</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> shuffle_once(rng):</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    matrix <span class="op">=</span> np.zeros((basket_id.<span class="bu">max</span>() <span class="op">+</span> <span class="dv">1</span>, <span class="bu">len</span>(items)), dtype <span class="op">=</span> <span class="st">"float32"</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    matrix[basket_id, rng.permutation(item_id)] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    together <span class="op">=</span> np.triu(matrix.T <span class="op">@</span> matrix, k <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    expected <span class="op">=</span> np.outer(matrix.<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">0</span>), matrix.<span class="bu">sum</span>(axis <span class="op">=</span> <span class="dv">0</span>)) <span class="op">/</span> <span class="bu">len</span>(matrix)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">"pairs_above_1"</span>: ((together <span class="op">&gt;=</span> <span class="dv">30</span>) <span class="op">&amp;</span> (together <span class="op">&gt;</span> expected)).<span class="bu">sum</span>(),</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">"curd_sausage"</span>: together[curd, sausage]</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>shuffled <span class="op">=</span> pd.DataFrame([shuffle_once(rng) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1000</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<caption>ข้อมูลจริงเทียบกับการสับไพ่ 1,000 รอบ</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">ข้อมูลจริง</th>
+<th style="text-align: left;">สับไพ่ (เฉลี่ย)</th>
+<th style="text-align: left;">สับไพ่ (สูงสุด)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">คู่ที่ Lift เกิน 1</td>
+<td style="text-align: left;">18 คู่</td>
+<td style="text-align: left;">20.6 คู่</td>
+<td style="text-align: left;">37 คู่</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">บิลที่มี curd กับ sausage</td>
+<td style="text-align: left;">44 บิล</td>
+<td style="text-align: left;">24.1 บิล</td>
+<td style="text-align: left;">39 บิล</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>ดูทั้ง 18 คู่รวมกัน:</strong> ไม่มีอะไรพิเศษ สับไพ่เฉย ๆ ก็ได้ราว 21 คู่ การที่ Lift เกิน 1 จึงยังไม่ใช่หลักฐานว่าลูกค้าตั้งใจซื้อด้วยกัน</li>
+<li><strong>ดูเฉพาะ curd กับ sausage:</strong> คู่นี้ต่างออกไป ไม่มีรอบไหนเลยที่ได้ถึง 44 บิล โอกาสจึงต่ำกว่า 1 ใน 1,000 ต่อให้คูณ 204 คู่ที่เราเลือกมา ก็คาดว่าจะเจอไม่ถึง 0.2 คู่</li>
+</ul>
+<p>จาก 18 คู่ curd กับ sausage จึงเป็นคู่ที่ควรเอาไปทดลองต่อก่อน ส่วนคู่อื่นหลักฐานยังอ่อนกว่า</p>
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>ถ้าเห็น Lift 1.45 แล้วไม่ได้ Analysis เพิ่มเติม เพราะถือว่า Lift สูง แล้วรีบย้ายชั้นวางทั้งร้าน ต้นทุนอาจสูงกว่ายอดขายที่ได้เพิ่ม ทางที่ถูกกว่าคือใช้รายชื่อนี้เลือกว่าจะทดลองอะไร เช่น วาง curd ใกล้ sausage ใน 5 สาขา แล้วเทียบยอดขายกับสาขาที่ไม่ได้ย้าย ข้อมูลในอดีตบอกได้ว่าควรลองอะไร แต่การทดลองเท่านั้นที่บอกได้ว่าได้ผลจริงหรือไม่</p>
-<p>อีกเรื่องที่น่าคิดคือบิลในข้อมูลนี้มีสินค้าเฉลี่ยแค่ 2.54 ชนิด เมื่อบิลเล็ก สินค้าต้องแย่งที่กันเอง เมื่อหยิบนมแล้วก็เหลือที่ให้ของอย่างอื่นอีกแค่ชิ้นสองชิ้น Lift ส่วนใหญ่จึงต่ำกว่า 1 ไปเอง ถ้าเปลี่ยนจาก 1 บิลเป็นของทั้งหมดที่ลูกค้าซื้อใน 1 เดือน ภาพอาจต่างออกไปมาก นิยามของคำว่า “ตะกร้า” จึงเป็นการตัดสินใจที่สำคัญกว่าการเลือก Algorithm</p>
+<p>ถ้าเห็น Lift 1.45 แล้วรีบย้ายชั้นวางทั้งร้านโดยไม่วิเคราะห์เพิ่ม ต้นทุนอาจสูงกว่ายอดขายที่ได้เพิ่ม ทางที่ถูกกว่าคือใช้รายชื่อนี้เลือกว่าจะทดลองอะไร เช่น วาง curd ใกล้ sausage ใน 5 สาขา แล้วเทียบยอดขายกับสาขาที่ไม่ได้ย้าย ข้อมูลในอดีตบอกได้ว่าควรลองอะไร แต่การทดลองเท่านั้นที่บอกได้ว่าได้ผลจริงหรือไม่</p>
+<p>อีกเรื่องที่น่าคิดคือบิลในข้อมูลนี้มีสินค้าเฉลี่ยแค่ 2.54 ชนิด เมื่อบิลเล็ก สินค้าต้องแย่งที่กันเอง เมื่อหยิบนมแล้วก็เหลือที่ให้ของอย่างอื่นอีกแค่ชิ้นสองชิ้น Lift ส่วนใหญ่จึงต่ำกว่า 1 ไปเอง ถ้าเปลี่ยนจาก 1 บิลเป็นของทั้งหมดที่ลูกค้าแต่ละคนซื้อตลอด 2 ปี Lift ของนมกับผักจะเปลี่ยนจาก 0.77 เป็น 1.11 นิยามของคำว่า “ตะกร้า” จึงเป็นการตัดสินใจที่สำคัญกว่าการเลือก Algorithm</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
