@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="th" xml:lang="th"><head>
+<meta name="robots" content="noindex">
 
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.11.10">
@@ -7,9 +8,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="dcterms.date" content="2027-01-12">
+<meta name="description" content="ใช้ Support, Confidence และ Lift หาสินค้าที่ลูกค้าซื้อในบิลเดียวกัน">
 
-<title>Article title – Credit Risk Diary</title>
+<title>Inside purchase behaviour with Market Basket Analysis – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -124,7 +126,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hr-pending");</script>
 <meta name="theme-color" content="#ffffff"><script>(function(){try{var s=localStorage.getItem("quarto-color-scheme");var d=s?s==="alternate":matchMedia("(prefers-color-scheme: dark)").matches;document.querySelector('meta[name="theme-color"]').content=d?"#0c111d":"#ffffff";}catch(e){}})();</script>
 <meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
-<meta name="quarto:status" content="draft">
 
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
 
@@ -157,13 +158,12 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=f17b4091">
 <link rel="stylesheet" href="../../assets/site.css?v=eda73b48">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:title" content="Inside purchase behaviour with Market Basket Analysis – Credit Risk Diary">
+<meta property="og:description" content="ใช้ Support, Confidence และ Lift หาสินค้าที่ลูกค้าซื้อในบิลเดียวกัน">
+<meta property="og:image" content="https://naenumtou.github.io/posts/market-basket-analysis/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="612">
+<meta property="og:image:width" content="1088">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/market-basket-analysis/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/market-basket-analysis/">
@@ -171,11 +171,10 @@ window.Quarto = {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:locale" content="th_TH">
-<meta property="article:published_time" content="2026-12-01T00:00:00+07:00">
+<meta property="article:published_time" content="2027-01-12T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
-<meta property="article:tag" content="PD">
-<meta property="article:tag" content="IFRS 9">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/market-basket-analysis/", "url": "https://naenumtou.github.io/posts/market-basket-analysis/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-01T00:00:00+07:00", "dateModified": "2026-12-01T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["PD", "IFRS 9"]}</script>
+<meta property="article:tag" content="Data Analytics">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Inside purchase behaviour with Market Basket Analysis", "mainEntityOfPage": "https://naenumtou.github.io/posts/market-basket-analysis/", "url": "https://naenumtou.github.io/posts/market-basket-analysis/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "ใช้ Support, Confidence และ Lift หาสินค้าที่ลูกค้าซื้อในบิลเดียวกัน", "datePublished": "2027-01-12T00:00:00+07:00", "dateModified": "2027-01-12T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/market-basket-analysis/thumbnail.jpg", "keywords": ["Data Analytics"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -361,7 +360,7 @@ window.Quarto = {
   </script>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Draft</div>
+  <header id="quarto-header" class="headroom fixed-top">
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
@@ -419,12 +418,14 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">Section</a></li>
-  <li><a href="#callout-boxes" id="toc-callout-boxes" class="nav-link" data-scroll-target="#callout-boxes">Callout Boxes</a></li>
-  <li><a href="#equation" id="toc-equation" class="nav-link" data-scroll-target="#equation">Equation</a></li>
-  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
-  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">Image</a></li>
-  <li><a href="#link" id="toc-link" class="nav-link" data-scroll-target="#link">Link</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  <li><a href="#the-basket-matrix" id="toc-the-basket-matrix" class="nav-link" data-scroll-target="#the-basket-matrix">The Basket matrix</a></li>
+  <li><a href="#support-confidence-and-lift" id="toc-support-confidence-and-lift" class="nav-link" data-scroll-target="#support-confidence-and-lift">Support, confidence and lift</a></li>
+  <li><a href="#finding-rules-with-fp-growth" id="toc-finding-rules-with-fp-growth" class="nav-link" data-scroll-target="#finding-rules-with-fp-growth">Finding rules with FP-Growth</a></li>
+  <li><a href="#pairs-with-lift-above-1" id="toc-pairs-with-lift-above-1" class="nav-link" data-scroll-target="#pairs-with-lift-above-1">Pairs with lift above 1</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
 </nav>
@@ -438,256 +439,436 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>Data Analytics</b><span data-read-time data-fixed="1">10 min read</span></span>
+    <h1 class="title">Inside purchase behaviour with Market Basket Analysis</h1>
+    <p class="lead">ใช้ Support, Confidence และ Lift หาสินค้าที่ลูกค้าซื้อในบิลเดียวกัน</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">12 Jan 2027</p>
       </div>
     </div>
   </div>
-  
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">Section</h2>
-<section id="sub-section" class="level3">
-<h3 class="anchored" data-anchor-id="sub-section">Sub-section</h3>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>ร้านค้ามีข้อมูลการซื้อของทุกบิลอยู่แล้ว แต่ถ้าจะเอาข้อมูลเหล่านี้มาใช้ตัดสินใจเรื่อง Promotion หรือการจัดวางสินค้าอย่างไร เช่น ถ้ารู้ว่าคนที่ซื้อน้ำอัดลมมักซื้อน้ำแข็งด้วย อาจจัด Promotion ซื้อคู่กัน หรืออาจวางสินค้าสองอย่างนี้ไว้ใกล้กันได้</p>
+<p>Market Basket Analysis คือเครื่องมือทางสถิติที่ตอบคำถามและอธิบายเรื่องนี้ โดยดูว่าสินค้าไหนอยู่ในบิลเดียวกันบ่อยกว่าที่ควรจะเป็น Blog ตอนนี้จะคำนวณทีละขั้นจากข้อมูลจริง แล้วดูว่าคู่ที่ได้เชื่อถือได้แค่ไหน</p>
 </section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>ข้อมูลที่ใช้คือ Purchase transactions ของ <a href="https://www.kaggle.com/datasets/heeraldedhia/groceries-dataset">Groceries dataset</a> มี 3 Columns คือรหัสลูกค้า วันที่ซื้อ และสินค้าที่ซื้อ แต่ละแถวคือสินค้า 1 ชนิด ลูกค้า 1 คน ทำให้ในวันเดียวกันจึงมีได้หลายแถว</p>
+<table class="caption-top table">
+<caption>ตัวอย่างข้อมูล</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Member_number</th>
+<th style="text-align: left;">Date</th>
+<th style="text-align: left;">itemDescription</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1808</td>
+<td style="text-align: left;">2015-07-21</td>
+<td style="text-align: left;">tropical fruit</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2552</td>
+<td style="text-align: left;">2015-01-05</td>
+<td style="text-align: left;">whole milk</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2300</td>
+<td style="text-align: left;">2015-09-19</td>
+<td style="text-align: left;">pip fruit</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1187</td>
+<td style="text-align: left;">2015-12-12</td>
+<td style="text-align: left;">other vegetables</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3037</td>
+<td style="text-align: left;">2015-02-01</td>
+<td style="text-align: left;">whole milk</td>
+</tr>
+</tbody>
+</table>
+<p>ทั้งหมดมี 38,765 แถว จากลูกค้า 3,898 คน และสินค้า 167 ชนิด ตั้งแต่ 1 January 2014 ถึง 30 December 2015 สินค้าที่ถูกซื้อบ่อยที่สุดคือ whole milk รองลงมาคือ other vegetables และลำดับสามคือ rolls/buns</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="market-basket-analysis-top-items.webp" class="img-fluid figure-img" alt="กราฟแท่งแนวนอนของจำนวนครั้งที่ถูกซื้อ 20 อันดับแรก whole milk สูงสุด 2,502 ครั้ง รองลงมาคือ other vegetables 1,898 ครั้ง และ rolls/buns 1,716 ครั้ง"></p>
+<figcaption>Top 20 purchased items</figcaption>
+</figure>
+</div>
 </section>
-<section id="callout-boxes" class="level2">
-<h2 class="anchored" data-anchor-id="callout-boxes">Callout Boxes</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ใส่เฉพาะ Key idea ทั่ว ๆ ไป</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ใส่เฉพาะสรุป</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือผิด</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือต้องมี Assumption</p>
-</div>
-</div>
+<section id="the-basket-matrix" class="level2">
+<h2 class="anchored" data-anchor-id="the-basket-matrix">The Basket matrix</h2>
+<p>ก่อนวิเคราะห์ต้องเปลี่ยนรูปข้อมูลให้ 1 แถวคือ 1 บิล และ 1 Column คือสินค้า 1 ชนิด ค่าในช่องบอกว่าบิลนั้นมีสินค้านั้นหรือไม่ เรียกว่า Basket matrix</p>
 <div class="callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Header
+<span class="screen-reader-only">Caution</span>Assumption
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง และสามารถถกเถียงกันได้</p>
+<p>ข้อมูลชุดนี้ไม่มีเลขที่บิล จึงถือว่าสินค้าทั้งหมดที่ลูกค้า 1 คนซื้อใน 1 วันอยู่ในบิลเดียวกัน ถ้าสินค้าชนิดเดียวกันมีหลายแถวในบิลเดียว จะนับเป็น 1</p>
 </div>
 </div>
+<p>มีขั้นตอนทั้งหมด 2 ขั้นคือ</p>
+<ol type="1">
+<li><strong>รวมเป็น 1 แถวต่อบิล:</strong> เอาชื่อสินค้าของลูกค้าคนเดียวกันในวันเดียวกันมาต่อกัน คั่นด้วย <code>|</code></li>
+<li><strong>แตกเป็น Column:</strong> <code>str.get_dummies("|")</code> สร้าง 1 Column ต่อสินค้า 1 ชนิด</li>
+</ol>
+<table class="caption-top table">
+<caption>ตัวอย่างข้อมูลหลังขั้นที่ 1</caption>
+<colgroup>
+<col style="width: 19%">
+<col style="width: 15%">
+<col style="width: 64%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Member_number</th>
+<th style="text-align: left;">Date</th>
+<th style="text-align: left;">itemDescription</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1000</td>
+<td style="text-align: left;">2014-06-24</td>
+<td style="text-align: left;">whole milk|pastry|salty snack</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1000</td>
+<td style="text-align: left;">2015-03-15</td>
+<td style="text-align: left;">sausage|whole milk|semi-finished bread|yogurt</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1000</td>
+<td style="text-align: left;">2015-05-27</td>
+<td style="text-align: left;">soda|pickled vegetables</td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>purchases <span class="op">=</span> pd.read_csv(DATA_URL, parse_dates <span class="op">=</span> [<span class="st">"Date"</span>], dayfirst <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per basket: all items of one customer on one day</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>baskets <span class="op">=</span> purchases.groupby([<span class="st">"Member_number"</span>, <span class="st">"Date"</span>])[<span class="st">"itemDescription"</span>].agg(<span class="st">"|"</span>.join)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># One True/False column per item</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>basket_matrix <span class="op">=</span> baskets.<span class="bu">str</span>.get_dummies(<span class="st">"|"</span>).astype(<span class="bu">bool</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ได้ทั้งหมด 14,963 บิล และสินค้า 167 ชนิด แต่ละบิลมีสินค้าเฉลี่ยแค่ 2.54 ชนิด ตัวเลขนี้จะมีผลกับผลลัพธ์ในช่วงท้ายของ Analysis</p>
 </section>
-<section id="equation" class="level2">
-<h2 class="anchored" data-anchor-id="equation">Equation</h2>
+<section id="support-confidence-and-lift" class="level2">
+<h2 class="anchored" data-anchor-id="support-confidence-and-lift">Support, confidence and lift</h2>
+<p>ตัวชี้วัดมีทั้งหมด 3 ตัว แต่ละตัวตอบคนละคำถาม ขอใช้ whole milk กับ other vegetables เป็นตัวอย่างในการอธิบายทั้ง 3 ตัวชี้วัดนี้ จากข้อมูลมีจำนวนบิลดังนี้</p>
+<table class="caption-top table">
+<caption>จำนวนบิลที่ใช้คำนวณ</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">สินค้าในบิล</th>
+<th style="text-align: left;">จำนวนบิล</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">whole milk</td>
+<td style="text-align: left;">2,363</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">other vegetables</td>
+<td style="text-align: left;">1,827</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ทั้งสองอย่าง</td>
+<td style="text-align: left;">222</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">บิลทั้งหมด</td>
+<td style="text-align: left;">14,963</td>
+</tr>
+</tbody>
+</table>
+<section id="support-how-often" class="level3">
+<h3 class="anchored" data-anchor-id="support-how-often">Support: how often</h3>
+<p>Support คือสัดส่วนของบิลที่มีสินค้านั้น บอกว่าสินค้าถูกซื้อบ่อยแค่ไหน</p>
 <p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
+\text{Support}(A) = \frac{\text{Baskets with } A}{\text{All baskets}}, \quad \text{Support}(A, B) = \frac{\text{Baskets with both } A \text{ and } B}{\text{All baskets}}
 \]</span></p>
+<ul>
+<li><strong>whole milk:</strong> 2,363 ÷ 14,963 = 15.79%</li>
+<li><strong>other vegetables:</strong> 1,827 ÷ 14,963 = 12.21%</li>
+<li><strong>ทั้งสองอย่าง:</strong> 222 ÷ 14,963 = 1.48%</li>
+</ul>
+<p>1.48% อาจดูมีเล็กที่น้อย แต่เป็นคู่ที่ถูกซื้อด้วยกันบ่อยที่สุดในข้อมูลชุดนี้</p>
 </section>
-<section id="code" class="level2">
-<h2 class="anchored" data-anchor-id="code">Code</h2>
-<section id="show" class="level3">
-<h3 class="anchored" data-anchor-id="show">Show</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="confidence-how-often-given-the-others" class="level3">
+<h3 class="anchored" data-anchor-id="confidence-how-often-given-the-others">Confidence: how often, given the others</h3>
+<p>Confidence คือโอกาสที่บิลจะมี B เมื่อรู้ว่ามี A อยู่แล้ว จึงดูเฉพาะบิลที่มี A</p>
+<p><span class="math display">\[
+\text{Confidence}(A \rightarrow B) = \frac{\text{Support}(A, B)}{\text{Support}(A)}
+\]</span></p>
+<ul>
+<li><strong>whole milk → other vegetables:</strong> 222 ÷ 2,363 = 9.39%</li>
+<li><strong>other vegetables → whole milk:</strong> 222 ÷ 1,827 = 12.15%</li>
+</ul>
+<p>สองทิศทางได้ค่าไม่เท่ากันเพราะตัวหารต่างกัน ขึ้นกับว่าเริ่มดูจากบิลของสินค้าไหน แต่ไม่ได้บอกว่าลูกค้าหยิบอะไรก่อน</p>
 </section>
-<section id="hide" class="level3">
-<h3 class="anchored" data-anchor-id="hide">Hide</h3>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
+<section id="lift-more-than-chance" class="level3">
+<h3 class="anchored" data-anchor-id="lift-more-than-chance">Lift: more than chance</h3>
+<p>การที่บอกว่า Confidence 9.39% ของ whole milk → other vegetables สูงหรือต่ำ จะตอบคำถามนี้ไม่ได้ถ้าไม่มีตัวเทียบ ตัวเทียบคือโอกาสที่บิลทั่วไปจะมี other vegetables ซึ่งเท่ากับ 12.21% คนที่ซื้อนมจึงซื้อผัก<strong>น้อยกว่า</strong>ลูกค้าทั่วไป Lift คืออัตราส่วนของสองค่านี้</p>
+<p><span class="math display">\[
+\text{Lift}(A, B) = \frac{\text{Confidence}(A \rightarrow B)}{\text{Support}(B)} = \frac{\text{Support}(A, B)}{\text{Support}(A) \times \text{Support}(B)}
+\]</span></p>
+<p>Lift = 9.39% ÷ 12.21% = 0.77 (ถ้านับเป็นจำนวนบิลก็จะได้ผลลัพธ์เดียวกัน) ถ้านมกับผักไม่เกี่ยวกันเลย ควรเจอทั้งคู่ใน 14,963 × 15.79% × 12.21% = 288.5 บิล แต่เจอจริงแค่ 222 บิล</p>
+<ul>
+<li><strong>Lift &gt; 1:</strong> อยู่ในบิลเดียวกันบ่อยกว่าที่ควรเป็น</li>
+<li><strong>Lift = 1:</strong> ไม่เกี่ยวข้องกัน</li>
+<li><strong>Lift &lt; 1:</strong> อยู่ในบิลเดียวกันน้อยกว่าที่ควรเป็น</li>
+</ul>
+<p>ค่า Lift ไม่มีทิศทาง หมายความว่าจะเริ่มจากนมหรือเริ่มจากผัก ก็ได้ 0.77 เท่ากัน</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Best seller doesn’t mean selling both
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>นมกับผักเป็นคู่ที่มี Support สูงที่สุด แต่ Lift ต่ำกว่า 1 หมายความว่า ที่ทั้ง 2 ตัวนี้อยู่ด้วยกันบ่อย เพราะทั้งสองอย่างขายดีอยู่ก่อนแล้ว ถ้าดูแค่ Support หรือ Confidence จะเข้าใจผิดว่าเป็นคู่กัน</p>
+</div>
+</div>
 </section>
 </section>
-<section id="image" class="level2">
-<h2 class="anchored" data-anchor-id="image">Image</h2>
+<section id="finding-rules-with-fp-growth" class="level2">
+<h2 class="anchored" data-anchor-id="finding-rules-with-fp-growth">Finding rules with FP-Growth</h2>
+<p>จากสินค้า 167 ชนิดจับคู่ได้ 13,861 คู่ และถ้ารวมชุดที่มี 3 ชนิดขึ้นไปจะเพิ่ม Combinations ขึ้นอีกมาก FP-Growth (Frequent Pattern Growth) ช่วยตรงนี้ โดยเก็บบิลทั้งหมดไว้ในโครงสร้างแบบต้นไม้ แล้วดึงเฉพาะชุดสินค้าที่ Support ถึงเกณฑ์ขั้นต่ำ (<code>min_support</code>) ออกมา โดยไม่ต้องลองทุกชุด</p>
+<p>ใช้ Library <code>mlxtend</code> (ติดตั้งด้วย <code>pip install mlxtend</code>) เริ่มจากเกณฑ์ 1% ของบิลทั้งหมด</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlxtend.frequent_patterns <span class="im">import</span> association_rules, fpgrowth</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Item sets found in at least 1% of the baskets, then every rule between them</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>itemsets <span class="op">=</span> fpgrowth(basket_matrix, min_support <span class="op">=</span> <span class="fl">0.01</span>, use_colnames <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>rules <span class="op">=</span> association_rules(itemsets, metric <span class="op">=</span> <span class="st">"lift"</span>, min_threshold <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Rules that start from whole milk</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>milk_rules <span class="op">=</span> rules[rules[<span class="st">"antecedents"</span>] <span class="op">==</span> {<span class="st">"whole milk"</span>}]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ได้สินค้าเดี่ยว 64 ชนิด แต่ได้คู่สินค้าแค่ 5 คู่ และ 4 คู่ในนั้นมี whole milk</p>
+<table class="caption-top table">
+<caption>Rules ที่เริ่มจาก whole milk</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">สินค้าที่ซื้อกับ whole milk</th>
+<th style="text-align: left;">Support</th>
+<th style="text-align: left;">Confidence</th>
+<th style="text-align: left;">Lift</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">other vegetables</td>
+<td style="text-align: left;">1.48%</td>
+<td style="text-align: left;">9.39%</td>
+<td style="text-align: left;">0.769</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rolls/buns</td>
+<td style="text-align: left;">1.40%</td>
+<td style="text-align: left;">8.84%</td>
+<td style="text-align: left;">0.804</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">soda</td>
+<td style="text-align: left;">1.16%</td>
+<td style="text-align: left;">7.36%</td>
+<td style="text-align: left;">0.758</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">yogurt</td>
+<td style="text-align: left;">1.12%</td>
+<td style="text-align: left;">7.07%</td>
+<td style="text-align: left;">0.823</td>
+</tr>
+</tbody>
+</table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img loading="lazy" decoding="async" src="image.png" class="img-fluid figure-img" alt="alt-text"></p>
-<figcaption>Caption</figcaption>
+<p><img loading="lazy" decoding="async" src="market-basket-analysis-whole-milk.webp" class="img-fluid figure-img" alt="กราฟแท่ง 2 ช่อง ช่องซ้าย Confidence จาก whole milk ไป other vegetables 9.39% rolls/buns 8.84% soda 7.36% และ yogurt 7.07% ช่องขวา Lift 0.769 0.804 0.758 และ 0.823 ต่ำกว่าเส้น Lift = 1 ทุกชนิด"></p>
+<figcaption>Items bought with whole milk</figcaption>
 </figure>
 </div>
+<p>แต่ Lift ต่ำกว่า 1 ทุกคู่ เกณฑ์ Support ที่ 1% จึงสูงเกินไป มีเฉพาะคู่ของสินค้าขายดี ไม่ใช่คู่ที่ลูกค้าตั้งใจซื้อด้วยกัน</p>
 </section>
-<section id="link" class="level2">
-<h2 class="anchored" data-anchor-id="link">Link</h2>
-<p><a href="https://www.statsmodels.org">text</a></p>
+<section id="pairs-with-lift-above-1" class="level2">
+<h2 class="anchored" data-anchor-id="pairs-with-lift-above-1">Pairs with lift above 1</h2>
+<p>ถ้าจะหาคู่ที่น่าสนใจ ต้องลดเกณฑ์ Support ลงแล้วใช้ Lift เป็นตัวกรองแทน</p>
+<ul>
+<li><strong>ลด</strong> <code>min_support</code> <strong>เป็น 0.2%:</strong> คู่สินค้าต้องอยู่ด้วยกันอย่างน้อย 30 บิล</li>
+<li><strong>เก็บเฉพาะ Lift &gt; 1:</strong> ตัดคู่ที่อยู่ด้วยกันเพราะขายดีออก</li>
+<li><strong>เหลือทิศทางเดียว:</strong> Lift สองทิศทางเท่ากัน จึงเก็บทิศทางที่ Confidence สูงกว่า</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>itemsets <span class="op">=</span> fpgrowth(basket_matrix, min_support <span class="op">=</span> <span class="fl">0.002</span>, use_colnames <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>rules <span class="op">=</span> association_rules(itemsets, metric <span class="op">=</span> <span class="st">"lift"</span>, min_threshold <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per pair, the direction with the higher confidence</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>rules[<span class="st">"pair"</span>] <span class="op">=</span> [<span class="st">" + "</span>.join(<span class="bu">sorted</span>(a <span class="op">|</span> c)) <span class="cf">for</span> a, c <span class="kw">in</span> <span class="bu">zip</span>(rules[<span class="st">"antecedents"</span>], rules[<span class="st">"consequents"</span>])]</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>pairs <span class="op">=</span> rules.sort_values(<span class="st">"confidence"</span>, ascending <span class="op">=</span> <span class="va">False</span>).drop_duplicates(<span class="st">"pair"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>pairs <span class="op">=</span> pairs.sort_values(<span class="st">"lift"</span>, ascending <span class="op">=</span> <span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>มี 204 คู่ที่ถึงเกณฑ์ 30 บิล แต่ Lift เกิน 1 แค่ 18 คู่</p>
+<table class="caption-top table">
+<caption>10 คู่ที่ Lift สูงที่สุด</caption>
+<colgroup>
+<col style="width: 36%">
+<col style="width: 8%">
+<col style="width: 36%">
+<col style="width: 11%">
+<col style="width: 5%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">คู่สินค้า</th>
+<th style="text-align: left;">จำนวนบิล</th>
+<th style="text-align: left;">Rule</th>
+<th style="text-align: left;">Confidence</th>
+<th style="text-align: left;">Lift</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">curd + sausage</td>
+<td style="text-align: left;">44</td>
+<td style="text-align: left;">curd → sausage</td>
+<td style="text-align: left;">8.73%</td>
+<td style="text-align: left;">1.45</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">brown bread + canned beer</td>
+<td style="text-align: left;">36</td>
+<td style="text-align: left;">brown bread → canned beer</td>
+<td style="text-align: left;">6.39%</td>
+<td style="text-align: left;">1.36</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">frozen vegetables + sausage</td>
+<td style="text-align: left;">31</td>
+<td style="text-align: left;">frozen vegetables → sausage</td>
+<td style="text-align: left;">7.40%</td>
+<td style="text-align: left;">1.23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">bottled beer + sausage</td>
+<td style="text-align: left;">50</td>
+<td style="text-align: left;">bottled beer → sausage</td>
+<td style="text-align: left;">7.37%</td>
+<td style="text-align: left;">1.22</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">frankfurter + other vegetables</td>
+<td style="text-align: left;">77</td>
+<td style="text-align: left;">frankfurter → other vegetables</td>
+<td style="text-align: left;">13.63%</td>
+<td style="text-align: left;">1.12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sausage + yogurt</td>
+<td style="text-align: left;">86</td>
+<td style="text-align: left;">sausage → yogurt</td>
+<td style="text-align: left;">9.52%</td>
+<td style="text-align: left;">1.11</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">frozen vegetables + root vegetables</td>
+<td style="text-align: left;">32</td>
+<td style="text-align: left;">frozen vegetables → root vegetables</td>
+<td style="text-align: left;">7.64%</td>
+<td style="text-align: left;">1.10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">chocolate + rolls/buns</td>
+<td style="text-align: left;">42</td>
+<td style="text-align: left;">chocolate → rolls/buns</td>
+<td style="text-align: left;">11.90%</td>
+<td style="text-align: left;">1.08</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">frozen meals + other vegetables</td>
+<td style="text-align: left;">32</td>
+<td style="text-align: left;">frozen meals → other vegetables</td>
+<td style="text-align: left;">12.75%</td>
+<td style="text-align: left;">1.04</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">meat + other vegetables</td>
+<td style="text-align: left;">32</td>
+<td style="text-align: left;">meat → other vegetables</td>
+<td style="text-align: left;">12.70%</td>
+<td style="text-align: left;">1.04</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="market-basket-analysis-top-pairs.webp" class="img-fluid figure-img" alt="กราฟแท่งแนวนอนของ Lift 10 คู่แรก สูงสุดคือ curd + sausage 1.45 จาก 44 บิล รองลงมาคือ brown bread + canned beer 1.36 จาก 36 บิล คู่อันดับ 9 และ 10 อยู่ที่ 1.04 ใกล้เส้น Lift = 1"></p>
+<figcaption>Top 10 item pairs bought together</figcaption>
+</figure>
+</div>
+<p>คู่อันดับหนึ่งคือ curd กับ sausage คนที่ซื้อ curd ซื้อ sausage ด้วย 8.73% ขณะที่ลูกค้าทั่วไปซื้อ sausage 6.03% หารกันได้ Lift 1.45</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Could it be luck
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Lift 1.45 ดูเหมือนสูง แต่ลองดูเป็นจำนวนบิล ถ้า curd กับ sausage ไม่เกี่ยวกันเลย ควรเจอด้วยกันประมาณ 30.4 บิล เจอจริง 44 บิล ต่างกันแค่ 14 บิลใน 2 ปี ส่วนต่างขนาดนี้เกิดจากความบังเอิญได้ไหม</p>
+</div>
+</div>
+<p>ขอเริ่มจากการโยนเหรียญก่อน ถ้าให้คน 1 คนโยนเหรียญ 7 ครั้ง โอกาสออกหัวทั้ง 7 ครั้งมีแค่ 1 ใน 128 หรือ 0.8% ดังนั้นถ้าทำได้ คงเกิดคำถามว่าเหรียญน่าจะผิดปกติ</p>
+<p>แต่ถ้าให้คน 204 คนโยนเหรียญคนละ 7 ครั้ง การมีสัก 1 หรือ 2 คนที่ออกหัวทั้งหมดอาจดูเป็นเรื่องปกติ เพราะถ้าเลือกคนนั้นมาแล้วบอกว่าใช้เหรียญพิเศษ ก็ถือว่าสรุปผิด เพราะเหรียญธรรมดาเหมือนกันทุกเหรียญ แค่มีคนโยนมีมากพอ</p>
+<p>การหาคู่สินค้าก็เหมือนกัน</p>
+<ul>
+<li><strong>คนโยนเหรียญ 1 คน:</strong> คือคู่สินค้า 1 คู่</li>
+<li><strong>ออกหัวทั้ง 7 ครั้ง:</strong> คือเจอด้วยกันมากถึง 44 บิลทั้งที่ไม่เกี่ยวกัน โอกาสเกิดประมาณ 0.9%</li>
+<li><strong>คน 204 คน:</strong> คือคู่สินค้า 204 คู่ที่เราดูทั้งหมด แล้วเลือกคู่ที่ Lift สูงที่สุดออกมา</li>
+</ul>
+<p>ถ้าดู curd กับ sausage แค่คู่เดียวตั้งแต่แรก 0.9% ถือว่าน่าสนใจ แต่เราดูมา 204 คู่ ต่อให้ไม่มีสินค้าคู่ไหนเกี่ยวกันเลย ก็คาดว่าจะมีคู่ที่เด่นขนาดนี้โผล่มาประมาณ 204 × 0.9% = 1.8 คู่ การเจอคู่แบบนี้ 1 คู่จึงยังไม่ใช่หลักฐานว่าลูกค้าตั้งใจซื้อด้วยกัน</p>
+<p>Code ด้านล่างคำนวณ 0.9% ของ curd กับ sausage</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> hypergeom</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Chance of at least this many shared baskets when two items are unrelated</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_chance(item_a, item_b):</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    a, b <span class="op">=</span> basket_matrix[item_a], basket_matrix[item_b]</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> hypergeom.sf((a <span class="op">&amp;</span> b).<span class="bu">sum</span>() <span class="op">-</span> <span class="dv">1</span>, <span class="bu">len</span>(a), a.<span class="bu">sum</span>(), b.<span class="bu">sum</span>())</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>chance <span class="op">=</span> get_chance(<span class="st">"curd"</span>, <span class="st">"sausage"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ทั้ง 18 คู่จึงเป็นแค่รายชื่อที่น่าสนใจสำหรับศึกษาต่อ อาจยังไม่ใช่ข้อสรุปว่าลูกค้าซื้อคู่กัน</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>ถ้าเห็น Lift 1.45 แล้วไม่ได้ Analysis เพิ่มเติม เพราะถือว่า Lift สูง แล้วรีบย้ายชั้นวางทั้งร้าน ต้นทุนอาจสูงกว่ายอดขายที่ได้เพิ่ม ทางที่ถูกกว่าคือใช้รายชื่อนี้เลือกว่าจะทดลองอะไร เช่น วาง curd ใกล้ sausage ใน 5 สาขา แล้วเทียบยอดขายกับสาขาที่ไม่ได้ย้าย ข้อมูลในอดีตบอกได้ว่าควรลองอะไร แต่การทดลองเท่านั้นที่บอกได้ว่าได้ผลจริงหรือไม่</p>
+<p>อีกเรื่องที่น่าคิดคือบิลในข้อมูลนี้มีสินค้าเฉลี่ยแค่ 2.54 ชนิด เมื่อบิลเล็ก สินค้าต้องแย่งที่กันเอง เมื่อหยิบนมแล้วก็เหลือที่ให้ของอย่างอื่นอีกแค่ชิ้นสองชิ้น Lift ส่วนใหญ่จึงต่ำกว่า 1 ไปเอง ถ้าเปลี่ยนจาก 1 บิลเป็นของทั้งหมดที่ลูกค้าซื้อใน 1 เดือน ภาพอาจต่างออกไปมาก นิยามของคำว่า “ตะกร้า” จึงเป็นการตัดสินใจที่สำคัญกว่าการเลือก Algorithm</p>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/customer_marketBasket.ipynb">GitHub: Market Basket Analysis</a></li>
+</ul>
 
 
 </section>
