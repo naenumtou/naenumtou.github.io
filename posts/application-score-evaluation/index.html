@@ -167,6 +167,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/application-score-evaluation/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/application-score-evaluation/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/application-score-evaluation/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/application-score-evaluation/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/application-score-evaluation/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -464,7 +467,7 @@ window.Quarto = {
 </section>
 <section id="separating-good-from-bad-customers" class="level2">
 <h2 class="anchored" data-anchor-id="separating-good-from-bad-customers">Separating good from bad customers</h2>
-<p>จริง ๆ แล้วเป็นหลักการของ Back-testing เมื่อพัฒนาโมเดลเสร็จแล้ว จำเป็นต้องมีการทดสอบโมเดลก่อนเริ่มใช้งาน ตัวชี้วัดที่ใช้มี 3 ตัว และทุกตัวคำนวณจากจำนวนลูกหนี้ดีและเสียในแต่ละ Score band</p>
+<p>เมื่อพัฒนาโมเดลเสร็จแล้ว ต้องทดสอบก่อนเริ่มใช้งาน (Model validation) ตัวชี้วัดที่ใช้มี 3 ตัว และทุกตัวคำนวณจากจำนวนลูกหนี้ดีและเสียในแต่ละ Score band</p>
 <ul>
 <li><strong>AUC:</strong> ถ้าสุ่มลูกหนี้ดี 1 รายและลูกหนี้เสีย 1 ราย โอกาสที่ลูกหนี้ดีจะอยู่ Band สูงกว่ามีเท่าไร (ถ้าอยู่ Band เดียวกันนับครึ่งหนึ่ง) เดาสุ่มได้ 50%</li>
 <li><strong>Gini:</strong> คือ AUC ที่ปรับ Scale ที่เป็น % คะแนน ให้เดาสุ่มเท่ากับ 0% หรือ 50% AUC (2 × AUC − 1)</li>
@@ -531,10 +534,10 @@ window.Quarto = {
 <p>Factor แยกลูกหนี้ได้ไม่แรงพอ ในโมเดลมี Factor ที่ IV เกิน 0.3 แค่ 2 ตัว แต่ไม่ได้พยายาม Factor อื่นต่อ เพราะทำเนื้อหาแบบเป็นตัวอย่างเท่านั้น</p>
 </div>
 </div>
-<p>KS บน Validation ต่ำกว่าเกณฑ์ 0.24% (น้อยมาก) ตัดสาเหตุที่เป็นไปได้ออก 2 ข้อ</p>
+<p>KS บน Validation ต่ำกว่าเกณฑ์ 0.24 จุด (น้อยมาก) ตัดสาเหตุที่เป็นไปได้ออก 2 ข้อ</p>
 <ul>
 <li><strong>ไม่ใช่ Overfitting:</strong> เพราะ Development กับ Validation ต่างกันแค่ 0.30 จุด</li>
-<li><strong>ไม่ใช่ การแบ่ง Band ที่หยาบเกินไป:</strong> เพราะคำนวณจากคะแนนรายคนโดยไม่แบ่ง Band ก็ได้แค่ 33.86%</li>
+<li><strong>ไม่ใช่การแบ่ง Band ที่หยาบเกินไป:</strong> เพราะคำนวณจากคะแนนรายคนโดยไม่แบ่ง Band ก็ได้แค่ 33.86%</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -570,7 +573,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>OOT ไม่มี <code>TARGET</code> จึงไม่รู้ว่าใคร Default จริง การทดสอบ AUC, Gini และ KS ของ OOT แต่คำนวณโดยสมมติว่า Default rate (Implied default) ของแต่ละ Band เท่ากับ Development ตัวเลขชุดนั้นจึงสะท้อนแค่การกระจายของคะแนน ไม่ใช่หลักฐานว่าโมเดลแม่นกับข้อมูลใหม่</p>
+<p>OOT ไม่มี <code>TARGET</code> จึงไม่รู้ว่าใคร Default จริง AUC, Gini และ KS ของ OOT จึงต้องคำนวณโดยสมมติว่า Default rate ของแต่ละ Band เท่ากับ Development (Implied default) ตัวเลขชุดนั้นจึงสะท้อนแค่การกระจายของคะแนน ไม่ใช่หลักฐานว่าโมเดลแม่นกับข้อมูลใหม่</p>
 </div>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -646,18 +649,20 @@ window.Quarto = {
 </tbody>
 </table>
 <p>Cut-off ที่ 540 ดูคุ้มที่สุดในตาราง เสียลูกหนี้ดี 13% แลกกับการกันลูกหนี้เสียออก 40% ส่วน 580 ขึ้นไปต้องทิ้งลูกหนี้ดีเกินครึ่ง</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Effect of each cut-off: applications in the bands below it are declined</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_cutoff_table(table):</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    approved <span class="op">=</span> table.loc[::<span class="op">-</span><span class="dv">1</span>, [<span class="st">"n"</span>, <span class="st">"goods"</span>, <span class="st">"bads"</span>]].cumsum()[::<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame({</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">"score_range"</span>: table[<span class="st">"score_range"</span>],</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"approval_rate"</span>: approved[<span class="st">"n"</span>] <span class="op">/</span> table[<span class="st">"n"</span>].<span class="bu">sum</span>(),</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"default_rate"</span>: approved[<span class="st">"bads"</span>] <span class="op">/</span> approved[<span class="st">"n"</span>],</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"bads_declined"</span>: <span class="dv">1</span> <span class="op">-</span> approved[<span class="st">"bads"</span>] <span class="op">/</span> table[<span class="st">"bads"</span>].<span class="bu">sum</span>(),</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">"goods_declined"</span>: <span class="dv">1</span> <span class="op">-</span> approved[<span class="st">"goods"</span>] <span class="op">/</span> table[<span class="st">"goods"</span>].<span class="bu">sum</span>()</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    })</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>cutoff <span class="op">=</span> get_cutoff_table(samples[<span class="st">"dev"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Effect of each cut-off: applications in the bands below it are declined</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_cutoff_table(table):</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    approved <span class="op">=</span> table.loc[::<span class="op">-</span><span class="dv">1</span>, [<span class="st">"n"</span>, <span class="st">"goods"</span>, <span class="st">"bads"</span>]].cumsum()[::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame({</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"score_range"</span>: table[<span class="st">"score_range"</span>],</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"approval_rate"</span>: approved[<span class="st">"n"</span>] <span class="op">/</span> table[<span class="st">"n"</span>].<span class="bu">sum</span>(),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">"default_rate"</span>: approved[<span class="st">"bads"</span>] <span class="op">/</span> approved[<span class="st">"n"</span>],</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">"bads_declined"</span>: <span class="dv">1</span> <span class="op">-</span> approved[<span class="st">"bads"</span>] <span class="op">/</span> table[<span class="st">"bads"</span>].<span class="bu">sum</span>(),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">"goods_declined"</span>: <span class="dv">1</span> <span class="op">-</span> approved[<span class="st">"goods"</span>] <span class="op">/</span> table[<span class="st">"goods"</span>].<span class="bu">sum</span>()</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>cutoff <span class="op">=</span> get_cutoff_table(samples[<span class="st">"dev"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>จากตารางบอกผลของแต่ละทางเลือก แต่ไม่ได้บอกว่าควรเลือกทางไหน ตัวที่ช่วยตัดสินคือ Odds ของแต่ละ Band เทียบกับกำไรและความเสียหาย</p>
 <p>สมมติว่าลูกหนี้เสีย 1 รายทำให้ขาดทุนเท่ากับกำไรจากลูกหนี้ดี 12 ราย Band ที่ควรอนุมัติคือ Band ที่มีลูกหนี้ดีมากกว่า 12 รายต่อลูกหนี้เสีย 1 ราย</p>
 <table class="caption-top table">
@@ -697,7 +702,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>Cut-off ของธนาคารนี้จึงควรอยู่ที่ 560 แต่ตารางก่อนหน้าบอกว่า 540 คุ้มค่ากว่า เหตุผลที่คำตอบ 2 ตารางไม่ตรงกัน สามารถลองเทียบสองทางเลือกนี้ เช่น</p>
+<p>Cut-off ของธนาคารนี้จึงควรอยู่ที่ 560 แต่ตารางก่อนหน้าบอกว่า 540 คุ้มค่ากว่า ทำไมคำตอบของ 2 ตารางจึงไม่ตรงกัน ลองเทียบสองทางเลือกนี้ดู</p>
 <p>ถ้าลด Cut-off จาก 560 เป็น 540 คนที่ได้อนุมัติเพิ่มมีแค่กลุ่ม 540 – 559 จำนวน 51,472 ราย คนอื่นได้ผลเหมือนเดิมทุกคน คำถามจึงเหลือแค่ว่ากลุ่มนี้ทำกำไรไหม นับกำไรจากลูกหนี้ดี 1 รายเป็น 1 หน่วย</p>
 <ul>
 <li><strong>กำไร:</strong> ลูกหนี้ดี 46,255 ราย ได้ 46,255 หน่วย</li>
@@ -749,11 +754,11 @@ window.Quarto = {
 </tbody>
 </table>
 <p>กำไรสูงสุดอยู่ที่ 560 ตั้งต่ำกว่านี้จะรับกลุ่มที่ขาดทุนเข้ามา ตั้งสูงกว่านี้จะทิ้งกลุ่มที่ยังทำกำไร</p>
-<p>ที่ 540 ดูดีในตอนแรก เพราะ Default rate 5.67% เป็นค่าเฉลี่ยของทุกคนที่อนุมัติ ที่จุดคุ้มทุนที่ 12:1 คือ Default rate 7.69% (1 ใน 13) ค่าเฉลี่ย 5.67% จึงดูผ่าน แต่ในค่าเฉลี่ยนั้นมีกลุ่ม 540 – 559 ที่ Default rate 10.14% ซ่อนอยู่ โดยมีกลุ่มคะแนนสูงช่วยดึงตัวเลขลงมา เวลาตั้ง Cut-off จึงต้องดูกลุ่มที่อยู่ติดเส้น ไม่ใช่ค่าเฉลี่ยของทั้งหมด</p>
+<p>ที่ 540 ดูดีในตอนแรก เพราะ Default rate 5.67% เป็นค่าเฉลี่ยของทุกคนที่อนุมัติ จุดคุ้มทุนของ 12:1 คือ Default rate 7.69% (1 ใน 13) ค่าเฉลี่ย 5.67% จึงดูผ่าน แต่ในค่าเฉลี่ยนั้นมีกลุ่ม 540 – 559 ที่ Default rate 10.14% ซ่อนอยู่ โดยมีกลุ่มคะแนนสูงช่วยดึงตัวเลขลงมา เวลาตั้ง Cut-off จึงต้องดูกลุ่มที่อยู่ติดเส้น ไม่ใช่ค่าเฉลี่ยของทั้งหมด</p>
 </section>
 <section id="limitation" class="level2">
 <h2 class="anchored" data-anchor-id="limitation">Limitation</h2>
-<p>เรื่องสุดท้ายเป็นเกี่ยวกับ Limitation ของทั้งข้อมูลและโมเดล</p>
+<p>เรื่องสุดท้ายเกี่ยวกับ Limitation ของทั้งข้อมูลและโมเดล</p>
 <ul>
 <li><strong>พึ่งคะแนนจากภายนอก:</strong> <code>EXT_SOURCE_2</code> กับ <code>EXT_SOURCE_3</code> คิดเป็น 55.7% ของช่วงคะแนนทั้งหมด โดยไม่รู้ว่าสร้างมาอย่างไร</li>
 <li><strong>ไม่เคยเห็นคนที่ถูกปฏิเสธ:</strong> ข้อมูลมีเฉพาะผู้ที่รู้ผลการชำระ และไม่ได้ทำ Reject inference อัตราอนุมัติในตารางจึงอาจไม่ตรงกับผู้สมัครทุกคนที่เดินเข้ามา</li>
@@ -764,7 +769,7 @@ window.Quarto = {
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
 <p>เรื่องที่ยากกว่าการพัฒนาโมเดล คือเริ่มหลังวันที่ใช้ Cut-off เพราะคนที่คะแนนต่ำกว่านั้นจะไม่มีผลการชำระให้เห็นอีกเลย โมเดลรุ่นต่อไปก็จะเรียนจากคนที่โมเดลรุ่นนี้เลือกไว้ ถ้าวันนี้ปฏิเสธผิดกลุ่ม อีก 3 ปีก็จะไม่มีข้อมูลมาค้าน ทางออกหนึ่งที่เป็นไปได้ คืออนุมัติคนที่ต่ำกว่าเกณฑ์จำนวนน้อย ๆ โดยตั้งใจ แล้วหาทาง Manage ความเสียหายส่วนนั้นด้วยวิธีการอื่น ๆ</p>
-<p>ย้อนกลับไปทั้งซีรีส์ ส่วนที่ Statistic model ทำจริง ๆ มีเพียงไม่กี่บรรทัด ส่วนที่เหลือที่สำคัญมากกว่า คือการตัดสินใจของคน เช่น จะอนุมัติใครที่ความเสี่ยงเท่าไหร่ โมเดล Scorecard แบบดั้งเดิมอาจแพ้ Machine learning ในเรื่องของความแม่นยำ แต่ในเรื่องของการตัดสินใจเหล่านี้ ทุกคนสามารถเข้าถึงได้</p>
+<p>ย้อนกลับไปทั้งซีรีส์ ส่วนที่ Statistical model ทำจริง ๆ มีเพียงไม่กี่บรรทัด ส่วนที่เหลือที่สำคัญมากกว่า คือการตัดสินใจของคน เช่น จะอนุมัติใครที่ความเสี่ยงเท่าไหร่ โมเดล Scorecard แบบดั้งเดิมอาจแพ้ Machine learning ในเรื่องของความแม่นยำ แต่ข้อดีคือทุกการตัดสินใจเปิดดูและอธิบายได้ ว่าคะแนนแต่ละส่วนมาจากไหน</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
@@ -1329,7 +1334,7 @@ window.Quarto = {
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Credit Risk Diary · by Sasiwut Chaiyadecha</p>
+<p>© 2027 Credit Risk Diary · by Sasiwut Chaiyadecha</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
