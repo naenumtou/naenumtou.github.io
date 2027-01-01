@@ -8,7 +8,14 @@
 <title>Credit Risk Diary</title>
 <link>https://naenumtou.github.io/blog.html</link>
 <atom:link href="https://naenumtou.github.io/blog.xml" rel="self" type="application/rss+xml"/>
-<description>Notes on credit risk modelling — IFRS 9 / TFRS 9, PD, LGD, EAD and validation. Key logic first, end-to-end code included.</description>
+<description>Practical notes on credit risk modelling: the concept first, then the full working code.</description>
+<image>
+<url>https://naenumtou.github.io/assets/share-card.jpg</url>
+<title>Credit Risk Diary</title>
+<link>https://naenumtou.github.io/blog.html</link>
+<height>76</height>
+<width>144</width>
+</image>
 <generator>quarto-1.11.10</generator>
 <lastBuildDate>Tue, 12 Jan 2027 00:00:00 GMT</lastBuildDate>
 <item>
