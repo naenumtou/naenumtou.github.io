@@ -46,6 +46,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/customer-lifetime-value/index.html",
       "/posts/customer-rfm-analysis/index.html",
       "/posts/customer-cohort-analysis/index.html",
       "/posts/market-basket-analysis/index.html",
@@ -134,6 +135,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/customer-lifetime-value/index.html",
       "/posts/customer-rfm-analysis/index.html",
       "/posts/customer-cohort-analysis/index.html",
       "/posts/market-basket-analysis/index.html",
