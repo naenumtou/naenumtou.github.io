@@ -139,6 +139,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/customer-rfm-analysis/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/customer-rfm-analysis/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/customer-rfm-analysis/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/customer-rfm-analysis/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/customer-rfm-analysis/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -394,7 +397,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#rfm-analysis" id="toc-rfm-analysis" class="nav-link" data-scroll-target="#rfm-analysis">RFM Analysis</a></li>
   <li><a href="#r-recency-f-frequency-and-m-monetary" id="toc-r-recency-f-frequency-and-m-monetary" class="nav-link" data-scroll-target="#r-recency-f-frequency-and-m-monetary">R: Recency, F: Frequency and M: Monetary</a></li>
   <li><a href="#rfm-score" id="toc-rfm-score" class="nav-link" data-scroll-target="#rfm-score">RFM score</a></li>
-  <li><a href="#customer-segmentations" id="toc-customer-segmentations" class="nav-link" data-scroll-target="#customer-segmentations">Customer segmentations</a></li>
+  <li><a href="#customer-segmentation" id="toc-customer-segmentation" class="nav-link" data-scroll-target="#customer-segmentation">Customer segmentation</a></li>
   <li><a href="#segment-profiles" id="toc-segment-profiles" class="nav-link" data-scroll-target="#segment-profiles">Segment profiles</a></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
@@ -411,7 +414,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>Data Analytics</b><span data-read-time data-fixed="1">12 min read</span></span>
+    <span class="crumbs"><b>Data Analytics</b><span data-read-time data-fixed="1">13 min read</span></span>
     <h1 class="title">Customer segmentation with RFM Analysis</h1>
     <p class="lead">แบ่งกลุ่มลูกค้าด้วย Recency, Frequency และ Monetary เพื่อวางแผนดูแลลูกค้าแต่ละกลุ่ม</p>
     <div class="byline">
@@ -429,7 +432,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
 <p>จาก Blog ตอน <a href="../customer-cohort-analysis/">Cohort analysis</a> ที่ติดตามลูกค้าเป็นกลุ่มตามเดือนที่ซื้อครั้งแรก ผลลัพธ์ที่ได้บอกว่าลูกค้าใหม่กลับมาซื้อซ้ำในเดือนถัดมาเพียง 21% แต่ยังไม่สามารถบอกได้ว่าลูกค้าที่กลับมาซื้อคือใคร และลูกค้าคนไหนที่ร้านค้าควรให้ความสำคัญเป็นพิเศษ</p>
-<p>สำหรับตอนนี้จึงเปลี่ยนมาวิเคราะห์ในระดับลูกค้ารายคน ด้วยวิธีที่ใช้กันอย่างแพร่หลายในงาน Marketing ที่เรียกว่า RFM Analysis โดยจะให้คะแนนลูกค้าแต่ละคนจากพฤติกรรมการซื้อ จากนั้นนำคะแนนมาแบ่งลูกค้าออกเป็นกลุ่ม เพื่อให้ร้านค้าวางแผนดูแลลูกค้าแต่ละกลุ่มได้เหมาะสมมากขึ้น</p>
+<p>สำหรับตอนนี้จึงเปลี่ยนมาวิเคราะห์ในระดับลูกค้าแต่ละคน ด้วยวิธีที่ใช้กันอย่างแพร่หลายในงาน Marketing ที่เรียกว่า RFM Analysis โดยจะให้คะแนนลูกค้าแต่ละคนจากพฤติกรรมการซื้อ จากนั้นนำคะแนนมาแบ่งลูกค้าออกเป็นกลุ่ม เพื่อให้ร้านค้าวางแผนดูแลลูกค้าแต่ละกลุ่มได้เหมาะสมมากขึ้น</p>
 </section>
 <section id="rfm-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="rfm-analysis">RFM Analysis</h2>
@@ -452,23 +455,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>วิธีนี้เหมาะกับสินค้าที่มีการซื้อซ้ำ เช่น อาหารหรือเครื่องสำอาง เพราะถ้าเป็นสินค้าที่ซื้อเพียงครั้งเดียว ลูกค้าเกือบทุกคนจะมี Frequency เท่ากัน ทำให้แบ่งกลุ่มได้ยาก</p>
 </div>
 </div>
-<p>ข้อมูลที่ใช้เป็นชุดเดียวกับตอน <a href="../customer-cohort-analysis/">Cohort analysis</a> คือ <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> และทำ Data cleansing ด้วยการลบแถวซ้ำและรายการที่ไม่ใช่สินค้าเหมือนเดิม แต่ตอนนี้ไม่ได้ตัดข้อมูลของ December 2020 ออก เนื่องจาก RFM Analysis ไม่ได้เปรียบเทียบยอดเป็นรายเดือน เดือนที่ข้อมูลไม่ครบจึงไม่มีผลต่อการคำนวณ อีกทั้งการซื้อในช่วงล่าสุดยังจำเป็นต่อการหา Recency ด้วย หลังจาก Cleansing แล้ว เหลือข้อมูลทั้งหมด 776,595 แถว จากลูกค้า 5,852 คน</p>
+<p>ข้อมูลที่ใช้เป็นชุดเดียวกับตอน <a href="../customer-cohort-analysis/">Cohort analysis</a> คือ <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> ซึ่งเลื่อนปีของข้อมูลขึ้นมา 9 ปีแล้ว และทำ Data cleansing ด้วยการลบแถวซ้ำและรายการที่ไม่ใช่สินค้าเหมือนเดิม แต่ตอนนี้ไม่ได้ตัดข้อมูลของ December 2020 ออก เนื่องจาก RFM Analysis ไม่ได้เปรียบเทียบยอดเป็นรายเดือน เดือนที่ข้อมูลไม่ครบจึงไม่มีผลต่อการคำนวณ อีกทั้งการซื้อในช่วงล่าสุดยังจำเป็นต่อการหา Recency ด้วย หลังจาก Cleansing แล้ว เหลือข้อมูลทั้งหมด 776,595 แถว จากลูกค้า 5,852 คน</p>
 </section>
 <section id="r-recency-f-frequency-and-m-monetary" class="level2">
 <h2 class="anchored" data-anchor-id="r-recency-f-frequency-and-m-monetary">R: Recency, F: Frequency and M: Monetary</h2>
 <p>ขั้นตอนแรกคือการรวมข้อมูลจากหลายรายการซื้อ ให้เหลือ 1 แถวต่อลูกค้า 1 คน โดยหาวันที่ซื้อครั้งล่าสุด จำนวน Invoice และยอดซื้อรวม</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Analysis date: the day after the last transaction</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>analysis_date <span class="op">=</span> transactions[<span class="st">"invoice_date"</span>].<span class="bu">max</span>().normalize() <span class="op">+</span> pd.Timedelta(days <span class="op">=</span> <span class="dv">1</span>)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per customer</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>rfm <span class="op">=</span> transactions.groupby(<span class="st">"customer_id"</span>).agg(</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    last_purchase <span class="op">=</span> (<span class="st">"invoice_date"</span>, <span class="st">"max"</span>),</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    frequency <span class="op">=</span> (<span class="st">"invoice"</span>, <span class="st">"nunique"</span>),</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    monetary <span class="op">=</span> (<span class="st">"total_price"</span>, <span class="st">"sum"</span>)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>rfm[<span class="st">"recency"</span>] <span class="op">=</span> (analysis_date <span class="op">-</span> rfm[<span class="st">"last_purchase"</span>].dt.normalize()).dt.days</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># transactions: cleaned data, one row per item bought</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Analysis date: the day after the last transaction</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>analysis_date <span class="op">=</span> transactions[<span class="st">"invoice_date"</span>].<span class="bu">max</span>().normalize() <span class="op">+</span> pd.Timedelta(days <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per customer</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>rfm <span class="op">=</span> transactions.groupby(<span class="st">"customer_id"</span>).agg(</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    last_purchase <span class="op">=</span> (<span class="st">"invoice_date"</span>, <span class="st">"max"</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    frequency <span class="op">=</span> (<span class="st">"invoice"</span>, <span class="st">"nunique"</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    monetary <span class="op">=</span> (<span class="st">"total_price"</span>, <span class="st">"sum"</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>rfm[<span class="st">"recency"</span>] <span class="op">=</span> (analysis_date <span class="op">-</span> rfm[<span class="st">"last_purchase"</span>].dt.normalize()).dt.days</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -553,7 +557,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">5</td>
 <td style="text-align: left;">1 – 19</td>
 <td style="text-align: left;">9 – 373</td>
-<td style="text-align: left;">2,820 ขึ้นไป</td>
+<td style="text-align: left;">มากกว่า 2,820</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">4</td>
@@ -565,7 +569,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">3</td>
 <td style="text-align: left;">60 – 187</td>
 <td style="text-align: left;">3 – 4</td>
-<td style="text-align: left;">598 – 1,191</td>
+<td style="text-align: left;">598 – 1,190</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">2</td>
@@ -648,8 +652,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>ลูกค้า 12347 ซื้อครั้งล่าสุดเมื่อ 3 วันก่อน จึงได้ R เท่ากับ 5 ส่วน F เท่ากับ 4 และ M เท่ากับ 5 มีค่าเฉลี่ย 4.5 ซึ่งปัดขึ้นเป็น FM เท่ากับ 5</p>
 </section>
 </section>
-<section id="customer-segmentations" class="level2">
-<h2 class="anchored" data-anchor-id="customer-segmentations">Customer segmentations</h2>
+<section id="customer-segmentation" class="level2">
+<h2 class="anchored" data-anchor-id="customer-segmentation">Customer segmentation</h2>
 <p>เมื่อได้ R score และ FM score แล้ว ขั้นตอนต่อมาคือการจับคู่คะแนนทั้ง 25 แบบเข้ากับกลุ่มลูกค้า โดยใช้ชื่อกลุ่มที่นิยมใช้กันในงาน Marketing มีทั้งหมด 10 กลุ่ม</p>
 <table class="caption-top table">
 <caption>เงื่อนไขของแต่ละ Segment</caption>
@@ -767,7 +771,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </figure>
 </div>
 <p>จากรูป แกนนอนคือ R score และแกนตั้งคือ FM score ลูกค้าที่อยู่ด้านขวาคือลูกค้าที่เพิ่งซื้อ ส่วนลูกค้าที่อยู่ด้านบนคือลูกค้าที่ซื้อบ่อยและมียอดซื้อสูง จะเห็นได้ว่าลูกค้ากระจุกตัวอยู่ที่ 2 มุม คือมุมขวาบน (Champions) และมุมซ้ายล่าง (Lost) เพราะลูกค้าที่ซื้อบ่อยมักมีการซื้อครั้งล่าสุดไม่นานมานี้ ในขณะที่ลูกค้าที่ซื้อเพียงครั้งหรือสองครั้งส่วนใหญ่หายไปนานแล้ว</p>
-<p>สำหรับมุมซ้ายบน (Can’t Lose Them) มีลูกค้าเพียง 102 คน แต่เป็นกลุ่มที่น่าสนใจ เพราะเคยซื้อบ่อยและมียอดซื้อสูง แต่ไม่ได้กลับมาซื้อเป็นเวลานาน</p>
+<p>สำหรับ 2 ช่องซ้ายบน (Can’t Lose Them) มีลูกค้ารวมกันเพียง 102 คน แต่เป็นกลุ่มที่น่าสนใจ เพราะเคยซื้อบ่อยและมียอดซื้อสูง แต่ไม่ได้กลับมาซื้อเป็นเวลานาน</p>
 </section>
 <section id="segment-profiles" class="level2">
 <h2 class="anchored" data-anchor-id="segment-profiles">Segment profiles</h2>
