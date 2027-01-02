@@ -438,7 +438,7 @@ window.Quarto = {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
     </div>
 <!-- main -->
-<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -560,7 +560,7 @@ window.Quarto = {
 </table>
 <p>Note that 28.6% of customers have a frequency of 0, which means they bought only once and never came back. Their monetary_value is also 0, because there are no repeat purchases to calculate it from. It does not mean that they spent nothing.</p>
 </section>
-<section id="bgnbd-model" class="level2 page-columns page-full">
+<section id="bgnbd-model" class="level2">
 <h2 class="anchored" data-anchor-id="bgnbd-model">BG/NBD model</h2>
 <p>BG/NBD stands for Beta-Geometric / Negative Binomial Distribution. It is a model for estimating the number of times customers will come back to buy, and it describes customer behaviour in 2 parts.</p>
 <ul>
@@ -605,7 +605,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<section id="probability-of-being-alive" class="level3 page-columns page-full">
+<section id="probability-of-being-alive" class="level3">
 <h3 class="anchored" data-anchor-id="probability-of-being-alive">Probability of being alive</h3>
 <p>From these parameters, it is possible to find the chance that each customer is still a customer (the probability of being alive) and the expected number of purchases. To make this clearer, here are 4 made-up customers who all made their first purchase 700 days ago.</p>
 <table class="caption-top table">
@@ -665,9 +665,9 @@ window.Quarto = {
 </table>
 <p>Customers 2 and 3 have both been silent for 300 days, but the results are very different. Customer 2 used to buy every 40 days on average (400 ÷ 10), so a silence of 300 days is unusual, and the model gives only a 33.7% chance of still being a customer. Customer 3 used to buy every 200 days on average (400 ÷ 2), so a silence of 300 days is still normal. This means that the model does not use the same threshold for every customer, but compares each one with their own buying rhythm.</p>
 <p>Calculating every pair of frequency and recency for customers who made their first purchase on the first day of the data (T equal to 739 days) gives this figure.</p>
-<div class="quarto-figure quarto-figure-center page-columns page-full">
-<figure class="figure page-columns page-full">
-<p class="page-columns page-full"><img loading="lazy" decoding="async" src="../../../posts/customer-lifetime-value/customer-lifetime-value-alive-matrix.webp" class="img-fluid figure-img column-page" alt="Two heatmaps. The horizontal axis is frequency from 0 to 50 and the vertical axis is recency from 0 to 739 days. The left one is the probability of being alive, dark at the top and on the left, and light in the bottom right corner. The right one is the expected number of purchases in 30 days, highest at about 1.9 in the top right corner"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/customer-lifetime-value/customer-lifetime-value-alive-matrix.webp" class="img-fluid figure-img" alt="Two heatmaps. The horizontal axis is frequency from 0 to 50 and the vertical axis is recency from 0 to 739 days. The left one is the probability of being alive, dark at the top and on the left, and light in the bottom right corner. The right one is the expected number of purchases in 30 days, highest at about 1.9 in the top right corner"></p>
 <figcaption>Probability of being alive and expected purchases</figcaption>
 </figure>
 </div>

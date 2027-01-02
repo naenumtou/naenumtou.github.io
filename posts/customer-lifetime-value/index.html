@@ -438,7 +438,7 @@ window.Quarto = {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
     </div>
 <!-- main -->
-<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -560,7 +560,7 @@ window.Quarto = {
 </table>
 <p>ข้อสังเกตคือลูกค้า 28.6% มี frequency เท่ากับ 0 หมายความว่าซื้อเพียงครั้งเดียวแล้วไม่ได้กลับมาอีก ลูกค้ากลุ่มนี้มี monetary_value เท่ากับ 0 ด้วย เพราะไม่มีการซื้อซ้ำให้คำนวณ ไม่ได้หมายความว่าไม่มียอดซื้อ</p>
 </section>
-<section id="bgnbd-model" class="level2 page-columns page-full">
+<section id="bgnbd-model" class="level2">
 <h2 class="anchored" data-anchor-id="bgnbd-model">BG/NBD model</h2>
 <p>BG/NBD ย่อมาจาก Beta-Geometric / Negative Binomial Distribution เป็นโมเดลสำหรับประมาณจำนวนครั้งที่ลูกค้าจะกลับมาซื้อ โดยอธิบายพฤติกรรมของลูกค้าด้วย 2 ส่วน คือ</p>
 <ul>
@@ -605,7 +605,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<section id="probability-of-being-alive" class="level3 page-columns page-full">
+<section id="probability-of-being-alive" class="level3">
 <h3 class="anchored" data-anchor-id="probability-of-being-alive">Probability of being alive</h3>
 <p>จาก Parameter ชุดนี้ สามารถหาโอกาสที่ลูกค้าแต่ละคนยังเป็นลูกค้าอยู่ (Probability of being alive) และจำนวนครั้งที่คาดว่าจะซื้อได้ เพื่อให้เห็นภาพมากขึ้น ขอยกตัวอย่างลูกค้าสมมติ 4 คน ที่ซื้อครั้งแรกเมื่อ 700 วันก่อนเหมือนกัน</p>
 <table class="caption-top table">
@@ -665,9 +665,9 @@ window.Quarto = {
 </table>
 <p>ลูกค้า 2 และ 3 เงียบไป 300 วันเท่ากัน แต่ผลลัพธ์ต่างกันมาก เพราะลูกค้า 2 เคยซื้อเฉลี่ยทุก 40 วัน (400 ÷ 10) การเงียบไป 300 วันจึงผิดปกติ โมเดลประเมินว่ามีโอกาสยังเป็นลูกค้าอยู่เพียง 33.7% ส่วนลูกค้า 3 ซื้อเฉลี่ยทุก 200 วัน (400 ÷ 2) การเงียบไป 300 วันจึงยังเป็นเรื่องปกติ หมายความว่าโมเดลไม่ได้ใช้เกณฑ์เดียวกับลูกค้าทุกคน แต่เปรียบเทียบกับจังหวะการซื้อของลูกค้าคนนั้นเอง</p>
 <p>เมื่อคำนวณครบทุกคู่ของ frequency และ recency สำหรับลูกค้าที่ซื้อครั้งแรกตั้งแต่วันแรกของข้อมูล (T เท่ากับ 739 วัน) จะได้ตามรูปนี้</p>
-<div class="quarto-figure quarto-figure-center page-columns page-full">
-<figure class="figure page-columns page-full">
-<p class="page-columns page-full"><img loading="lazy" decoding="async" src="customer-lifetime-value-alive-matrix.webp" class="img-fluid figure-img column-page" alt="Heatmap 2 ช่อง แกนนอนคือ frequency 0 ถึง 50 แกนตั้งคือ recency 0 ถึง 739 วัน ช่องซ้ายคือโอกาสที่ยังเป็นลูกค้า สีเข้มอยู่ด้านบนและด้านซ้าย สีอ่อนอยู่มุมขวาล่าง ช่องขวาคือจำนวนครั้งที่คาดว่าจะซื้อใน 30 วัน สูงสุดประมาณ 1.9 ครั้งที่มุมขวาบน"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="customer-lifetime-value-alive-matrix.webp" class="img-fluid figure-img" alt="Heatmap 2 ช่อง แกนนอนคือ frequency 0 ถึง 50 แกนตั้งคือ recency 0 ถึง 739 วัน ช่องซ้ายคือโอกาสที่ยังเป็นลูกค้า สีเข้มอยู่ด้านบนและด้านซ้าย สีอ่อนอยู่มุมขวาล่าง ช่องขวาคือจำนวนครั้งที่คาดว่าจะซื้อใน 30 วัน สูงสุดประมาณ 1.9 ครั้งที่มุมขวาบน"></p>
 <figcaption>Probability of being alive and expected purchases</figcaption>
 </figure>
 </div>
