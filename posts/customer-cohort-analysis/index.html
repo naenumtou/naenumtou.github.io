@@ -139,6 +139,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/customer-cohort-analysis/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/customer-cohort-analysis/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/customer-cohort-analysis/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/customer-cohort-analysis/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/customer-cohort-analysis/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -552,7 +555,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>ข้อมูลที่ใช้คือ <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> เป็นรายการซื้อของร้านขายของขวัญออนไลน์ในประเทศอังกฤษ ซึ่งลูกค้าหลายรายเป็นผู้ค้าส่ง โดยข้อมูลอยู่ในช่วง December 2018 ถึง December 2020 และตัดรายการคืนสินค้าออกเรียบร้อยแล้ว แต่ยังต้องทำ Data cleansing เพิ่มเติมอีก 3 เรื่อง ดังนี้</p>
+<p>ข้อมูลที่ใช้คือ <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> เป็นรายการซื้อของร้านขายของขวัญออนไลน์ในประเทศอังกฤษ ซึ่งลูกค้าหลายรายเป็นผู้ค้าส่ง โดยข้อมูลอยู่ในช่วง December 2018 ถึง December 2020 โดยขอเลื่อนปีของข้อมูลขึ้นมา 9 ปี จากเดิมที่อยู่ในช่วง December 2009 ถึง December 2011 และตัดรายการคืนสินค้าออกเรียบร้อยแล้ว แต่ยังต้องทำ Data cleansing เพิ่มเติมอีก 3 เรื่อง ดังนี้</p>
 <table class="caption-top table">
 <caption>รายการที่ลบออกจากข้อมูล (บางแถวเข้าเงื่อนไขมากกว่า 1 ข้อ)</caption>
 <colgroup>
@@ -596,10 +599,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <figcaption>Retention by cohort</figcaption>
 </figure>
 </div>
-<p>จากรูปสามารถอ่านได้ 3 แบบ ขึ้นกับว่าต้องการดูเรื่องอะไร</p>
+<p>จากรูปสามารถอ่านได้ 3 แบบ ขึ้นอยู่กับว่าต้องการดูเรื่องอะไร</p>
 <ul>
 <li><strong>แนวนอน:</strong> ดูว่า Cohort เดียวกันเปลี่ยนแปลงอย่างไรเมื่อเวลาผ่านไป เช่น Cohort ของ January 2019 มีลูกค้าทั้งหมด 368 คน และในเดือนถัดมากลับมาซื้อ 21% หรือประมาณ 77 คน</li>
-<li><strong>แนวตั้ง:</strong> เปรียบเทียบแต่ละ Cohort ที่ Month index เดียวกัน เช่น ในเดือนที่ 1 Cohort ของ October 2019 มีลูกค้ากลับมาซื้อ 26% แต่ Cohort ของ December 2019 กลับมาซื้อเพียง 9%</li>
+<li><strong>แนวตั้ง:</strong> เปรียบเทียบแต่ละ Cohort ที่ Month index เดียวกัน เช่น ในเดือนที่ 1 Cohort ของ October 2019 มีลูกค้ากลับมาซื้อ 26% แต่ Cohort ของ December 2019 กลับมาซื้อเพียง 9% อย่างไรก็ตาม ส่วนต่างนี้มีผลของฤดูกาลปนอยู่ด้วย เพราะเดือนที่ 1 ของ Cohort แรกคือ November ส่วนของ Cohort หลังคือ January ซึ่งดูได้จากแนวทแยงในข้อถัดไป</li>
 <li><strong>แนวทแยง:</strong> ดูสิ่งที่เกิดขึ้นในเดือนเดียวกันตามปฏิทิน เช่น กรอบสีฟ้าคือการซื้อใน November 2019 จะเห็นได้ว่าลูกค้าทุก Cohort กลับมาซื้อมากในช่วงก่อนเทศกาลคริสต์มาส จากนั้นลดลงพร้อมกันใน December</li>
 </ul>
 <p>แนวทแยงเป็นจุดที่ต้องระวัง เพราะถ้าเห็นว่า Cohort ใดมี Retention เพิ่มขึ้น ควรตรวจสอบก่อนว่า Cohort อื่นเพิ่มขึ้นในเดือนเดียวกันด้วยหรือไม่ หากเพิ่มขึ้นพร้อมกัน หมายความว่าเป็นผลของฤดูกาล (Seasonality) ไม่ได้เกิดจากลูกค้าใน Cohort นั้นดีขึ้น</p>
@@ -617,6 +620,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>เพื่อให้เห็นภาพรวมของลูกค้าใหม่ สามารถรวมทุก Cohort ให้เหลือเส้นเดียวได้ โดยนำจำนวนลูกค้าที่ซื้อในแต่ละ Month index จากทุก Cohort มารวมกัน แล้วหารด้วยจำนวนลูกค้าตั้งต้น ซึ่งตัวหารต้องใช้เฉพาะ Cohort ที่มีข้อมูลถึงเดือนนั้นแล้วเท่านั้น เพราะถ้ารวม Cohort ที่ยังไม่มีข้อมูลเข้าไปด้วย Retention ในช่วงท้ายจะต่ำกว่าความเป็นจริง</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Leave out the first cohort, it holds the existing customers</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>new <span class="op">=</span> active.iloc[<span class="dv">1</span>:]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Average retention, each month uses only the cohorts that reached it</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>reached <span class="op">=</span> new.notna().mul(new[<span class="dv">0</span>], axis <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>average_retention <span class="op">=</span> new.<span class="bu">sum</span>() <span class="op">/</span> reached.<span class="bu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img loading="lazy" decoding="async" src="customer-cohort-analysis-average.webp" class="img-fluid figure-img" alt="กราฟเส้น 2 เส้นของสัดส่วนลูกค้าที่ซื้อในแต่ละเดือนนับจากซื้อครั้งแรก เส้นสีฟ้าคือลูกค้าเก่ากลุ่มธันวาคม 2018 เริ่มที่ 35% สูงสุดประมาณ 50% ในเดือนที่ 11 เส้นสีม่วงคือค่าเฉลี่ยของลูกค้าใหม่ เริ่มที่ 21% ลดเหลือประมาณ 13% ในเดือนที่ 10 แล้วขึ้นเป็น 18% ในเดือนที่ 12"></p>
@@ -649,18 +658,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">17</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">13.4%</td>
+<td style="text-align: left;">13</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">12</td>
 <td style="text-align: left;">18.4%</td>
 <td style="text-align: left;">11</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">18</td>
 <td style="text-align: left;">17.0%</td>
 <td style="text-align: left;">5</td>
 </tr>
 </tbody>
 </table>
-<p>จากผลลัพธ์จะเห็นได้ว่าในเดือนที่ 1 มีลูกค้าใหม่กลับมาซื้อเพียง 21% หรือประมาณ 1 ใน 5 แต่หลังจากนั้นลดลงค่อนข้างช้า และเมื่อครบ 12 เดือนยังอยู่ที่ 18.4% ส่วนลูกค้าเก่าใน Cohort ของ December 2018 กลับมาซื้อถึง 35% ในเดือนที่ 1 ซึ่งต่างจากลูกค้าใหม่มาก จึงเป็นอีกเหตุผลที่ไม่ควรนำมารวมกัน</p>
+<p>จากผลลัพธ์จะเห็นได้ว่าในเดือนที่ 1 มีลูกค้าใหม่กลับมาซื้อเพียง 21% หรือประมาณ 1 ใน 5 จากนั้นค่อย ๆ ลดลงจนเหลือ 13.4% ในเดือนที่ 10 แล้วเพิ่มขึ้นเป็น 18.4% ในเดือนที่ 12 ซึ่งส่วนหนึ่งเพิ่มขึ้นเพราะวนกลับมาถึงช่วงก่อนเทศกาลคริสต์มาสอีกรอบ เช่น Cohort ของ September ถึง November 2019 เดือนที่ 12 ก็คือ September ถึง November 2020 ส่วนลูกค้าเก่าใน Cohort ของ December 2018 กลับมาซื้อถึง 35% ในเดือนที่ 1 ซึ่งต่างจากลูกค้าใหม่มาก จึงเป็นอีกเหตุผลที่ไม่ควรนำมารวมกัน</p>
 <p>ข้อสังเกตคือ Retention 21% ไม่ได้หมายความว่าลูกค้าอีก 79% หายไปทั้งหมด เพราะบางคนอาจเว้นช่วงแล้วกลับมาซื้อในเดือนถัด ๆ ไป เหมือนลูกค้า B ในตัวอย่าง นอกจากนี้ผลลัพธ์ในช่วงท้ายควรใช้อย่างระมัดระวัง เนื่องจากเหลือ Cohort ที่ใช้คำนวณน้อยลง เช่น เดือนที่ 18 เหลือเพียง 5 Cohorts เท่านั้น</p>
 </section>
 <section id="revenue-per-new-customer" class="level2">
@@ -677,23 +691,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>ตัวเลขนี้มีผลต่อการตัดสินใจเรื่องค่าโฆษณา ตัวอย่างเช่น สมมติให้ค่าโฆษณาต่อลูกค้าใหม่ 1 คนเท่ากับ 150 ปอนด์ และร้านค้ามีกำไร 20% ของยอดขาย</p>
 <ul>
 <li><strong>ใช้ยอดซื้อเดือนแรก:</strong> กำไรเท่ากับ 441 × 20% = 88 ปอนด์ ซึ่งต่ำกว่าค่าโฆษณา (ขาดทุน)</li>
-<li><strong>ใช้ยอดซื้อ 12 เดือน:</strong> กำไรเท่ากับ 1,488 × 20% = 298 ปอนด์ ซึ่งเกือบเป็น 2 เท่าของค่าโฆษณา (คุ้มทุน)</li>
+<li><strong>ใช้ยอดซื้อ 12 เดือน:</strong> กำไรเท่ากับ 1,488 × 20% = 298 ปอนด์ ซึ่งเกือบเป็น 2 เท่าของค่าโฆษณา (ได้กำไร)</li>
 </ul>
 <p>ดังนั้นถ้าวัดผลจากยอดซื้อเดือนแรกเพียงอย่างเดียว อาจทำให้ร้านค้ายกเลิก Campaign ที่จริง ๆ แล้วทำกำไรได้</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Average retention, each month uses only the cohorts that reached it</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>cohort_size <span class="op">=</span> active[<span class="dv">0</span>]</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>reached <span class="op">=</span> active.notna().mul(cohort_size, axis <span class="op">=</span> <span class="dv">0</span>)</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>average_retention <span class="op">=</span> active.<span class="bu">sum</span>() <span class="op">/</span> reached.<span class="bu">sum</span>()</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Cumulative revenue per customer of the cohort, including those who never came back</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>revenue <span class="op">=</span> purchases.groupby([<span class="st">"cohort_month"</span>, <span class="st">"month_index"</span>])[<span class="st">"total_price"</span>].<span class="bu">sum</span>().unstack()</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>cumulative_revenue <span class="op">=</span> revenue.cumsum(axis <span class="op">=</span> <span class="dv">1</span>).divide(cohort_size, axis <span class="op">=</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cumulative revenue per customer of the cohort, including those who never came back</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>revenue <span class="op">=</span> purchases.groupby([<span class="st">"cohort_month"</span>, <span class="st">"month_index"</span>])[<span class="st">"total_price"</span>].<span class="bu">sum</span>().unstack()</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>cumulative_revenue <span class="op">=</span> revenue.cumsum(axis <span class="op">=</span> <span class="dv">1</span>).divide(active[<span class="dv">0</span>], axis <span class="op">=</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>จากรูปด้านขวา Cohort ของ January มียอดซื้อเฉลี่ย 2,114 ปอนด์ สูงกว่า November ที่ 1,042 ปอนด์ ประมาณ 2 เท่า แต่ยังไม่สามารถสรุปได้ว่าลูกค้าใหม่ของ January ดีกว่า เนื่องจากมี 2 ปัจจัยที่ต้องพิจารณาเพิ่มเติม</p>
 <ul>
 <li><strong>ลูกค้าเก่าที่ปนอยู่:</strong> ข้อมูลเริ่มต้นที่ December 2018 ดังนั้นลูกค้าเก่าที่ไม่ได้ซื้อในเดือนนั้น แต่กลับมาซื้อใน January จะถูกนับเป็นลูกค้าใหม่ ซึ่ง Cohort ในช่วงแรกของข้อมูลมีโอกาสเกิดเรื่องนี้มากที่สุด</li>
 <li><strong>Seasonality:</strong> ลูกค้าที่เริ่มซื้อในช่วงก่อนเทศกาลคริสต์มาส อาจตั้งใจซื้อของขวัญเพียงครั้งเดียว</li>
 </ul>
-<p>หากต้องการเปรียบเทียบให้เหมาะสม ควรใช้เดือนเดียวกันของคนละปี เช่น March 2019 กับ March 2020</p>
+<p>หากต้องการเปรียบเทียบให้เหมาะสม ควรใช้เดือนเดียวกันของคนละปี เช่น March 2019 กับ March 2020 โดยดูที่จำนวนเดือนเท่ากัน คือถึงเดือนที่ 8 เพราะ Cohort ของ March 2020 มีข้อมูลถึงเดือนนั้น</p>
 <div class="callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -710,9 +719,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>สำหรับการวัดผล Campaign เช่น โปรโมชั่น 9.9 เทียบกับ 12.12 ส่วนมากมักใช้ยอดขายในวันนั้นเป็นตัวชี้วัด แต่ถ้านำ Cohort analysis มาใช้ จะสามารถติดตามต่อได้ว่าลูกค้าใหม่จากแต่ละ Campaign กลับมาซื้อซ้ำมากน้อยแค่ไหนเมื่อผ่านไป 6 เดือน เพราะ Campaign ที่ลดราคามากที่สุดอาจได้ลูกค้าใหม่มากที่สุด แต่ลูกค้ากลุ่มนั้นอาจไม่กลับมาอีกเลยก็ได้ ดังนั้นการเลือกตัวชี้วัดจึงสำคัญไม่น้อยไปกว่าการออกแบบ Campaign</p>
+<p>สำหรับการวัดผล Campaign เช่น โปรโมชัน 9.9 เทียบกับ 12.12 ส่วนมากมักใช้ยอดขายในวันนั้นเป็นตัวชี้วัด แต่ถ้านำ Cohort analysis มาใช้ จะสามารถติดตามต่อได้ว่าลูกค้าใหม่จากแต่ละ Campaign กลับมาซื้อซ้ำมากน้อยแค่ไหนเมื่อผ่านไป 6 เดือน เพราะ Campaign ที่ลดราคามากที่สุดอาจได้ลูกค้าใหม่มากที่สุด แต่ลูกค้ากลุ่มนั้นอาจไม่กลับมาอีกเลยก็ได้ ดังนั้นการเลือกตัวชี้วัดจึงสำคัญไม่น้อยไปกว่าการออกแบบ Campaign</p>
 <p>นอกจากนี้ Cohort analysis ไม่ได้จำกัดอยู่เฉพาะงาน Marketing เพราะในงาน Credit risk ก็ใช้หลักการเดียวกัน เพียงเปลี่ยนจากเดือนที่ซื้อครั้งแรกเป็นเดือนที่ปล่อยสินเชื่อ และเปลี่ยนจากการกลับมาซื้อเป็นการ Default ซึ่งก็คือ Vintage analysis โดยการอ่านค่าทั้ง 3 แบบยังใช้ได้เหมือนเดิม แต่แนวทแยงที่เคยเป็นผลของเทศกาล จะกลายเป็นผลของภาวะเศรษฐกิจที่กระทบลูกหนี้ทุกกลุ่มพร้อมกันแทน</p>
-<p>แต่ข้อจำกัดของ Cohort analysis คือบอกผลได้ในระดับกลุ่มเท่านั้น ถ้าร้านค้าต้องการเลือกลูกค้าเพื่อส่งคูปองหรือทำโปรโมชั่น จำเป็นต้องวิเคราะห์ในระดับลูกค้ารายคน โดยดูจากการซื้อครั้งล่าสุด ความถี่ และยอดซื้อ ซึ่งเป็นหลักการของ RFM Analysis ที่จะเขียนถึงในโอกาสต่อไป</p>
+<p>แต่ข้อจำกัดของ Cohort analysis คือบอกผลได้ในระดับกลุ่มเท่านั้น ถ้าร้านค้าต้องการเลือกลูกค้าเพื่อส่งคูปองหรือทำโปรโมชัน จำเป็นต้องวิเคราะห์ในระดับลูกค้าแต่ละคน โดยดูจากการซื้อครั้งล่าสุด ความถี่ และยอดซื้อ ซึ่งเป็นหลักการของ RFM Analysis ที่จะเขียนถึงในโอกาสต่อไป</p>
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="th" xml:lang="th"><head>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta name="robots" content="noindex">
 
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.11.10">
@@ -7,9 +8,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="dcterms.date" content="2027-01-14">
+<meta name="description" content="Grouping customers by the month of their first purchase to follow the retention and revenue of each group">
 
-<title>Article title – Credit Risk Diary</title>
+<title>Customer analytics using Cohort method – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -66,28 +68,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
-<script src="../../site_libs/clipboard/clipboard.min.js"></script>
-<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
-<script src="../../site_libs/quarto-search/fuse.min.js"></script>
-<script src="../../site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="../../">
-<link href="../../assets/favicon.png?v=48513bb8" rel="icon" type="image/png">
-<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
-<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
-<script src="../../site_libs/quarto-html/popper.min.js"></script>
-<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
-<script src="../../site_libs/quarto-html/anchor.min.js"></script>
-<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
-<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
-<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-5c6f9a6f70b75255b98018b6103af89a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-aabb6027ef3ab8020d50a5e49a080af4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-5c6f9a6f70b75255b98018b6103af89a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../assets/favicon.png?v=48513bb8" rel="icon" type="image/png">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-359937970017a7e2c5b5dc610d95247f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-5c6f9a6f70b75255b98018b6103af89a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-aabb6027ef3ab8020d50a5e49a080af4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-5c6f9a6f70b75255b98018b6103af89a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -115,7 +117,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=a4358cda">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png?v=a4358cda">
 <link rel="expect" href="#site-ready" blocking="render">
 <script type="module" blocking="render">/* runs last */</script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -124,58 +126,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hr-pending");</script>
 <meta name="theme-color" content="#ffffff"><script>(function(){try{var s=localStorage.getItem("quarto-color-scheme");var d=s?s==="alternate":matchMedia("(prefers-color-scheme: dark)").matches;document.querySelector('meta[name="theme-color"]').content=d?"#0c111d":"#ffffff";}catch(e){}})();</script>
 <meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
-<meta name="quarto:status" content="draft">
 
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
 
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
-
-<link rel="stylesheet" href="../../assets/tokens.css?v=5a2dccdb">
-<link rel="stylesheet" href="../../assets/site.css?v=fee5d54a">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<link rel="stylesheet" href="../../../assets/tokens.css?v=5a2dccdb">
+<link rel="stylesheet" href="../../../assets/site.css?v=fee5d54a">
+<meta property="og:title" content="Customer analytics using Cohort method – Credit Risk Diary">
+<meta property="og:description" content="Grouping customers by the month of their first purchase to follow the retention and revenue of each group">
+<meta property="og:image" content="https://naenumtou.github.io/posts/customer-cohort-analysis/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="607">
+<meta property="og:image:width" content="1077">
 <!-- seo-meta -->
-<link rel="canonical" href="https://naenumtou.github.io/posts/cus/">
-<meta property="og:url" content="https://naenumtou.github.io/posts/cus/">
+<link rel="canonical" href="https://naenumtou.github.io/en/posts/customer-cohort-analysis/">
+<meta property="og:url" content="https://naenumtou.github.io/en/posts/customer-cohort-analysis/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/customer-cohort-analysis/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/customer-cohort-analysis/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/customer-cohort-analysis/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
-<meta property="og:locale" content="th_TH">
-<meta property="article:published_time" content="2026-12-01T00:00:00+07:00">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2027-01-14T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
-<meta property="article:tag" content="PD">
-<meta property="article:tag" content="IFRS 9">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/cus/", "url": "https://naenumtou.github.io/posts/cus/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-01T00:00:00+07:00", "dateModified": "2026-12-01T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["PD", "IFRS 9"]}</script>
+<meta property="article:tag" content="Data Analytics">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Customer analytics using Cohort method", "mainEntityOfPage": "https://naenumtou.github.io/en/posts/customer-cohort-analysis/", "url": "https://naenumtou.github.io/en/posts/customer-cohort-analysis/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "en", "description": "Grouping customers by the month of their first purchase to follow the retention and revenue of each group", "datePublished": "2027-01-14T00:00:00+07:00", "dateModified": "2027-01-14T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/customer-cohort-analysis/thumbnail.jpg", "keywords": ["Data Analytics"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -361,15 +335,15 @@ window.Quarto = {
   </script>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Draft</div>
+  <header id="quarto-header" class="headroom fixed-top">
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
-    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
-    <img src="../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo light-content">
-    <img src="../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo dark-content">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo light-content">
+    <img src="../../../assets/logo.svg?v=2241c964" alt="Credit Risk Diary logo" class="navbar-logo dark-content">
     </a>
-    <a class="navbar-brand" href="../../index.html">
+    <a class="navbar-brand" href="../../../index.html">
     <span class="navbar-title">Credit Risk Diary</span>
     </a>
   </div>
@@ -379,15 +353,15 @@ window.Quarto = {
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../../blog.html"> 
+    <a class="nav-link" href="../../../blog.html"> 
 <span class="menu-text">Blog</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../../projects.html"> 
+    <a class="nav-link" href="../../../projects.html"> 
 <span class="menu-text">Projects</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../../about.html"> 
+    <a class="nav-link" href="../../../about.html"> 
 <span class="menu-text">About</span></a>
   </li>  
 </ul>
@@ -419,12 +393,13 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">Section</a></li>
-  <li><a href="#callout-boxes" id="toc-callout-boxes" class="nav-link" data-scroll-target="#callout-boxes">Callout Boxes</a></li>
-  <li><a href="#equation" id="toc-equation" class="nav-link" data-scroll-target="#equation">Equation</a></li>
-  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
-  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">Image</a></li>
-  <li><a href="#link" id="toc-link" class="nav-link" data-scroll-target="#link">Link</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#cohort-analysis" id="toc-cohort-analysis" class="nav-link" data-scroll-target="#cohort-analysis">Cohort analysis</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  <li><a href="#customer-retention" id="toc-customer-retention" class="nav-link" data-scroll-target="#customer-retention">Customer retention</a></li>
+  <li><a href="#revenue-per-new-customer" id="toc-revenue-per-new-customer" class="nav-link" data-scroll-target="#revenue-per-new-customer">Revenue per new customer</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
 </nav>
@@ -438,256 +413,321 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>Data Analytics</b><span data-read-time data-fixed="1">16 min read</span></span>
+    <h1 class="title">Customer analytics using Cohort method</h1>
+    <p class="lead">Grouping customers by the month of their first purchase to follow the retention and revenue of each group</p>
     <div class="byline">
-      <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
+      <img class="avatar avatar-photo" src="../../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">14 Jan 2027</p>
       </div>
     </div>
   </div>
-  
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="../../../posts/customer-cohort-analysis/thumbnail.webp" alt=""></div></div>
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">Section</h2>
-<section id="sub-section" class="level3">
-<h3 class="anchored" data-anchor-id="sub-section">Sub-section</h3>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>The post on <a href="../market-basket-analysis/">Market Basket Analysis</a> looked at which items customers buy together. This post stays with customer data, but moves from looking at the items to looking at the customers, using a method called cohort analysis.</p>
+<p>Shops usually look at their performance through total sales, but total sales alone do not tell which customers the money comes from. For example, if sales grow by 10% this month, it may be because existing customers came back to buy more, or because existing customers disappeared but a larger number of new customers replaced them. The two mean very different things for the business, because in the second case the shop has to keep paying for advertising to find new customers.</p>
+<p>Cohort analysis separates the two. This post groups customers by the month of their first purchase, then follows each group to see how many customers come back to buy again and how much revenue they bring to the shop in total.</p>
 </section>
-</section>
-<section id="callout-boxes" class="level2">
-<h2 class="anchored" data-anchor-id="callout-boxes">Callout Boxes</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key idea
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ใส่เฉพาะ Key idea ทั่ว ๆ ไป</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ใส่เฉพาะสรุป</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือผิด</p>
-</div>
-</div>
+<section id="cohort-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="cohort-analysis">Cohort analysis</h2>
+<p>A cohort is a group of customers who share the same starting period. In this post, it means customers who made their first purchase in the same month. Once everyone in the group has the same starting point, it is possible to compare how many of them still come back to buy after 1 month, 2 months or 1 year.</p>
+<p>Before starting a cohort analysis, every purchase needs these 2 fields.</p>
+<ul>
+<li><strong>Cohort month:</strong> the month of the customer’s first purchase, which decides the cohort the customer belongs to</li>
+<li><strong>Month index:</strong> the number of months that have passed since the cohort month, where the month of the first purchase is month 0</li>
+</ul>
+<p>To make this clearer, here is an example of 4 customers who made purchases over 3 months.</p>
+<table class="caption-top table">
+<caption>Purchases of 4 customers (made-up example)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Customer</th>
+<th style="text-align: left;">January</th>
+<th style="text-align: left;">February</th>
+<th style="text-align: left;">March</th>
+<th style="text-align: left;">Cohort</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Bought</td>
+<td style="text-align: left;">Bought</td>
+<td style="text-align: left;">Bought</td>
+<td style="text-align: left;">January</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">Bought</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Bought</td>
+<td style="text-align: left;">January</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Bought</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">February</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Bought</td>
+<td style="text-align: left;">Bought</td>
+<td style="text-align: left;">February</td>
+</tr>
+</tbody>
+</table>
+<p>The table shows that customers A and B made their first purchase in January, so they are in the same cohort, while customers C and D are in the February cohort. The next step is to count the customers who bought in each month for each cohort, then divide by the number of customers at the start. The result is called retention, the share of customers who come back to buy.</p>
+<table class="caption-top table">
+<caption>Retention of each cohort</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Cohort</th>
+<th style="text-align: left;">Customers at the start</th>
+<th style="text-align: left;">Month 0</th>
+<th style="text-align: left;">Month 1</th>
+<th style="text-align: left;">Month 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">January</td>
+<td style="text-align: left;">2 (A, B)</td>
+<td style="text-align: left;">100%</td>
+<td style="text-align: left;">50% (A)</td>
+<td style="text-align: left;">100% (A, B)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">February</td>
+<td style="text-align: left;">2 (C, D)</td>
+<td style="text-align: left;">100%</td>
+<td style="text-align: left;">50% (D)</td>
+<td style="text-align: left;">-</td>
+</tr>
+</tbody>
+</table>
+<p>The February cohort only has data up to month 1, because the data ends in March. Cohorts that start later therefore have fewer and fewer months to look at, which gives the table its triangular shape.</p>
+<p>Another interesting point is customer B, who did not buy in month 1 but came back in month 2, so retention rises from 50% to 100%. Retention here counts only the purchases made in that month, so it can go up or down, and a customer who did not buy in a month has not necessarily stopped being a customer.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per purchase</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>purchases <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"customer_id"</span>: [<span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span>, <span class="st">"D"</span>],</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"invoice_date"</span>: pd.to_datetime([</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"2019-01-05"</span>, <span class="st">"2019-02-10"</span>, <span class="st">"2019-03-02"</span>, <span class="st">"2019-01-31"</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"2019-03-15"</span>, <span class="st">"2019-02-14"</span>, <span class="st">"2019-02-20"</span>, <span class="st">"2019-03-28"</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    ]),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"total_price"</span>: [<span class="dv">100</span>, <span class="dv">80</span>, <span class="dv">120</span>, <span class="dv">50</span>, <span class="dv">60</span>, <span class="dv">90</span>, <span class="dv">40</span>, <span class="dv">70</span>]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Month of each purchase, month of the first purchase and the months between them</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>month <span class="op">=</span> purchases[<span class="st">"invoice_date"</span>].dt.to_period(<span class="st">"M"</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>purchases[<span class="st">"cohort_month"</span>] <span class="op">=</span> month.groupby(purchases[<span class="st">"customer_id"</span>]).transform(<span class="st">"min"</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>purchases[<span class="st">"month_index"</span>] <span class="op">=</span> (</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    (month.dt.year <span class="op">-</span> purchases[<span class="st">"cohort_month"</span>].dt.year) <span class="op">*</span> <span class="dv">12</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> month.dt.month <span class="op">-</span> purchases[<span class="st">"cohort_month"</span>].dt.month</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Customers who bought in each month, as a share of the cohort</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>active <span class="op">=</span> purchases.groupby([<span class="st">"cohort_month"</span>, <span class="st">"month_index"</span>])[<span class="st">"customer_id"</span>].nunique().unstack()</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>retention <span class="op">=</span> active.divide(active[<span class="dv">0</span>], axis <span class="op">=</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Header
+<span class="screen-reader-only">Warning</span>Month index
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือต้องมี Assumption</p>
+<p>The month index should be calculated from the calendar year and month, not from the number of days divided by 30. For example, a customer who buys on 31 January and again on 1 February has bought only 1 day apart, but in different months. The month index must therefore be 1, while calculating it from the number of days would give 0.</p>
 </div>
 </div>
+</section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>The data is <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a>, the purchases of an online gift shop in the UK, where many of the customers are wholesalers. It covers December 2018 to December 2020. The years have been moved forward by 9, as the original data is from December 2009 to December 2011. Returned items have already been removed, but 3 more steps of data cleansing are needed.</p>
+<table class="caption-top table">
+<caption>Rows removed from the data (some rows meet more than 1 condition)</caption>
+<colgroup>
+<col style="width: 16%">
+<col style="width: 9%">
+<col style="width: 74%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rows removed</th>
+<th style="text-align: left;">Number of rows</th>
+<th style="text-align: left;">Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Duplicated rows</td>
+<td style="text-align: left;">26,134</td>
+<td style="text-align: left;">Most are from 1 to 9 December 2019, where the data was recorded twice</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rows that are not items</td>
+<td style="text-align: left;">2,898</td>
+<td style="text-align: left;">Postage, fees and test entries</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Purchases in December 2020</td>
+<td style="text-align: left;">17,305</td>
+<td style="text-align: left;">There are only 9 days of data. If kept, the retention of every cohort would drop together although the month is not over yet</td>
+</tr>
+</tbody>
+</table>
+<p>After cleansing, 759,631 rows from 5,824 customers remain.</p>
+</section>
+<section id="customer-retention" class="level2">
+<h2 class="anchored" data-anchor-id="customer-retention">Customer retention</h2>
+<p>With the data ready, the retention of every cohort can be calculated in the same way as the example above. In the figure, each row is a cohort, each column is a month index, and a darker colour means higher retention.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/customer-cohort-analysis/customer-cohort-analysis-retention.webp" class="img-fluid figure-img" alt="Heatmap of retention by month of first purchase and number of months since then. The December 2018 row is clearly higher than the others, between 24% and 50%, while most of the other rows are between 10% and 30%. The blue boxes along the diagonal are purchases in November 2019, which are higher than the next cell in every row"></p>
+<figcaption>Retention by cohort</figcaption>
+</figure>
+</div>
+<p>The figure can be read in 3 ways, depending on the question.</p>
+<ul>
+<li><strong>Across:</strong> how the same cohort changes over time. For example, the January 2019 cohort has 368 customers, and 21% of them, or about 77 people, came back to buy in the following month.</li>
+<li><strong>Down:</strong> compares cohorts at the same month index. For example, in month 1, 26% of the October 2019 cohort came back to buy, but only 9% of the December 2019 cohort did. Part of this gap, however, comes from the season, because month 1 is November for the first cohort and January for the second. This can be seen from the diagonal, in the next point.</li>
+<li><strong>Diagonally:</strong> what happened in the same calendar month. For example, the blue boxes are purchases in November 2019. Customers of every cohort came back to buy a lot in the period before Christmas, then dropped together in December.</li>
+</ul>
+<p>The diagonal is the one to be careful with. If the retention of a cohort goes up, check first whether other cohorts went up in the same month too. If they rose together, it is the effect of the season (seasonality), not because the customers in that cohort got better.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>First cohort
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The first cohort (December 2018) has 951 customers, about 2.5 times as many as the next one, and its retention is clearly higher than the others. This is because the data starts in this month, so every existing customer who bought in this month is counted as a new customer. This cohort therefore has to be separated before calculating the average of new customers, otherwise retention will be higher than it really is.</p>
+</div>
+</div>
+<p>To see the overall picture of new customers, all cohorts can be combined into a single line. The number of customers who bought in each month index is added up across all cohorts, then divided by the number of customers at the start. The divisor must include only the cohorts that already have data for that month, because including cohorts that have not reached it would make retention in the later months lower than it really is.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Leave out the first cohort, it holds the existing customers</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>new <span class="op">=</span> active.iloc[<span class="dv">1</span>:]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Average retention, each month uses only the cohorts that reached it</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>reached <span class="op">=</span> new.notna().mul(new[<span class="dv">0</span>], axis <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>average_retention <span class="op">=</span> new.<span class="bu">sum</span>() <span class="op">/</span> reached.<span class="bu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/customer-cohort-analysis/customer-cohort-analysis-average.webp" class="img-fluid figure-img" alt="Two lines of the share of customers who bought in each month since their first purchase. The blue line is the existing customers of December 2018, starting at 35% and peaking at about 50% in month 11. The purple line is the average of new customers, starting at 21%, falling to about 13% in month 10 and rising to 18% in month 12"></p>
+<figcaption>Average retention</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<caption>Average retention of new customers</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Month index</th>
+<th style="text-align: left;">Retention of new customers</th>
+<th style="text-align: left;">Number of cohorts used</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">21.0%</td>
+<td style="text-align: left;">22</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">21.1%</td>
+<td style="text-align: left;">20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">18.4%</td>
+<td style="text-align: left;">17</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">13.4%</td>
+<td style="text-align: left;">13</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">18.4%</td>
+<td style="text-align: left;">11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">18</td>
+<td style="text-align: left;">17.0%</td>
+<td style="text-align: left;">5</td>
+</tr>
+</tbody>
+</table>
+<p>The results show that only 21% of new customers, or about 1 in 5, came back to buy in month 1. Retention then falls gradually to 13.4% in month 10, and rises to 18.4% in month 12. Part of this rise is because the period before Christmas comes round again. For example, for the September to November 2019 cohorts, month 12 is September to November 2020. Existing customers in the December 2018 cohort, on the other hand, came back at a rate of 35% in month 1, which is very different from new customers, and is another reason not to combine the two.</p>
+<p>Note that a retention of 21% does not mean that the other 79% of customers are all gone, because some may skip a few months and come back later, like customer B in the example. The results in the later months should also be used with care, as fewer cohorts are left to calculate from. In month 18, for example, only 5 cohorts remain.</p>
+</section>
+<section id="revenue-per-new-customer" class="level2">
+<h2 class="anchored" data-anchor-id="revenue-per-new-customer">Revenue per new customer</h2>
+<p>Retention only tells how many customers came back to buy. It does not tell how much revenue those customers brought to the shop, so the purchase amount of each cohort has to be looked at as well. This is the cumulative purchase amount divided by all customers at the start, including those who bought once and never came back, because on the day the shop pays for advertising, it does not yet know which customers will buy again.</p>
+<p>This comparison uses only the January to November 2019 cohorts, as they have the full 12 months of data after the first month, so every cohort is measured over the same length of time.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="../../../posts/customer-cohort-analysis/customer-cohort-analysis-revenue.webp" class="img-fluid figure-img" alt="Two panels. The left one is the cumulative purchase amount per new customer, rising from 441 in the first month to 1,488 in month 12. The right one is the purchase amount in the first 12 months by starting month, highest for January at 2,114 and lowest for November at 1,042"></p>
+<figcaption>Revenue per new customer</figcaption>
+</figure>
+</div>
+<p>In the left panel, 1 new customer buys 441 pounds on average in the first month, and this rises to 1,488 pounds after 12 months. The first month is therefore only 30% (441 ÷ 1,488) of the total, and the other 70% comes from customers who came back to buy again.</p>
+<p>These numbers affect decisions about advertising. For example, suppose advertising costs 150 pounds per new customer and the shop makes a profit of 20% of sales.</p>
+<ul>
+<li><strong>Using the first month:</strong> the profit is 441 × 20% = 88 pounds, which is below the advertising cost (a loss)</li>
+<li><strong>Using 12 months:</strong> the profit is 1,488 × 20% = 298 pounds, which is almost 2 times the advertising cost (a profit)</li>
+</ul>
+<p>So if the result is measured from the first month alone, the shop may cancel a campaign that is actually profitable.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cumulative revenue per customer of the cohort, including those who never came back</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>revenue <span class="op">=</span> purchases.groupby([<span class="st">"cohort_month"</span>, <span class="st">"month_index"</span>])[<span class="st">"total_price"</span>].<span class="bu">sum</span>().unstack()</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>cumulative_revenue <span class="op">=</span> revenue.cumsum(axis <span class="op">=</span> <span class="dv">1</span>).divide(active[<span class="dv">0</span>], axis <span class="op">=</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In the right panel, the January cohort has an average purchase amount of 2,114 pounds, about 2 times that of November at 1,042 pounds. It still cannot be concluded that the new customers of January are better, as there are 2 more factors to consider.</p>
+<ul>
+<li><strong>Existing customers mixed in:</strong> the data starts in December 2018, so existing customers who did not buy in that month but came back in January are counted as new customers. This is most likely to happen in the early cohorts of the data.</li>
+<li><strong>Seasonality:</strong> customers who start buying in the period before Christmas may only intend to buy gifts once.</li>
+</ul>
+<p>For a fair comparison, the same month of different years should be used, such as March 2019 and March 2020, over the same number of months. Here that is up to month 8, because the March 2020 cohort has data up to that month.</p>
 <div class="callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Header
+<span class="screen-reader-only">Caution</span>Data limitation
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง และสามารถถกเถียงกันได้</p>
+<p>In this dataset, the quantity and price of items are capped at a maximum, and there are no returned items. The purchase amount of large wholesalers may therefore be lower than it really is, while that of customers who returned items may be higher than it really is.</p>
 </div>
 </div>
 </section>
-<section id="equation" class="level2">
-<h2 class="anchored" data-anchor-id="equation">Equation</h2>
-<p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
-\]</span></p>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>When measuring a campaign, such as a 9.9 promotion against a 12.12 one, sales on the day are mostly used as the measure. With cohort analysis, it becomes possible to follow how many of the new customers from each campaign come back to buy after 6 months. The campaign with the largest discount may bring in the most new customers, but those customers may never come back at all. Choosing the measure is therefore no less important than designing the campaign.</p>
+<p>Cohort analysis is also not limited to marketing, because credit risk uses the same principle. Change the month of the first purchase to the month the loan was granted, and coming back to buy to default, and it becomes vintage analysis. The 3 ways of reading the table still work the same, but the diagonal, which was the effect of the festive season, becomes the effect of the economy, which hits every group of borrowers at the same time.</p>
+<p>The limitation of cohort analysis is that it only gives results at the group level. If the shop wants to choose customers to send coupons or promotions to, the analysis has to be done at the level of each customer, by looking at the most recent purchase, the frequency and the purchase amount. This is the principle of RFM analysis, which will be covered in a future post.</p>
 </section>
-<section id="code" class="level2">
-<h2 class="anchored" data-anchor-id="code">Code</h2>
-<section id="show" class="level3">
-<h3 class="anchored" data-anchor-id="show">Show</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="hide" class="level3">
-<h3 class="anchored" data-anchor-id="hide">Hide</h3>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</section>
-</section>
-<section id="image" class="level2">
-<h2 class="anchored" data-anchor-id="image">Image</h2>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img loading="lazy" decoding="async" src="image.png" class="img-fluid figure-img" alt="alt-text"></p>
-<figcaption>Caption</figcaption>
-</figure>
-</div>
-</section>
-<section id="link" class="level2">
-<h2 class="anchored" data-anchor-id="link">Link</h2>
-<p><a href="https://www.statsmodels.org">text</a></p>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/customer_Cohort.ipynb">GitHub: Customer Cohort Analysis</a></li>
+</ul>
 
 
 </section>
@@ -1268,7 +1308,7 @@ Show code
     </div>
   </div>
 </footer>
-<script src="../../assets/site.js?v=332a1125"></script>
+<script src="../../../assets/site.js?v=332a1125"></script>
 <span id="site-ready" hidden=""></span>
 <script data-goatcounter="https://naenumtou.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>
 <template id="author-card">
@@ -1284,5 +1324,5 @@ Show code
 
 
 
-<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
 </body></html>
