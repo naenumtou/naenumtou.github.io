@@ -167,6 +167,9 @@ window.Quarto = {
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/customer-lifetime-value/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/customer-lifetime-value/">
+<link rel="alternate" hreflang="th" href="https://naenumtou.github.io/posts/customer-lifetime-value/">
+<link rel="alternate" hreflang="en" href="https://naenumtou.github.io/en/posts/customer-lifetime-value/">
+<link rel="alternate" hreflang="x-default" href="https://naenumtou.github.io/posts/customer-lifetime-value/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
@@ -466,9 +469,9 @@ window.Quarto = {
 <p><span class="math display">\[
 \text{CLV} = \sum_{m=1}^{6} \frac{\text{Expected purchases}_m \times \text{Expected value per purchase}}{(1 + d)^m}
 \]</span></p>
-<p>โดยที่ m คือเดือนที่ 1 ถึง 6 และ d คือ Discount rate ต่อเดือน ซึ่งในที่นี้ใช้ 1%</p>
+<p>โดยที่ <span class="math inline">\(m\)</span> คือเดือนที่ 1 ถึง 6 และ <span class="math inline">\(d\)</span> คือ Discount rate ต่อเดือน ซึ่งในที่นี้ใช้ 1%</p>
 <p>สูตรนี้ดูง่าย แต่ส่วนที่ยากคือการประมาณจำนวนครั้งที่จะซื้อ เพราะลูกค้าของร้านค้าทั่วไปไม่ได้มีสัญญาผูกกับร้าน (Non-contractual) ต่างจากลูกค้าโทรศัพท์มือถือหรือ Streaming ที่ต้องแจ้งยกเลิกบริการ เมื่อลูกค้าไม่ได้กลับมาซื้อเป็นเวลา 3 เดือน ร้านค้าจึงไม่รู้ว่าลูกค้าเลิกซื้อไปแล้ว หรือแค่ยังไม่ถึงเวลาที่จะซื้อครั้งต่อไป ดังนั้นโมเดลต้องประมาณก่อนว่าลูกค้ายังเป็นลูกค้าอยู่หรือไม่ จากนั้นจึงประมาณจำนวนครั้งที่จะซื้อ</p>
-<p>ข้อมูลที่ใช้เป็นชุดเดียวกับตอน <a href="../customer-rfm-analysis/">RFM Analysis</a> คือ <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> และทำ Data cleansing เหมือนเดิมทุกขั้นตอน เหลือข้อมูลทั้งหมด 776,595 แถว จากลูกค้า 5,852 คน ตั้งแต่ 1 December 2018 ถึง 9 December 2020</p>
+<p>ข้อมูลที่ใช้เป็นชุดเดียวกับตอน <a href="../customer-rfm-analysis/">RFM Analysis</a> คือ <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> ซึ่งเลื่อนปีของข้อมูลขึ้นมา 9 ปีแล้ว และทำ Data cleansing เหมือนเดิมทุกขั้นตอน เหลือข้อมูลทั้งหมด 776,595 แถว จากลูกค้า 5,852 คน ตั้งแต่ 1 December 2018 ถึง 9 December 2020 ช่วงปี 2020 ในที่นี้จึงไม่ได้รับผลกระทบจาก COVID-19</p>
 </section>
 <section id="customer-summary" class="level2">
 <h2 class="anchored" data-anchor-id="customer-summary">Customer summary</h2>
@@ -500,7 +503,7 @@ window.Quarto = {
 <p>recency ในตอนนี้ไม่เหมือนกับ Recency ใน RFM Analysis ซึ่งนับจากการซื้อครั้งล่าสุดถึงวันที่วิเคราะห์ และยิ่งน้อยยิ่งดี แต่สำหรับโมเดลนี้ recency ยิ่งมากหมายถึงซื้อกับร้านค้ามานาน ถ้าต้องการจำนวนวันที่ลูกค้าเงียบไป ให้ใช้ T − recency</p>
 </div>
 </div>
-<p>การหาตัวแปรทั้ง 4 ตัวสามารถใช้ Library ชื่อ <code>lifetimes</code> ได้ โดยข้อมูลที่ใส่เข้าไปคือรายการซื้อที่ผ่านการ Cleansing แล้ว</p>
+<p>การหาตัวแปรทั้ง 4 ตัวสามารถใช้ Library ชื่อ <code>lifetimes</code> ได้ โดยข้อมูลที่ใส่เข้าไปคือรายการซื้อที่ผ่านการ Cleansing แล้ว แม้ว่าปัจจุบัน Library นี้จะหยุดพัฒนาแล้ว แต่ยังใช้งานได้ตามปกติ ส่วนตัวที่พัฒนาต่อคือ PyMC-Marketing</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> lifetimes.utils <span class="im">import</span> summary_data_from_transaction_data</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per customer: frequency, recency, T and monetary_value</span></span>
@@ -759,7 +762,7 @@ window.Quarto = {
 <section id="gamma-gamma-model" class="level2">
 <h2 class="anchored" data-anchor-id="gamma-gamma-model">Gamma-Gamma model</h2>
 <p>เมื่อได้จำนวนครั้งที่คาดว่าจะซื้อแล้ว ส่วนที่เหลือคือยอดซื้อต่อครั้ง วิธีที่ง่ายที่สุดคือใช้ค่าเฉลี่ยในอดีตของลูกค้าคนนั้น แต่จะมีปัญหากับลูกค้าที่มีข้อมูลน้อย เช่น ลูกค้าที่ซื้อซ้ำ 1 ครั้งเป็นเงิน 1,000 ปอนด์ อาจเป็นการซื้อครั้งใหญ่เพียงครั้งเดียว ไม่ได้หมายความว่าจะซื้อ 1,000 ปอนด์ทุกครั้ง</p>
-<p>Gamma-Gamma จึงใช้วิธีถ่วงน้ำหนักระหว่างค่าเฉลี่ยของลูกค้าคนนั้น กับค่าเฉลี่ยของลูกค้าทั้งหมดซึ่งเท่ากับ 386 ปอนด์ ถ้าลูกค้ามีข้อมูลน้อย ผลลัพธ์จะเข้าใกล้ค่าเฉลี่ยของลูกค้าทั้งหมด แต่ถ้ามีข้อมูลมาก จะเชื่อค่าเฉลี่ยของตัวเองมากขึ้น ตัวอย่างเช่น ลูกค้าที่มียอดซื้อเฉลี่ย 1,000 ปอนด์เท่ากัน</p>
+<p>Gamma-Gamma จึงใช้วิธีถ่วงน้ำหนักระหว่างค่าเฉลี่ยของลูกค้าคนนั้น กับค่าเฉลี่ยของลูกค้าทั้งหมดซึ่งเท่ากับ 386 ปอนด์ ค่านี้สูงกว่า 270.1 ปอนด์ในตารางก่อนหน้า เพราะไม่ได้รวมลูกค้าที่ซื้อครั้งเดียวซึ่งมีค่าเป็น 0 ถ้าลูกค้ามีข้อมูลน้อย ผลลัพธ์จะเข้าใกล้ค่าเฉลี่ยของลูกค้าทั้งหมด แต่ถ้ามีข้อมูลมาก จะเชื่อค่าเฉลี่ยของตัวเองมากขึ้น ตัวอย่างเช่น ลูกค้าที่มียอดซื้อเฉลี่ย 1,000 ปอนด์เท่ากัน</p>
 <table class="caption-top table">
 <caption>ผลของจำนวนครั้งที่ซื้อซ้ำต่อยอดซื้อที่คาดไว้</caption>
 <thead>
