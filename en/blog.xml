@@ -1126,7 +1126,7 @@ font-style: inherit;">/</span> n</span></code></pre></div></div>
 </section>
 
  ]]></description>
-  <category>Statistic</category>
+  <category>Statistics</category>
   <guid>https://naenumtou.github.io/en/posts/outlier-influence-test/</guid>
   <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/outlier-influence-test/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
@@ -5635,7 +5635,7 @@ font-style: inherit;">print</span>(tukey_condition.summary())</span></code></pre
 </section>
 
  ]]></description>
-  <category>Statistic</category>
+  <category>Statistics</category>
   <guid>https://naenumtou.github.io/en/posts/one-way-anova/</guid>
   <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/one-way-anova/thumbnail.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
@@ -9968,7 +9968,7 @@ font-style: inherit;">*</span> k)))</span></code></pre></div></div>
 </section>
 
  ]]></description>
-  <category>Statistic</category>
+  <category>Statistics</category>
   <guid>https://naenumtou.github.io/en/posts/chi-squared-test/</guid>
   <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
   <media:content url="https://naenumtou.github.io/posts/chi-squared-test/thumbnail.jpg" medium="image" type="image/jpeg" height="108" width="144"/>
