@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="th" xml:lang="th"><head>
+<meta name="robots" content="noindex">
 
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.11.10">
@@ -7,9 +8,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sasiwut Chaiyadecha">
-<meta name="description" content="One or two sentences: the question this article answers.">
+<meta name="dcterms.date" content="2027-01-16">
+<meta name="description" content="แบ่งกลุ่มลูกค้าด้วย Recency, Frequency และ Monetary เพื่อวางแผนดูแลลูกค้าแต่ละกลุ่ม">
 
-<title>Article title – Credit Risk Diary</title>
+<title>Customer segmentation with RFM Analysis – Credit Risk Diary</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -124,46 +126,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hr-pending");</script>
 <meta name="theme-color" content="#ffffff"><script>(function(){try{var s=localStorage.getItem("quarto-color-scheme");var d=s?s==="alternate":matchMedia("(prefers-color-scheme: dark)").matches;document.querySelector('meta[name="theme-color"]').content=d?"#0c111d":"#ffffff";}catch(e){}})();</script>
 <meta name="google-site-verification" content="R9M79RbVeyvNinSrBiTQVjpKipsP6OzkxkCRKQXt9M8">
-<meta name="quarto:status" content="draft">
 
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 <link rel="stylesheet" href="../../assets/tokens.css?v=5a2dccdb">
 <link rel="stylesheet" href="../../assets/site.css?v=fee5d54a">
-<meta property="og:title" content="Article title – Credit Risk Diary">
-<meta property="og:description" content="One or two sentences: the question this article answers.">
-<meta property="og:image" content="https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3">
+<meta property="og:title" content="Customer segmentation with RFM Analysis – Credit Risk Diary">
+<meta property="og:description" content="แบ่งกลุ่มลูกค้าด้วย Recency, Frequency และ Monetary เพื่อวางแผนดูแลลูกค้าแต่ละกลุ่ม">
+<meta property="og:image" content="https://naenumtou.github.io/posts/customer-rfm-analysis/thumbnail.jpg">
 <meta property="og:site_name" content="Credit Risk Diary">
-<meta property="og:image:alt" content="Sasiwut Chaiyadecha">
-<meta property="og:image:height" content="545">
-<meta property="og:image:width" content="545">
+<meta property="og:image:height" content="864">
+<meta property="og:image:width" content="1536">
 <!-- seo-meta -->
 <link rel="canonical" href="https://naenumtou.github.io/posts/customer-rfm-analysis/">
 <meta property="og:url" content="https://naenumtou.github.io/posts/customer-rfm-analysis/">
@@ -171,11 +143,10 @@ window.Quarto = {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:locale" content="th_TH">
-<meta property="article:published_time" content="2026-12-01T00:00:00+07:00">
+<meta property="article:published_time" content="2027-01-16T00:00:00+07:00">
 <meta property="article:author" content="Sasiwut Chaiyadecha">
-<meta property="article:tag" content="PD">
-<meta property="article:tag" content="IFRS 9">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Article title", "mainEntityOfPage": "https://naenumtou.github.io/posts/customer-rfm-analysis/", "url": "https://naenumtou.github.io/posts/customer-rfm-analysis/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "One or two sentences: the question this article answers.", "datePublished": "2026-12-01T00:00:00+07:00", "dateModified": "2026-12-01T00:00:00+07:00", "image": "https://naenumtou.github.io/assets/profile.jpg?v=c1c0bac3", "keywords": ["PD", "IFRS 9"]}</script>
+<meta property="article:tag" content="Data Analytics">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Customer segmentation with RFM Analysis", "mainEntityOfPage": "https://naenumtou.github.io/posts/customer-rfm-analysis/", "url": "https://naenumtou.github.io/posts/customer-rfm-analysis/", "author": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html", "sameAs": ["https://github.com/naenumtou", "https://www.linkedin.com/in/sasiwut-chaiyadecha/"]}, "publisher": {"@type": "Person", "name": "Sasiwut Chaiyadecha", "url": "https://naenumtou.github.io/about.html"}, "inLanguage": "th", "description": "แบ่งกลุ่มลูกค้าด้วย Recency, Frequency และ Monetary เพื่อวางแผนดูแลลูกค้าแต่ละกลุ่ม", "datePublished": "2027-01-16T00:00:00+07:00", "dateModified": "2027-01-16T00:00:00+07:00", "image": "https://naenumtou.github.io/posts/customer-rfm-analysis/thumbnail.jpg", "keywords": ["Data Analytics"]}</script>
 </head>
 
 <body class="floating nav-fixed post-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -361,7 +332,7 @@ window.Quarto = {
   </script>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Draft</div>
+  <header id="quarto-header" class="headroom fixed-top">
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
@@ -419,12 +390,14 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">Section</a></li>
-  <li><a href="#callout-boxes" id="toc-callout-boxes" class="nav-link" data-scroll-target="#callout-boxes">Callout Boxes</a></li>
-  <li><a href="#equation" id="toc-equation" class="nav-link" data-scroll-target="#equation">Equation</a></li>
-  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
-  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">Image</a></li>
-  <li><a href="#link" id="toc-link" class="nav-link" data-scroll-target="#link">Link</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#rfm-analysis" id="toc-rfm-analysis" class="nav-link" data-scroll-target="#rfm-analysis">RFM Analysis</a></li>
+  <li><a href="#r-recency-f-frequency-and-m-monetary" id="toc-r-recency-f-frequency-and-m-monetary" class="nav-link" data-scroll-target="#r-recency-f-frequency-and-m-monetary">R: Recency, F: Frequency and M: Monetary</a></li>
+  <li><a href="#rfm-score" id="toc-rfm-score" class="nav-link" data-scroll-target="#rfm-score">RFM score</a></li>
+  <li><a href="#customer-segmentations" id="toc-customer-segmentations" class="nav-link" data-scroll-target="#customer-segmentations">Customer segmentations</a></li>
+  <li><a href="#segment-profiles" id="toc-segment-profiles" class="nav-link" data-scroll-target="#segment-profiles">Segment profiles</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
   </ul>
 </nav>
 </nav>
@@ -438,152 +411,473 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
   <div class="article-hero">
-    <span class="crumbs"><b>PD · IFRS 9</b><span data-read-time="">Article</span></span>
-    <h1 class="title">Article title</h1>
-    <p class="lead">One or two sentences: the question this article answers.</p>
+    <span class="crumbs"><b>Data Analytics</b><span data-read-time data-fixed="1">12 min read</span></span>
+    <h1 class="title">Customer segmentation with RFM Analysis</h1>
+    <p class="lead">แบ่งกลุ่มลูกค้าด้วย Recency, Frequency และ Monetary เพื่อวางแผนดูแลลูกค้าแต่ละกลุ่ม</p>
     <div class="byline">
       <img class="avatar avatar-photo" src="../../assets/profile.webp?v=c1c0bac3" alt="Sasiwut Chaiyadecha">
       <div>
         <p class="name">Sasiwut Chaiyadecha</p>
-        <p class="sub">1 Dec 2026</p>
+        <p class="sub">16 Jan 2027</p>
       </div>
     </div>
   </div>
-  
+  <div class="article-cover-wrap"><div class="article-cover cover-static"><img src="thumbnail.webp" alt=""></div></div>
 </header>
 
 
-<!--
-=====================================================================
-HOW TO USE THIS TEMPLATE  (this whole comment block is not shown on the website)
-=====================================================================
-
-1. Copy this folder to  posts/<yyyy-mm-short-name>/   e.g. posts/2026-12-sicr-threshold/
-   The folder name becomes the URL; do not start it with "_" and do not rename it after publishing.
-2. Edit the header above and write the article below.
-3. Commit to the PRIVATE repo  credit-risk-diary . The site updates in about 1-2 minutes.
-   Check progress in the repo's Actions tab (green tick = live).
-4. Preview: while "draft: true" is set, open  https://naenumtou.github.io/posts/<folder>/
-5. Publish: delete the "draft: true" line and commit.
-
-Language: write in Thai or English. Labels such as the date, "On this page" and
-"Show code" are always English. A post whose title and description contain no
-Thai gets the EN badge automatically.
-
----------------------------------------------------------------------
-HEADINGS
----------------------------------------------------------------------
-## Section        -> appears in the "On this page" menu
-### Sub-section    -> not shown in the menu
-## Section {#lags} -> gives the heading an id you can link to
-
----------------------------------------------------------------------
-TEXT
----------------------------------------------------------------------
-**bold**   *italic*   `inline code`   ~~strikethrough~~
-- bullet list        1. numbered list
-> quote
-
----------------------------------------------------------------------
-LINKS
----------------------------------------------------------------------
-[Statsmodels docs](https://www.statsmodels.org)            external link (opens in a new tab)
-[PD calibration](../2026-11-pd-calibration/index.qmd)       another post on this site
-[see this section](#lags)                                   heading in this post
-[Download the Excel file](newey-west.xlsx)                  file placed in this folder
-<https://github.com/naenumtou>                              bare URL
-
----------------------------------------------------------------------
-IMAGES  (put the file in this folder)
----------------------------------------------------------------------
-![Caption shown under the picture](chart.png)
-![Caption](chart.png){width=70%}                 smaller picture
-Tip: save Python charts with  plt.savefig("chart.png", dpi=200, transparent=True)
-     and use mid-grey text so they read well in light and dark mode.
-
----------------------------------------------------------------------
-CODE  (display only; nothing is executed)
----------------------------------------------------------------------
-```python
-df = pd.read_csv("data.csv")
-```
-Other languages: ```sql  ```r  ```bash  ```excel  (Excel has no colours, but has a copy button)
-Do NOT use ```{python} with curly braces: that tries to run the code and the build fails.
-
----------------------------------------------------------------------
-MATHS  (LaTeX)
----------------------------------------------------------------------
-Inline:        $PD_{12m}$
-On its own line:
-$$
-\text{ECL} = \sum_t PD_t \times LGD_t \times EAD_t \times DF_t
-$$
-
----------------------------------------------------------------------
-CALLOUT BOXES
----------------------------------------------------------------------
-::: {.callout-note}         purple  - key idea, extra information
-## Key idea                 (optional title; without it the type name is shown)
-Text inside the box.
-:::
-.callout-tip        blue    - tips
-.callout-important  red     - must-know points
-.callout-warning    orange  - pitfalls (triangle icon)
-.callout-caution    orange  - be careful (hand icon)
-Options:  ::: {.callout-tip collapse="true"}   folded, click to open
-          ::: {.callout-note icon=false}       no icon
-
----------------------------------------------------------------------
-TABLES
----------------------------------------------------------------------
-| Stage | Criterion      | ECL horizon |
-|-------|----------------|-------------|
-| 1     | Performing     | 12-month    |
-| 2     | SICR           | Lifetime    |
-
----------------------------------------------------------------------
-DIAGRAMS  (Mermaid)
----------------------------------------------------------------------
-In a real post, open the block with  ```{mermaid}  (WITH curly braces).
-The example below has no braces on purpose: with braces, Quarto would load the
-2.6 MB diagram library even though this example is inside a comment.
-```mermaid
-flowchart LR
-  A[Data] ==> B[Model] ==> C[ECL]
-```
-(==> is a bold arrow; for a normal arrow type two dashes followed by ">".
- That arrow cannot be written inside this comment because it would end the comment.)
-
----------------------------------------------------------------------
-TABS  (show alternatives side by side, e.g. Python vs Excel)
----------------------------------------------------------------------
-::: {.panel-tabset}
-## Python
-```python
-model.get_robustcov_results(cov_type="HAC", maxlags=3)
-```
-## Excel
-```excel
-=LINEST(B2:B41, C2:D41, TRUE, TRUE)
-```
-:::
-
----------------------------------------------------------------------
-FOOTNOTES
----------------------------------------------------------------------
-Newey and West (1987) proposed the estimator.[^1]
-[^1]: Newey, W. K., & West, K. D. (1987). Econometrica, 55(3), 703-708.
-
-=====================================================================
--->
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">Section</h2>
-<section id="sub-section" class="level3">
-<h3 class="anchored" data-anchor-id="sub-section">Sub-section</h3>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>จาก Blog ตอน <a href="../customer-cohort-analysis/">Cohort analysis</a> ที่ติดตามลูกค้าเป็นกลุ่มตามเดือนที่ซื้อครั้งแรก ผลลัพธ์ที่ได้บอกว่าลูกค้าใหม่กลับมาซื้อซ้ำในเดือนถัดมาเพียง 21% แต่ยังไม่สามารถบอกได้ว่าลูกค้าที่กลับมาซื้อคือใคร และลูกค้าคนไหนที่ร้านค้าควรให้ความสำคัญเป็นพิเศษ</p>
+<p>สำหรับตอนนี้จึงเปลี่ยนมาวิเคราะห์ในระดับลูกค้ารายคน ด้วยวิธีที่ใช้กันอย่างแพร่หลายในงาน Marketing ที่เรียกว่า RFM Analysis โดยจะให้คะแนนลูกค้าแต่ละคนจากพฤติกรรมการซื้อ จากนั้นนำคะแนนมาแบ่งลูกค้าออกเป็นกลุ่ม เพื่อให้ร้านค้าวางแผนดูแลลูกค้าแต่ละกลุ่มได้เหมาะสมมากขึ้น</p>
+</section>
+<section id="rfm-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="rfm-analysis">RFM Analysis</h2>
+<p>RFM Analysis เป็นวิธีพื้นฐานสำหรับการแบ่งกลุ่มลูกค้า (Customer segmentation) โดยดูจากพฤติกรรมการซื้อทั้งหมด 3 ตัว คือ</p>
+<ul>
+<li><strong>Recency (R):</strong> จำนวนวันที่ผ่านไปนับจากการซื้อครั้งล่าสุด ลูกค้าที่เพิ่งซื้อไปไม่นานมักมีโอกาสกลับมาซื้ออีกมากกว่าลูกค้าที่หายไปนานแล้ว ดังนั้นค่า Recency <strong>ยิ่งน้อยยิ่งดี</strong></li>
+<li><strong>Frequency (F):</strong> จำนวนครั้งที่ซื้อทั้งหมด โดยนับจากจำนวน Invoice ค่า<strong>ยิ่งมากยิ่งดี</strong></li>
+<li><strong>Monetary (M):</strong> ยอดซื้อรวมทั้งหมดของลูกค้า ค่า<strong>ยิ่งมากยิ่งดี</strong></li>
+</ul>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Repurchase
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>วิธีนี้เหมาะกับสินค้าที่มีการซื้อซ้ำ เช่น อาหารหรือเครื่องสำอาง เพราะถ้าเป็นสินค้าที่ซื้อเพียงครั้งเดียว ลูกค้าเกือบทุกคนจะมี Frequency เท่ากัน ทำให้แบ่งกลุ่มได้ยาก</p>
+</div>
+</div>
+<p>ข้อมูลที่ใช้เป็นชุดเดียวกับตอน <a href="../customer-cohort-analysis/">Cohort analysis</a> คือ <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> และทำ Data cleansing ด้วยการลบแถวซ้ำและรายการที่ไม่ใช่สินค้าเหมือนเดิม แต่ตอนนี้ไม่ได้ตัดข้อมูลของ December 2020 ออก เนื่องจาก RFM Analysis ไม่ได้เปรียบเทียบยอดเป็นรายเดือน เดือนที่ข้อมูลไม่ครบจึงไม่มีผลต่อการคำนวณ อีกทั้งการซื้อในช่วงล่าสุดยังจำเป็นต่อการหา Recency ด้วย หลังจาก Cleansing แล้ว เหลือข้อมูลทั้งหมด 776,595 แถว จากลูกค้า 5,852 คน</p>
+</section>
+<section id="r-recency-f-frequency-and-m-monetary" class="level2">
+<h2 class="anchored" data-anchor-id="r-recency-f-frequency-and-m-monetary">R: Recency, F: Frequency and M: Monetary</h2>
+<p>ขั้นตอนแรกคือการรวมข้อมูลจากหลายรายการซื้อ ให้เหลือ 1 แถวต่อลูกค้า 1 คน โดยหาวันที่ซื้อครั้งล่าสุด จำนวน Invoice และยอดซื้อรวม</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Analysis date: the day after the last transaction</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>analysis_date <span class="op">=</span> transactions[<span class="st">"invoice_date"</span>].<span class="bu">max</span>().normalize() <span class="op">+</span> pd.Timedelta(days <span class="op">=</span> <span class="dv">1</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per customer</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>rfm <span class="op">=</span> transactions.groupby(<span class="st">"customer_id"</span>).agg(</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    last_purchase <span class="op">=</span> (<span class="st">"invoice_date"</span>, <span class="st">"max"</span>),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    frequency <span class="op">=</span> (<span class="st">"invoice"</span>, <span class="st">"nunique"</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    monetary <span class="op">=</span> (<span class="st">"total_price"</span>, <span class="st">"sum"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>rfm[<span class="st">"recency"</span>] <span class="op">=</span> (analysis_date <span class="op">-</span> rfm[<span class="st">"last_purchase"</span>].dt.normalize()).dt.days</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Analysis date
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>การหา Recency ต้องกำหนดวันที่ใช้วิเคราะห์ก่อน ซึ่งในที่นี้ใช้วันถัดจากรายการซื้อสุดท้ายในข้อมูล (10 December 2020) ลูกค้าที่ซื้อล่าสุดจึงมี Recency เท่ากับ 1 วัน ถ้าใช้วันที่ปัจจุบันกับข้อมูลเก่า ลูกค้าทุกคนจะมี Recency สูงขึ้นเท่ากันหมด ทำให้ตีความได้ยากโดยไม่ได้ข้อมูลเพิ่ม</p>
+</div>
+</div>
+<p>ผลลัพธ์ที่ได้ของลูกค้าทั้งหมดเป็นดังนี้</p>
+<table class="caption-top table">
+<caption>สรุปค่า RFM ของลูกค้า 5,852 คน</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">ตัวชี้วัด</th>
+<th style="text-align: left;">Min</th>
+<th style="text-align: left;">Median</th>
+<th style="text-align: left;">Mean</th>
+<th style="text-align: left;">Max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Recency (วัน)</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">96</td>
+<td style="text-align: left;">201</td>
+<td style="text-align: left;">740</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Frequency (ครั้ง)</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">6.3</td>
+<td style="text-align: left;">373</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Monetary (ปอนด์)</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">847</td>
+<td style="text-align: left;">2,758</td>
+<td style="text-align: left;">523,036</td>
+</tr>
+</tbody>
+</table>
+<p>จากตารางจะเห็นได้ว่า Mean ของ Frequency และ Monetary สูงกว่า Median มาก หมายความว่ามีลูกค้าจำนวนน้อยที่ซื้อบ่อยและมียอดซื้อสูงกว่าคนอื่นหลายเท่า เช่น ลูกค้าที่ซื้อมากที่สุดมียอดรวม 523,036 ปอนด์ ในขณะที่ลูกค้าครึ่งหนึ่งซื้อไม่เกิน 847 ปอนด์ ดังนั้นการนำค่าเหล่านี้มาใช้ตรง ๆ จะทำให้ลูกค้ารายใหญ่เพียงไม่กี่รายมีผลต่อการแบ่งกลุ่มมากเกินไป จึงต้องแปลงเป็นคะแนนก่อน</p>
+</section>
+<section id="rfm-score" class="level2">
+<h2 class="anchored" data-anchor-id="rfm-score">RFM score</h2>
+<p>การให้คะแนนใช้วิธีเรียงลำดับลูกค้าทั้งหมด แล้วแบ่งออกเป็น 5 กลุ่ม กลุ่มละประมาณ 20% โดยคะแนน 5 คือดีที่สุด และคะแนน 1 คือต่ำที่สุด สำหรับ Recency ต้องเรียงกลับด้าน เพราะจำนวนวันที่น้อยหมายถึงลูกค้าที่เพิ่งซื้อ</p>
+<p>เนื่องจากคะแนนมาจากลำดับ ไม่ได้มาจากขนาดของตัวเลข ลูกค้าที่มียอดซื้อ 523,036 ปอนด์จึงได้ 5 คะแนนเท่ากับลูกค้าคนอื่นในกลุ่ม 20% แรก และไม่มีผลต่อคะแนนของลูกค้าที่เหลือ</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Score from 1 to 5 by percentile rank, equal values share the same score</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_score(values, higher_is_better <span class="op">=</span> <span class="va">True</span>):</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    percentile <span class="op">=</span> values.rank(method <span class="op">=</span> <span class="st">"average"</span>, pct <span class="op">=</span> <span class="va">True</span>, ascending <span class="op">=</span> higher_is_better)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.ceil(percentile <span class="op">*</span> <span class="dv">5</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>rfm[<span class="st">"r_score"</span>] <span class="op">=</span> get_score(rfm[<span class="st">"recency"</span>], higher_is_better <span class="op">=</span> <span class="va">False</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>rfm[<span class="st">"f_score"</span>] <span class="op">=</span> get_score(rfm[<span class="st">"frequency"</span>])</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>rfm[<span class="st">"m_score"</span>] <span class="op">=</span> get_score(rfm[<span class="st">"monetary"</span>])</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Average of F and M, rounded half up</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>rfm[<span class="st">"fm_score"</span>] <span class="op">=</span> np.floor((rfm[<span class="st">"f_score"</span>] <span class="op">+</span> rfm[<span class="st">"m_score"</span>]) <span class="op">/</span> <span class="dv">2</span> <span class="op">+</span> <span class="fl">0.5</span>).astype(<span class="bu">int</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>เมื่อให้คะแนนแล้ว แต่ละคะแนนมีช่วงของค่าจริงตามตารางนี้</p>
+<table class="caption-top table">
+<caption>ช่วงของค่าจริงในแต่ละคะแนน</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">คะแนน</th>
+<th style="text-align: left;">Recency (วัน)</th>
+<th style="text-align: left;">Frequency (ครั้ง)</th>
+<th style="text-align: left;">Monetary (ปอนด์)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">1 – 19</td>
+<td style="text-align: left;">9 – 373</td>
+<td style="text-align: left;">2,820 ขึ้นไป</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">20 – 59</td>
+<td style="text-align: left;">5 – 8</td>
+<td style="text-align: left;">1,191 – 2,820</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">60 – 187</td>
+<td style="text-align: left;">3 – 4</td>
+<td style="text-align: left;">598 – 1,191</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">188 – 410</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">281 – 597</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">411 – 740</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">ต่ำกว่า 281</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Tied values
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ลูกค้าที่ซื้อเพียงครั้งเดียวมีถึง 1,618 คน หรือประมาณ 28% ของทั้งหมด ซึ่งมากกว่า 20% ที่ควรอยู่ในกลุ่มเดียวกัน ถ้าบังคับให้ทุกกลุ่มมีขนาดเท่ากันพอดี ลูกค้าที่ซื้อ 1 ครั้งเหมือนกันจะได้คะแนนไม่เท่ากัน ดังนั้นจึงใช้ลำดับเฉลี่ย (Average rank) เพื่อให้ลูกค้าที่มีค่าเท่ากันได้คะแนนเท่ากันเสมอ แต่ขนาดของแต่ละกลุ่มจะไม่เท่ากับ 20% พอดี</p>
+</div>
+</div>
+<section id="fm-score" class="level3">
+<h3 class="anchored" data-anchor-id="fm-score">FM score</h3>
+<p>ถ้าใช้คะแนนทั้ง 3 ตัวพร้อมกัน จะมีทั้งหมด 125 แบบ (5 × 5 × 5) ซึ่งมากเกินไปสำหรับการนำไปใช้งานจริง แต่เมื่อดูความสัมพันธ์ระหว่างคะแนนแล้ว พบว่า F score และ M score มี Correlation สูงถึง 0.84 เพราะลูกค้าที่ซื้อบ่อยมักมียอดซื้อรวมสูงตามไปด้วย จึงสามารถรวม 2 ตัวนี้ให้เหลือตัวเดียวได้ โดยใช้ค่าเฉลี่ยแล้วปัดเป็นจำนวนเต็ม เรียกว่า FM score ทำให้เหลือเพียง 25 แบบ (5 × 5)</p>
+<p>เพื่อให้เห็นภาพมากขึ้น ขอยกตัวอย่างลูกค้า 3 คนจากข้อมูลจริง ดังนี้</p>
+<table class="caption-top table">
+<caption>ตัวอย่างการให้คะแนนลูกค้า 3 คน</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">ลูกค้า</th>
+<th style="text-align: left;">Recency</th>
+<th style="text-align: left;">Frequency</th>
+<th style="text-align: left;">Monetary</th>
+<th style="text-align: left;">R</th>
+<th style="text-align: left;">F</th>
+<th style="text-align: left;">M</th>
+<th style="text-align: left;">FM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">12347</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">4,921.53</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">12348</td>
+<td style="text-align: left;">76</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">1,658.40</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">12346</td>
+<td style="text-align: left;">327</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">500.60</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">3</td>
+</tr>
+</tbody>
+</table>
+<p>ลูกค้า 12347 ซื้อครั้งล่าสุดเมื่อ 3 วันก่อน จึงได้ R เท่ากับ 5 ส่วน F เท่ากับ 4 และ M เท่ากับ 5 มีค่าเฉลี่ย 4.5 ซึ่งปัดขึ้นเป็น FM เท่ากับ 5</p>
 </section>
 </section>
-<section id="callout-boxes" class="level2">
-<h2 class="anchored" data-anchor-id="callout-boxes">Callout Boxes</h2>
+<section id="customer-segmentations" class="level2">
+<h2 class="anchored" data-anchor-id="customer-segmentations">Customer segmentations</h2>
+<p>เมื่อได้ R score และ FM score แล้ว ขั้นตอนต่อมาคือการจับคู่คะแนนทั้ง 25 แบบเข้ากับกลุ่มลูกค้า โดยใช้ชื่อกลุ่มที่นิยมใช้กันในงาน Marketing มีทั้งหมด 10 กลุ่ม</p>
+<table class="caption-top table">
+<caption>เงื่อนไขของแต่ละ Segment</caption>
+<colgroup>
+<col style="width: 22%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 59%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Segment</th>
+<th style="text-align: left;">R</th>
+<th style="text-align: left;">FM</th>
+<th style="text-align: left;">ลักษณะของลูกค้า</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Champions</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">เพิ่งซื้อ ซื้อบ่อย และมียอดซื้อสูงที่สุด</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Loyal</td>
+<td style="text-align: left;">3 – 5</td>
+<td style="text-align: left;">4 – 5</td>
+<td style="text-align: left;">ซื้อบ่อยและยอดซื้อสูง ยังซื้ออยู่ (ไม่รวม Champions)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Promising</td>
+<td style="text-align: left;">4 – 5</td>
+<td style="text-align: left;">2 – 3</td>
+<td style="text-align: left;">เพิ่งซื้อ ความถี่และยอดซื้อปานกลาง</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">New Customers</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">เพิ่งซื้อ และยังมีประวัติการซื้อน้อย</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Warm Leads</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">ซื้อเมื่อไม่นานมานี้ ประวัติการซื้อน้อย</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cold Leads</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">ซื้อน้อยและเริ่มห่างไป</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Need Attention</td>
+<td style="text-align: left;">2 – 3</td>
+<td style="text-align: left;">2 – 3</td>
+<td style="text-align: left;">ลูกค้าระดับกลางที่เริ่มซื้อช้าลง</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Can’t Lose Them</td>
+<td style="text-align: left;">1 – 2</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">เคยเป็นลูกค้าชั้นดี แต่หายไปนาน</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sleepers</td>
+<td style="text-align: left;">1 – 2</td>
+<td style="text-align: left;">3 – 4</td>
+<td style="text-align: left;">เคยซื้อสม่ำเสมอ แต่หยุดซื้อไปแล้ว (R 2 ใช้เฉพาะ FM 4)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Lost</td>
+<td style="text-align: left;">1 – 2</td>
+<td style="text-align: left;">1 – 2</td>
+<td style="text-align: left;">ซื้อน้อยและหายไปนาน (R 2 ใช้เฉพาะ FM 1)</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Condition
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>เนื่องจากเงื่อนไขของบางกลุ่มซ้อนกัน จึงต้องตรวจสอบตามลำดับจากบนลงล่าง และใช้กลุ่มแรกที่ตรงเงื่อนไข ลูกค้าแต่ละคนจึงอยู่ได้เพียงกลุ่มเดียว</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rules are checked in order, the first match wins</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_segment(r, fm):</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    rules <span class="op">=</span> {</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Champions"</span>: (r <span class="op">==</span> <span class="dv">5</span>) <span class="op">&amp;</span> (fm <span class="op">==</span> <span class="dv">5</span>),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Loyal"</span>: (r <span class="op">&gt;=</span> <span class="dv">3</span>) <span class="op">&amp;</span> (fm <span class="op">&gt;=</span> <span class="dv">4</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Promising"</span>: (r <span class="op">&gt;=</span> <span class="dv">4</span>) <span class="op">&amp;</span> fm.between(<span class="dv">2</span>, <span class="dv">3</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"New Customers"</span>: (r <span class="op">==</span> <span class="dv">5</span>) <span class="op">&amp;</span> (fm <span class="op">==</span> <span class="dv">1</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Warm Leads"</span>: (r <span class="op">==</span> <span class="dv">4</span>) <span class="op">&amp;</span> (fm <span class="op">==</span> <span class="dv">1</span>),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Cold Leads"</span>: (r <span class="op">==</span> <span class="dv">3</span>) <span class="op">&amp;</span> (fm <span class="op">==</span> <span class="dv">1</span>),</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Need Attention"</span>: r.between(<span class="dv">2</span>, <span class="dv">3</span>) <span class="op">&amp;</span> fm.between(<span class="dv">2</span>, <span class="dv">3</span>),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Can't Lose Them"</span>: (r <span class="op">&lt;=</span> <span class="dv">2</span>) <span class="op">&amp;</span> (fm <span class="op">==</span> <span class="dv">5</span>),</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Sleepers"</span>: (r <span class="op">&lt;=</span> <span class="dv">2</span>) <span class="op">&amp;</span> fm.between(<span class="dv">3</span>, <span class="dv">4</span>),</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Lost"</span>: (r <span class="op">&lt;=</span> <span class="dv">2</span>) <span class="op">&amp;</span> (fm <span class="op">&lt;=</span> <span class="dv">2</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.select(<span class="bu">list</span>(rules.values()), <span class="bu">list</span>(rules.keys()), default <span class="op">=</span> <span class="st">"Unassigned"</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>rfm[<span class="st">"segment"</span>] <span class="op">=</span> get_segment(rfm[<span class="st">"r_score"</span>], rfm[<span class="st">"fm_score"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="customer-rfm-analysis-segment-map.webp" class="img-fluid figure-img" alt="Heatmap 5 คูณ 5 ของจำนวนลูกค้า แกนนอนคือ Recency score แกนตั้งคือ FM score มุมขวาบนคือ Champions 597 คน มุมซ้ายล่างคือ Lost 443 คน มุมซ้ายบนคือ Can't Lose Them 25 คน และมุมขวาล่างคือ New Customers 39 คน"></p>
+<figcaption>Segment and number of customers</figcaption>
+</figure>
+</div>
+<p>จากรูป แกนนอนคือ R score และแกนตั้งคือ FM score ลูกค้าที่อยู่ด้านขวาคือลูกค้าที่เพิ่งซื้อ ส่วนลูกค้าที่อยู่ด้านบนคือลูกค้าที่ซื้อบ่อยและมียอดซื้อสูง จะเห็นได้ว่าลูกค้ากระจุกตัวอยู่ที่ 2 มุม คือมุมขวาบน (Champions) และมุมซ้ายล่าง (Lost) เพราะลูกค้าที่ซื้อบ่อยมักมีการซื้อครั้งล่าสุดไม่นานมานี้ ในขณะที่ลูกค้าที่ซื้อเพียงครั้งหรือสองครั้งส่วนใหญ่หายไปนานแล้ว</p>
+<p>สำหรับมุมซ้ายบน (Can’t Lose Them) มีลูกค้าเพียง 102 คน แต่เป็นกลุ่มที่น่าสนใจ เพราะเคยซื้อบ่อยและมียอดซื้อสูง แต่ไม่ได้กลับมาซื้อเป็นเวลานาน</p>
+</section>
+<section id="segment-profiles" class="level2">
+<h2 class="anchored" data-anchor-id="segment-profiles">Segment profiles</h2>
+<p>หลังจากแบ่งกลุ่มแล้ว ต้องดูต่อว่าแต่ละกลุ่มมีพฤติกรรมและสร้างรายได้ให้ร้านค้าแตกต่างกันอย่างไร</p>
+<table class="caption-top table">
+<caption>พฤติกรรมเฉลี่ยของแต่ละ Segment</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 12%">
+<col style="width: 20%">
+<col style="width: 24%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Segment</th>
+<th style="text-align: left;">จำนวนลูกค้า</th>
+<th style="text-align: left;">Recency เฉลี่ย (วัน)</th>
+<th style="text-align: left;">Frequency เฉลี่ย (ครั้ง)</th>
+<th style="text-align: left;">Monetary เฉลี่ย (ปอนด์)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Champions</td>
+<td style="text-align: left;">597</td>
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">24.3</td>
+<td style="text-align: left;">13,515</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Loyal</td>
+<td style="text-align: left;">1,481</td>
+<td style="text-align: left;">57</td>
+<td style="text-align: left;">8.7</td>
+<td style="text-align: left;">3,546</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Promising</td>
+<td style="text-align: left;">690</td>
+<td style="text-align: left;">26</td>
+<td style="text-align: left;">2.5</td>
+<td style="text-align: left;">651</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">New Customers</td>
+<td style="text-align: left;">39</td>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">1.0</td>
+<td style="text-align: left;">164</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Warm Leads</td>
+<td style="text-align: left;">97</td>
+<td style="text-align: left;">38</td>
+<td style="text-align: left;">1.0</td>
+<td style="text-align: left;">160</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cold Leads</td>
+<td style="text-align: left;">127</td>
+<td style="text-align: left;">109</td>
+<td style="text-align: left;">1.0</td>
+<td style="text-align: left;">154</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Need Attention</td>
+<td style="text-align: left;">1,120</td>
+<td style="text-align: left;">225</td>
+<td style="text-align: left;">2.3</td>
+<td style="text-align: left;">645</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Can’t Lose Them</td>
+<td style="text-align: left;">102</td>
+<td style="text-align: left;">337</td>
+<td style="text-align: left;">13.3</td>
+<td style="text-align: left;">6,202</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sleepers</td>
+<td style="text-align: left;">496</td>
+<td style="text-align: left;">420</td>
+<td style="text-align: left;">4.0</td>
+<td style="text-align: left;">1,419</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Lost</td>
+<td style="text-align: left;">1,103</td>
+<td style="text-align: left;">504</td>
+<td style="text-align: left;">1.1</td>
+<td style="text-align: left;">244</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img loading="lazy" decoding="async" src="customer-rfm-analysis-revenue-share.webp" class="img-fluid figure-img" alt="กราฟแท่งแนวนอนเทียบสัดส่วนลูกค้ากับสัดส่วนรายได้ของ 10 กลุ่ม Champions มีลูกค้า 10.2% แต่สร้างรายได้ 50.0% Loyal มีลูกค้า 25.3% และรายได้ 32.5% ส่วน Lost มีลูกค้า 18.8% แต่รายได้เพียง 1.7%"></p>
+<figcaption>Share of customers and revenue by segment</figcaption>
+</figure>
+</div>
+<p>จากรูปจะเห็นได้ว่า Champions มีลูกค้าเพียง 10.2% แต่สร้างรายได้ถึง 50.0% ของทั้งหมด และเมื่อรวมกับ Loyal แล้ว ลูกค้า 35.5% สร้างรายได้ 82.5% ในทางกลับกัน Lost มีลูกค้าถึง 18.8% แต่สร้างรายได้เพียง 1.7% หมายความว่าการใช้งบประมาณกับลูกค้าทุกคนเท่ากัน เงินส่วนใหญ่จะไปอยู่กับลูกค้าที่สร้างรายได้น้อย</p>
+<p>ดังนั้นแนวทางการดูแลลูกค้าของแต่ละกลุ่มจึงควรแตกต่างกัน</p>
+<ul>
+<li><strong>Champions และ Loyal:</strong> เน้นการรักษาลูกค้าไว้ เช่น ให้สิทธิ์ซื้อสินค้าใหม่ก่อน ระบบสะสมแต้ม หรือมีผู้ดูแลเฉพาะสำหรับผู้ค้าส่ง</li>
+<li><strong>Can’t Lose Them:</strong> มีลูกค้าเพียง 102 คน แต่มียอดซื้อเฉลี่ย 6,202 ปอนด์ เป็นอันดับ 2 รองจาก Champions และไม่ได้ซื้อมาแล้วเฉลี่ย 337 วัน ด้วยจำนวนลูกค้าที่ไม่มาก ร้านค้าจึงสามารถติดต่อเป็นรายคนได้ แทนการส่งส่วนลดแบบทั่วไป</li>
+<li><strong>Need Attention และ Sleepers:</strong> ส่งข้อความเตือนหรือข้อเสนอจากสินค้าที่เคยซื้อ ก่อนที่ลูกค้าจะหายไปนานกว่านี้</li>
+<li><strong>Promising, New Customers และ Warm Leads:</strong> เพิ่งซื้อแต่ยังมีประวัติน้อย จึงควรเน้นให้เกิดการซื้อครั้งต่อไป เช่น ส่วนลดสำหรับการซื้อครั้งหน้า</li>
+<li><strong>Lost และ Cold Leads:</strong> มีลูกค้ารวมกัน 1,230 คน แต่สร้างรายได้น้อย จึงควรใช้งบประมาณกับกลุ่มนี้ให้น้อยที่สุด</li>
+</ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -594,46 +888,7 @@ Newey and West (1987) proposed the estimator.[^1]
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ใส่เฉพาะ Key idea ทั่ว ๆ ไป</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>TL;DR
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ใส่เฉพาะสรุป</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือผิด</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Header
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง ไม่ระวังคือต้องมี Assumption</p>
+<p>คะแนน RFM เป็นการเปรียบเทียบกันเองภายในลูกค้าชุดเดียวกัน คะแนน 5 จึงหมายถึงกลุ่ม 20% แรกของร้านค้านี้ ไม่ได้หมายถึงยอดซื้อระดับใดระดับหนึ่ง ดังนั้นไม่ควรนำคะแนนไปเปรียบเทียบกับร้านค้าอื่น และเมื่อคำนวณใหม่ในเดือนถัดไป ลูกค้าบางคนอาจเปลี่ยนกลุ่มได้ แม้พฤติกรรมการซื้อจะเหมือนเดิม</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-caution callout-titled">
@@ -642,52 +897,25 @@ Newey and West (1987) proposed the estimator.[^1]
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Caution</span>Header
+<span class="screen-reader-only">Caution</span>Data limitation
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>จุดที่ต้องระวัง และสามารถถกเถียงกันได้</p>
+<p>ข้อมูลชุดนี้มีการจำกัดค่าสูงสุดของจำนวนและราคาสินค้าไว้ และไม่มีรายการคืนสินค้า Monetary ของลูกค้าบางรายจึงอาจไม่ตรงกับความเป็นจริง แต่เนื่องจากคะแนนมาจากลำดับ ผลกระทบต่อการแบ่งกลุ่มจึงน้อยกว่าผลกระทบต่อยอดเงิน</p>
 </div>
 </div>
 </section>
-<section id="equation" class="level2">
-<h2 class="anchored" data-anchor-id="equation">Equation</h2>
-<p><span class="math display">\[
-\text{PD}_i = \sigma(s_i)
-\]</span></p>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>เมื่อนำผลการแบ่งกลุ่มไปใช้งานจริง สิ่งที่ต้องทำต่อคือการวัดผล เพราะลูกค้าที่กลับมาซื้อหลังจากได้รับคูปอง บางส่วนอาจกลับมาซื้ออยู่แล้วแม้ไม่ได้รับคูปอง ดังนั้นในแต่ละ Segment ควรเว้นลูกค้าส่วนหนึ่งไว้โดยไม่ส่งอะไรให้ (Control group) จากนั้นนำมาเปรียบเทียบกัน จึงจะรู้ว่างบประมาณที่ใช้ไปกับกลุ่มไหนได้ผลจริง และกลุ่มไหนที่ไม่จำเป็นต้องใช้</p>
+<p>สำหรับงาน Credit risk แนวคิดนี้ใกล้เคียงกับ B-Score ที่ให้คะแนนลูกหนี้จากพฤติกรรมการชำระ เช่น ระยะเวลาที่ผ่านมานับจากการค้างชำระครั้งล่าสุด จำนวนครั้งที่ค้างชำระ และยอดที่ค้างชำระ แต่สิ่งที่แตกต่างกันคือ RFM กำหนดน้ำหนักของแต่ละตัวแปรและเงื่อนไขของแต่ละกลุ่มจากความเข้าใจของคน ในขณะที่ B-Score มี Default เป็น Target จึงให้โมเดลหาน้ำหนักจากข้อมูลได้ หากร้านค้ามีผลลัพธ์ที่ต้องการชัดเจน เช่น การกลับมาซื้อภายใน 90 วัน ก็สามารถพัฒนา RFM ต่อเป็น Scoring model ในแบบเดียวกันได้</p>
+<p>แต่ข้อจำกัดของ RFM Analysis คืออธิบายได้เฉพาะพฤติกรรมในอดีต ลูกค้า 2 คนที่อยู่ในกลุ่มเดียวกันอาจมีโอกาสกลับมาซื้อไม่เท่ากัน เช่น ลูกค้าที่เคยซื้อทุกสัปดาห์แล้วหายไป 2 เดือน น่าจะเลิกซื้อไปแล้วมากกว่าลูกค้าที่ปกติซื้อปีละ 2 ครั้ง การประมาณจำนวนครั้งและมูลค่าที่ลูกค้าจะซื้อในอนาคตต้องใช้ Customer Lifetime Value (CLV) ที่จะเขียนถึงในโอกาสต่อไป</p>
 </section>
-<section id="code" class="level2">
-<h2 class="anchored" data-anchor-id="code">Code</h2>
-<section id="show" class="level3">
-<h3 class="anchored" data-anchor-id="show">Show</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="hide" class="level3">
-<h3 class="anchored" data-anchor-id="hide">Hide</h3>
-<details class="code-fold">
-<summary>
-Show code
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_function(x: np.ndarray) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-line description of what this function returns."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</section>
-</section>
-<section id="image" class="level2">
-<h2 class="anchored" data-anchor-id="image">Image</h2>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img loading="lazy" decoding="async" src="image.png" class="img-fluid figure-img" alt="alt-text"></p>
-<figcaption>Caption</figcaption>
-</figure>
-</div>
-</section>
-<section id="link" class="level2">
-<h2 class="anchored" data-anchor-id="link">Link</h2>
-<p><a href="https://www.statsmodels.org">text</a></p>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<ul>
+<li>Jupyter notebook <a href="https://github.com/naenumtou/dataScienceLab/blob/main/customer_RFMAnalysis.ipynb">GitHub: RFM Analysis</a></li>
+</ul>
 
 
 </section>
