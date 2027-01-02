@@ -2122,12 +2122,7 @@ body.quarto-dark .aa-DetachedContainer .aa-Form:focus-within { box-shadow: inset
   .ap-ring { position: absolute; left: 0; top: 0; width: 100vw; height: 100vw; overflow: hidden; border-radius: 50%; transform: scale(1.9); will-change: transform; }
   .ap-win { position: absolute; left: 0; top: 0; width: 100vw; height: 100vw; transform: scale(.52632); will-change: transform; }
   .ap-face { position: absolute; left: 0; top: 0; width: 125vw; height: 125vw; transform-origin: 0 0; will-change: transform; }
-  .ap-soft { position: absolute; left: 0; top: 0; width: 100vw; height: 100vw; opacity: 0; will-change: opacity; }
-  .ap-ink { position: absolute; inset: 0; background: #000; opacity: 0; will-change: opacity; }
-  .ap-goo { position: absolute; left: 50%; top: 0; width: 0; height: 0; }
-  .ap-goo > b { position: absolute; left: -50px; top: 0; width: 100px; height: 100px; background: #000; opacity: 0; transform-origin: 50% 0; will-change: transform, opacity; }
-  .ap-goo > span { position: absolute; left: 0; top: 0; width: 110px; height: 110px; overflow: hidden; transform-origin: 0 0; } .ap-goo > .l { transform: scaleX(-1); }
-  .ap-goo i { position: absolute; left: -75px; top: -75px; width: 75px; height: 75px; opacity: 0; background: radial-gradient(circle at 100% 100%, transparent 49.4px, #000 50.6px); transform-origin: 100% 100%; will-change: transform, opacity; }
+  .ap-pin { position: absolute; left: calc(50% - 80px); top: -80px; width: 160px; height: 160px; border-radius: 50%; background: var(--bg); transform: translate3d(0,-80px,0) scale(.4); will-change: transform; }
   .ap-shade { display: none; }
   html.ap-rest #quarto-header svg * { animation-play-state: paused !important; }
   .about-page .about-title, .about-left p:has(> .about-photo), .about-left .quarto-figure:has(.about-photo) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }

@@ -1200,26 +1200,23 @@
     });
   }
 
-  // About on phones: the page opens on a large photo. Scrolling folds it into a small circle, which then blurs, turns
-  // black and melts into the top edge of the screen. Only transform and opacity change, on layers painted once, and the browser
-  // ties them to the scroll position itself (scroll timeline); where it cannot, a scroll listener moves the same animations.
+  // About on phones: the page opens on a large photo. Scrolling folds it into a small circle, which goes on shrinking until
+  // the top edge of the screen pulls it in. Only transform and opacity change, on layers painted once, and the browser ties them
+  // to the scroll position itself (scroll timeline); where it cannot, a scroll listener moves the same animations.
   function initAboutPhoto() {
     const stage = document.querySelector(".ap-stage");
     if (!stage || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const mq = matchMedia("(max-width: 559.98px)");
     const native = CSS.supports("animation-timeline: scroll()") && CSS.supports("animation-range: 0px 100px");
-    const D = 124, TOP = 20, LIFT = 86, MELT = 132;   // portrait size, gap to the top, name overlap, melt distance
+    const D = 124, TOP = 20, LIFT = 86, MELT = 144;   // portrait size, gap to the top, name overlap, distance until it is gone
+    const DOT = 64, NEAR = 62;                      // the size at which the top edge starts to draw it in, and how far that is
     const ZOOM = 819 / 580, FX = 0, FY = 40 / 819;                  // the square around the face, within the picture
     const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
     const sheet = document.head.appendChild(document.createElement("style"));
     [["tl", ".ap-top"], ["tr", ".ap-top"], ["bl", ".ap-cut"], ["br", ".ap-cut"]].forEach(([c, box]) => {
       stage.querySelector(box).appendChild(document.createElement("span")).className = `ap-c ${c}`;
     });
-    // the liquid between the circle and the top edge: a column, and on each side a round hollow made of two quarters
-    const goo = document.createElement("div");
-    goo.className = "ap-goo";
-    goo.innerHTML = '<b></b><span class="l"><i></i><i></i></span><span class="r"><i></i><i></i></span>';
-    stage.prepend(goo);
+    ["l", "r"].forEach((c) => { stage.appendChild(document.createElement("span")).className = `ap-pin ${c}`; });
     let T = 1, moving = [];
     const build = () => {
       moving = []; sheet.textContent = "";
@@ -1233,23 +1230,26 @@
           `${sel}{animation:${name} 1s linear both${native ? "" : " paused"};${native ? `animation-timeline:scroll(root block);animation-range:0px ${f(T)}px;` : ""}}`);
       };
       const op = (v) => `opacity:${v}`, M = (s) => R + s;
-      // The melt, by scroll distance s: the photo turns black while it shrinks, then the black circle flows into the top edge. The hollow
-      // on each side is a circle that touches both the edge and the black circle, so the outline has no corner at any moment.
-      const fold = [[0, "transform:translate3d(0,0,0) scale(1)"]], col = [[0, "opacity:0;transform:scale(0)"]], q1 = [col[0]], q2 = [col[0]];
-      for (let k = 0; k <= 66; k++) {
-        const s = MELT * k / 66, d = lerp(lerp(D, 78, ease(clamp(s / 54, 0, 1))), 62, clamp((s - 54) / 78, 0, 1)), r = d / 2, cy = TOP + D - 1.12 * s - r;
-        fold.push([M(s), `transform:translate3d(0,${f(cy - r)}px,0) scale(${f(d / W)})`]);
-        const g = ease(clamp((s - 42) / 34, 0, 1)), q = Math.min(30 * g, .8 * Math.max(cy, 0)), h = Math.sqrt(Math.max(r * r - cy * cy, 0) + q * q);
-        const b = cy + r - h, rho = Math.max(b - Math.sqrt(Math.max(b * b - (h * h + cy * cy - r * r), 0)), 0);
-        const on = s > 42 && cy > 1, x = h + rho, a = Math.asin(clamp((cy - rho) / (r + rho), 0, 1)) * 180 / Math.PI, o = op(on ? f(clamp((s - 42) / 4, 0, 1)) : 0);
-        col.push([M(s), `${o};transform:scale(${on ? f(h / 50) : 0},${on ? f(cy / 100) : 0})`]);
-        q1.push([M(s), `${o};transform:translate3d(${f(on ? x : 0)}px,${f(on ? rho : 0)}px,0) rotate(0deg) scale(${on ? f(rho / 50) : 0})`]);
-        q2.push([M(s), `${o};transform:translate3d(${f(on ? x : 0)}px,${f(on ? rho : 0)}px,0) rotate(${f(on ? -a : 0)}deg) scale(${on ? f(rho / 50) : 0})`]);
+      // The last stretch: the circle keeps shrinking down to DOT, then the top edge draws it in. Its top is pulled up past the edge and
+      // stretches, a round piece of page colour on each side pinches it into a neck there, and the rest is pulled through, ever faster.
+      // frame(): the square's top and bottom on screen, its width, and how much more its upper part stretches than its lower (0 = evenly)
+      const frame = (top, bottom, w, g) => `transform:matrix3d(${f(w / W)},0,0,0,0,${f(bottom / W - top * (1 - g) / W)},0,${(g / W).toFixed(8)},0,0,1,0,0,${f(top * (1 - g))},0,${f(1 - g)})`;
+      const fold = [[0, frame(0, W, W, 0)]], off = "transform:translate3d(0,-80px,0) scale(.4)", pinL = [[0, off]], pinR = [[0, off]];
+      for (let k = 0; k <= 16; k++) {
+        const x = k / 16, d = lerp(D, DOT, x), top = lerp(TOP, 14, x);
+        fold.push([M(NEAR * x), frame(top, top + d, d, 0)]);
       }
+      for (let k = 0; k <= 48; k++) {
+        const x = k / 48, s = M(NEAR + (MELT - NEAR) * x), tip = ease(clamp(x / .5, 0, 1)), go = clamp((x - .12) / .88, 0, 1);
+        const bottom = (14 + DOT) * (1 - .2 * x) * (1 - go ** 2), w = DOT * (1 - .2 * tip - .3 * go * go), top = bottom - DOT * (1 + .5 * tip - .3 * go);
+        if (k) fold.push([s, frame(top, bottom, w, .45 * tip)]);
+        const n = lerp(DOT * .56, 5, ease(clamp(x / .55, 0, 1)));          // half the width of the neck
+        pinL.push([s, `transform:translate3d(${f(-n - 32)}px,${f(lerp(-36, -3, tip))}px,0) scale(.4)`]);
+        pinR.push([s, `transform:translate3d(${f(n + 32)}px,${f(lerp(-36, -3, tip))}px,0) scale(.4)`]);
+      }
+      anim(".ap-pin.l", "ap-pin-l", pinL);
+      anim(".ap-pin.r", "ap-pin-r", pinR);
       anim(".ap-fold", "ap-fold", fold);
-      anim(".ap-goo > b", "ap-col", col);
-      anim(".ap-goo i:first-child", "ap-q1", q1);
-      anim(".ap-goo i:last-child", "ap-q2", q2);
       // One picture all the way. Its frame starts as the full screen: the lower edge rises (5:4 to square) and its soft fade shortens to
       // a crisp edge, while the four corners grow until they meet in a circle. From there on the ring, which so far lay clear of the
       // picture, does the cutting, and the corner pieces go.
@@ -1263,10 +1263,7 @@
       anim(".ap-ring", "ap-ring", [[0, ring(G)], [R * .95, ring(G)], [R, ring(1)], [T, ring(1)]]);
       anim(".ap-win", "ap-win", [[0, ring(1 / G)], ...Array.from({ length: 13 }, (_, k) => [R * (.95 + .05 * k / 12), `transform:scale(${1 / lerp(G, 1, k / 12)})`]), [T, ring(1)]]);
       const z = (e) => `transform:translate3d(${f(-FX * ZOOM * W * e)}px,${f(-FY * ZOOM * W * e)}px,0) scale(${f(lerp(1, ZOOM, e))})`;
-      // once all is black the picture under it goes, or its light edge would show as a hairline around the circle
-      anim(".ap-face", "ap-face", [...run(20, 1, (e) => `${op(1)};${z(e)}`), [M(37), `${op(1)};${z(1)}`], [M(40), `${op(0)};${z(1)}`], [T, `${op(0)};${z(1)}`]]);
-      anim(".ap-soft", "ap-soft", [[0, op(0)], [R, op(0)], [M(26), op(1)], [M(37), op(1)], [M(40), op(0)], [T, op(0)]]);
-      anim(".ap-ink", "ap-ink", [[0, op(0)], ...Array.from({ length: 11 }, (_, k) => [M(4 + 3.6 * k), op(f(ease(k / 10)))]), [T, op(1)]]);
+      anim(".ap-face", "ap-face", [...run(20, 1, z), [T, z(1)]]);
       anim(".ap-shade", "ap-shade", [[0, op(1)], [R * .3, op(0)], [T, op(0)]]);
       sheet.textContent = rules.join("");
       if (!native) { moving = [...stage.querySelectorAll("*")].flatMap((e) => e.getAnimations()); move(); }
